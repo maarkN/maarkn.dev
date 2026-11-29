@@ -58,6 +58,7 @@ import {
   interviewKindLabel,
 } from "./detail-badges";
 import { MarkdownBlock } from "./detail-row";
+import { RetryCalendarButton, type CalendarRetryAction } from "./retry-calendar-button";
 
 /* ── formas dos dados (espelham o `select` de `dossier.ts`) ───────────────── */
 
@@ -140,6 +141,12 @@ export interface DossierInterview {
   notesMd: string | null;
   outcome: string | null;
   contact: { id: string; name: string } | null;
+  /** O compromisso em "Entrevistas" (ADR 0004). Ausente: nunca foi ligado. */
+  calendarLink?: {
+    eventId: string | null;
+    pending: "create" | "update" | "delete" | null;
+    pendingError: string | null;
+  } | null;
 }
 
 export interface DossierChecklistItem {
@@ -231,6 +238,8 @@ export function ApplicationDossierTabs({
   interviews,
   checklistItems,
   checklistAction,
+  calendarRetryAction,
+  calendarNotice,
 }: {
   documents: DossierDocument[];
   artifacts: DossierArtifact[];
@@ -242,6 +251,10 @@ export function ApplicationDossierTabs({
   checklistItems: DossierChecklistItem[];
   /** Referência de Server Action — serializável, atravessa a fronteira. */
   checklistAction: ChecklistToggleAction;
+  /** "Tentar de novo" de um compromisso pendente no Google. */
+  calendarRetryAction?: CalendarRetryAction;
+  /** Por que as entrevistas não puderam acompanhar o Google agora. */
+  calendarNotice?: string | null;
 }) {
   return (
     <Tabs defaultValue="documents">
@@ -294,7 +307,11 @@ export function ApplicationDossierTabs({
         <HonestyTab notes={honestyNotes} />
       </TabsContent>
       <TabsContent value="interviews">
-        <InterviewsTab interviews={interviews} />
+        <InterviewsTab
+          interviews={interviews}
+          retryAction={calendarRetryAction}
+          notice={calendarNotice ?? null}
+        />
       </TabsContent>
       <TabsContent value="checklist">
         <ChecklistTab items={checklistItems} action={checklistAction} />
@@ -676,10 +693,50 @@ const INTERVIEW_COLS = 7;
 
 /** Chega na ordem do processo (`dossier.ts`); a linha não reordena nada. */
 
-function InterviewsTab({ interviews }: { interviews: DossierInterview[] }) {
+const PENDING_LABEL = { create: "criar", update: "atualizar", delete: "remover" } as const;
+
+function CalendarState({
+  interview,
+  retryAction,
+}: {
+  interview: DossierInterview;
+  retryAction?: CalendarRetryAction;
+}) {
+  const link = interview.calendarLink;
+  if (!link) return null;
+  if (link.pending) {
+    return (
+      <div className="space-y-1 pt-1 text-xs">
+        <div className="text-destructive">
+          Google: falta {PENDING_LABEL[link.pending]} o compromisso
+          {link.pendingError ? ` — ${link.pendingError}` : "."}
+        </div>
+        {retryAction && <RetryCalendarButton id={interview.id} action={retryAction} />}
+      </div>
+    );
+  }
+  return link.eventId ? (
+    <div className="pt-1 text-xs text-muted-foreground">em &quot;Entrevistas&quot; no Google</div>
+  ) : null;
+}
+
+function InterviewsTab({
+  interviews,
+  retryAction,
+  notice,
+}: {
+  interviews: DossierInterview[];
+  retryAction?: CalendarRetryAction;
+  notice: string | null;
+}) {
   return (
     <Card>
       <CardContent>
+        {notice && (
+          <p role="status" className="pb-3 text-destructive">
+            Google Calendar: {notice} As entrevistas abaixo são as que o backoffice conhece.
+          </p>
+        )}
         <Table>
           <TableHeader>
             <TableRow>
@@ -724,6 +781,7 @@ function InterviewsTab({ interviews }: { interviews: DossierInterview[] }) {
                         {interview.timezone}
                       </div>
                     )}
+                    <CalendarState interview={interview} retryAction={retryAction} />
                   </TableCell>
                   <TableCell className="align-top text-muted-foreground">
                     {interview.mode || EMPTY}

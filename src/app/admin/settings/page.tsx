@@ -11,6 +11,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { GoogleCalendarCard } from "./google-calendar-card";
 import { PasswordForm } from "./password-form";
 
 export const metadata: Metadata = {
@@ -20,9 +21,12 @@ export const metadata: Metadata = {
 
 export const dynamic = "force-dynamic";
 
-export default async function SettingsPage() {
+export default async function SettingsPage({ searchParams }: PageProps<"/admin/settings">) {
   const session = await auth();
   if (!session?.user) redirect("/admin/login"); // A1
+
+  // `?google=` is where the OAuth return lands: the card explains it.
+  const google = (await searchParams).google;
 
   const email = session.user.email ?? "admin";
   const role = (session.user as { role?: string }).role ?? "admin";
@@ -32,7 +36,7 @@ export default async function SettingsPage() {
       <div className="space-y-4">
         <PageHeader
           title="Configurações"
-          description="Conta do painel. O acesso é único: só existe o usuário administrador criado pelo seed."
+          description="Conta do painel e conexão com o Google Calendar. O acesso é único: só existe o usuário administrador criado pelo seed."
         />
 
         <Card>
@@ -76,6 +80,8 @@ export default async function SettingsPage() {
             )}
           </CardContent>
         </Card>
+
+        <GoogleCalendarCard outcome={typeof google === "string" ? google : undefined} />
       </div>
     </AdminShell>
   );

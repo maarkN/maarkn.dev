@@ -40,9 +40,11 @@ import {
   formatDateTime,
   toDateInputValue,
 } from "@/lib/format";
+import { reconcileApplication } from "@/lib/google-calendar/interview-sync";
 import {
   logApplicationEvent,
   moveApplicationStage,
+  retryInterviewCalendar,
   setChecklistItemDone,
   updateApplicationKeyFields,
 } from "./actions";
@@ -95,6 +97,9 @@ export default async function ApplicationDetailPage({
   if (!session?.user) redirect("/admin/login"); // A1
 
   const { id } = await params;
+  // ADR 0004: opening the dossier is one of the moments an interview follows
+  // its compromisso. Before the read, so the page already shows the new time.
+  const calendar = await reconcileApplication(id);
   const result = await getApplicationDossier(id);
 
   // A3: sem DATABASE_URL (ou com a consulta falhando) a página degrada em vez
@@ -415,6 +420,8 @@ export default async function ApplicationDetailPage({
           interviews={app.interviews}
           checklistItems={app.checklistItems}
           checklistAction={setChecklistItemDone}
+          calendarRetryAction={retryInterviewCalendar}
+          calendarNotice={calendar.status === "unavailable" ? calendar.message : null}
         />
 
         {/* ── empresa, projeto e vaga: sempre as três, mesmo vazias ──────────── */}
