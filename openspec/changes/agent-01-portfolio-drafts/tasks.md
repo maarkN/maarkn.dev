@@ -13,6 +13,7 @@
 - [x] 3.1 Publicar exige a revisão vista e que o projeto no ar não tenha mudado desde então; testes dos dois conflitos
 - [x] 3.2 Guardar o estado anterior e desfazer a última publicação; teste de publicar, desfazer e conferir a igualdade
 - [x] 3.3 Revalidar lista, detalhe, home e sitemap nos dois idiomas; teste
+- [x] 3.4 Oferecer o desfazer na página de edição do projeto, só quando há publicação a desfazer, dizendo os campos editados depois dela e sem apagar o que o projeto criado ganhou depois; testes da página, do controle e no banco
 
 ## 4. MCP
 
