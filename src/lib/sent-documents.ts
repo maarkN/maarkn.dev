@@ -1,0 +1,159 @@
+/**
+ * Documento enviado: o PDF exato que o recrutador recebeu (ADR 0002).
+ *
+ * Este módulo é puro — sem Prisma em runtime, sem `node:crypto`, sem
+ * `server-only` — para que a regra do arquivo tenha teste unitário e possa ser
+ * lida por qualquer camada: a tool do MCP, a rota que serve o arquivo e a tela
+ * de anexar da `rebrand-11-admin-screens`. O hash e a gravação moram em
+ * `sent-documents-store.ts`.
+ *
+ * A mesma regra está no banco (CHECK `SentDocument_file` da migração
+ * `sent_documents`). Aqui ela vem primeiro, com a explicação em pt-BR; lá ela
+ * segura quem escrever sem passar por aqui.
+ */
+
+/** 2 MB. O banco não é lugar para anexo grande (ADR 0002, Consequences). */
+export const SENT_DOCUMENT_MAX_BYTES = 2 * 1024 * 1024;
+
+/** Rótulo do limite nas mensagens. */
+export const SENT_DOCUMENT_LIMIT_LABEL = "2 MB";
+
+/** O único tipo aceito e o único servido. */
+export const SENT_DOCUMENT_MIME = "application/pdf";
+
+/** Os tipos do enum `SentDocumentKind`, na ordem do dossiê. */
+export const SENT_DOCUMENT_KINDS = ["cv", "cover_letter"] as const;
+export type SentDocumentKindValue = (typeof SENT_DOCUMENT_KINDS)[number];
+
+/** `%PDF-`: os cinco primeiros bytes de todo PDF. */
+const PDF_SIGNATURE = [0x25, 0x50, 0x44, 0x46, 0x2d] as const;
+
+/** Teto do nome guardado, `.pdf` incluído. */
+const MAX_FILE_NAME = 120;
+
+export type SentPdfRefusal = {
+  ok: false;
+  reason: "empty" | "too_large" | "not_pdf" | "bad_name";
+  message: string;
+};
+
+export type SentPdfCheck = { ok: true; fileName: string; sizeBytes: number } | SentPdfRefusal;
+
+/** Os bytes começam por `%PDF-`? */
+export function hasPdfSignature(bytes: Uint8Array): boolean {
+  return PDF_SIGNATURE.every((byte, index) => bytes[index] === byte);
+}
+
+/** Mensagem do limite, com o tamanho de quem passou dele. */
+export function tooLargeMessage(sizeBytes: number): string {
+  const mb = (sizeBytes / (1024 * 1024)).toFixed(1).replace(".", ",");
+  return `O arquivo tem ${mb} MB; o limite de um documento enviado é ${SENT_DOCUMENT_LIMIT_LABEL}. Nada foi gravado.`;
+}
+
+/**
+ * O nome que fica guardado e que vai no `Content-Disposition`: só o último
+ * segmento de um caminho, sem caractere de controle nem os que um sistema de
+ * arquivos ou um cabeçalho HTTP recusam, com espaços colapsados e no máximo
+ * 120 caracteres. Devolve `null` quando não sobra nome antes do `.pdf`, ou
+ * quando a extensão não é `.pdf`.
+ */
+export function safePdfFileName(raw: string): string | null {
+  const base = raw.normalize("NFC").split(/[\\/]/).pop() ?? "";
+  const cleaned = base
+    // Controle (C0, DEL, C1) e os reservados de Windows e de cabeçalho.
+    .replace(/[\u0000-\u001f\u007f-\u009f"*:<>?|;]/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+  const match = /^(.*?)\s*\.pdf$/i.exec(cleaned);
+  if (!match) return null;
+  const stem = match[1].replace(/^[.\s]+/, "").trim();
+  if (!stem) return null;
+  return `${stem.slice(0, MAX_FILE_NAME - 4).trimEnd()}.pdf`;
+}
+
+/**
+ * Aceita só PDF: o nome termina em `.pdf` E os bytes começam pela assinatura
+ * `%PDF-`. A extensão sozinha não prova nada — uma imagem renomeada passa por
+ * ela —, e a assinatura sozinha deixaria guardar um PDF com nome de outra coisa.
+ */
+export function checkSentPdf(input: { fileName: string; bytes: Uint8Array }): SentPdfCheck {
+  const { bytes } = input;
+  if (bytes.byteLength === 0) {
+    return { ok: false, reason: "empty", message: "O arquivo está vazio. Nada foi gravado." };
+  }
+  if (bytes.byteLength > SENT_DOCUMENT_MAX_BYTES) {
+    return { ok: false, reason: "too_large", message: tooLargeMessage(bytes.byteLength) };
+  }
+  const fileName = safePdfFileName(input.fileName);
+  if (!fileName) {
+    return {
+      ok: false,
+      reason: "bad_name",
+      message:
+        "O nome do arquivo precisa terminar em .pdf e ter algo antes da extensão (ex.: 'curriculo-acme.pdf'). Nada foi gravado.",
+    };
+  }
+  if (!hasPdfSignature(bytes)) {
+    return {
+      ok: false,
+      reason: "not_pdf",
+      message:
+        "O conteúdo não é um PDF: o arquivo não começa pela assinatura '%PDF-', mesmo com a extensão .pdf. Só PDF é aceito. Nada foi gravado.",
+    };
+  }
+  return { ok: true, fileName, sizeBytes: bytes.byteLength };
+}
+
+/**
+ * Onde o backoffice abre o arquivo. Fica sob `/admin`, que exige sessão, e não
+ * termina em `.pdf` de propósito: uma CDN que guarda por extensão não o
+ * reconhece como arquivo estático.
+ */
+export function sentDocumentPath(applicationId: string, documentId: string): string {
+  return `/admin/applications/${encodeURIComponent(applicationId)}/sent-documents/${encodeURIComponent(documentId)}`;
+}
+
+/**
+ * `Content-Disposition` de um nome já saneado: `filename` em ASCII para
+ * cliente antigo e `filename*` (RFC 6266/5987) com o nome inteiro em UTF-8.
+ */
+export function pdfContentDisposition(fileName: string): string {
+  const ascii =
+    fileName
+      .normalize("NFKD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/[^\x20-\x7e]/g, "_")
+      .replace(/["\\]/g, "_") || "documento.pdf";
+  const encoded = encodeURIComponent(fileName).replace(
+    /['()*]/g,
+    (char) => `%${char.charCodeAt(0).toString(16).toUpperCase()}`,
+  );
+  return `inline; filename="${ascii}"; filename*=UTF-8''${encoded}`;
+}
+
+/** O mínimo que marca o documento atual de cada tipo. */
+type Versioned = { kind: string; sentAt: Date; createdAt: Date };
+
+/**
+ * Do mais recente ao mais antigo, dentro de cada tipo, na ordem de
+ * `SENT_DOCUMENT_KINDS`; `current` marca o mais recente de cada tipo. Os
+ * anteriores continuam na lista: o histórico não some.
+ */
+export function orderSentDocuments<T extends Versioned>(docs: readonly T[]): (T & { current: boolean })[] {
+  const rank = (kind: string) => {
+    const index = (SENT_DOCUMENT_KINDS as readonly string[]).indexOf(kind);
+    return index < 0 ? SENT_DOCUMENT_KINDS.length : index;
+  };
+  const sorted = [...docs].sort(
+    (a, b) =>
+      rank(a.kind) - rank(b.kind) ||
+      b.sentAt.getTime() - a.sentAt.getTime() ||
+      b.createdAt.getTime() - a.createdAt.getTime(),
+  );
+  const seen = new Set<string>();
+  return sorted.map((doc) => {
+    const current = !seen.has(doc.kind);
+    seen.add(doc.kind);
+    return { ...doc, current };
+  });
+}
