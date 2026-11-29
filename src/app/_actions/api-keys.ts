@@ -64,11 +64,11 @@ const createSchema = z.object({
       `O nome pode ter no máximo ${MAX_NAME_LENGTH} caracteres.`,
     ),
   scopes: z
-    // A mensagem custom existe porque a padrão do zod lista os 10 escopos em
+    // A mensagem custom existe porque a padrão do zod lista os escopos em
     // inglês — e o `message` de uma action vai direto para o toast (A4).
     .array(z.enum(MCP_SCOPES, { message: "Escopo desconhecido." }))
     .min(1, "Selecione ao menos um escopo.")
-    // `MCP_SCOPES` tem 10 itens; o teto existe só para recusar payload inflado.
+    // O teto existe só para recusar payload inflado.
     .max(MCP_SCOPES.length, "Escopos inválidos."),
   expiresIn: z.enum(
     Object.keys(EXPIRY_PRESET_DAYS) as [string, ...string[]],

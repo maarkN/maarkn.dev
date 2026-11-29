@@ -62,6 +62,7 @@ export const AUDIT_REASON_LABELS: Record<string, string> = {
   audit_unavailable: "auditoria indisponível",
   // execução
   tool_error: "erro de negócio na tool",
+  revision_conflict: "revisão desatualizada",
   internal_error: "erro interno",
 };
 

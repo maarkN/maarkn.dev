@@ -23,6 +23,12 @@ import { upsertInterview } from "@/lib/mcp/tools/interviews";
 import { searchJobs, upsertJob } from "@/lib/mcp/tools/jobs";
 import { upsertExperience, upsertProject } from "@/lib/mcp/tools/content";
 import { getProfileFacts } from "@/lib/mcp/tools/profile";
+import {
+  getProject,
+  listProjects,
+  publishProjectDraftTool,
+  upsertProjectDraft,
+} from "@/lib/mcp/tools/portfolio";
 import { generateResume } from "@/lib/mcp/tools/resume";
 
 /**
@@ -70,8 +76,9 @@ const whoami = defineMcpTool({
       toolsPermitidas: allowed,
       serverTime: new Date().toISOString(),
       lembrete:
-        "Tudo que entra por este servidor nasce private. Promover para publico " +
-        "e acao humana na UI do admin — nao existe argumento de visibilidade.",
+        "Tudo que entra por este servidor nasce private; nao existe argumento de " +
+        "visibilidade. Projetos do site mudam por rascunho, que nao aparece no site; " +
+        "so publish_project_draft o publica, com portfolio:publish e a revisao que Marco viu.",
     });
   },
 });
@@ -83,7 +90,8 @@ const whoami = defineMcpTool({
  * cliente MCP le a lista: abrir rodada -> perguntar o que mudou -> escrever ->
  * fechar (ou reverter). Depois vem leitura e geracao.
  *
- * As 12 tools da tabela do briefing estao todas aqui. `open_sync_run`,
+ * As 12 tools da tabela do briefing estao todas aqui, e as quatro da vitrine
+ * (agent-01) no fim. `open_sync_run`,
  * `close_sync_run` e `revert_sync_run` sao a infraestrutura que o proprio
  * briefing exige em outro paragrafo — proveniencia por rodada e um caminho de
  * rollback real ("desfazer a ultima sync precisa ser uma operacao real, nao um
@@ -111,6 +119,12 @@ export const MCP_TOOLS: AnyMcpTool[] = [
   getProfileFacts,
   // geracao
   generateResume,
+  // vitrine do site: ler e propor rascunho (portfolio:write); publicar a
+  // revisao vista (portfolio:publish, ADR 0005)
+  listProjects,
+  getProject,
+  upsertProjectDraft,
+  publishProjectDraftTool,
 ];
 
 /** Lookup por nome, usado pelo wrapper e pela auditoria. */

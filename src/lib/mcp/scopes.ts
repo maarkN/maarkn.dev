@@ -15,8 +15,13 @@
  *    em `*:read` como abreviacao editorial; aqui isso vira uma lista explicita
  *    (uma tool aceita N escopos, any-of).
  * 3. **Nao existe escopo de visibilidade.** Nenhuma tool aceita `visibility`
- *    como argumento e nenhum escopo promove conteudo para publico — quem
- *    promove e humano, na UI do admin.
+ *    como argumento: tudo que o MCP grava nasce privado.
+ * 4. **Publicar no site e um escopo a parte (ADR 0005).** `portfolio:write`
+ *    propoe rascunhos de projeto, que nao aparecem no site; so
+ *    `portfolio:publish` leva ao site um rascunho, e apenas a revisao exata
+ *    que foi mostrada. Um nao concede o outro (regra 1), e nenhuma chave
+ *    existente recebe `portfolio:publish`: ele vai numa chave separada, usada
+ *    so pela skill de publicar, que o agente nao inicia sozinho.
  */
 
 /** Todos os escopos que o servidor reconhece. Ordem = ordem de exibicao na UI. */
@@ -31,6 +36,8 @@ export const MCP_SCOPES = [
   "content:write",
   "profile:read",
   "resume:generate",
+  "portfolio:write",
+  "portfolio:publish",
 ] as const;
 
 export type McpScope = (typeof MCP_SCOPES)[number];
@@ -48,6 +55,10 @@ export const MCP_SCOPE_LABELS: Record<McpScope, string> = {
   "content:write": "Criar/atualizar experiencias e projetos (upsert por slug)",
   "profile:read": "Ler fatos de perfil (pretensao, referencias, regras R1-R8)",
   "resume:generate": "Gerar CV/carta a partir de um job spec",
+  "portfolio:write":
+    "Ler os projetos do site e propor rascunhos (upsert por slug); nada vai ao ar",
+  "portfolio:publish":
+    "Publicar no site a revisão exata de um rascunho. Só numa chave separada, fora do dia a dia",
 };
 
 /**
@@ -61,6 +72,8 @@ export const MCP_WRITE_SCOPES: readonly McpScope[] = [
   "jobs:write",
   "content:write",
   "resume:generate",
+  "portfolio:write",
+  "portfolio:publish",
 ];
 
 const SCOPE_SET: ReadonlySet<string> = new Set<string>(MCP_SCOPES);
