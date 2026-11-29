@@ -348,6 +348,20 @@ async function experienceAndDestinations(page, t, { width }) {
   await sleep(200);
   t.equal(await page.evaluate(`document.activeElement.getAttribute("href")`), "/en/career/nectar-crm", "Esc fecha e devolve o foco");
 
+  /* As dores pelo teclado: Enter abre uma, e abrir outra fecha a primeira. */
+  await page.evaluate(`${$("#solve summary")}.focus()`);
+  await page.press("Enter");
+  await sleep(100);
+  await page.press("Tab");
+  await page.press("Tab");
+  await page.press("Enter");
+  await sleep(100);
+  t.equal(
+    await page.evaluate(`[...document.querySelectorAll("#solve details")].map((d) => d.open)`),
+    [false, true, false, false, false, false],
+    "o que resolvo pelo teclado: Enter abre, e abrir a segunda fecha a primeira",
+  );
+
   /* Destino pelo teclado: a rota aparece como no ponteiro. */
   await page.evaluate(`${$("#about ul button")}.focus()`);
   await sleep(100);
