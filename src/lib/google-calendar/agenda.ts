@@ -4,7 +4,7 @@ import { db, dbConfigured } from "@/lib/db";
 import { safeDbError } from "@/lib/safe-error";
 import { listCalendars } from "@/lib/google-calendar/api";
 import { DEFAULT_TIME_ZONE, INTERVIEWS_CALENDAR_NAME } from "@/lib/google-calendar/config";
-import { ensureInterviewsCalendar, MISSING_INTERVIEWS_CALENDAR } from "@/lib/google-calendar/entrevistas";
+import { ensureInterviewsCalendar, type InterviewsCalendar } from "@/lib/google-calendar/entrevistas";
 import { GoogleApiError } from "@/lib/google-calendar/http";
 import {
   pendingOf,
@@ -16,6 +16,7 @@ import {
 import {
   CalendarNotReady,
   readConnection,
+  rememberedInterviewsCalendarIds,
   saveInterviewsCalendarId,
   withCalendar,
   type ConnectionState,
@@ -208,23 +209,29 @@ export type SettingsCalendars =
       calendars: SettingsCalendar[];
       /** `null`: "Entrevistas" is not there and could not be created. */
       interviewsCalendarId: string | null;
+      /** `created`: [ procurar de novo ] made a new one just now. */
+      interviewsStatus: InterviewsCalendar["status"];
       interviewsMessage: string | null;
     }
   | { ok: false; message: string; reconnect: boolean };
 
 /**
  * The calendars of the account, for choosing which the week shows. Also finds
- * "Entrevistas" again and keeps its id. Only with `create` (the explicit
- * [ procurar de novo ]) does a missing one get created, when Google allows:
- * showing the settings never writes to Google.
+ * again the "Entrevistas" the app created and keeps its id; a calendar of the
+ * same name made by hand is listed like any other. Only with `create` (the
+ * explicit [ procurar de novo ]) does a missing one get created: showing the
+ * settings never writes to Google.
  */
 export async function settingsCalendars(options: { create?: boolean } = {}): Promise<SettingsCalendars> {
   try {
     return await withCalendar(async (session) => {
       const listed = await listCalendars(session.access);
-      const found = await ensureInterviewsCalendar(session.access, session.connection.interviewsCalendarId, listed, {
-        create: options.create === true,
-      });
+      const found = await ensureInterviewsCalendar(
+        session.access,
+        await rememberedInterviewsCalendarIds(session.connection),
+        listed,
+        { create: options.create === true },
+      );
       const interviewsId = found.status === "missing" ? null : found.id;
       if (interviewsId !== session.connection.interviewsCalendarId) await saveInterviewsCalendarId(interviewsId);
       const selected = new Set(session.connection.selectedCalendarIds);
@@ -242,7 +249,8 @@ export async function settingsCalendars(options: { create?: boolean } = {}): Pro
         ok: true,
         calendars,
         interviewsCalendarId: interviewsId,
-        interviewsMessage: found.status === "missing" ? MISSING_INTERVIEWS_CALENDAR : null,
+        interviewsStatus: found.status,
+        interviewsMessage: found.status === "missing" ? found.message : null,
       } as const;
     }, { timeoutMs: 4_000, retries: 1 });
   } catch (err) {

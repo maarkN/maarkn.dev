@@ -4,13 +4,17 @@ import {
   asWritableCalendar,
   CalendarWriteRefused,
   ensureInterviewsCalendar,
+  INTERVIEWS_CALENDAR_REFUSED,
   MISSING_INTERVIEWS_CALENDAR,
 } from "@/lib/google-calendar/entrevistas";
+import { GoogleApiError } from "@/lib/google-calendar/http";
 import { createFakeGoogle } from "@/lib/google-calendar/test/fake-google";
 
 /**
- * "Entrevistas" is found again, or created when Google allows, and it is the
- * only calendar a write can reach.
+ * "Entrevistas" is the calendar the app created: found again by the id it
+ * kept, created again when that one is gone, never adopted by its name. It is
+ * the only calendar a write can reach, here and at Google
+ * (`calendar.app.created`).
  */
 
 async function session(google: ReturnType<typeof createFakeGoogle>) {
@@ -24,43 +28,67 @@ async function session(google: ReturnType<typeof createFakeGoogle>) {
   return { accessToken: access_token, fetch: google.fetch };
 }
 
+const PRIMARY = { id: "marco@example.com", summary: "marco", accessRole: "owner", primary: true, timeZone: "America/Toronto" };
+const creates = (google: ReturnType<typeof createFakeGoogle>) =>
+  google.writes().filter((request) => request.url.pathname === "/calendar/v3/calendars");
+
 describe("finding Entrevistas", () => {
-  it("by the id kept from the last time, even if it was renamed", async () => {
+  it("creates it the first time, in the zone of the primary calendar", async () => {
+    const google = createFakeGoogle({ calendars: [PRIMARY], appCalendarIds: ["c_app"] });
+    expect(await ensureInterviewsCalendar(await session(google), null)).toEqual({ status: "created", id: "c_app" });
+    expect(creates(google)[0]!.body).toMatchObject({ summary: "Entrevistas", timeZone: "America/Toronto" });
+    expect(google.createdByApp("c_app")).toBe(true);
+  });
+
+  it("finds again the one it created, by the id it kept, even renamed: nothing is created", async () => {
+    const google = createFakeGoogle({ calendars: [PRIMARY], appCalendarIds: ["c_app"] });
+    const access = await session(google);
+    await ensureInterviewsCalendar(access, null);
+    google.calendars.get("c_app")!.summary = "Entrevistas (renomeado)";
+    expect(await ensureInterviewsCalendar(access, "c_app")).toEqual({ status: "found", id: "c_app" });
+    // The newest kept id that is still there wins.
+    expect(await ensureInterviewsCalendar(access, ["c_gone", null, "c_app"])).toEqual({ status: "found", id: "c_app" });
+    expect(creates(google)).toHaveLength(1);
+  });
+
+  it("when the one it kept is gone from the account, creates another", async () => {
+    const google = createFakeGoogle({ calendars: [PRIMARY], appCalendarIds: ["c_app", "c_app_2"] });
+    const access = await session(google);
+    await ensureInterviewsCalendar(access, null);
+    google.calendars.delete("c_app");
+    expect(await ensureInterviewsCalendar(access, "c_app")).toEqual({ status: "created", id: "c_app_2" });
+    expect(creates(google)).toHaveLength(2);
+  });
+
+  it("never adopts a calendar named Entrevistas it did not create, owned or shared: creates its own", async () => {
     const google = createFakeGoogle({
-      calendars: [{ id: "c_kept", summary: "Interviews (renamed)", accessRole: "owner" }],
+      calendars: [
+        PRIMARY,
+        { id: "c_by_hand", summary: "Entrevistas", accessRole: "owner" },
+        { id: "c_shared", summary: "Entrevistas", accessRole: "reader" },
+      ],
+      appCalendarIds: ["c_app"],
     });
-    expect(await ensureInterviewsCalendar(await session(google), "c_kept")).toEqual({ status: "found", id: "c_kept" });
+    expect(await ensureInterviewsCalendar(await session(google), null)).toEqual({ status: "created", id: "c_app" });
+  });
+
+  it("only looking (the settings rendering): says it is missing and writes nothing", async () => {
+    const google = createFakeGoogle({ calendars: [PRIMARY, { id: "c_by_hand", summary: "Entrevistas", accessRole: "owner" }] });
+    expect(await ensureInterviewsCalendar(await session(google), "c_gone", undefined, { create: false })).toEqual({
+      status: "missing",
+      message: MISSING_INTERVIEWS_CALENDAR,
+    });
     expect(google.writes()).toHaveLength(0);
   });
 
-  it("by name, only one the account can write to", async () => {
+  it("a grant without calendar.app.created: Google refuses to create it, and the screen says how to fix it", async () => {
     const google = createFakeGoogle({
-      calendars: [
-        { id: "c_shared", summary: "Entrevistas", accessRole: "reader" },
-        { id: "c_mine", summary: "Entrevistas", accessRole: "owner" },
-      ],
+      calendars: [PRIMARY],
+      scope: "https://www.googleapis.com/auth/calendar.calendarlist.readonly https://www.googleapis.com/auth/calendar.events.readonly",
     });
-    expect(await ensureInterviewsCalendar(await session(google), null)).toEqual({ status: "found", id: "c_mine" });
-  });
-
-  it("creates it when it is missing and Google allows", async () => {
-    const google = createFakeGoogle({
-      calendars: [{ id: "marco@example.com", summary: "marco", accessRole: "owner", primary: true, timeZone: "America/Toronto" }],
-      canCreateCalendars: true,
-    });
-    const found = await ensureInterviewsCalendar(await session(google), null);
-    expect(found.status).toBe("created");
-    const create = google.writes().find((request) => request.url.pathname === "/calendar/v3/calendars")!;
-    expect(create.body).toMatchObject({ summary: "Entrevistas", timeZone: "America/Toronto" });
-    // And the next time it is found, not created again.
-    expect((await ensureInterviewsCalendar(await session(google), null)).status).toBe("found");
-  });
-
-  it("with the scopes of the design, Google refuses to create it: says how to fix it", async () => {
-    const google = createFakeGoogle({ calendars: [{ id: "marco@example.com", summary: "marco", accessRole: "owner", primary: true }] });
     expect(await ensureInterviewsCalendar(await session(google), null)).toEqual({
       status: "missing",
-      message: MISSING_INTERVIEWS_CALENDAR,
+      message: INTERVIEWS_CALENDAR_REFUSED,
     });
   });
 });
@@ -73,13 +101,9 @@ describe("writing", () => {
   });
 
   it("reaches only the calendar it was given", async () => {
-    const google = createFakeGoogle({
-      calendars: [
-        { id: "marco@example.com", summary: "marco", accessRole: "owner", primary: true },
-        { id: "c_entrevistas", summary: "Entrevistas", accessRole: "owner" },
-      ],
-    });
+    const google = createFakeGoogle({ calendars: [PRIMARY], appCalendarIds: ["c_entrevistas"] });
     const access = await session(google);
+    await ensureInterviewsCalendar(access, null);
     const calendar: WritableCalendar = asWritableCalendar("c_entrevistas", "c_entrevistas");
     const write = {
       summary: "Entrevista",
@@ -92,7 +116,19 @@ describe("writing", () => {
     await patchEvent(access, calendar, event.id, write);
     await deleteEvent(access, calendar, event.id);
     const paths = google.writes().map((request) => decodeURIComponent(request.url.pathname));
-    expect(paths.every((path) => path.startsWith("/calendar/v3/calendars/c_entrevistas/"))).toBe(true);
+    expect(paths.filter((path) => path !== "/calendar/v3/calendars").every((path) => path.startsWith("/calendar/v3/calendars/c_entrevistas/"))).toBe(true);
     expect(google.eventsOf("marco@example.com")).toHaveLength(0);
+  });
+
+  it("is refused by Google too in a calendar the app did not create, even one the account owns", async () => {
+    const google = createFakeGoogle({ calendars: [PRIMARY, { id: "c_by_hand", summary: "Entrevistas", accessRole: "owner" }] });
+    const access = await session(google);
+    // Past the server's own check on purpose: what Google answers with these scopes.
+    const forced = asWritableCalendar("c_by_hand", "c_by_hand");
+    const write = { summary: "x", description: "", start: new Date(), end: new Date(), privateProperties: {} };
+    const refused = await insertEvent(access, forced, write).catch((err: unknown) => err);
+    expect(refused).toBeInstanceOf(GoogleApiError);
+    expect(refused).toMatchObject({ reason: "forbidden", code: "insufficientPermissions" });
+    expect(google.eventsOf("c_by_hand")).toHaveLength(0);
   });
 });

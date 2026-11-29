@@ -4,9 +4,11 @@ import { GoogleApiError } from "@/lib/google-calendar/http";
 import type { CalendarListEntry } from "@/lib/google-calendar/schemas";
 
 /**
- * "Entrevistas": the one calendar the backoffice writes to (ADR 0004). Google
- * has no scope per calendar, so the restriction is here: every write takes a
- * `WritableCalendar`, and only `asWritableCalendar` makes one.
+ * "Entrevistas": the one calendar the backoffice writes to (ADR 0004). The app
+ * creates it, and `calendar.app.created` only lets the app write in the
+ * calendars it created, so Google refuses a write anywhere else. The server
+ * holds the same rule on its own: every write takes a `WritableCalendar`, and
+ * only `asWritableCalendar` makes one.
  */
 
 export class CalendarWriteRefused extends Error {
@@ -16,7 +18,7 @@ export class CalendarWriteRefused extends Error {
   }
 }
 
-/** Refuses anything but the calendar the connection found as "Entrevistas". */
+/** Refuses anything but the calendar the connection keeps as "Entrevistas". */
 export function asWritableCalendar(calendarId: string, interviewsCalendarId: string | null): WritableCalendar {
   if (!interviewsCalendarId || calendarId !== interviewsCalendarId) throw new CalendarWriteRefused();
   return { id: calendarId } as WritableCalendar;
@@ -24,31 +26,37 @@ export function asWritableCalendar(calendarId: string, interviewsCalendarId: str
 
 const canWrite = (entry: CalendarListEntry) => entry.accessRole === "owner" || entry.accessRole === "writer";
 
-const nameOf = (entry: CalendarListEntry) => (entry.summaryOverride ?? entry.summary).trim();
-
 export type InterviewsCalendar =
   | { status: "found" | "created"; id: string }
   | { status: "missing"; message: string };
 
-export const MISSING_INTERVIEWS_CALENDAR = `Crie no Google Calendar um calendário chamado "${INTERVIEWS_CALENDAR_NAME}" e procure de novo: a permissão que esta conexão pede não deixa o backoffice criar calendários.`;
+/** The settings only look: the calendar the app created is not in the account. */
+export const MISSING_INTERVIEWS_CALENDAR = `O calendário "${INTERVIEWS_CALENDAR_NAME}" do backoffice não está nesta conta (ainda não foi criado, ou foi apagado no Google): clique em procurar de novo e o backoffice cria outro. Um calendário com esse nome feito à mão não serve: o backoffice só escreve nos calendários que ele mesmo criou.`;
+
+/** Google refused `calendars.insert`: the grant does not have `calendar.app.created`. */
+export const INTERVIEWS_CALENDAR_REFUSED = `O Google recusou criar o calendário "${INTERVIEWS_CALENDAR_NAME}": conecte a conta de novo, concedendo todas as permissões, e procure de novo.`;
 
 /**
- * Finds "Entrevistas" again (by the id kept from the last time, then by name)
- * or creates it. Only a calendar the account can write to counts: one shared
- * read-only with the same name is not it. `create: false` only looks: what a
- * page shows while it renders never writes to Google.
+ * Finds again the "Entrevistas" this app created, by the ids it kept (newest
+ * first: the connection's, then those its compromissos were written in), or
+ * creates another when none of them is in the account any more. Never by
+ * name: a calendar named "Entrevistas" made by hand, or shared by someone
+ * else, is not one this app created, and Google would refuse every write in
+ * it. `create: false` only looks: what a page shows while it renders never
+ * writes to Google.
  */
 export async function ensureInterviewsCalendar(
   access: CalendarAccess,
-  knownId: string | null,
+  known: string | null | readonly (string | null)[],
   calendars?: CalendarListEntry[],
   options: { create?: boolean } = {},
 ): Promise<InterviewsCalendar> {
   const list = calendars ?? (await listCalendars(access));
-  const known = knownId ? list.find((entry) => entry.id === knownId && canWrite(entry)) : undefined;
-  if (known) return { status: "found", id: known.id };
-  const byName = list.find((entry) => canWrite(entry) && nameOf(entry) === INTERVIEWS_CALENDAR_NAME);
-  if (byName) return { status: "found", id: byName.id };
+  const ids = typeof known === "string" || known === null ? [known] : known;
+  for (const id of ids) {
+    const kept = id ? list.find((entry) => entry.id === id && canWrite(entry)) : undefined;
+    if (kept) return { status: "found", id: kept.id };
+  }
   if (options.create === false) return { status: "missing", message: MISSING_INTERVIEWS_CALENDAR };
 
   try {
@@ -60,7 +68,7 @@ export async function ensureInterviewsCalendar(
     return { status: "created", id: created.id };
   } catch (err) {
     if (err instanceof GoogleApiError && err.reason === "forbidden") {
-      return { status: "missing", message: MISSING_INTERVIEWS_CALENDAR };
+      return { status: "missing", message: INTERVIEWS_CALENDAR_REFUSED };
     }
     throw err;
   }

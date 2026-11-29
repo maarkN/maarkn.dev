@@ -27,6 +27,7 @@ const { syncInterviewCalendar, reconcileApplication, markCalendarStale } = await
 const { getApplicationDossier } = await import("@/app/admin/applications/[id]/dossier");
 const { retryInterviewCalendar } = await import("@/app/admin/applications/[id]/actions");
 const { configure, connect, ORIGIN } = await import("@/lib/google-calendar/test/harness");
+const { disconnect } = await import("@/lib/google-calendar/session");
 
 const ENTREVISTAS = "c_entrevistas@group.calendar.google.com";
 
@@ -49,16 +50,17 @@ beforeEach(async () => {
   held.db = db as unknown as Record<string, unknown>;
   held.session = { user: { email: "admin@example.com" } };
   google = createFakeGoogle({
-    calendars: [
-      { id: "marco@example.com", summary: "marco@example.com", accessRole: "owner", primary: true },
-      { id: ENTREVISTAS, summary: "Entrevistas", accessRole: "owner" },
-    ],
+    calendars: [{ id: "marco@example.com", summary: "marco@example.com", accessRole: "owner", primary: true }],
+    // Connecting creates "Entrevistas": the one calendar the app may write in.
+    appCalendarIds: [ENTREVISTAS],
   });
   const key = configure();
   vi.stubGlobal("fetch", google.fetch);
   vi.spyOn(console, "warn").mockImplementation(() => {});
   vi.spyOn(console, "error").mockImplementation(() => {});
   expect(await connect(google, key)).toBe("connected");
+  expect(google.createdByApp(ENTREVISTAS)).toBe(true);
+  google.clearRequests();
 
   const company = await db.company.create({ data: { folderName: "acme", name: "Acme" } });
   const job = await db.job.create({ data: { sourceUrl: "https://jobs.example/1", title: "Engineer" } });
@@ -187,6 +189,52 @@ describe("Google failing", () => {
     expect(outcome).toMatchObject({ status: "pending", action: "create" });
     expect(outcome.status === "pending" && outcome.message).toMatch(/conecte a conta de novo/);
     expect(interview().status).toBe("scheduled");
+  });
+});
+
+describe("Entrevistas, the calendar the app created", () => {
+  const connection = () => db.rows.googleCalendarConnection()[0]!;
+  const createdCalendars = () => google.writes().filter((request) => request.url.pathname === "/calendar/v3/calendars");
+
+  it("deleted in Google as a whole: marking creates another, keeps it, and writes nowhere else", async () => {
+    await setDate(at("2026-12-03T17:00:00Z"));
+    // A first try fails, so the next one looks for a compromisso it may have made.
+    google.fail("eventInsert", 503, {}, 1);
+    expect((await syncInterviewCalendar(interviewId)).status).toBe("pending");
+    google.calendars.delete(ENTREVISTAS);
+    // A calendar of the same name made by hand is not the app's.
+    google.calendars.set("c_by_hand", { id: "c_by_hand", summary: "Entrevistas", accessRole: "owner" });
+
+    expect(await syncInterviewCalendar(interviewId)).toMatchObject({ status: "synced", action: "created" });
+    const replacement = String(connection().interviewsCalendarId);
+    expect(replacement).not.toBe(ENTREVISTAS);
+    expect(replacement).not.toBe("c_by_hand");
+    expect(google.createdByApp(replacement)).toBe(true);
+    expect(createdCalendars()).toHaveLength(1);
+    expect(link()).toMatchObject({ calendarId: replacement, pending: null, attempts: 0 });
+    expect(google.eventsOf(replacement)).toHaveLength(1);
+    expect(google.eventsOf("c_by_hand")).toHaveLength(0);
+    expect(google.eventsOf("marco@example.com")).toHaveLength(0);
+  });
+
+  it("there in the account, a not-found stays the failure: no second calendar", async () => {
+    await setDate(at("2026-12-03T17:00:00Z"));
+    google.fail("eventInsert", 404, { error: { code: 404, errors: [{ reason: "notFound" }] } }, 1);
+    expect(await syncInterviewCalendar(interviewId)).toMatchObject({ status: "pending", action: "create" });
+    expect(connection().interviewsCalendarId).toBe(ENTREVISTAS);
+    expect(createdCalendars()).toHaveLength(0);
+  });
+
+  it("disconnecting and connecting again finds the same one through its compromissos, and creates none", async () => {
+    await setDate(at("2026-12-03T17:00:00Z"));
+    await syncInterviewCalendar(interviewId);
+    await disconnect();
+    expect(db.rows.googleCalendarConnection()).toHaveLength(0);
+    google.calendars.set("c_by_hand", { id: "c_by_hand", summary: "Entrevistas", accessRole: "owner" });
+
+    expect(await connect(google, configure())).toBe("connected");
+    expect(connection().interviewsCalendarId).toBe(ENTREVISTAS);
+    expect(createdCalendars()).toHaveLength(0);
   });
 });
 

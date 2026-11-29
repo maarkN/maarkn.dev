@@ -56,8 +56,20 @@ describe("the authorization address", () => {
 
   it("knows a partial grant", () => {
     expect(missingScopes(GOOGLE_CALENDAR_SCOPES.join(" "))).toEqual([]);
+    // Google lists them in any order.
+    expect(missingScopes([...GOOGLE_CALENDAR_SCOPES].reverse().join(" "))).toEqual([]);
     expect(missingScopes("https://www.googleapis.com/auth/calendar.calendarlist.readonly")).toEqual([
-      "https://www.googleapis.com/auth/calendar.events",
+      "https://www.googleapis.com/auth/calendar.events.readonly",
+      "https://www.googleapis.com/auth/calendar.app.created",
+    ]);
+    // The grant of before (read the list, write every calendar) cannot create Entrevistas.
+    expect(
+      missingScopes(
+        "https://www.googleapis.com/auth/calendar.events https://www.googleapis.com/auth/calendar.calendarlist.readonly",
+      ),
+    ).toEqual([
+      "https://www.googleapis.com/auth/calendar.events.readonly",
+      "https://www.googleapis.com/auth/calendar.app.created",
     ]);
   });
 });

@@ -127,16 +127,16 @@ beforeEach(async () => {
   db = createFakeDb();
   mocks.db = db as unknown as Record<string, unknown>;
   google = createFakeGoogle({
-    calendars: [
-      { id: PERSONAL, summary: "marco@example.com", accessRole: "owner", primary: true },
-      { id: ENTREVISTAS, summary: "Entrevistas", accessRole: "owner" },
-    ],
+    calendars: [{ id: PERSONAL, summary: "marco@example.com", accessRole: "owner", primary: true }],
+    // Connecting creates "Entrevistas": the one calendar the app may write in.
+    appCalendarIds: [ENTREVISTAS],
   });
   const key = configure();
   vi.stubGlobal("fetch", google.fetch);
   vi.spyOn(console, "warn").mockImplementation(() => {});
   vi.spyOn(console, "error").mockImplementation(() => {});
   expect(await connect(google, key)).toBe("connected");
+  google.clearRequests();
 
   const company = await db.company.create({ data: { folderName: "acme", name: "Acme" } });
   const job = await db.job.create({ data: { sourceUrl: "https://jobs.example/1", title: "Engineer" } });

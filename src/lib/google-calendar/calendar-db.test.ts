@@ -55,10 +55,8 @@ describe.skipIf(!SERVER)("the calendar tables on a real Postgres", () => {
     vi.restoreAllMocks();
     await db.$executeRawUnsafe(`TRUNCATE "GoogleCalendarConnection", "InterviewCalendarLink", "Interview", "Application", "Company" CASCADE`);
     google = createFakeGoogle({
-      calendars: [
-        { id: "marco@example.com", summary: "marco@example.com", accessRole: "owner", primary: true },
-        { id: "c_entrevistas", summary: "Entrevistas", accessRole: "owner" },
-      ],
+      calendars: [{ id: "marco@example.com", summary: "marco@example.com", accessRole: "owner", primary: true }],
+      appCalendarIds: ["c_entrevistas"],
     });
     vi.spyOn(console, "warn").mockImplementation(() => {});
   });

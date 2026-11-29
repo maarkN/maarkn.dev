@@ -18,6 +18,7 @@ vi.mock("@/lib/db", () => ({
 
 const { readAgendaWeek, settingsCalendars } = await import("@/lib/google-calendar/agenda");
 const { saveSelectedCalendars } = await import("@/lib/google-calendar/session");
+const { MISSING_INTERVIEWS_CALENDAR } = await import("@/lib/google-calendar/entrevistas");
 const { configure, connect } = await import("@/lib/google-calendar/test/harness");
 
 const PRIMARY = "marco@example.com";
@@ -38,8 +39,9 @@ beforeEach(async () => {
       { id: PRIMARY, summary: PRIMARY, accessRole: "owner", primary: true },
       { id: PESSOAL, summary: "Pessoal", accessRole: "owner" },
       { id: TRABALHO, summary: "Trabalho", accessRole: "owner" },
-      { id: ENTREVISTAS, summary: "Entrevistas", accessRole: "owner" },
     ],
+    // Connecting creates "Entrevistas".
+    appCalendarIds: [ENTREVISTAS],
   });
   const key = configure();
   vi.stubGlobal("fetch", google.fetch);
@@ -81,8 +83,11 @@ describe("the week", () => {
 
   it("showing the settings writes nothing to Google: only [ procurar de novo ] tries to create Entrevistas", async () => {
     google = createFakeGoogle({
-      calendars: [{ id: PRIMARY, summary: PRIMARY, accessRole: "owner", primary: true }],
-      canCreateCalendars: true,
+      calendars: [
+        { id: PRIMARY, summary: PRIMARY, accessRole: "owner", primary: true },
+        { id: "c_by_hand", summary: "Entrevistas", accessRole: "owner" },
+      ],
+      appCalendarIds: [ENTREVISTAS],
     });
     vi.stubGlobal("fetch", google.fetch);
     // Connecting tries to create it (an action of Marco's); Google refuses that time.
@@ -92,19 +97,35 @@ describe("the week", () => {
       google.requests.filter((request) => request.method === "POST" && request.url.pathname === "/calendar/v3/calendars");
     expect(creates()).toHaveLength(1);
 
-    // Rendering the settings (twice) only reads.
+    // Rendering the settings (twice) only reads, and the one made by hand is not taken.
     for (let view = 0; view < 2; view += 1) {
       const shown = await settingsCalendars();
-      expect(shown).toMatchObject({ ok: true, interviewsCalendarId: null });
-      expect(shown.ok && shown.interviewsMessage).toBeTruthy();
+      expect(shown).toMatchObject({ ok: true, interviewsCalendarId: null, interviewsStatus: "missing" });
+      expect(shown.ok && shown.interviewsMessage).toBe(MISSING_INTERVIEWS_CALENDAR);
+      expect(shown.ok && shown.calendars.find((entry) => entry.id === "c_by_hand")).toMatchObject({ isInterviews: false });
     }
     expect(creates()).toHaveLength(1);
     expect(google.writes()).toHaveLength(1);
 
     // [ procurar de novo ] is the explicit action that may create it.
     const again = await settingsCalendars({ create: true });
-    expect(again).toMatchObject({ ok: true, interviewsCalendarId: expect.any(String), interviewsMessage: null });
+    expect(again).toMatchObject({ ok: true, interviewsCalendarId: ENTREVISTAS, interviewsStatus: "created", interviewsMessage: null });
     expect(creates()).toHaveLength(2);
+    // And it is found the next time, not created again.
+    expect(await settingsCalendars({ create: true })).toMatchObject({ interviewsCalendarId: ENTREVISTAS, interviewsStatus: "found" });
+    expect(creates()).toHaveLength(2);
+  });
+
+  it("Entrevistas deleted in Google: the settings say so, and [ procurar de novo ] creates another", async () => {
+    google.calendars.delete(ENTREVISTAS);
+    const shown = await settingsCalendars();
+    expect(shown).toMatchObject({ ok: true, interviewsCalendarId: null, interviewsMessage: MISSING_INTERVIEWS_CALENDAR });
+    const again = await settingsCalendars({ create: true });
+    expect(again).toMatchObject({ ok: true, interviewsStatus: "created" });
+    const replacement = again.ok ? again.interviewsCalendarId! : "";
+    expect(replacement).not.toBe(ENTREVISTAS);
+    expect(google.createdByApp(replacement)).toBe(true);
+    expect(db.rows.googleCalendarConnection()[0]!.interviewsCalendarId).toBe(replacement);
   });
 
   it("is read live: a compromisso moved on the phone shows at its new time on the next read", async () => {

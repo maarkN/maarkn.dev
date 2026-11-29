@@ -10,7 +10,7 @@ import {
   revokeToken,
 } from "@/lib/google-calendar/oauth";
 import { db } from "@/lib/db";
-import { CONNECTION_ID, saveConnection } from "@/lib/google-calendar/session";
+import { CONNECTION_ID, rememberedInterviewsCalendarIds, saveConnection } from "@/lib/google-calendar/session";
 
 /**
  * The end of the OAuth flow, apart from the route so it can be tested without
@@ -39,7 +39,7 @@ export const CALLBACK_MESSAGES: Record<Exclude<CallbackOutcome, "login">, { ok: 
   connected: { ok: true, text: "Conta Google conectada. Escolha abaixo os calendários que a semana mostra." },
   connected_no_interviews: {
     ok: true,
-    text: 'Conta Google conectada, mas o calendário "Entrevistas" não existe ainda: crie-o no Google Calendar e clique em procurar de novo.',
+    text: 'Conta Google conectada, mas o Google não criou o calendário "Entrevistas" agora: clique em procurar de novo para o backoffice tentar outra vez.',
   },
   denied: {
     ok: false,
@@ -51,7 +51,7 @@ export const CALLBACK_MESSAGES: Record<Exclude<CallbackOutcome, "login">, { ok: 
   },
   scopes: {
     ok: false,
-    text: "O Google concedeu só parte das permissões pedidas. Nada foi conectado: conecte de novo e marque todas as caixas.",
+    text: "O Google concedeu só parte das três permissões pedidas. Nada foi conectado: conecte de novo e marque todas as caixas.",
   },
   no_refresh: {
     ok: false,
@@ -128,6 +128,7 @@ export async function completeConnection(input: CallbackInput): Promise<Callback
     return "no_refresh";
   }
 
+  const previous = await db.googleCalendarConnection.findUnique({ where: { id: CONNECTION_ID } });
   const access = { accessToken: tokens.access_token, fetch: input.fetch, timeoutMs: 5_000, retries: 1 };
   let accountEmail: string | null = null;
   let interviewsCalendarId: string | null = null;
@@ -136,7 +137,9 @@ export async function completeConnection(input: CallbackInput): Promise<Callback
     const calendars = await listCalendars(access);
     primaryId = calendars.find((entry) => entry.primary)?.id ?? null;
     accountEmail = primaryId;
-    const found = await ensureInterviewsCalendar(access, null, calendars);
+    // The "Entrevistas" the app created before (kept by the connection, or by
+    // the links after a disconnection), or a new one: never one by its name.
+    const found = await ensureInterviewsCalendar(access, await rememberedInterviewsCalendarIds(previous), calendars);
     interviewsCalendarId = found.status === "missing" ? null : found.id;
   } catch (err) {
     // The connection still holds: the calendars are read again in settings.
@@ -145,7 +148,6 @@ export async function completeConnection(input: CallbackInput): Promise<Callback
 
   // Connecting the same account again (after a revocation, a new key) keeps
   // the calendars chosen before; another account starts from its primary.
-  const previous = await db.googleCalendarConnection.findUnique({ where: { id: CONNECTION_ID } });
   const selectedCalendarIds =
     previous?.accountEmail && previous.accountEmail === accountEmail && previous.selectedCalendarIds.length > 0
       ? previous.selectedCalendarIds

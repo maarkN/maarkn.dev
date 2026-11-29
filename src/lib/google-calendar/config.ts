@@ -10,18 +10,21 @@
  */
 
 /**
- * What the code asks Google for. The design asks for the minimum: reading the
- * calendars and their compromissos, and writing compromissos. Google has no
- * scope for a single calendar, so "write only in Entrevistas" is the server's
- * rule (`assertWritableCalendar`), not the scope's.
+ * What the code asks Google for, and nothing more (design):
+ * - `calendar.calendarlist.readonly`: the list of calendars, to choose the week;
+ * - `calendar.events.readonly`: the compromissos of every calendar, read only;
+ * - `calendar.app.created`: create a calendar and write in the calendars this
+ *   app created, and in no other.
  *
- * Neither of these lets the app create a calendar (`calendars.insert` needs
- * `calendar`, `calendar.calendars` or `calendar.app.created`): with them,
- * "Entrevistas" is found by name, and created only if Google accepts.
+ * So "write only in Entrevistas" (ADR 0004) holds twice: the app creates
+ * "Entrevistas" and Google refuses a write anywhere else, and the server only
+ * writes through `asWritableCalendar`. A calendar named "Entrevistas" made by
+ * hand is not writable with these scopes, so it is never adopted.
  */
 export const GOOGLE_CALENDAR_SCOPES = [
   "https://www.googleapis.com/auth/calendar.calendarlist.readonly",
-  "https://www.googleapis.com/auth/calendar.events",
+  "https://www.googleapis.com/auth/calendar.events.readonly",
+  "https://www.googleapis.com/auth/calendar.app.created",
 ] as const;
 
 /** Where the OAuth flow comes back. Relative to the origin of the backoffice. */

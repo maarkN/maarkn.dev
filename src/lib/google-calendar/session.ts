@@ -4,7 +4,7 @@ import { db, dbConfigured } from "@/lib/db";
 import { safeDbError } from "@/lib/safe-error";
 import { CONFIG_EXPLANATION, readGoogleCalendarConfig } from "@/lib/google-calendar/config";
 import { GoogleApiError, type FetchLike } from "@/lib/google-calendar/http";
-import { refreshAccessToken, revokeToken } from "@/lib/google-calendar/oauth";
+import { missingScopes, refreshAccessToken, revokeToken } from "@/lib/google-calendar/oauth";
 import { open, seal, TokenCipherError } from "@/lib/google-calendar/token-cipher";
 import type { CalendarAccess } from "@/lib/google-calendar/api";
 
@@ -35,6 +35,8 @@ export type ConnectionState =
 
 const RECONNECT_REVOKED = "O Google recusou o acesso desta conexão: conecte a conta de novo.";
 const RECONNECT_KEY = "A chave de cifra mudou desde a conexão: conecte a conta de novo.";
+export const RECONNECT_SCOPES =
+  'Esta conexão foi feita com permissões de antes: conecte a conta de novo para o backoffice poder criar "Entrevistas" e escrever só nele.';
 
 function connectedState(row: GoogleCalendarConnection): ConnectionState {
   return {
@@ -66,6 +68,11 @@ export async function readConnection(): Promise<ConnectionState> {
   if (!row) return { status: "disconnected" };
   if (row.revokedAt || !row.refreshTokenCipher) {
     return { status: "reconnect", message: RECONNECT_REVOKED, accountEmail: row.accountEmail };
+  }
+  // A grant of other scopes (the ones asked before `calendar.app.created`)
+  // cannot create "Entrevistas": it is connected again, not half used.
+  if (missingScopes((row.scopes ?? []).join(" ")).length > 0) {
+    return { status: "reconnect", message: RECONNECT_SCOPES, accountEmail: row.accountEmail };
   }
   try {
     open(row.refreshTokenCipher, config.key, "refresh_token");
@@ -274,6 +281,32 @@ export async function saveSelectedCalendars(ids: string[]): Promise<void> {
     where: { id: CONNECTION_ID },
     data: { selectedCalendarIds: ids },
   });
+}
+
+/**
+ * The ids "Entrevistas" had, newest first: the one the connection keeps, then
+ * those its compromissos were written in. Disconnecting deletes the
+ * connection but not the links, so connecting the same account again finds
+ * the calendar the app created instead of making a second one. Never throws:
+ * without the links, the connection's id is what there is.
+ */
+export async function rememberedInterviewsCalendarIds(
+  connection: { interviewsCalendarId: string | null } | null,
+): Promise<string[]> {
+  let linked: (string | null)[] = [];
+  try {
+    const links = await db.interviewCalendarLink.findMany({
+      where: { calendarId: { not: null } },
+      orderBy: { updatedAt: "desc" },
+      select: { calendarId: true },
+      take: 50,
+    });
+    linked = links.map((link) => link.calendarId);
+  } catch (err) {
+    console.error("[google-calendar] read linked calendars failed", safeDbError(err));
+  }
+  const ids = [connection?.interviewsCalendarId ?? null, ...linked];
+  return [...new Set(ids.filter((id): id is string => typeof id === "string" && id.length > 0))];
 }
 
 export async function saveInterviewsCalendarId(id: string | null): Promise<void> {

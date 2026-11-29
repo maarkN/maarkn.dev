@@ -15,7 +15,8 @@ const held = vi.hoisted(() => ({
     ok: true,
     calendars: [],
     interviewsCalendarId: null,
-    interviewsMessage: "Crie o calendario.",
+    interviewsStatus: "missing",
+    interviewsMessage: "Procure de novo.",
   })),
 }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));

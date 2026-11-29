@@ -69,10 +69,15 @@ describe("the configuration", () => {
     );
   });
 
-  it("asks Google for reading calendars and compromissos and writing compromissos, nothing more", () => {
+  it("asks Google to read calendars and compromissos and to write only in the calendars it creates, nothing more", () => {
     expect([...GOOGLE_CALENDAR_SCOPES].sort()).toEqual([
+      "https://www.googleapis.com/auth/calendar.app.created",
       "https://www.googleapis.com/auth/calendar.calendarlist.readonly",
-      "https://www.googleapis.com/auth/calendar.events",
+      "https://www.googleapis.com/auth/calendar.events.readonly",
     ]);
+    // No scope that writes in a calendar the app did not create.
+    for (const broad of ["calendar", "calendar.events", "calendar.calendars", "calendar.events.owned"]) {
+      expect(GOOGLE_CALENDAR_SCOPES).not.toContain(`https://www.googleapis.com/auth/${broad}`);
+    }
   });
 });

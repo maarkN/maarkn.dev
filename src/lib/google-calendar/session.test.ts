@@ -14,7 +14,9 @@ vi.mock("@/lib/db", () => ({
   db: new Proxy({}, { get: (_target, model) => held.db[model as string] }),
 }));
 
-const { disconnect, readConnection, openSession, CalendarNotReady } = await import("@/lib/google-calendar/session");
+const { disconnect, readConnection, openSession, CalendarNotReady, RECONNECT_SCOPES } = await import(
+  "@/lib/google-calendar/session"
+);
 const { readAgendaWeek } = await import("@/lib/google-calendar/agenda");
 const { configure, connect } = await import("@/lib/google-calendar/test/harness");
 
@@ -26,10 +28,7 @@ beforeEach(async () => {
   db = createFakeDb();
   held.db = db as unknown as Record<string, unknown>;
   google = createFakeGoogle({
-    calendars: [
-      { id: "marco@example.com", summary: "marco@example.com", accessRole: "owner", primary: true },
-      { id: "c_entrevistas@group.calendar.google.com", summary: "Entrevistas", accessRole: "owner" },
-    ],
+    calendars: [{ id: "marco@example.com", summary: "marco@example.com", accessRole: "owner", primary: true }],
   });
   key = configure();
   vi.stubGlobal("fetch", google.fetch);
@@ -99,5 +98,25 @@ describe("an access revoked at the Google account", () => {
     const state = await readConnection();
     expect(state.status).toBe("reconnect");
     expect(state.status === "reconnect" && state.message).toMatch(/chave de cifra mudou/);
+  });
+});
+
+describe("a connection granted with the scopes of before", () => {
+  it("asks to connect again instead of being half used", async () => {
+    // Read the list and write every calendar: what the app asked before `calendar.app.created`.
+    await db.googleCalendarConnection.update({
+      where: { id: "google" },
+      data: {
+        scopes: [
+          "https://www.googleapis.com/auth/calendar.calendarlist.readonly",
+          "https://www.googleapis.com/auth/calendar.events",
+        ],
+      },
+    });
+    const state = await readConnection();
+    expect(state).toMatchObject({ status: "reconnect", message: RECONNECT_SCOPES, accountEmail: "marco@example.com" });
+    await expect(openSession()).rejects.toMatchObject({ status: "reconnect" });
+    // Nothing was asked of Google, and the row stays for the screen to explain.
+    expect(db.rows.googleCalendarConnection()).toHaveLength(1);
   });
 });

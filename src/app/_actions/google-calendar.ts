@@ -114,16 +114,23 @@ export async function saveGoogleCalendarSelection(formData: FormData): Promise<A
 }
 
 /**
- * Looks for "Entrevistas" again, after it was created by hand in Google. The
- * one place of the settings that may create it, when Google allows: a click,
- * never the render of the page.
+ * Looks again for the "Entrevistas" the app created and, when it is not in the
+ * account any more, creates another. The one place of the settings that may
+ * create it: a click, never the render of the page.
  */
 export async function findInterviewsCalendarAgain(): Promise<ActionResult> {
   await requireAdmin();
   const listed = await settingsCalendars({ create: true });
   revalidatePath("/admin/settings");
   if (!listed.ok) return { ok: false, message: listed.message };
-  return listed.interviewsCalendarId
-    ? { ok: true, message: 'Calendário "Entrevistas" encontrado.' }
-    : { ok: false, message: listed.interviewsMessage ?? 'Calendário "Entrevistas" não encontrado.' };
+  if (!listed.interviewsCalendarId) {
+    return { ok: false, message: listed.interviewsMessage ?? 'Calendário "Entrevistas" não encontrado.' };
+  }
+  return {
+    ok: true,
+    message:
+      listed.interviewsStatus === "created"
+        ? 'Calendário "Entrevistas" criado no Google.'
+        : 'Calendário "Entrevistas" encontrado.',
+  };
 }

@@ -9,6 +9,7 @@ import {
   findInterviewEvents,
   getEvent,
   insertEvent,
+  listCalendars,
   patchEvent,
   type CalendarAccess,
   type WritableCalendar,
@@ -21,10 +22,11 @@ import {
 } from "@/lib/google-calendar/entrevistas";
 import { interviewEventText, stageLabel } from "@/lib/google-calendar/event-text";
 import { GoogleApiError } from "@/lib/google-calendar/http";
-import type { GoogleEvent } from "@/lib/google-calendar/schemas";
+import type { CalendarListEntry, GoogleEvent } from "@/lib/google-calendar/schemas";
 import {
   CalendarNotReady,
   readConnection,
+  rememberedInterviewsCalendarIds,
   saveInterviewsCalendarId,
   withCalendar,
   type CalendarSession,
@@ -143,17 +145,51 @@ class MissingInterviewsCalendar extends Error {
   }
 }
 
-/** "Entrevistas", found or created, and kept on the connection. */
-async function interviewsCalendar(session: CalendarSession): Promise<WritableCalendar> {
-  let id = session.connection.interviewsCalendarId;
-  if (!id) {
-    const found = await ensureInterviewsCalendar(session.access, null);
-    if (found.status === "missing") throw new MissingInterviewsCalendar(found.message);
-    id = found.id;
-    await saveInterviewsCalendarId(id);
-    session.connection.interviewsCalendarId = id;
+/** The one the app created before, or a new one; kept on the connection. */
+async function findOrCreateInterviewsCalendar(
+  session: CalendarSession,
+  listed?: CalendarListEntry[],
+): Promise<WritableCalendar> {
+  const found = await ensureInterviewsCalendar(
+    session.access,
+    await rememberedInterviewsCalendarIds(session.connection),
+    listed,
+  );
+  if (found.status === "missing") throw new MissingInterviewsCalendar(found.message);
+  if (found.id !== session.connection.interviewsCalendarId) {
+    await saveInterviewsCalendarId(found.id);
+    session.connection.interviewsCalendarId = found.id;
   }
-  return asWritableCalendar(id, id);
+  return asWritableCalendar(found.id, found.id);
+}
+
+/** "Entrevistas" as the connection keeps it, found or created when it keeps none. */
+async function interviewsCalendar(session: CalendarSession): Promise<WritableCalendar> {
+  const id = session.connection.interviewsCalendarId;
+  return id ? asWritableCalendar(id, id) : findOrCreateInterviewsCalendar(session);
+}
+
+/**
+ * Runs a call in "Entrevistas". When Google does not find the calendar itself
+ * (it was deleted there), the app creates another, keeps it and runs the call
+ * once more in it (design): the compromissos of the deleted one went with it.
+ * Any other failure, or the calendar still being there, is the original error.
+ */
+async function inInterviewsCalendar<T>(
+  session: CalendarSession,
+  target: { calendar: WritableCalendar; replaced: boolean },
+  call: (calendar: WritableCalendar) => Promise<T>,
+): Promise<T> {
+  try {
+    return await call(target.calendar);
+  } catch (err) {
+    if (target.replaced || !(err instanceof GoogleApiError) || err.reason !== "not_found") throw err;
+    const listed = await listCalendars(session.access);
+    if (listed.some((entry) => entry.id === target.calendar.id)) throw err;
+    target.calendar = await findOrCreateInterviewsCalendar(session, listed);
+    target.replaced = true;
+    return call(target.calendar);
+  }
 }
 
 async function markPending(
@@ -295,6 +331,7 @@ export async function syncInterviewCalendar(
 
       const text = await eventInput(interview, session.connection.appOrigin);
       const write = { ...text, privateProperties: { [INTERVIEW_PROPERTY]: interview.id } };
+      const target = { calendar, replaced: false };
       let event: GoogleEvent | null = null;
       if (action === "update") {
         try {
@@ -305,12 +342,14 @@ export async function syncInterviewCalendar(
         }
       } else if (current.attempts > 0) {
         // A create that failed may have reached Google before the answer was lost.
-        const [existing] = await findInterviewEvents(session.access, calendar, INTERVIEW_PROPERTY, interview.id);
-        if (existing) event = await patchEvent(session.access, calendar, existing.id, write);
+        const [existing] = await inInterviewsCalendar(session, target, (into) =>
+          findInterviewEvents(session.access, into, INTERVIEW_PROPERTY, interview.id),
+        );
+        if (existing) event = await patchEvent(session.access, target.calendar, existing.id, write);
       }
       const created = !event;
-      event ??= await insertEvent(session.access, calendar, write);
-      await db.interviewCalendarLink.update({ where: { id: current.id }, data: written(event, calendar) });
+      event ??= await inInterviewsCalendar(session, target, (into) => insertEvent(session.access, into, write));
+      await db.interviewCalendarLink.update({ where: { id: current.id }, data: written(event, target.calendar) });
       return { status: "synced", action: created ? "created" : "updated", eventId: event.id } as const;
     }, options);
   } catch (err) {

@@ -66,7 +66,12 @@ describe("the Google Calendar card", () => {
     configure();
     const card = await text();
     expect(card).toContain("Nenhuma conta conectada");
-    expect(card).toContain("ver a lista de calendários e ver e alterar compromissos");
+    // One line per scope asked, and nothing that writes outside what the app creates.
+    expect(card).toContain("ver a lista de calendários");
+    expect(card).toContain("ler os compromissos, sem poder alterá-los");
+    expect(card).toContain('criar o calendário "Entrevistas" e escrever só nos calendários que ele mesmo criou');
+    expect(card).not.toContain("alterar compromissos");
+    expect(card).toContain('Um calendário "Entrevistas" criado à mão não serve');
     expect(card).toContain("[ conectar conta google ]");
   });
 

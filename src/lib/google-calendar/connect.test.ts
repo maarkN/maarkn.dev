@@ -18,10 +18,13 @@ vi.mock("@/lib/db", () => ({
 vi.mock("@/lib/auth", () => ({ auth: async () => held.session }));
 
 const { completeConnection } = await import("@/lib/google-calendar/connect");
+const { GOOGLE_CALENDAR_SCOPES } = await import("@/lib/google-calendar/config");
 const { readConnection } = await import("@/lib/google-calendar/session");
 const { ADMIN, configure, connect, startedFlow } = await import("@/lib/google-calendar/test/harness");
 const { GET } = await import("@/app/api/admin/google-calendar/callback/route");
 const { NextRequest } = await import("next/server");
+
+const APP_ENTREVISTAS = "c_entrevistas@group.calendar.google.com";
 
 let db: FakeDb;
 let google: FakeGoogle;
@@ -35,8 +38,10 @@ beforeEach(() => {
   google = createFakeGoogle({
     calendars: [
       { id: "marco@example.com", summary: "marco@example.com", accessRole: "owner", primary: true },
-      { id: "c_entrevistas@group.calendar.google.com", summary: "Entrevistas", accessRole: "owner" },
+      // Made by hand: the app does not write in it, so it does not adopt it.
+      { id: "c_by_hand@group.calendar.google.com", summary: "Entrevistas", accessRole: "owner" },
     ],
+    appCalendarIds: [APP_ENTREVISTAS],
   });
   key = configure();
   logged = [];
@@ -135,19 +140,30 @@ describe("consent refused at Google", () => {
     const revoke = google.requests.find((request) => request.url.pathname === "/revoke");
     expect(revoke?.form?.get("token")).toBe(google.issued.refreshToken);
   });
+
+  it("the grant of before (calendar.events, no calendar.app.created) is not enough: handed back", async () => {
+    google.setGrantedScope(
+      "https://www.googleapis.com/auth/calendar.events https://www.googleapis.com/auth/calendar.calendarlist.readonly",
+    );
+    expect(await connect(google, key)).toBe("scopes");
+    expect(rows()).toHaveLength(0);
+    expect(google.writes()).toHaveLength(0);
+  });
 });
 
 describe("a connection", () => {
-  it("stores the refresh token sealed, finds Entrevistas and starts with the primary calendar", async () => {
+  it("stores the refresh token sealed, creates Entrevistas (not the one made by hand) and starts with the primary calendar", async () => {
     expect(await connect(google, key)).toBe("connected");
     const [row] = rows();
     expect(row).toMatchObject({
       id: "google",
       accountEmail: "marco@example.com",
-      interviewsCalendarId: "c_entrevistas@group.calendar.google.com",
+      interviewsCalendarId: APP_ENTREVISTAS,
       selectedCalendarIds: ["marco@example.com"],
       appOrigin: "https://backoffice.example",
     });
+    expect(google.createdByApp(APP_ENTREVISTAS)).toBe(true);
+    expect(row!.scopes).toEqual(expect.arrayContaining([...GOOGLE_CALENDAR_SCOPES]));
     expect(String(row!.refreshTokenCipher)).toMatch(/^gcm1\./);
     const exchange = exchanged()[0]!;
     expect(exchange.form?.get("code_verifier")).toMatch(/^[A-Za-z0-9_-]{43}$/);
@@ -175,8 +191,16 @@ describe("a connection", () => {
     expect((await readConnection()).status).toBe("key_missing");
   });
 
-  it("without Entrevistas and without permission to create it, connects and says how to fix it", async () => {
-    google.calendars.delete("c_entrevistas@group.calendar.google.com");
+  it("connecting again (after a revocation) finds the Entrevistas it created, and creates none", async () => {
+    expect(await connect(google, key)).toBe("connected");
+    google.revokeFromGoogle();
+    expect(await connect(google, key)).toBe("connected");
+    expect(rows()[0]!.interviewsCalendarId).toBe(APP_ENTREVISTAS);
+    expect(google.writes().filter((request) => request.url.pathname === "/calendar/v3/calendars")).toHaveLength(1);
+  });
+
+  it("when Google does not create Entrevistas, connects and says how to try again", async () => {
+    google.fail("calendarInsert", 403, { error: { code: 403, errors: [{ reason: "insufficientPermissions" }] } }, 1);
     expect(await connect(google, key)).toBe("connected_no_interviews");
     expect(rows()[0]!.interviewsCalendarId).toBeNull();
   });

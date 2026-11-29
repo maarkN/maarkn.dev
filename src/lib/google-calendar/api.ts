@@ -69,8 +69,9 @@ export async function listCalendars(access: CalendarAccess): Promise<CalendarLis
 }
 
 /**
- * Creates a secondary calendar. With the scopes the design asks for, Google
- * answers 403: the caller turns that into "create it by hand".
+ * Creates a secondary calendar ("Entrevistas", `calendar.app.created`): the
+ * only calendars this app may write in are the ones it made here. Without that
+ * scope Google answers 403.
  */
 export async function insertCalendar(
   access: CalendarAccess,

@@ -18,9 +18,11 @@ import {
  * what is missing and the rest of the backoffice is untouched.
  */
 
+/** What each scope lets the backoffice do, in the words of the screen. */
 const SCOPE_TEXT: Record<(typeof GOOGLE_CALENDAR_SCOPES)[number], string> = {
   "https://www.googleapis.com/auth/calendar.calendarlist.readonly": "ver a lista de calendários",
-  "https://www.googleapis.com/auth/calendar.events": "ver e alterar compromissos",
+  "https://www.googleapis.com/auth/calendar.events.readonly": "ler os compromissos, sem poder alterá-los",
+  "https://www.googleapis.com/auth/calendar.app.created": `criar o calendário "${INTERVIEWS_CALENDAR_NAME}" e escrever só nos calendários que ele mesmo criou`,
 };
 
 function Notice({ outcome }: { outcome: string | undefined }) {
@@ -56,10 +58,15 @@ export async function GoogleCalendarCard({ outcome }: { outcome?: string }) {
 
         {state.status === "disconnected" && (
           <div className="space-y-3">
+            <p className="text-muted-foreground">Nenhuma conta conectada. A conexão pede ao Google para:</p>
+            <ul className="list-disc space-y-1 pl-5 text-muted-foreground">
+              {GOOGLE_CALENDAR_SCOPES.map((scope) => (
+                <li key={scope}>{SCOPE_TEXT[scope]}</li>
+              ))}
+            </ul>
             <p className="text-muted-foreground">
-              Nenhuma conta conectada. A conexão pede ao Google para{" "}
-              {GOOGLE_CALENDAR_SCOPES.map((scope) => SCOPE_TEXT[scope]).join(" e ")}; o backoffice só altera os de
-              &quot;{INTERVIEWS_CALENDAR_NAME}&quot;.
+              Um calendário &quot;{INTERVIEWS_CALENDAR_NAME}&quot; criado à mão não serve: o Google só deixa o
+              backoffice escrever no que ele criou.
             </p>
             <ConnectGoogleButton />
           </div>
