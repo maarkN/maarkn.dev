@@ -1,6 +1,6 @@
 ## 1. Pré-condições
 
-- [ ] 1.1 Escrever em `DEPLOY.md` o passo a passo do Google Cloud (projeto, tela de consentimento em produção, escopos, URL de retorno); verificar com Marco conectando a própria conta
+- [ ] 1.1 Escrever em `DEPLOY.md` o passo a passo do Google Cloud (projeto, tela de consentimento com público Internal, escopos, URL de retorno); verificar com Marco conectando a própria conta `@maarkn.dev`
 - [x] 1.2 Documentar em `.env.example` o id e o segredo do cliente e a chave de cifra; o app sobe sem eles, com a integração desligada
 
 ## 2. Conexão
@@ -12,7 +12,7 @@
 ## 3. Leitura e escrita
 
 - [x] 3.1 Cliente mínimo da API (sem SDK) com tempo limite, repetição com recuo e tipos validados; testes com respostas gravadas, incluindo 401, 403, 429 e 5xx
-- [ ] 3.2 Criar e reencontrar o calendário "Entrevistas"; recusar escrita em qualquer outro; teste
+- [x] 3.2 Criar e reencontrar o calendário "Entrevistas"; recusar escrita em qualquer outro; teste
 - [x] 3.3 Ler a semana dos calendários escolhidos, com fuso, dia inteiro e recorrência expandida; testes
 
 ## 4. Entrevistas
