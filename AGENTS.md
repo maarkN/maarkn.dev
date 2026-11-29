@@ -36,7 +36,7 @@ Built on `docs/design/fundamentos.md` and `docs/design/moldura.md`. Every elemen
 | `HoloLink`, `HoloAnchor` (`link.tsx`) | A link that looks like a button; the anchor is for a file or another document |
 | `BeamLink` (`link.tsx`) | A link inside running text |
 | `HoloTag` (`tag.tsx`) | The label of a section, and the rail item it becomes |
-| `HoloCard`, `HoloScreen` (`card.tsx`) | A card with one target; the screen is a card with an image |
+| `HoloCard`, `HoloScreen` (`card.tsx`) | A card with one target; the screen is a card with an image. A link target may be taken over by a click (`href` with `onClick`) |
 | `HoloDialog` (`dialog.tsx`) | Window: traps the focus, closes with `Esc`, button or click outside |
 | `HoloWindow` (`window.tsx`) | A window that is the page, as the sign-in: nothing behind it, so nothing closes it |
 | `HoloField` (`field.tsx`) | Labelled text field, with hint and error; `aria-invalid` alone when the error is the whole form's |
