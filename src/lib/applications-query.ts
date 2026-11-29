@@ -65,7 +65,9 @@ const LIST_SELECT = {
       workMode: true,
     },
   },
-  _count: { select: { documents: true, events: true, interviews: true } },
+  // `sentDocuments` conta, nao carrega: e o que o dialogo de exclusao precisa
+  // para dizer que a candidatura nao sai (A16).
+  _count: { select: { documents: true, events: true, interviews: true, sentDocuments: true } },
 } satisfies Prisma.ApplicationSelect;
 
 export type ApplicationListRow = Prisma.ApplicationGetPayload<{

@@ -300,3 +300,79 @@ describe("get_application", () => {
     expect(sentDocuments.select.content).toBeUndefined();
   });
 });
+
+describe("revert_sync_run over an application that received a sent document", () => {
+  const SYNC = [...WRITER, "sync:write"];
+
+  /** A closed run that created `beta--engineer` and one event of it; then a CV arrives, outside the run. */
+  async function runThatCreatedTheApplication(): Promise<string> {
+    const { syncRunId } = (await ok("open_sync_run", { resume: false }, SYNC)) as { syncRunId: string };
+    await ok("upsert_application", { folderName: "beta--engineer", syncRunId });
+    await ok("update_application_stage", { folderName: "beta--engineer", stage: "applied", syncRunId });
+    await ok("close_sync_run", { syncRunId, status: "ok" }, SYNC);
+    await ok("attach_sent_document", attach(pdfBytes(4096), { folderName: "beta--engineer" }));
+    return syncRunId;
+  }
+
+  const run = (id: string) => db.rows.syncRun().find((row) => row.id === id)!;
+
+  it("fails, saying the application has a sent document, and undoes nothing", async () => {
+    const syncRunId = await runThatCreatedTheApplication();
+    const before = JSON.stringify([db.rows.application(), db.rows.applicationEvent(), sentDocs()]);
+
+    const text = await refused("revert_sync_run", { syncRunId, confirm: "reverter" }, SYNC);
+
+    expect(text).toContain("'beta--engineer'");
+    expect(text).toContain("1 documento enviado");
+    expect(text).toContain("Nada foi desfeito");
+    expect(JSON.stringify([db.rows.application(), db.rows.applicationEvent(), sentDocs()])).toBe(before);
+  });
+
+  it("does not mark the run as reverted, so it is not taken for undone", async () => {
+    const syncRunId = await runThatCreatedTheApplication();
+    await refused("revert_sync_run", { syncRunId, confirm: "reverter" }, SYNC);
+
+    expect(run(syncRunId).status).toBe("ok");
+    expect(run(syncRunId).revertedAt ?? null).toBeNull();
+    // Asked again, it answers the same reason, not "already reverted".
+    expect(await refused("revert_sync_run", { syncRunId, confirm: "reverter" }, SYNC)).toContain("documento enviado");
+  });
+
+  it("says so in the dry run too", async () => {
+    const syncRunId = await runThatCreatedTheApplication();
+    const plan = await ok("revert_sync_run", { syncRunId, confirm: "reverter", dryRun: true }, SYNC);
+
+    expect((plan.plano as Json).bloqueios).toEqual([
+      { folderName: "beta--engineer", applicationId: expect.any(String), documentosEnviados: 1 },
+    ]);
+    expect(plan.instrucao).toContain("documento enviado");
+  });
+
+  it("when the document arrives during the revert, the run is not marked as reverted either", async () => {
+    const syncRunId = await runThatCreatedTheApplication();
+    // The check before the revert sees no document; the delete then meets one.
+    vi.spyOn(db.sentDocument, "findMany").mockImplementationOnce(async () => []);
+
+    const result = await ok("revert_sync_run", { syncRunId, confirm: "reverter" }, SYNC);
+
+    expect(result.falhas).toEqual([
+      expect.objectContaining({ entityType: "Application", erro: expect.stringContaining("documento enviado") }),
+    ]);
+    expect(result.instrucao).toContain("nao foi marcada como revertida");
+    expect(run(syncRunId).status).toBe("ok");
+    expect(db.rows.application().map((row) => row.folderName)).toContain("beta--engineer");
+  });
+
+  it("still reverts a run whose applications hold no sent document", async () => {
+    const { syncRunId } = (await ok("open_sync_run", { resume: false }, SYNC)) as { syncRunId: string };
+    await ok("upsert_application", { folderName: "gamma--engineer", syncRunId });
+    await ok("close_sync_run", { syncRunId, status: "ok" }, SYNC);
+    await ok("attach_sent_document", attach(pdfBytes(4096)));
+
+    const result = await ok("revert_sync_run", { syncRunId, confirm: "reverter" }, SYNC);
+
+    expect(result).toMatchObject({ apagados: 1, falhas: [] });
+    expect(run(syncRunId).status).toBe("reverted");
+    expect(db.rows.application().map((row) => row.folderName)).toEqual(["acme--engineer"]);
+  });
+});

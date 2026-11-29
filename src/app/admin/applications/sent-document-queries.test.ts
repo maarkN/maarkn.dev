@@ -95,6 +95,14 @@ describe("the listings of applications", () => {
     for (const call of applicationQueries()) expect(loadsSentContent(call.args), call.method).toBe(false);
   });
 
+  it("the backoffice list counts the sent documents, for the delete dialog", async () => {
+    const { listApplications, EMPTY_APPLICATION_FILTERS } = await import("@/lib/applications-query");
+    await listApplications({ filters: EMPTY_APPLICATION_FILTERS, page: 1 });
+    const findMany = applicationQueries().find((call) => call.method === "findMany")!;
+    const select = (findMany.args as { select: { _count: { select: Record<string, unknown> } } }).select;
+    expect(select._count.select.sentDocuments).toBe(true);
+  });
+
   it("the board does not load the file", async () => {
     const { loadKanbanBoard } = await import("./board/board-data");
     await loadKanbanBoard(await (await import("@/lib/applications-query")).EMPTY_APPLICATION_FILTERS);

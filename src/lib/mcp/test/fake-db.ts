@@ -14,11 +14,13 @@ import { Prisma } from "@prisma/client";
 type Row = Record<string, unknown> & { id: string };
 type Where = Record<string, unknown>;
 
-/** Equality on plain values; everything else a tool sends is not a filter here. */
+/** Equality on plain values and `{ in: [...] }`; anything else a tool sends is not a filter here. */
 function matches(row: Row, where: Where | undefined): boolean {
-  return Object.entries(where ?? {}).every(([key, value]) =>
-    value === null || typeof value !== "object" ? row[key] === value : true,
-  );
+  return Object.entries(where ?? {}).every(([key, value]) => {
+    if (value === null || typeof value !== "object") return row[key] === value;
+    const list = (value as { in?: unknown }).in;
+    return Array.isArray(list) ? list.includes(row[key]) : true;
+  });
 }
 
 class Table {
@@ -140,6 +142,15 @@ function immutable(operation: string): Error {
   return new Error(`sent document is immutable: ${operation} refused`);
 }
 
+/** What Prisma throws when `ON DELETE RESTRICT` keeps a row that another one references. */
+function restrictViolation(constraint: string): Error {
+  return new Prisma.PrismaClientKnownRequestError(`Foreign key constraint violated on the constraint: \`${constraint}\``, {
+    code: "P2003",
+    clientVersion: "fake",
+    meta: { constraint },
+  });
+}
+
 function sort(rows: Row[], orderBy: unknown): Row[] {
   const keys = (Array.isArray(orderBy) ? orderBy : orderBy ? [orderBy] : []) as Record<
     string,
@@ -236,6 +247,14 @@ export function createFakeDb() {
     job,
     contact,
     application: Object.assign(Object.create(application) as Table, {
+      /** `ON DELETE RESTRICT` of the `sent_documents` migration: an application that holds a sent document stays. */
+      delete: async (args: { where: Where }) => {
+        const target = application.rows.find((row) => matches(row, args.where));
+        if (target && sentDocument.rows.some((doc) => doc.applicationId === target.id)) {
+          throw restrictViolation("SentDocument_applicationId_fkey");
+        }
+        return application.delete(args);
+      },
       findUnique: async (args: { where: Where; include?: Where; select?: Where }) =>
         args.include
           ? withRelations(await application.findUnique(args), args.include)
@@ -285,6 +304,7 @@ export function createFakeDb() {
       interview: () => interview.rows,
       applicationEvent: () => applicationEvent.rows,
       provenance: () => provenance.rows,
+      syncRun: () => syncRun.rows,
       sentDocument: () => sentDocument.rows,
     },
   };

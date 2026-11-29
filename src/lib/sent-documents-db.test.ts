@@ -19,6 +19,9 @@ import { PNG_BYTES, pdfBytes } from "@/lib/mcp/test/pdf";
 const SERVER = process.env.TEST_DATABASE_URL;
 
 vi.mock("server-only", () => ({}));
+vi.mock("next/cache", () => ({ revalidatePath: () => {} }));
+vi.mock("next/navigation", () => ({ redirect: () => {} }));
+vi.mock("@/lib/auth", () => ({ auth: async () => ({ user: { email: "admin@example.com" } }) }));
 const held = vi.hoisted(() => ({ db: null as unknown }));
 vi.mock("@/lib/db", () => ({
   dbConfigured: true,
@@ -147,10 +150,76 @@ describe.skipIf(!SERVER)("sent documents on a real Postgres", () => {
       expect(await db.sentDocument.count({ where: { id } })).toBe(1);
     });
 
+    it("deleting it in the backoffice, which says why", async () => {
+      const { deleteApplication } = await import("@/app/_actions/applications");
+      const result = await deleteApplication(applicationId);
+      expect(result).toEqual({
+        ok: false,
+        message:
+          "Esta candidatura tem 1 documento enviado e por isso não pode ser excluída: documento enviado não se apaga, nem a candidatura que o guarda.",
+      });
+      expect(await db.application.count({ where: { id: applicationId } })).toBe(1);
+    });
+
     it("and the document is still there, unchanged", async () => {
       await db.sentDocument.update({ where: { id }, data: { fileName: "outro.pdf" } }).catch(() => {});
       const row = await db.sentDocument.findUniqueOrThrow({ where: { id }, select: { fileName: true } });
       expect(row.fileName).toBe("curriculo.pdf");
+    });
+  });
+
+  describe("revert_sync_run of a run that created an application, which then received a sent document", () => {
+    const CTX = {
+      apiKeyId: "",
+      apiKeyName: "test",
+      keyPrefix: "mk_test_ab12cd34",
+      scopes: ["applications:write", "sync:write"],
+      keyExpiresAt: null,
+      ip: "127.0.0.1",
+      auditId: null as string | null,
+      tool: "",
+    };
+
+    beforeAll(async () => {
+      // Provenance and SyncRun reference a real key.
+      CTX.apiKeyId = (
+        await db.apiKey.create({ data: { name: "test", keyHash: "b".repeat(64), keyPrefix: CTX.keyPrefix, scopes: CTX.scopes } })
+      ).id;
+    });
+
+    async function run(name: string, args: Record<string, unknown>) {
+      const { MCP_TOOLS_BY_NAME } = await import("@/lib/mcp/tools");
+      const result = await MCP_TOOLS_BY_NAME.get(name)!.handler(args as never, { ...CTX, tool: name } as never);
+      return result.structuredContent as Record<string, unknown>;
+    }
+
+    it("fails saying why, undoes nothing and leaves the run as it was", async () => {
+      const folderName = `beta-${seq}`;
+      const { syncRunId } = await run("open_sync_run", { resume: false });
+      await run("upsert_application", { folderName, syncRunId });
+      await run("update_application_stage", { folderName, stage: "applied", syncRunId });
+      await run("close_sync_run", { syncRunId, status: "ok" });
+      const beta = await db.application.findUniqueOrThrow({ where: { folderName } });
+      const attached = await attachSentDocument({
+        applicationId: beta.id,
+        kind: "cv",
+        fileName: "cv.pdf",
+        bytes: pdfBytes(4096, 8),
+        sentAt: new Date("2026-11-20T00:00:00Z"),
+      });
+      expect(attached.ok).toBe(true);
+
+      await expect(run("revert_sync_run", { syncRunId, confirm: "reverter", dryRun: false })).rejects.toThrow(
+        `Rodada nao revertida: ela criou a candidatura '${folderName}', que depois recebeu 1 documento enviado.`,
+      );
+
+      expect(await db.syncRun.findUniqueOrThrow({ where: { id: syncRunId as string } })).toMatchObject({
+        status: "ok",
+        revertedAt: null,
+      });
+      expect(await db.application.findUniqueOrThrow({ where: { folderName } })).toMatchObject({ stage: "applied" });
+      expect(await db.applicationEvent.count({ where: { applicationId: beta.id } })).toBe(1);
+      expect(await db.sentDocument.count({ where: { applicationId: beta.id } })).toBe(1);
     });
   });
 

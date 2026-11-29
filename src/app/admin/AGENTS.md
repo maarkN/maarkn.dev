@@ -718,7 +718,10 @@ Confirmação forte = o usuário **digita o nome exato** do registro. Nada de `c
 
 A instância concreta que já existe é `src/components/admin/delete-application-button.tsx`
 (`DeleteApplicationButton`) — ela importa `deleteApplication` ela mesma e recebe só props
-serializáveis (`id`, `company`, `folderName`). A versão genérica abaixo é o molde para a segunda
+serializáveis (`id`, `company`, `folderName`, `sentDocuments`). Candidatura com documento enviado
+não pode ser excluída (`ON DELETE RESTRICT`): com `sentDocuments > 0`, vindo do `_count` da
+listagem, o diálogo mostra `sentDocumentsBlockDeletion` e só `[ fechar ]`, e a action devolve a
+mesma frase quando o documento chega depois da listagem. A versão genérica abaixo é o molde para a segunda
 entidade que precisar disso; até lá, o arquivo `confirm-delete-dialog.tsx` **não existe**.
 
 ```tsx

@@ -72,6 +72,20 @@ export function tooLargeMessage(sizeBytes: number): string {
   );
 }
 
+/** "1 documento enviado", "2 documentos enviados". */
+export function sentDocumentCount(count: number): string {
+  return count === 1 ? "1 documento enviado" : `${count} documentos enviados`;
+}
+
+/**
+ * Por que a candidatura não sai: a chave de `SentDocument` é `ON DELETE
+ * RESTRICT` (Marco, 2026-11-29). A mesma frase no diálogo de exclusão e na
+ * resposta de `deleteApplication`.
+ */
+export function sentDocumentsBlockDeletion(count: number): string {
+  return `Esta candidatura tem ${sentDocumentCount(count)} e por isso não pode ser excluída: documento enviado não se apaga, nem a candidatura que o guarda.`;
+}
+
 /**
  * O nome que fica guardado e que vai no `Content-Disposition`: só o último
  * segmento de um caminho, sem caractere de controle nem os que um sistema de

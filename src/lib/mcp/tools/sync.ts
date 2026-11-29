@@ -10,6 +10,7 @@ import {
 } from "@/lib/applications";
 import { db } from "@/lib/db";
 import { resolveInterviewState } from "@/lib/interviews";
+import { sentDocumentCount } from "@/lib/sent-documents";
 import {
   defineMcpTool,
   jsonResult,
@@ -508,6 +509,58 @@ export function revertFailureMessage(err: unknown): string {
   return safeErrorMessage(err).slice(0, 200);
 }
 
+/**
+ * Candidatura que a rodada criou e que hoje guarda documento enviado. Reverter
+ * a rodada a apagaria, e o banco nao deixa: a chave de `SentDocument` e `ON
+ * DELETE RESTRICT` (migracao `sent_documents`, decidido por Marco em
+ * 2026-11-29), e o documento enviado nao se apaga.
+ */
+type SentDocumentBlock = { folderName: string; applicationId: string; documentosEnviados: number };
+
+async function sentDocumentBlocks(
+  facts: { entityType: string; entityId: string; before: unknown }[]
+): Promise<SentDocumentBlock[]> {
+  const created = [
+    ...new Set(
+      facts
+        .filter((fact) => fact.entityType === "Application" && fact.before === null)
+        .map((fact) => fact.entityId)
+    ),
+  ];
+  if (created.length === 0) return [];
+  const docs = await db.sentDocument.findMany({
+    where: { applicationId: { in: created } },
+    select: { applicationId: true },
+  });
+  if (docs.length === 0) return [];
+  const counts = new Map<string, number>();
+  for (const doc of docs) counts.set(doc.applicationId, (counts.get(doc.applicationId) ?? 0) + 1);
+  const apps = await db.application.findMany({
+    where: { id: { in: [...counts.keys()] } },
+    select: { id: true, folderName: true },
+  });
+  return apps
+    .map((app) => ({
+      folderName: app.folderName,
+      applicationId: app.id,
+      documentosEnviados: counts.get(app.id) ?? 0,
+    }))
+    .sort((a, b) => a.folderName.localeCompare(b.folderName));
+}
+
+function sentDocumentBlockMessage(blocks: SentDocumentBlock[], status: string): string {
+  const which = blocks.map(
+    (block) => `'${block.folderName}', que depois recebeu ${sentDocumentCount(block.documentosEnviados)}`
+  );
+  const subject =
+    which.length === 1 ? `a candidatura ${which[0]}` : `as candidaturas ${which.join("; ")}`;
+  return (
+    `Rodada nao revertida: ela criou ${subject}. Documento enviado nao se apaga, e a candidatura ` +
+    `que o guarda tambem nao. Nada foi desfeito e a rodada continua '${status}'. O que mais a ` +
+    "rodada escreveu se corrige no admin."
+  );
+}
+
 export const revertSyncRun = defineMcpTool({
   name: "revert_sync_run",
   title: "Desfazer uma rodada de sincronizacao",
@@ -516,7 +569,8 @@ export const revertSyncRun = defineMcpTool({
     "Exige confirm='reverter' para nao ser disparado por engano. So funciona em rodadas ja fechadas (ok/failed) — feche antes com close_sync_run. " +
     "Visibilidade nunca e revertida (promover para publico e decisao humana na UI). " +
     "As regras do dossie valem aqui tambem: voltar a um estagio aberto remove o motivo de encerramento gravado depois da rodada (e registra qual na linha do tempo), e a situacao de uma entrevista acompanha a data restaurada. O que a regra nao deixa voltar aparece em 'falhas', com o motivo; o que ela mudou alem do valor anterior, em 'ajustes'. " +
-    "Os registros de SyncState escritos pela rodada sao apagados, para que a proxima chamada de check_sync_state peca os arquivos de novo.",
+    "Os registros de SyncState escritos pela rodada sao apagados, para que a proxima chamada de check_sync_state peca os arquivos de novo. " +
+    "Uma rodada que criou uma candidatura que depois recebeu documento enviado nao se reverte: documento enviado nao se apaga, nem a candidatura que o guarda. A tool recusa sem desfazer nada e sem marcar a rodada; o dryRun mostra o motivo em 'plano.bloqueios'.",
   scopes: ["sync:write"],
   inputSchema: {
     syncRunId: syncRunIdSchema,
@@ -569,12 +623,17 @@ export const revertSyncRun = defineMcpTool({
       },
     });
 
+    // Antes de desfazer qualquer fato: uma reversao que pararia no meio,
+    // numa candidatura que o banco nao deixa apagar, nao comeca.
+    const bloqueios = await sentDocumentBlocks(facts);
+
     const plano = {
       apagar: facts.filter((f) => f.before === null).length,
       restaurar: facts.filter((f) => f.before !== null).length,
       entidadesDesconhecidas: [
         ...new Set(facts.filter((f) => !REVERTERS[f.entityType]).map((f) => f.entityType)),
       ],
+      bloqueios,
     };
 
     if (args.dryRun) {
@@ -583,12 +642,21 @@ export const revertSyncRun = defineMcpTool({
         dryRun: true,
         fatos: facts.length,
         plano,
-        instrucao: "Nada foi alterado. Repita sem dryRun para aplicar.",
+        instrucao:
+          bloqueios.length > 0
+            ? `Nada foi alterado, e sem dryRun a tool tambem recusaria. ${sentDocumentBlockMessage(bloqueios, run.status)}`
+            : "Nada foi alterado. Repita sem dryRun para aplicar.",
       });
+    }
+
+    if (bloqueios.length > 0) {
+      throw new McpToolError(sentDocumentBlockMessage(bloqueios, run.status), "invalid_arguments");
     }
 
     let apagados = 0;
     let restaurados = 0;
+    /** Uma candidatura recebeu documento enviado durante a reversao e ficou. */
+    let heldBySentDocument = false;
     const falhas: { entityType: string; entityId: string; erro: string }[] = [];
     const ajustes: { entityType: string; entityId: string; nota: string }[] = [];
 
@@ -637,6 +705,21 @@ export const revertSyncRun = defineMcpTool({
           }
         }
       } catch (err) {
+        // Um documento enviado chegou depois da checagem acima: o banco
+        // recusou o DELETE pelo `RESTRICT`, e a candidatura fica.
+        const sent =
+          fact.entityType === "Application" && fact.before === null
+            ? await db.sentDocument.count({ where: { applicationId: fact.entityId } }).catch(() => 0)
+            : 0;
+        if (sent > 0) {
+          heldBySentDocument = true;
+          falhas.push({
+            entityType: fact.entityType,
+            entityId: fact.entityId,
+            erro: `A candidatura recebeu ${sentDocumentCount(sent)} durante a reversao e ficou: documento enviado nao se apaga, nem a candidatura que o guarda.`,
+          });
+          continue;
+        }
         // Linha ja apagada por cascade, ou FK que impede a ordem escolhida.
         // Registrar e seguir e melhor do que abortar no meio: um rollback
         // parcial relatado e auditavel; um que morre calado, nao.
@@ -652,10 +735,15 @@ export const revertSyncRun = defineMcpTool({
     // "inalterado" para um arquivo cujo conteudo acabou de ser desfeito.
     const syncStates = await db.syncState.deleteMany({ where: { lastSyncRunId: run.id } });
 
-    await db.syncRun.update({
-      where: { id: run.id },
-      data: { status: "reverted", revertedAt: new Date(), finishedAt: new Date() },
-    });
+    // Com a candidatura de pe, a rodada nao foi desfeita: marcada como
+    // revertida, ela passaria por desfeita e nunca mais seria recusada com o
+    // motivo. Uma nova chamada para na checagem do comeco.
+    if (!heldBySentDocument) {
+      await db.syncRun.update({
+        where: { id: run.id },
+        data: { status: "reverted", revertedAt: new Date(), finishedAt: new Date() },
+      });
+    }
 
     return jsonResult({
       syncRunId: run.id,
@@ -666,8 +754,9 @@ export const revertSyncRun = defineMcpTool({
       falhas,
       ajustes,
       contexto: { auditId: ctx.auditId },
-      instrucao:
-        falhas.length > 0
+      instrucao: heldBySentDocument
+        ? `Rollback parcial, e a rodada nao foi marcada como revertida: continua '${run.status}'. Uma candidatura que ela criou recebeu documento enviado durante a reversao e ficou (ver falhas). O resto foi desfeito; uma nova chamada recusa a rodada com o motivo.`
+        : falhas.length > 0
           ? "Rollback parcial: as falhas acima nao foram desfeitas e precisam de revisao humana no admin."
           : "Rodada revertida por completo. A proxima sincronizacao vai reenviar os arquivos afetados.",
     });

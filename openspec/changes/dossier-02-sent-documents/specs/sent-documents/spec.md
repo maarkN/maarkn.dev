@@ -36,6 +36,10 @@ Um documento com data de envio MUST NOT ser alterado nem excluído. Anexar outro
 - **WHEN** se tenta alterar ou excluir um documento enviado
 - **THEN** a operação é recusada
 
+#### Scenario: Excluir a candidatura que o guarda
+- **WHEN** se tenta excluir uma candidatura que tem documento enviado, no backoffice ou revertendo a rodada de sincronização que a criou
+- **THEN** a operação é recusada dizendo que a candidatura tem documento enviado, e nada é desfeito
+
 ### Requirement: Acesso restrito
 O conteúdo do documento MUST ser servido apenas a quem tem sessão no backoffice, sem cache compartilhado e fora de qualquer endereço público.
 
