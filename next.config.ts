@@ -147,10 +147,10 @@ export const securityHeaders: { key: string; value: string }[] = [
  * and it wins over `Cache-Control` there, so the browser keeps what Next sends.
  * `/_next/static` and `/_next/image` are excluded on purpose: their names change
  * with their content, and without the exclusion every visit would fetch every
- * script from the origin. See DEPLOY.md, "CDN cache". Exported for
- * `src/lib/cdn-cache.test.ts`.
+ * script from the origin. See DEPLOY.md, "CDN cache"; `src/lib/cdn-cache.test.ts`
+ * checks it through `headers()`, as `next start` applies it.
  */
-export const cdnCacheRule = {
+const cdnCacheRule = {
   source: "/((?!_next/static|_next/image).*)",
   headers: [{ key: "Cloudflare-CDN-Cache-Control", value: "no-store" }],
 };
