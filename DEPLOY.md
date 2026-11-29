@@ -369,7 +369,9 @@ account whose calendar the backoffice will read:
    `calendar:write` are opt-in: no existing key has them), `schedule_interview` an
    interview and confirm the compromisso appears in "Entrevistas", with no guests and no
    e-mail sent. `list_calendar` with `calendar:read` shows personal compromissos only as
-   "ocupado".
+   "ocupado". The vault sync (`upsert_interview`) never writes to Google: an interview that
+   gets its date there shows "falta criar o compromisso" in the dossier, and
+   `[ tentar de novo ]` sends it.
 
 Disconnecting in `/admin/settings` revokes the grant at Google and deletes the token. A
 grant removed at [myaccount.google.com/permissions](https://myaccount.google.com/permissions)
