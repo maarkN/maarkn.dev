@@ -18,7 +18,7 @@ A home SHALL apresentar, nesta ordem, abertura, sobre mim, experiências, casos 
 - **THEN** todas as seções são legíveis em uma coluna, sem rolagem horizontal
 
 ### Requirement: Abertura
-A abertura SHALL mostrar nome, disponibilidade, o que Marco faz, três números e os caminhos para contato, resumo e CV.
+A abertura SHALL mostrar nome, disponibilidade, o que Marco faz, três números e os caminhos para contato e CV.
 
 #### Scenario: Indisponível
 - **WHEN** Marco se marca como indisponível

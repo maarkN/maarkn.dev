@@ -13,7 +13,7 @@
 
 - [ ] 3.1 Oito links no HTML, ordem correta, seção atual marcada; teste com leitor de tela e com JavaScript desligado
 - [x] 3.2 Descoberta que só cresce, guardada na sessão e mantida nas páginas internas; testes de rolar para cima, pular seções, focar item oculto e "mostrar todas"
-- [x] 3.3 Menu da base no celular, com páginas e seções; verificar em 390 px e com teclado virtual
+- [ ] 3.3 Menu da base no celular, com páginas e seções; verificar em 390 px e com teclado virtual
 
 ## 4. Contato e assistente
 
