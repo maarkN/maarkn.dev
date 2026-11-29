@@ -68,7 +68,7 @@ export default async function ProjectsPage({ params, searchParams }: PageProps<"
   const narrowed = filter !== null || query !== "";
 
   return (
-    <main id="content" tabIndex={-1} className={`site-root ${styles.page}`}>
+    <>
       <div className={styles.listHead}>
         <h1 tabIndex={-1}>{p.page.title}</h1>
         <p className={styles.lead}>{p.page.sub}</p>
@@ -148,6 +148,6 @@ export default async function ProjectsPage({ params, searchParams }: PageProps<"
           </HoloLink>
         </div>
       )}
-    </main>
+    </>
   );
 }

@@ -12,14 +12,12 @@ export function ProjectNotFound({ labels, fallback }: { labels: Record<string, W
   const locale = Object.hasOwn(labels, lang) ? lang : fallback;
   const t = labels[locale];
   return (
-    <main id="content" tabIndex={-1} className={`site-root ${styles.page}`}>
-      <div className={styles.missing}>
+    <div className={styles.missing}>
         <h1 tabIndex={-1}>{t.title}</h1>
         <p>{t.text}</p>
         <HoloLink href={`/${locale}/projects`} variant="primary" seed="not-found-list">
           {t.list}
         </HoloLink>
-      </div>
-    </main>
+    </div>
   );
 }

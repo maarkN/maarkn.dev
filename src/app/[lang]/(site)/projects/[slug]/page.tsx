@@ -63,8 +63,7 @@ export default async function ProjectPage({ params }: PageProps<"/[lang]/project
   const next = nextProject(project, all);
 
   return (
-    <main id="content" tabIndex={-1} className={`site-root ${styles.page}`}>
-      <article className={styles.detail} aria-labelledby="project-title">
+    <article className={styles.detail} aria-labelledby="project-title">
         <ProjectTrail
           project={project}
           locale={lang}
@@ -159,7 +158,6 @@ export default async function ProjectPage({ params }: PageProps<"/[lang]/project
             </div>
           </section>
         )}
-      </article>
-    </main>
+    </article>
   );
 }

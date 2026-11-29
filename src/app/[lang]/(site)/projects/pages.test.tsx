@@ -1,5 +1,5 @@
+import { createRequire } from "node:module";
 import { renderToStaticMarkup } from "react-dom/server";
-import { JSDOM } from "jsdom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 /**
@@ -28,6 +28,13 @@ vi.mock("next/navigation", () => ({
   useSearchParams: () => new URLSearchParams(),
 }));
 
+// A document to query the HTML with. jsdom has no types of its own here; the
+// pages render in Node, where `server-only` resolves.
+const { JSDOM } = createRequire(import.meta.url)("jsdom") as {
+  JSDOM: new (html: string) => { window: { document: Document } };
+};
+const parse = (html: string) => new JSDOM(html).window.document;
+
 const { default: ListPage } = await import("./page");
 const { default: DetailPage } = await import("./[slug]/page");
 
@@ -35,12 +42,12 @@ type Search = Record<string, string | string[] | undefined>;
 
 async function list(lang: string, search: Search = {}) {
   const page = await ListPage({ params: Promise.resolve({ lang }), searchParams: Promise.resolve(search) } as never);
-  return new JSDOM(renderToStaticMarkup(page)).window.document;
+  return parse(renderToStaticMarkup(page));
 }
 
 async function detail(lang: string, slug: string) {
   const page = await DetailPage({ params: Promise.resolve({ lang, slug }), searchParams: Promise.resolve({}) } as never);
-  return new JSDOM(renderToStaticMarkup(page)).window.document;
+  return parse(renderToStaticMarkup(page));
 }
 
 const text = (el: Element | null | undefined) => (el?.textContent ?? "").replace(/\s+/g, " ").trim();
