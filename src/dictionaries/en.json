@@ -333,6 +333,7 @@
         "roledescription": "carousel",
         "slide": "highlight",
         "position": "{current} of {total}",
+        "chosen": "{name}, highlight {current} of {total}",
         "choose": "Choose a highlight",
         "pause": "Pause highlights",
         "play": "Resume highlights",

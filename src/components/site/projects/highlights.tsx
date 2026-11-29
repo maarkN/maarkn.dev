@@ -29,6 +29,8 @@ export type HighlightLabels = {
   roledescription: string;
   slide: string;
   position: string;
+  /** What is read when the visitor chooses one: `{name}`, `{current}`, `{total}`. */
+  chosen: string;
   choose: string;
   pause: string;
   play: string;
@@ -58,11 +60,18 @@ function subscribeVisibility(change: () => void) {
  * the pause itself) and while the tab is hidden, and never pass on their own
  * under reduced motion.
  *
+ * Only the visitor's choice is read: it writes to a live region that exists
+ * from the start, so it is read whether the highlights are passing or not and
+ * whether or not the choice moved the focus or the pointer (a screen reader on
+ * a phone moves neither). What passes on its own writes nothing, and clears
+ * what was read.
+ *
  * Without JavaScript the first one is shown, with its link, and the controls
  * that would not answer are hidden (projects.module.css).
  */
 export function ProjectHighlights({ items, labels }: { items: Highlight[]; labels: HighlightLabels }) {
   const [index, setIndex] = useState(0);
+  const [chosen, setChosen] = useState<number | null>(null);
   const [paused, setPaused] = useState(false);
   const [pointed, setPointed] = useState(false);
   const [focused, setFocused] = useState(false);
@@ -75,7 +84,10 @@ export function ProjectHighlights({ items, labels }: { items: Highlight[]; label
 
   useEffect(() => {
     if (!running) return;
-    const timer = setTimeout(() => setIndex((current) => (current + 1) % items.length), HIGHLIGHT_MS);
+    const timer = setTimeout(() => {
+      setIndex((current) => (current + 1) % items.length);
+      setChosen(null);
+    }, HIGHLIGHT_MS);
     return () => clearTimeout(timer);
   }, [running, index, items.length]);
 
@@ -96,8 +108,12 @@ export function ProjectHighlights({ items, labels }: { items: Highlight[]; label
         if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setFocused(false);
       }}
     >
-      {/* Read when it changes only when the visitor is the one changing it. */}
-      <div className={styles.stage} aria-live={rotating ? "off" : "polite"} id={`${id}-stage`}>
+      <p className={styles.hidden} aria-live="polite" aria-atomic="true">
+        {chosen !== null &&
+          chosen < items.length &&
+          fill(labels.chosen, { name: items[chosen].name, current: chosen + 1, total: items.length })}
+      </p>
+      <div className={styles.stage} id={`${id}-stage`}>
         {items.map((item, i) => (
           <div
             key={item.slug}
@@ -137,7 +153,10 @@ export function ProjectHighlights({ items, labels }: { items: Highlight[]; label
                   pressed={i === current}
                   aria-controls={`${id}-stage`}
                   className={styles.pick}
-                  onClick={() => setIndex(i)}
+                  onClick={() => {
+                    setIndex(i);
+                    setChosen(i);
+                  }}
                 >
                   {item.icon}
                   <span className={styles.pickText}>

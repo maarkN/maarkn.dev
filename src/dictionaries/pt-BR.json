@@ -333,6 +333,7 @@
         "roledescription": "carrossel",
         "slide": "destaque",
         "position": "{current} de {total}",
+        "chosen": "{name}, destaque {current} de {total}",
         "choose": "Escolher um destaque",
         "pause": "Pausar destaques",
         "play": "Retomar destaques",

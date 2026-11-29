@@ -27,6 +27,8 @@ const text = (selector) => `(${$(selector)}?.textContent ?? "").replace(/\\s+/g,
 const cards = `[...document.querySelectorAll("main ul[class*=grid] h2")].map((h) => h.textContent.trim())`;
 const shown = text("[aria-roledescription=highlight]:not([hidden]) h2");
 const rotation = "section[aria-roledescription] div[class*=picker] > button";
+/** O que um leitor de tela lê sozinho nos destaques: toda região viva que fala. */
+const read = `[...document.querySelectorAll("section[aria-roledescription] :is([aria-live=polite], [aria-live=assertive], [role=status], [role=alert])")].map((el) => el.textContent.trim()).join(" | ")`;
 
 /** Na primeira linha visível de um elemento, o que está por cima dele; `null` quando é ele. */
 const covered = (selector) => `(() => {
@@ -202,6 +204,7 @@ async function highlights(page, t) {
   const first = await page.evaluate(shown);
   await page.waitFor(`${shown} !== ${js(first)}`, "o destaque seguinte", HIGHLIGHT_MS + 4000).catch(() => {});
   t.ok((await page.evaluate(shown)) !== first, "passam sozinhos", first);
+  t.equal(await page.evaluate(read), "", "e o que passa sozinho não é lido");
 
   await page.click(rotation);
   await page.hover(away);
@@ -224,6 +227,7 @@ async function highlights(page, t) {
     ["false", "false", "true", "false", "false"],
     "e ele fica marcado",
   );
+  t.equal(await page.evaluate(read), "SenseVox, highlight 3 of 5", "e a escolha é lida, com os destaques ligados");
   t.equal(page.errors, [], "nenhum erro no console");
 }
 
@@ -241,6 +245,7 @@ async function highlightsStill(page, t) {
   );
   await page.click("section[aria-roledescription] ul li:nth-child(4) button");
   t.equal(await page.evaluate(shown), "Remote Harness", "escolher continua funcionando");
+  t.equal(await page.evaluate(read), "Remote Harness, highlight 4 of 5", "e a escolha é lida uma vez");
 }
 
 /** Da lista ao detalhe (verificação 17): o foco no título, o caminho, copiar o link. */

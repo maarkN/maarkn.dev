@@ -72,6 +72,8 @@ const items: Highlight[] = ["one", "two", "three"].map((slug) => ({
 }));
 
 const shown = () => text($("[aria-roledescription=highlight]:not([hidden]) h2"));
+/** What a screen reader reads on its own when it changes: every live region that speaks. */
+const read = () => $$("[aria-live=polite], [aria-live=assertive], [role=status], [role=alert]").map(text).join(" | ");
 const picks = () => $$("ul[aria-label='Choose a highlight'] button");
 const rotation = () => $$("section button").at(-1)!;
 const wait = (ms: number) => act(() => vi.advanceTimersByTime(ms));
@@ -94,7 +96,11 @@ describe("the highlights", () => {
     expect(shown()).toBe("THREE");
     wait(HIGHLIGHT_MS);
     expect(shown()).toBe("ONE");
-    expect($("[aria-live]").getAttribute("aria-live")).toBe("off");
+    // What passes on its own is not read: the one live region is there from the
+    // start, ready for the visitor's choice, and stays empty; no slide is in it.
+    expect($$("[aria-live]").map((el) => el.getAttribute("aria-live"))).toEqual(["polite"]);
+    expect(read()).toBe("");
+    expect($("[aria-live] [aria-roledescription=highlight]")).toBeNull();
   });
 
   it("stop when paused, until resumed", () => {
@@ -103,16 +109,20 @@ describe("the highlights", () => {
     expect(text(rotation())).toBe("Pause highlights");
     act(() => rotation().click());
     expect(text(rotation())).toBe("Resume highlights");
-    expect($("[aria-live]").getAttribute("aria-live")).toBe("polite");
+    // Paused, the visitor's choice is read, once, and nothing else.
+    act(() => picks()[1].click());
+    expect(read()).toBe("TWO, highlight 2 of 3");
     wait(HIGHLIGHT_MS * 5);
-    expect(shown()).toBe("ONE");
-    // Resumed by the keyboard: the focus on the control does not hold them.
+    expect(shown()).toBe("TWO");
+    // Resumed by the keyboard: the focus on the control does not hold them, and
+    // the one that passes clears what was read.
     act(() => {
       rotation().focus();
       rotation().click();
     });
     wait(HIGHLIGHT_MS);
-    expect(shown()).toBe("TWO");
+    expect(shown()).toBe("THREE");
+    expect(read()).toBe("");
   });
 
   it("are chosen by the keyboard, and hold while the focus is on them", () => {
@@ -131,13 +141,39 @@ describe("the highlights", () => {
     expect(shown()).toBe("ONE");
   });
 
+  it("read the one the visitor chooses, even while they pass on their own, and never the one that passes", () => {
+    vi.useFakeTimers();
+    render(<ProjectHighlights items={items} labels={en.projects.list.highlights} />);
+    expect(read()).toBe("");
+    // By the keyboard: the focus is on the list.
+    act(() => {
+      picks()[1].focus();
+      picks()[1].click();
+    });
+    expect(shown()).toBe("TWO");
+    expect(read()).toBe("TWO, highlight 2 of 3");
+    // By a screen reader that moves neither the focus nor the pointer.
+    act(() => picks()[1].blur());
+    act(() => picks()[2].click());
+    expect(shown()).toBe("THREE");
+    expect(read()).toBe("THREE, highlight 3 of 3");
+    // What passes on its own is not read, and what was read does not stay behind.
+    wait(HIGHLIGHT_MS);
+    expect(shown()).toBe("ONE");
+    expect(read()).toBe("");
+  });
+
   it("never pass on their own under reduced motion", () => {
     vi.useFakeTimers();
     reduced = true;
     render(<ProjectHighlights items={items} labels={en.projects.list.highlights} />);
     wait(HIGHLIGHT_MS * 4);
     expect(shown()).toBe("ONE");
-    expect($("[aria-live]").getAttribute("aria-live")).toBe("polite");
+    // Still, the visitor's choice is read, once: the stage does not read it again.
+    act(() => picks()[1].click());
+    expect(shown()).toBe("TWO");
+    expect(read()).toBe("TWO, highlight 2 of 3");
+    expect($$("[aria-live]")).toHaveLength(1);
   });
 
   it("have no controls for a single one, and nothing for none", () => {
