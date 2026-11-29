@@ -8,9 +8,10 @@ import styles from "./home.module.css";
 /**
  * The opening: who, whether he is available, what he does, three numbers, and
  * the ways to talk to him and to his CV. The page's one `h1`. The form beside
- * it is the lens, where the projection starts.
+ * it is the lens, where the projection starts. `available` is
+ * `site.available`, given by the page as the top's is.
  */
-export function Opening({ locale, dict }: { locale: string; dict: Dictionary }) {
+export function Opening({ locale, dict, available }: { locale: string; dict: Dictionary; available: boolean }) {
   const t = dict.site.opening;
   const { years, projects, stacks } = dict.bigNumbers.items;
 
@@ -18,9 +19,9 @@ export function Opening({ locale, dict }: { locale: string; dict: Dictionary }) 
     <section className={styles.opening} aria-labelledby="opening-title">
       <div className={styles.openingText}>
         <p className={styles.who}>
-          {site.available && <span className={styles.dot} aria-hidden="true" />}
+          {available && <span className={styles.dot} aria-hidden="true" />}
           <strong>{site.name}</strong>
-          {site.available && ` · ${t.available}`}
+          {available && ` · ${t.available}`}
         </p>
         <h1 id="opening-title" tabIndex={-1}>
           {t.title}

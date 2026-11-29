@@ -9,6 +9,7 @@ import type { Dictionary } from "@/i18n/config";
 import { resolveCase, resolveText } from "@/lib/project-text";
 import { projects as seed, successCaseSlugs } from "@/lib/projects";
 import type { RepoProject } from "@/lib/projects-repo";
+import { site } from "@/lib/site";
 import { SECTIONS } from "@/lib/site/pages";
 import { timeline } from "@/lib/timeline";
 import { toolkit } from "@/lib/toolkit";
@@ -55,7 +56,7 @@ function Home({ locale, projects = repo(locale) }: { locale: Locale; projects?: 
   const dict = DICTS[locale];
   return (
     <main>
-      <Opening locale={locale} dict={dict} />
+      <Opening locale={locale} dict={dict} available={site.available} />
       <About locale={locale} dict={dict} />
       <Experience locale={locale} dict={dict} entries={timeline} />
       <Cases locale={locale} dict={dict} cases={casesOf(projects)} />
@@ -185,6 +186,33 @@ describe("the home, as the server sends it", () => {
     const dict = { ...en, site: { ...en.site, home: { ...en.site.home, solve: { ...solve, items } } } };
     const page = html(<Solve locale="en" dict={dict as unknown as Dictionary} projects={repo("en")} />);
     expect(painsOf(page)).toEqual(expectedPains("en", [...PROOFS].reverse()));
+  });
+
+  for (const locale of ["en", "pt-BR"] as const) {
+    it(`says he is available only when he is, in ${locale}`, () => {
+      const t = DICTS[locale].site.opening;
+      for (const available of [true, false]) {
+        const who = html(<Opening locale={locale} dict={DICTS[locale]} available={available} />).querySelector("section p")!;
+        expect(who.textContent).toContain(site.name);
+        expect(who.textContent!.includes(t.available)).toBe(available);
+        expect(who.querySelector("[aria-hidden=true]") !== null).toBe(available);
+      }
+    });
+  }
+
+  it("shows the three newest experiences, and no more", () => {
+    const start = (period: string) => {
+      const [month, year] = period.split("—")[0]!.trim().split(" ");
+      return Number(year) * 12 + new Date(`${month} 1, 2000`).getMonth();
+    };
+    const starts = timeline.map((entry) => start(entry.period));
+    expect(starts).toEqual([...starts].sort((a, b) => b - a));
+    expect(timeline.length).toBeGreaterThan(3);
+    const page = html(<Experience locale="en" dict={DICTS.en} entries={timeline} />);
+    const cards = [...page.querySelectorAll("#experience ol > li")];
+    expect(cards.map((li) => li.querySelector("a")?.getAttribute("href"))).toEqual(
+      timeline.slice(0, 3).map((entry) => `/en/career/${entry.slug}`),
+    );
   });
 });
 

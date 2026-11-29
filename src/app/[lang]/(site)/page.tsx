@@ -15,6 +15,7 @@ import { Tech } from "@/components/site/home/tech";
 import styles from "@/components/site/home/home.module.css";
 import { getAllProjects, getSuccessCases } from "@/lib/projects-repo";
 import { routeAlternates } from "@/lib/seo";
+import { site } from "@/lib/site";
 import { timeline } from "@/lib/timeline";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]">): Promise<Metadata> {
@@ -44,7 +45,7 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
     <main id="content" tabIndex={-1} className={`site-root ${styles.home}`}>
       <HomeScroll />
       <HomeTracker />
-      <Opening locale={lang} dict={dict} />
+      <Opening locale={lang} dict={dict} available={site.available} />
       <About locale={lang} dict={dict} />
       <Experience locale={lang} dict={dict} entries={timeline} />
       <Cases locale={lang} dict={dict} cases={cases} />
