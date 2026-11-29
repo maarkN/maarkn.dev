@@ -10,14 +10,22 @@ import { createFakeGoogle, type FakeGoogle } from "@/lib/google-calendar/test/fa
  */
 
 vi.mock("server-only", () => ({}));
-const held = vi.hoisted(() => ({ db: {} as Record<string, unknown> }));
+const held = vi.hoisted(() => ({ db: {} as Record<string, unknown>, session: null as unknown }));
 vi.mock("@/lib/db", () => ({
   dbConfigured: true,
   db: new Proxy({}, { get: (_target, model) => held.db[model as string] }),
 }));
+vi.mock("@/lib/auth", () => ({ auth: async () => held.session }));
+vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
+vi.mock("next/navigation", () => ({
+  redirect: (url: string) => {
+    throw new Error(`redirect:${url}`);
+  },
+}));
 
-const { syncInterviewCalendar, reconcileApplication } = await import("@/lib/google-calendar/interview-sync");
+const { syncInterviewCalendar, reconcileApplication, markCalendarStale } = await import("@/lib/google-calendar/interview-sync");
 const { getApplicationDossier } = await import("@/app/admin/applications/[id]/dossier");
+const { retryInterviewCalendar } = await import("@/app/admin/applications/[id]/actions");
 const { configure, connect, ORIGIN } = await import("@/lib/google-calendar/test/harness");
 
 const ENTREVISTAS = "c_entrevistas@group.calendar.google.com";
@@ -39,6 +47,7 @@ const history = () => db.rows.applicationEvent().filter((row) => row.application
 beforeEach(async () => {
   db = createFakeDb();
   held.db = db as unknown as Record<string, unknown>;
+  held.session = { user: { email: "admin@example.com" } };
   google = createFakeGoogle({
     calendars: [
       { id: "marco@example.com", summary: "marco@example.com", accessRole: "owner", primary: true },
@@ -181,6 +190,52 @@ describe("Google failing", () => {
   });
 });
 
+describe("a date given outside the calendar tools", () => {
+  it("with Google connected: a pending to create, in the dossier, that [ tentar de novo ] sends", async () => {
+    await setDate(at("2026-12-03T17:00:00Z"));
+    expect(await markCalendarStale(interviewId)).toMatchObject({ action: "create" });
+    expect(google.writes()).toHaveLength(0);
+    expect(link()).toMatchObject({ pending: "create", eventId: null, calendarId: ENTREVISTAS });
+
+    const dossier = await getApplicationDossier(appId);
+    expect(dossier.status === "ok" && dossier.application.interviews[0]!.calendarLink).toMatchObject({
+      eventId: null,
+      pending: "create",
+      pendingError: expect.stringContaining("fora da agenda"),
+    });
+
+    expect(await retryInterviewCalendar(interviewId)).toMatchObject({ ok: true });
+    expect(link()).toMatchObject({ pending: null, eventStart: at("2026-12-03T17:00:00Z") });
+    expect(google.eventsOf(ENTREVISTAS)).toHaveLength(1);
+  });
+
+  it("after the compromisso was removed, a new date is pending again", async () => {
+    await setDate(at("2026-12-03T17:00:00Z"));
+    await syncInterviewCalendar(interviewId);
+    await setDate(null);
+    await syncInterviewCalendar(interviewId);
+    expect(link()).toMatchObject({ eventId: null, pending: null });
+    await setDate(at("2026-12-10T17:00:00Z"));
+    expect(await markCalendarStale(interviewId)).toMatchObject({ action: "create" });
+  });
+
+  it("never connected: nothing to send, no link", async () => {
+    vi.stubEnv("GOOGLE_CALENDAR_CLIENT_ID", "");
+    await setDate(at("2026-12-03T17:00:00Z"));
+    expect(await markCalendarStale(interviewId)).toBeNull();
+    expect(link()).toBeUndefined();
+  });
+
+  it("[ tentar de novo ] without the backoffice session sends to the login and touches nothing", async () => {
+    await setDate(at("2026-12-03T17:00:00Z"));
+    await markCalendarStale(interviewId);
+    held.session = null;
+    await expect(retryInterviewCalendar(interviewId)).rejects.toThrow("redirect:/admin/login");
+    expect(google.writes()).toHaveLength(0);
+    expect(link()).toMatchObject({ pending: "create", attempts: 0 });
+  });
+});
+
 describe("the next read follows the compromisso", () => {
   async function marked(iso = "2026-12-03T17:00:00Z") {
     await setDate(at(iso));
@@ -230,6 +285,15 @@ describe("the next read follows the compromisso", () => {
     expect(await reconcileApplication(appId)).toMatchObject({ status: "ok", changes: [{ change: "restored" }] });
     expect(interview()).toMatchObject({ status: "scheduled", scheduledAt: at("2026-12-03T17:00:00Z") });
     expect(link()!.goneAt).toBeNull();
+  });
+
+  it("a completed interview does not follow its compromisso moved in Google", async () => {
+    const eventId = await marked();
+    await db.interview.update({ where: { id: interviewId }, data: { status: "completed" } });
+    google.moveEvent(ENTREVISTAS, eventId, "2026-12-05T13:00:00-03:00", "2026-12-05T14:00:00-03:00");
+    expect(await reconcileApplication(appId)).toMatchObject({ status: "ok", changes: [{ change: "skipped" }] });
+    expect(interview()).toMatchObject({ status: "completed", scheduledAt: at("2026-12-03T17:00:00Z") });
+    expect(history().some((row) => row.type === "interview_rescheduled")).toBe(false);
   });
 
   it("a completed interview does not change when its compromisso is deleted", async () => {

@@ -79,6 +79,34 @@ describe("the week", () => {
     ]);
   });
 
+  it("showing the settings writes nothing to Google: only [ procurar de novo ] tries to create Entrevistas", async () => {
+    google = createFakeGoogle({
+      calendars: [{ id: PRIMARY, summary: PRIMARY, accessRole: "owner", primary: true }],
+      canCreateCalendars: true,
+    });
+    vi.stubGlobal("fetch", google.fetch);
+    // Connecting tries to create it (an action of Marco's); Google refuses that time.
+    google.fail("calendarInsert", 403, { error: { code: 403, errors: [{ reason: "insufficientPermissions" }] } }, 1);
+    expect(await connect(google, configure())).toBe("connected_no_interviews");
+    const creates = () =>
+      google.requests.filter((request) => request.method === "POST" && request.url.pathname === "/calendar/v3/calendars");
+    expect(creates()).toHaveLength(1);
+
+    // Rendering the settings (twice) only reads.
+    for (let view = 0; view < 2; view += 1) {
+      const shown = await settingsCalendars();
+      expect(shown).toMatchObject({ ok: true, interviewsCalendarId: null });
+      expect(shown.ok && shown.interviewsMessage).toBeTruthy();
+    }
+    expect(creates()).toHaveLength(1);
+    expect(google.writes()).toHaveLength(1);
+
+    // [ procurar de novo ] is the explicit action that may create it.
+    const again = await settingsCalendars({ create: true });
+    expect(again).toMatchObject({ ok: true, interviewsCalendarId: expect.any(String), interviewsMessage: null });
+    expect(creates()).toHaveLength(2);
+  });
+
   it("is read live: a compromisso moved on the phone shows at its new time on the next read", async () => {
     await saveSelectedCalendars([PRIMARY]);
     const before = await readAgendaWeek({ anchor: "2026-12-02" });

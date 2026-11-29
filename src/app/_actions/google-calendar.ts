@@ -113,10 +113,14 @@ export async function saveGoogleCalendarSelection(formData: FormData): Promise<A
   }
 }
 
-/** Looks for "Entrevistas" again, after it was created by hand in Google. */
+/**
+ * Looks for "Entrevistas" again, after it was created by hand in Google. The
+ * one place of the settings that may create it, when Google allows: a click,
+ * never the render of the page.
+ */
 export async function findInterviewsCalendarAgain(): Promise<ActionResult> {
   await requireAdmin();
-  const listed = await settingsCalendars();
+  const listed = await settingsCalendars({ create: true });
   revalidatePath("/admin/settings");
   if (!listed.ok) return { ok: false, message: listed.message };
   return listed.interviewsCalendarId

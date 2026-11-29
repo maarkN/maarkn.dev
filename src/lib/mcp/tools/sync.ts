@@ -9,6 +9,7 @@ import {
   CLOSURE_REASON_STAGES,
 } from "@/lib/applications";
 import { db } from "@/lib/db";
+import { markCalendarStale } from "@/lib/google-calendar/interview-sync";
 import { resolveInterviewState } from "@/lib/interviews";
 import {
   defineMcpTool,
@@ -494,6 +495,44 @@ async function planRestore(
   return plan;
 }
 
+const PENDING_VERB = { create: "criar", update: "atualizar", delete: "remover" } as const;
+
+/**
+ * O compromisso de uma entrevista cuja data a reversao mudou. Esta chave nao
+ * tem `calendar:write` e nao escreve no Google (ADR 0004): o vinculo registra
+ * o que falta la, visivel no dossie, e a nota diz como enviar.
+ */
+async function calendarAfterRevert(interviewId: string): Promise<string | null> {
+  try {
+    const pending = await markCalendarStale(interviewId);
+    return pending
+      ? `O compromisso desta entrevista no calendario 'Entrevistas' ficou pendente (falta ${PENDING_VERB[pending.action]}): use [ tentar de novo ] no dossie, ou 'schedule_interview'/'unschedule_interview' com uma chave que tenha calendar:write.`
+      : null;
+  } catch (err) {
+    console.error("[mcp] revert_sync_run: calendar link not marked", safeErrorMessage(err));
+    return null;
+  }
+}
+
+/** Uma entrevista apagada pela reversao leva o vinculo junto; o compromisso fica no Google. */
+async function hasLiveCompromisso(interviewId: string): Promise<boolean> {
+  try {
+    const link = await db.interviewCalendarLink.findUnique({
+      where: { interviewId },
+      select: { eventId: true, goneAt: true },
+    });
+    return Boolean(link?.eventId) && !link?.goneAt;
+  } catch {
+    return false;
+  }
+}
+
+const ORPHAN_COMPROMISSO =
+  "O compromisso desta entrevista continua no calendario 'Entrevistas' do Google: esta chave nao escreve na agenda. Apague-o la se nao for mais preciso.";
+
+/** Os campos de uma entrevista que decidem o compromisso dela. */
+const CALENDAR_FIELDS = ["status", "scheduledAt", "durationMin"];
+
 /**
  * Mensagem de uma falha da reversao. Um CHECK recusado diz qual e por que,
  * sem o texto cru do Prisma, que comeca pelo caminho do arquivo e termina com
@@ -516,6 +555,7 @@ export const revertSyncRun = defineMcpTool({
     "Exige confirm='reverter' para nao ser disparado por engano. So funciona em rodadas ja fechadas (ok/failed) — feche antes com close_sync_run. " +
     "Visibilidade nunca e revertida (promover para publico e decisao humana na UI). " +
     "As regras do dossie valem aqui tambem: voltar a um estagio aberto remove o motivo de encerramento gravado depois da rodada (e registra qual na linha do tempo), e a situacao de uma entrevista acompanha a data restaurada. O que a regra nao deixa voltar aparece em 'falhas', com o motivo; o que ela mudou alem do valor anterior, em 'ajustes'. " +
+    "Esta tool nao escreve no Google Calendar: o compromisso de uma entrevista cuja data voltou ou saiu fica pendente no dossie, e o de uma entrevista apagada continua no Google; os dois casos aparecem em 'ajustes'. " +
     "Os registros de SyncState escritos pela rodada sao apagados, para que a proxima chamada de check_sync_state peca os arquivos de novo.",
   scopes: ["sync:write"],
   inputSchema: {
@@ -604,8 +644,12 @@ export const revertSyncRun = defineMcpTool({
       }
       try {
         if (fact.before === null) {
+          const orphan = fact.entityType === "Interview" && (await hasLiveCompromisso(fact.entityId));
           await delegate.delete({ where: { id: fact.entityId } });
           apagados += 1;
+          if (orphan) {
+            ajustes.push({ entityType: fact.entityType, entityId: fact.entityId, nota: ORPHAN_COMPROMISSO });
+          }
         } else {
           const restored: Scalars = {};
           for (const [key, value] of Object.entries(fact.before as Scalars)) {
@@ -622,6 +666,10 @@ export const revertSyncRun = defineMcpTool({
             } else {
               await update;
             }
+          }
+          if (fact.entityType === "Interview" && CALENDAR_FIELDS.some((field) => field in plan.data)) {
+            const nota = await calendarAfterRevert(fact.entityId);
+            if (nota) plan.ajustes.push(nota);
           }
           for (const nota of plan.ajustes) {
             ajustes.push({ entityType: fact.entityType, entityId: fact.entityId, nota });

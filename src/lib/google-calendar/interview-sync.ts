@@ -161,11 +161,13 @@ async function markPending(
   link: InterviewCalendarLink | null,
   action: CalendarPendingAction,
   calendarId: string | null,
+  pendingError?: string,
 ): Promise<InterviewCalendarLink> {
   const data = {
     pending: action,
     pendingSince: link?.pendingSince ?? new Date(),
     calendarId: link?.calendarId ?? calendarId,
+    ...(pendingError === undefined ? {} : { pendingError }),
   };
   return db.interviewCalendarLink.upsert({
     where: { interviewId },
@@ -330,32 +332,51 @@ export function pendingOf(link: Pick<InterviewCalendarLink, "pending" | "pending
 }
 
 /**
- * The date of a linked interview changed outside the calendar tools
- * (`upsert_interview`, the rollback of a sync run). Google is not written by
- * them: their keys do not have `calendar:write`. The link records what is
- * missing, visible and repeatable, and the next `schedule_interview` or
- * "tentar de novo" sends it.
+ * The date of an interview changed outside the calendar tools
+ * (`upsert_interview`, `revert_sync_run`), whose keys do not have
+ * `calendar:write`: they never write to Google. The link records what Google
+ * is missing (create, move or remove the compromisso), visible in the dossier
+ * and the week and repeatable, and the next `schedule_interview` or
+ * [ tentar de novo ] sends it. A date given while Google is not connected
+ * leaves nothing: there is nothing to send until it is.
  */
 export async function markCalendarStale(interviewId: string): Promise<CalendarPending | null> {
-  const link = await loadLink(interviewId);
-  if (!link?.eventId && !link?.pending) return null;
-  const interview = await loadInterview(interviewId);
+  const [link, interview] = await Promise.all([loadLink(interviewId), loadInterview(interviewId)]);
   if (!interview) return null;
   const want = wanted(interview);
   if (want === "keep") return pendingOf(link);
-  if (want === "none" && !link.eventId) {
-    await db.interviewCalendarLink.update({ where: { id: link.id }, data: { pending: null, pendingError: null, pendingSince: null } });
-    return null;
+
+  if (!link?.eventId) {
+    if (want === "none") {
+      // Nothing in Google to remove: a pending create no longer applies.
+      if (link?.pending) {
+        await db.interviewCalendarLink.update({
+          where: { id: link.id },
+          data: { pending: null, pendingError: null, pendingSince: null, attempts: 0 },
+        });
+      }
+      return null;
+    }
+    const state = await readConnection();
+    if (state.status !== "connected" && state.status !== "reconnect") return pendingOf(link);
+    const marked = await markPending(
+      interviewId,
+      link,
+      "create",
+      state.status === "connected" ? state.interviewsCalendarId : null,
+      STALE_MESSAGE,
+    );
+    return pendingOf(marked);
   }
+
   const minutes = interview.durationMin ?? 60;
   const inLine =
     want === "event" &&
-    link.eventId &&
     !link.goneAt &&
     same(link.eventStart, interview.scheduledAt) &&
     same(link.eventEnd, new Date(interview.scheduledAt!.getTime() + minutes * 60_000));
   if (inLine) return pendingOf(link);
-  const action: CalendarPendingAction = want === "none" ? "delete" : link.eventId ? "update" : "create";
+  const action: CalendarPendingAction = want === "none" ? "delete" : "update";
   const updated = await db.interviewCalendarLink.update({
     where: { id: link.id },
     data: {
@@ -383,9 +404,21 @@ export type ReconcileResult =
   /** Connected but Google could not be asked (down, or the access was revoked). */
   | { status: "unavailable"; message: string; retryable: boolean };
 
-async function history(applicationId: string, type: string, subject: string, bodyMd: string): Promise<void> {
+/**
+ * Who caused a write of the reconciliation, when it was an MCP call
+ * (`list_calendar`): the same marks every MCP write leaves on the row.
+ */
+export type WriteStamp = { lastMcpTool: string; lastApiKeyId: string };
+
+async function history(
+  applicationId: string,
+  type: string,
+  subject: string,
+  bodyMd: string,
+  stamp: WriteStamp | undefined,
+): Promise<void> {
   await db.applicationEvent.create({
-    data: { applicationId, type, subject, bodyMd, channel: "google_calendar" },
+    data: { applicationId, type, subject, bodyMd, channel: "google_calendar", ...stamp },
   });
 }
 
@@ -396,6 +429,7 @@ async function reconcileOne(
   interviewsCalendarId: string,
   interview: InterviewRow,
   link: InterviewCalendarLink,
+  stamp: WriteStamp | undefined,
 ): Promise<ReconcileChange> {
   if (!link.eventId || link.pending || link.calendarId !== interviewsCalendarId) return "skipped";
   const watching = interview.status === "scheduled" || (interview.status === "planned" && link.goneAt !== null);
@@ -422,13 +456,14 @@ async function reconcileOne(
     if (!state.ok) return "skipped";
     await db.interview.update({
       where: { id: interview.id },
-      data: { status: state.status, scheduledAt: state.scheduledAt },
+      data: { status: state.status, scheduledAt: state.scheduledAt, ...stamp },
     });
     await history(
       interview.applicationId,
       "interview_unscheduled",
       "Compromisso apagado no Google Calendar: a entrevista voltou a prevista",
       `${stageLabel(interview.kind, interview.round)}, que estava marcada para ${when(interview.scheduledAt)}.`,
+      stamp,
     );
     return "gone";
   }
@@ -444,13 +479,14 @@ async function reconcileOne(
     if ((await claim(linkData)).count !== 1) return "skipped";
     await db.interview.update({
       where: { id: interview.id },
-      data: { status: "scheduled", scheduledAt: item.start, durationMin: minutes },
+      data: { status: "scheduled", scheduledAt: item.start, durationMin: minutes, ...stamp },
     });
     await history(
       interview.applicationId,
       "interview_scheduled",
       "Compromisso restaurado no Google Calendar: a entrevista voltou a marcada",
       `${stageLabel(interview.kind, interview.round)}, em ${when(item.start)}.`,
+      stamp,
     );
     return "restored";
   }
@@ -460,7 +496,7 @@ async function reconcileOne(
   if (same(interview.scheduledAt, item.start) && (interview.durationMin ?? 60) === minutes) return "unchanged";
   await db.interview.update({
     where: { id: interview.id },
-    data: { scheduledAt: item.start, durationMin: minutes },
+    data: { scheduledAt: item.start, durationMin: minutes, ...stamp },
   });
   if (!same(interview.scheduledAt, item.start)) {
     await history(
@@ -468,6 +504,7 @@ async function reconcileOne(
       "interview_rescheduled",
       "Entrevista remarcada no Google Calendar",
       `${stageLabel(interview.kind, interview.round)}: de ${when(interview.scheduledAt)} para ${when(item.start)}.`,
+      stamp,
     );
   }
   return "moved";
@@ -476,11 +513,13 @@ async function reconcileOne(
 /**
  * Pulls the compromissos of these interviews. Without a connection there is
  * nothing to follow and the interviews stay as they are; with Google down they
- * also stay, and the caller says so.
+ * also stay, and the caller says so. `stamp` marks the rows written, when an
+ * MCP call caused the read.
  */
 export async function reconcileInterviews(
   interviewIds: string[],
   options: SessionOptions = {},
+  stamp?: WriteStamp,
 ): Promise<ReconcileResult> {
   const state = await readConnection();
   if (state.status === "reconnect") return { status: "unavailable", message: state.message, retryable: false };
@@ -503,7 +542,7 @@ export async function reconcileInterviews(
           const interview = await loadInterview(link.interviewId);
           if (!interview) return { interviewId: link.interviewId, change: "skipped" as const };
           try {
-            return { interviewId: interview.id, change: await reconcileOne(session.access, calendarId, interview, link) };
+            return { interviewId: interview.id, change: await reconcileOne(session.access, calendarId, interview, link, stamp) };
           } catch (err) {
             // Google failing fails the read (and a 401 gets its retry in
             // `withCalendar`); a database failure on one interview skips it.

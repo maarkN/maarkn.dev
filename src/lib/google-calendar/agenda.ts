@@ -11,6 +11,7 @@ import {
   reconcileInterviews,
   type CalendarPending,
   type ReconcileResult,
+  type WriteStamp,
 } from "@/lib/google-calendar/interview-sync";
 import {
   CalendarNotReady,
@@ -64,13 +65,22 @@ export type AgendaWeek = {
   reconcile: ReconcileResult | null;
 };
 
-async function interviewIdsInRange(range: WeekRange): Promise<string[]> {
+/**
+ * The interviews to follow for this week: those the database places in it
+ * (by their date, or by where their compromisso was) and those whose
+ * compromisso Google places in it now, which may have come from another week.
+ */
+async function interviewIdsToFollow(range: WeekRange, google: GoogleWeek): Promise<string[]> {
   const window = { gte: range.start, lt: range.end };
   const [interviews, links] = await Promise.all([
     db.interview.findMany({ where: { scheduledAt: window }, select: { id: true } }),
     db.interviewCalendarLink.findMany({ where: { eventStart: window }, select: { interviewId: true } }),
   ]);
-  return [...new Set([...interviews.map((row) => row.id), ...links.map((row) => row.interviewId)])];
+  // Only "Entrevistas" carries the id of an interview (`normalizeEvent`). The
+  // id only says which link to look at: what follows is that link's own
+  // compromisso, read again by its own id.
+  const moved = google.ok ? google.items.flatMap((item) => (item.interviewId ? [item.interviewId] : [])) : [];
+  return [...new Set([...interviews.map((row) => row.id), ...links.map((row) => row.interviewId), ...moved])];
 }
 
 /** The interviews of the week, as the database has them now. */
@@ -131,11 +141,12 @@ function notReady(err: unknown): GoogleWeek {
 
 /**
  * The week that holds `anchor` (today by default), in `timeZone`. Linked
- * interviews of the week follow their compromissos first, so the list below
- * already shows a time moved in Google.
+ * interviews follow their compromissos before the known interviews are read,
+ * so the list already shows a time moved in Google, also into this week from
+ * another one. `stamp` names who caused those writes (the MCP tool and key).
  */
 export async function readAgendaWeek(
-  args: { anchor?: Date | string; timeZone?: string; options?: SessionOptions } = {},
+  args: { anchor?: Date | string; timeZone?: string; options?: SessionOptions; stamp?: WriteStamp } = {},
 ): Promise<AgendaWeek> {
   const range = weekRange(args.anchor ?? new Date(), args.timeZone ?? DEFAULT_TIME_ZONE);
   const state = await readConnection();
@@ -151,7 +162,6 @@ export async function readAgendaWeek(
     };
   } else {
     try {
-      reconcile = await reconcileInterviews(await interviewIdsInRange(range), args.options);
       google = await withCalendar(async (session) => {
         const listed = await listCalendars(session.access);
         const names = new Map(listed.map((entry) => [entry.id, (entry.summaryOverride ?? entry.summary) || entry.id]));
@@ -167,6 +177,11 @@ export async function readAgendaWeek(
       }, args.options);
     } catch (err) {
       google = notReady(err);
+    }
+    try {
+      reconcile = await reconcileInterviews(await interviewIdsToFollow(range, google), args.options, args.stamp);
+    } catch (err) {
+      console.error("[google-calendar] follow interviews failed", safeDbError(err));
     }
   }
 
@@ -199,13 +214,17 @@ export type SettingsCalendars =
 
 /**
  * The calendars of the account, for choosing which the week shows. Also finds
- * "Entrevistas" again (or creates it, when Google allows) and keeps its id.
+ * "Entrevistas" again and keeps its id. Only with `create` (the explicit
+ * [ procurar de novo ]) does a missing one get created, when Google allows:
+ * showing the settings never writes to Google.
  */
-export async function settingsCalendars(): Promise<SettingsCalendars> {
+export async function settingsCalendars(options: { create?: boolean } = {}): Promise<SettingsCalendars> {
   try {
     return await withCalendar(async (session) => {
       const listed = await listCalendars(session.access);
-      const found = await ensureInterviewsCalendar(session.access, session.connection.interviewsCalendarId, listed);
+      const found = await ensureInterviewsCalendar(session.access, session.connection.interviewsCalendarId, listed, {
+        create: options.create === true,
+      });
       const interviewsId = found.status === "missing" ? null : found.id;
       if (interviewsId !== session.connection.interviewsCalendarId) await saveInterviewsCalendarId(interviewsId);
       const selected = new Set(session.connection.selectedCalendarIds);

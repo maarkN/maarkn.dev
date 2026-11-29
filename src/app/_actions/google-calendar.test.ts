@@ -11,6 +11,12 @@ vi.mock("server-only", () => ({}));
 const held = vi.hoisted(() => ({
   session: null as unknown,
   cookies: [] as { name: string; value: string; options: Record<string, unknown> }[],
+  settingsCalendars: vi.fn<(options?: { create?: boolean }) => Promise<Record<string, unknown>>>(async () => ({
+    ok: true,
+    calendars: [],
+    interviewsCalendarId: null,
+    interviewsMessage: "Crie o calendario.",
+  })),
 }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("next/navigation", () => ({
@@ -27,14 +33,16 @@ vi.mock("next/headers", () => ({
 vi.mock("@/lib/auth", () => ({ auth: async () => held.session }));
 vi.mock("@/lib/db", () => ({
   dbConfigured: true,
-  db: new Proxy({}, { get: () => ({ findUnique: async () => null }) }),
+  db: new Proxy({}, { get: () => ({ findUnique: async () => null, upsert: async () => ({}) }) }),
 }));
+vi.mock("@/lib/google-calendar/agenda", () => ({ settingsCalendars: held.settingsCalendars }));
 
 const actions = await import("@/app/_actions/google-calendar");
 
 beforeEach(() => {
   held.session = null;
   held.cookies = [];
+  held.settingsCalendars.mockClear();
   vi.stubEnv("GOOGLE_CALENDAR_CLIENT_ID", "test-client");
   vi.stubEnv("GOOGLE_CALENDAR_CLIENT_SECRET", "test-secret");
   vi.stubEnv("GOOGLE_CALENDAR_TOKEN_KEY", randomBytes(32).toString("base64"));
@@ -77,5 +85,13 @@ describe("the connection actions", () => {
     expect(result).toMatchObject({ ok: false });
     expect(!result.ok && result.message).toMatch(/GOOGLE_CALENDAR_TOKEN_KEY/);
     expect(held.cookies).toHaveLength(0);
+  });
+
+  it("only [ procurar de novo ] may create Entrevistas; saving the choice only reads the calendars", async () => {
+    held.session = { user: { email: "admin@example.com" } };
+    await actions.findInterviewsCalendarAgain();
+    expect(held.settingsCalendars).toHaveBeenLastCalledWith({ create: true });
+    await actions.saveGoogleCalendarSelection(new FormData());
+    expect(held.settingsCalendars).toHaveBeenLastCalledWith();
   });
 });

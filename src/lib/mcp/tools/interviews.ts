@@ -48,6 +48,7 @@ export const upsertInterview = defineMcpTool({
     "Upsert de uma entrevista de uma candidatura pela CHAVE NATURAL 'sourceKey' (ex.: 'epilot#interview#1'): repetir a mesma chamada nao cria outra, e campos omitidos nao sao apagados. A candidatura precisa existir; esta tool nunca cria uma. " +
     "Registre TODAS as entrevistas que o recrutador anunciou, mesmo sem data: sem 'scheduledAt' ela nasce 'planned' (prevista), e 'orderIndex' da a ordem no processo. Nao invente entrevistas que ninguem anunciou. " +
     "Situacoes: planned (prevista, sem data), scheduled (marcada, com data e hora), completed (realizada, com data) e cancelled. Sem 'status', a data decide: uma prevista que ganha data vira marcada, e uma marcada com scheduledAt: null volta a prevista. Marcar ou dar como realizada sem data e recusado. " +
+    "Esta tool nao escreve no Google Calendar: com a agenda conectada, uma data nova ou mudada deixa o compromisso pendente ('compromissoPendente' na resposta), e 'schedule_interview' (escopo calendar:write) ou [ tentar de novo ] no dossie o envia. " +
     "Para registrar que algo ja aconteceu (um e-mail, uma resposta) use 'log_application_event'.",
   scopes: ["applications:write"],
   inputSchema: {
@@ -155,14 +156,17 @@ export const upsertInterview = defineMcpTool({
     });
     await bumpSyncRun(syncRunId, { entitiesWritten: outcome.alterado ? 1 : 0, toolCalls: 1 });
 
-    // A key with `applications:write` does not write to Google: if this
-    // interview has a compromisso and its time changed, the link records the
-    // pending, and `schedule_interview` (or "tentar de novo") sends it.
+    // A key with `applications:write` does not write to Google. When the time
+    // of this interview changed (or it was born with one) and Google is
+    // connected, the link records what Google is missing (create, move or
+    // remove the compromisso), and `schedule_interview` or [ tentar de novo ]
+    // in the dossier sends it.
     const timeChanged =
-      before !== null &&
-      (before.status !== state.status ||
-        before.scheduledAt?.getTime() !== state.scheduledAt?.getTime() ||
-        (args.durationMin !== undefined && before.durationMin !== args.durationMin));
+      before === null
+        ? state.scheduledAt !== null
+        : before.status !== state.status ||
+          before.scheduledAt?.getTime() !== state.scheduledAt?.getTime() ||
+          (args.durationMin !== undefined && before.durationMin !== args.durationMin);
     let pending: Awaited<ReturnType<typeof markCalendarStale>> = null;
     if (timeChanged) {
       try {

@@ -78,6 +78,14 @@ describe("a return that is not ours", () => {
     expect(rows()).toHaveLength(0);
   });
 
+  it("without the backoffice session, even with the right cookie and state: nothing is exchanged and nothing is stored", async () => {
+    const { state, cookie } = startedFlow(key);
+    const params = new URLSearchParams({ state, code: google.issued.code });
+    expect(await completeConnection({ sessionUser: null, cookie, params, fetch: google.fetch })).toBe("login");
+    expect(google.requests).toHaveLength(0);
+    expect(rows()).toHaveLength(0);
+  });
+
   it("without the backoffice session: the route sends to the login and asks Google nothing", async () => {
     held.session = null;
     const fetchSpy = vi.fn();
