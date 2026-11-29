@@ -4,7 +4,7 @@ import { controlClass } from "@/components/holo/button";
 import { HoloFrame } from "@/components/holo/frame";
 import { BeamLink } from "@/components/holo/link";
 import type { RepoProject } from "@/lib/projects-repo";
-import { SOLVE_PROOFS } from "@/lib/site/home";
+import { type Pain, SOLVE_PROOFS } from "@/lib/site/home";
 import { pageHref } from "@/lib/site/pages";
 import { HomeSection, Shape } from "./section";
 import styles from "./home.module.css";
@@ -23,10 +23,10 @@ export function Solve({ locale, dict, projects }: { locale: string; dict: Dictio
       <h2>{t.title}</h2>
       <p className={styles.lead}>{t.lead}</p>
       <div className={styles.pains}>
-        {t.items.map(({ pain, solution }, i) => {
-          const proof = bySlug.get(SOLVE_PROOFS[i] ?? "");
+        {Object.entries(t.items).map(([key, { pain, solution }]) => {
+          const proof = bySlug.get(SOLVE_PROOFS[key as Pain]);
           return (
-            <details key={pain} name="solve" className={styles.pain}>
+            <details key={key} name="solve" className={styles.pain}>
               <summary data-holo="" className={controlClass({ className: styles.painSummary })}>
                 <HoloFrame seed={pain} />
                 <span className={styles.painLabel}>

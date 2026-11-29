@@ -1065,32 +1065,32 @@
       "solve": {
         "title": "You bring the pain. I return it working.",
         "lead": "Pick the one that sounds like yours.",
-        "items": [
-          {
+        "items": {
+          "team": {
             "pain": "I have the idea, but no technical team.",
             "solution": "I take it from architecture to deploy: I design the product, build web, mobile and backend, and publish to the stores. Dermagenix was born that way, with a single person on engineering."
           },
-          {
+          "vendor": {
             "pain": "I pay a lot for a third-party tool.",
             "solution": "I build your own replacement and put it in production. At Nectar CRM, SenseVox took Twilio's place at about 60% lower cost per service."
           },
-          {
+          "handover": {
             "pain": "Whoever built the system left, and nobody touches it.",
             "solution": "I take it over without a hand-off: I protect production, document, stabilize, and only then evolve it. That's what I did with the field-visit app for agribusiness."
           },
-          {
+          "whatsapp": {
             "pain": "My WhatsApp support can't keep up.",
             "solution": "Assistants that answer with your company's content, by text and voice, and say when a person needs to step in."
           },
-          {
+          "scattered": {
             "pain": "The information exists, but it's scattered and messy.",
             "solution": "I collect it, structure it and make it searchable. Bula Digital structured 11,744 drugs and 6,780 ANVISA leaflets, and rewrites all of it in plain language."
           },
-          {
+          "slow": {
             "pain": "The system got slow and hard to change.",
             "solution": "I rewrite the right part without stopping what works. In Imobitech's CRM, a critical query went from 2,419 ms to 18.8 ms on a synthetic base of 200k conversations."
           }
-        ]
+        }
       },
       "process": {
         "title": "From conversation to delivery, with you in it.",

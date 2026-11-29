@@ -39,10 +39,21 @@ describe("the period of an experience", () => {
 });
 
 describe("the facts behind the texts", () => {
-  it("has one proof for each pain, in both languages", () => {
-    expect(en.site.home.solve.items).toHaveLength(SOLVE_PROOFS.length);
-    expect(ptBR.site.home.solve.items).toHaveLength(SOLVE_PROOFS.length);
-    for (const slug of SOLVE_PROOFS) expect(projects.map((p) => p.slug)).toContain(slug);
+  it("has one proof for each pain, by its key, in both languages", () => {
+    const pains = Object.keys(SOLVE_PROOFS).sort();
+    for (const dict of [en, ptBR]) expect(Object.keys(dict.site.home.solve.items).sort()).toEqual(pains);
+    for (const slug of Object.values(SOLVE_PROOFS)) expect(projects.map((p) => p.slug)).toContain(slug);
+  });
+
+  it("never names, in a solution, the project that proves another pain", () => {
+    const name = (slug: string) => projects.find((p) => p.slug === slug)!.name;
+    for (const dict of [en, ptBR]) {
+      for (const [pain, { solution }] of Object.entries(dict.site.home.solve.items)) {
+        for (const [other, slug] of Object.entries(SOLVE_PROOFS)) {
+          if (other !== pain) expect(solution, `${pain} names ${other}'s proof`).not.toContain(name(slug));
+        }
+      }
+    }
   });
 
   it("has five steps, and loops between steps that exist", () => {

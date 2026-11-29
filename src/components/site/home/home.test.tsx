@@ -75,6 +75,29 @@ function html(node: ReactNode) {
   return element;
 }
 
+/** Each pain with the project that proves it, as docs/design/site.md pairs them. */
+const PROOFS = [
+  ["team", "Dermagenix"],
+  ["vendor", "SenseVox"],
+  ["handover", "Agritech Field Sales Platform"],
+  ["whatsapp", "Miami Real Estate Assistant"],
+  ["scattered", "Bula Digital"],
+  ["slow", "GO v2 · Tax Platform"],
+] as const;
+
+/** The pains of "What I solve" as the page shows them: the pain, the proof's name and its link. */
+const painsOf = (page: HTMLElement) =>
+  [...page.querySelectorAll("#solve details")].map((details) => {
+    const proof = details.querySelector("a");
+    return [details.querySelector("summary")?.textContent, proof?.textContent, proof?.getAttribute("href")];
+  });
+const expectedPains = (locale: Locale, order: readonly (typeof PROOFS)[number][] = PROOFS) =>
+  order.map(([key, name]) => [
+    DICTS[locale].site.home.solve.items[key].pain,
+    name,
+    `/${locale}/projects/${seed.find((p) => p.name === name)?.slug}`,
+  ]);
+
 describe("the home, as the server sends it", () => {
   for (const locale of ["en", "pt-BR"] as const) {
     const t = DICTS[locale].site;
@@ -99,7 +122,7 @@ describe("the home, as the server sends it", () => {
       const hrefs = [...page.querySelectorAll("a")].map((a) => a.getAttribute("href"));
       for (const paragraph of t.home.about.paragraphs) expect(text).toContain(paragraph.split("{products}")[0]);
       for (const name of Object.values(t.home.about.destinations.names)) expect(text).toContain(name);
-      for (const { pain, solution } of t.home.solve.items) {
+      for (const { pain, solution } of Object.values(t.home.solve.items)) {
         expect(text).toContain(pain);
         expect(text).toContain(solution);
       }
@@ -148,8 +171,20 @@ describe("the home, as the server sends it", () => {
     const pains = [...page.querySelectorAll<HTMLDetailsElement>("#solve details")];
     expect(pains).toHaveLength(6);
     expect(new Set(pains.map((d) => d.getAttribute("name")))).toEqual(new Set(["solve"]));
-    expect(pains[1]!.querySelector("a")?.getAttribute("href")).toBe("/en/projects/voip-platform");
-    expect(pains[1]!.querySelector("a")?.textContent).toBe("SenseVox");
+  });
+
+  for (const locale of ["en", "pt-BR"] as const) {
+    it(`gives each pain its own proof, in ${locale}`, () => {
+      expect(painsOf(html(<Home locale={locale} />))).toEqual(expectedPains(locale));
+    });
+  }
+
+  it("keeps each pain with its proof when the pains change places", () => {
+    const solve = en.site.home.solve;
+    const items = Object.fromEntries(Object.entries(solve.items).reverse());
+    const dict = { ...en, site: { ...en.site, home: { ...en.site.home, solve: { ...solve, items } } } };
+    const page = html(<Solve locale="en" dict={dict as unknown as Dictionary} projects={repo("en")} />);
+    expect(painsOf(page)).toEqual(expectedPains("en", [...PROOFS].reverse()));
   });
 });
 

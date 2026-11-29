@@ -1064,32 +1064,32 @@
       "solve": {
         "title": "Você conta a dor. Eu devolvo funcionando.",
         "lead": "Escolha a que parece com a sua.",
-        "items": [
-          {
+        "items": {
+          "team": {
             "pain": "Tenho a ideia, mas não tenho time técnico.",
             "solution": "Assumo da arquitetura ao deploy: desenho o produto, construo web, mobile e backend, e publico nas lojas. O Dermagenix nasceu assim, com uma pessoa só na engenharia."
           },
-          {
+          "vendor": {
             "pain": "Pago caro por uma ferramenta de terceiros.",
             "solution": "Construo o substituto próprio e coloco em produção. No Nectar CRM, o SenseVox entrou no lugar do Twilio com custo por serviço cerca de 60% menor."
           },
-          {
+          "handover": {
             "pain": "Quem fez o sistema saiu, e ninguém mexe nele.",
             "solution": "Assumo sem passagem de bastão: protejo a produção, documento, estabilizo e só então evoluo. Foi o que fiz no app de visitas de campo do agro."
           },
-          {
+          "whatsapp": {
             "pain": "Meu atendimento no WhatsApp não dá conta.",
             "solution": "Assistentes que respondem com o conteúdo da sua empresa, por texto e voz, e avisam quando uma pessoa precisa entrar."
           },
-          {
+          "scattered": {
             "pain": "A informação existe, mas está espalhada e bagunçada.",
             "solution": "Coleto, estruturo e deixo pesquisável. O Bula Digital estruturou 11.744 medicamentos e 6.780 bulas da ANVISA e reescreve tudo em linguagem simples."
           },
-          {
+          "slow": {
             "pain": "O sistema ficou lento e difícil de mudar.",
             "solution": "Reescrevo a parte certa sem parar o que funciona. No CRM da Imobitech, uma consulta crítica caiu de 2.419 ms para 18,8 ms numa base sintética de 200 mil conversas."
           }
-        ]
+        }
       },
       "process": {
         "title": "Da conversa à entrega, com você dentro.",

@@ -1,3 +1,5 @@
+import type { Dictionary } from "@/i18n/config";
+
 /**
  * The facts the home is made of that are not text: which experiences, which
  * projects, in what order. The words are in the dictionaries; the projects
@@ -8,18 +10,23 @@
 /** How many experiences the home shows: the newest ones. */
 export const RECENT_EXPERIENCES = 3;
 
+/** A pain of "What I solve", by the key the dictionaries give it. */
+export type Pain = keyof Dictionary["site"]["home"]["solve"]["items"];
+
 /**
- * The project that proves each pain of "What I solve", in the order of the
- * pains in the dictionaries (`site.home.solve.items`, docs/design/site.md).
+ * The project that proves each pain of "What I solve" (docs/design/site.md),
+ * by the pain's key in `site.home.solve.items`, never by its place: moving a
+ * pain in the dictionaries keeps its proof, and a pain without one does not
+ * compile.
  */
-export const SOLVE_PROOFS = [
-  "dermatology-ai-platform",
-  "voip-platform",
-  "agritech-field-sales-platform",
-  "miami-real-estate-assistant",
-  "drug-leaflet-platform",
-  "go-v2-fiscal-backend",
-] as const;
+export const SOLVE_PROOFS = {
+  team: "dermatology-ai-platform",
+  vendor: "voip-platform",
+  handover: "agritech-field-sales-platform",
+  whatsapp: "miami-real-estate-assistant",
+  scattered: "drug-leaflet-platform",
+  slow: "go-v2-fiscal-backend",
+} as const satisfies Record<Pain, string>;
 
 /**
  * The two loops of the process, from one step back to another (1 to 5, in the
