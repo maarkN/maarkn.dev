@@ -16,7 +16,7 @@ import { createContext, useContext } from "react";
 import type { AdminDictionary } from "@/i18n/config";
 import type { CompanyOption } from "./contacts-query";
 
-export type ContactsWords = Pick<AdminDictionary["contacts"], "contact" | "reference"> & {
+type ContactsWords = Pick<AdminDictionary["contacts"], "contact" | "reference"> & {
   vocab: Pick<AdminDictionary["vocab"], "channel" | "referenceLanguage">;
 };
 

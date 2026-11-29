@@ -32,7 +32,7 @@ const ALL = "all";
 const KEYS = ["q", "verdict", "market", "route", "sponsorship", "scoreMin", "scoreMax", "link"] as const;
 const EMPTY: JobFilters = { q: "", verdict: "", market: "", route: "", sponsorship: "", scoreMin: "", scoreMax: "", link: "" };
 
-export type JobsToolbarWords = {
+type JobsToolbarWords = {
   filters: AdminDictionary["jobs"]["filters"];
   vocab: Pick<AdminDictionary["vocab"], "verdict" | "route" | "routeHint" | "visa" | "visaHint" | "link">;
   clear: string;

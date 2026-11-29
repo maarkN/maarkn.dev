@@ -23,7 +23,7 @@ import { wordFor } from "./vocabulary";
 /** Sentinel: `<SelectItem value="">` is forbidden by Radix. */
 const ALL = "all";
 
-export type ContactsToolbarWords = {
+type ContactsToolbarWords = {
   filters: AdminDictionary["contacts"]["filters"];
   channel: AdminDictionary["vocab"]["channel"];
   clear: string;

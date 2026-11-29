@@ -29,7 +29,7 @@ import { fill } from "@/lib/admin/text";
 
 const IDLE: GenState = { status: "idle" };
 
-export type GeneratorWords = {
+type GeneratorWords = {
   generator: AdminDictionary["generator"];
   languages: AdminDictionary["vocab"]["generatorLanguage"];
 };

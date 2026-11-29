@@ -393,18 +393,6 @@ export const SPONSORSHIP_ROUTES: Record<
   ],
 };
 
-export const SPONSORSHIP_ROUTE_LABELS: Record<SponsorshipRoute, string> = {
-  remote_b2b: "Remota (B2B/contractor)",
-  relocation: "Relocação",
-};
-
-export const SPONSORSHIP_ROUTE_HINTS: Record<SponsorshipRoute, string> = {
-  remote_b2b:
-    "Foco atual: remoto pagando em moeda forte, sem gate de visto.",
-  relocation:
-    "Plano de fundo (CA → IE → DE): aqui o patrocínio é eliminatório.",
-};
-
 export const SPONSORSHIP_ROUTE_KEYS = [
   "remote_b2b",
   "relocation",

@@ -19,7 +19,6 @@ export const CONTACT_CHANNELS = ["linkedin", "email", "vanhack", "referral", "po
 export type ContactChannel = (typeof CONTACT_CHANNELS)[number];
 
 export const REFERENCE_LANGUAGES = ["pt-BR", "en-US", "es-ES", "de-DE"] as const;
-export type ReferenceLanguage = (typeof REFERENCE_LANGUAGES)[number];
 
 /** The word of a known value, or the value itself: an unknown one still shows. */
 export function wordFor<Key extends string>(words: Record<Key, string>, value: string | null | undefined): string {

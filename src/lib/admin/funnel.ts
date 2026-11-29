@@ -46,11 +46,6 @@ export const BOARD_COLUMNS: readonly { key: BoardColumnKey; stages: readonly Fun
 /** Every stage that is on the board. */
 export const BOARD_STAGES: readonly FunnelStage[] = BOARD_COLUMNS.flatMap((column) => column.stages);
 
-/** The column a stage is in; `null` for an outcome that closed the application. */
-export function columnOf(stage: FunnelStage): BoardColumnKey | null {
-  return BOARD_COLUMNS.find((column) => column.stages.includes(stage))?.key ?? null;
-}
-
 /** The column next to `key`, to the left (-1) or to the right (+1); `null` past the ends. */
 export function neighbourColumn(key: BoardColumnKey, step: -1 | 1): BoardColumnKey | null {
   const index = BOARD_COLUMNS.findIndex((column) => column.key === key);

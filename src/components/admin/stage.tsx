@@ -31,7 +31,7 @@ function toneOf(stage: FunnelStage, phase: FunnelPhaseKey): string {
  * Before sending, an empty diamond; sent, a full one; in evaluation, a diamond
  * inside another; an outcome, a square.
  */
-export function PhaseMark({ phase, className }: { phase: FunnelPhaseKey; className?: string }) {
+function PhaseMark({ phase, className }: { phase: FunnelPhaseKey; className?: string }) {
   return (
     <svg viewBox="0 0 12 12" aria-hidden="true" focusable="false" data-phase={phase} className={cn("size-3 shrink-0", className)}>
       {phase === "pre_send" && <path d="M6 1.2 10.8 6 6 10.8 1.2 6Z" fill="none" stroke="currentColor" strokeWidth="1.5" />}

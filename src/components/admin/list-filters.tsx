@@ -22,7 +22,7 @@ import { TablePager } from "./table-pager";
 /** Sentinel: `<SelectItem value="">` is forbidden by Radix. */
 const ALL = "all";
 
-export type ListFilterField = { name: string; label: string; className?: string } & (
+type ListFilterField = { name: string; label: string; className?: string } & (
   | { kind: "search"; placeholder: string }
   | { kind: "select"; all: string; options: { value: string; label: string }[] }
 );

@@ -40,7 +40,7 @@ import { KanbanCard } from "./kanban-card";
 import { KanbanColumn } from "./kanban-column";
 import type { BoardCard, BoardData, StageMove, StageUndo } from "./kanban-types";
 
-export type BoardWords = {
+type BoardWords = {
   board: AdminDictionary["board"];
   vocab: Pick<AdminDictionary["vocab"], "stage" | "phase" | "column" | "closureReason">;
   priority: string;

@@ -6,7 +6,7 @@
  */
 
 export const CHAT_STATUSES = ["ok", "mock", "pending", "error"] as const;
-export type ChatStatus = (typeof CHAT_STATUSES)[number];
+type ChatStatus = (typeof CHAT_STATUSES)[number];
 
 export function isChatStatus(value: string): value is ChatStatus {
   return (CHAT_STATUSES as readonly string[]).includes(value);

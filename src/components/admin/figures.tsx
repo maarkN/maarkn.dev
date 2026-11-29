@@ -7,7 +7,7 @@
 
 import { cn } from "@/lib/utils";
 
-export type Figure = {
+type Figure = {
   label: string;
   /** Already written for the reader (`formatNumber`, `formatPercent`). */
   value: string;

@@ -71,7 +71,7 @@ function scopeFieldId(scope: McpScope): string {
   return `scope-${scope.replace(":", "-")}`;
 }
 
-export type CreateKeyWords = {
+type CreateKeyWords = {
   create: AdminDictionary["apiKeys"]["create"];
   vocab: Pick<AdminDictionary["vocab"], "scope" | "expiry">;
   never: string;

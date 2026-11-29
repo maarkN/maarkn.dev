@@ -7,7 +7,7 @@ import { DEFAULT_TIME_ZONE } from "@/lib/admin/time-zone";
 import { createFormat, type Format, type FormatSettings } from "@/lib/format";
 
 /** The words every screen shares: closing, cancelling, the pager, the states of a list. */
-export type CommonLabels = AdminDictionary["common"];
+type CommonLabels = AdminDictionary["common"];
 
 const Settings = createContext<FormatSettings>({ locale: UNTRANSLATED, timeZone: DEFAULT_TIME_ZONE });
 const ScreenLanguage = createContext<AdminLocale | undefined>(undefined);
@@ -34,11 +34,6 @@ export function AdminLocaleProvider({
 /** The formatters of `@/lib/format`, for a Client Component. A server one uses `getAdminFormat`. */
 export function useAdminFormat(): Format {
   return createFormat(useContext(Settings));
-}
-
-/** The language of the interface, as the server resolved it. */
-export function useAdminLocale(): AdminLocale {
-  return useContext(Settings).locale;
 }
 
 /**

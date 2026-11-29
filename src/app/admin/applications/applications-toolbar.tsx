@@ -54,7 +54,7 @@ const ALL = "all";
 
 const KEYS = ["q", "stage", "phase", "market", "route", "sponsorship", "source"] as const;
 
-export type ApplicationsToolbarWords = {
+type ApplicationsToolbarWords = {
   filters: AdminDictionary["applications"]["filters"];
   vocab: Pick<AdminDictionary["vocab"], "stage" | "phase" | "route" | "routeHint" | "visa" | "visaHint" | "source">;
   clear: string;

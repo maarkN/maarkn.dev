@@ -145,10 +145,10 @@ export function isEditableTarget(element: Element | null): boolean {
  * step: no record yet (create one), nothing for the filters (clear them), the
  * reading failed (try again; never "empty"), and loading.
  */
-export type TableState = "loading" | "empty" | "filtered" | "failed";
+type TableState = "loading" | "empty" | "filtered" | "failed";
 
 /** The next step of a state: a link, with its words. */
-export type StateAction = { href: string; label: string };
+type StateAction = { href: string; label: string };
 
 /**
  * The sentence that says which state a list is in, and its next step. Loading

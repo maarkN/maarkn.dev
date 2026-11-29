@@ -24,7 +24,7 @@ const STATUSES: ProjectStatus[] = ["live", "internal", "nda", "archived"];
 
 type Filters = { q: string; category: string; status: string };
 
-export type ProjectsToolbarWords = {
+type ProjectsToolbarWords = {
   filters: AdminDictionary["projects"]["filters"];
   vocab: Pick<AdminDictionary["vocab"], "projectCategory" | "projectStatus">;
   clear: string;

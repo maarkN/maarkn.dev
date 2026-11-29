@@ -6,7 +6,7 @@ import { HoloNotice, type NoticeTone } from "@/components/holo/notice";
 import { useCommonLabels, useWrittenLanguage } from "./admin-locale";
 
 /** The next step a result offers: undo it, try it again. */
-export type NoticeAction = { label: string; onClick: () => void };
+type NoticeAction = { label: string; onClick: () => void };
 
 type Show = (title: string, options?: { detail?: string; action?: NoticeAction }) => void;
 

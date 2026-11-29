@@ -5,7 +5,7 @@
  */
 
 export const AUDIT_STATUSES = ["ok", "running", "denied", "error"] as const;
-export type AuditStatus = (typeof AUDIT_STATUSES)[number];
+type AuditStatus = (typeof AUDIT_STATUSES)[number];
 
 export function isAuditStatus(value: string): value is AuditStatus {
   return (AUDIT_STATUSES as readonly string[]).includes(value);

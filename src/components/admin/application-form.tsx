@@ -72,7 +72,7 @@ export type ApplicationInput = {
   notesMd?: string | null;
 };
 
-export type ApplicationFormWords = {
+type ApplicationFormWords = {
   form: AdminDictionary["applicationForm"];
   vocab: Pick<AdminDictionary["vocab"], "stage" | "phase" | "visa" | "visaHint" | "source">;
 };
