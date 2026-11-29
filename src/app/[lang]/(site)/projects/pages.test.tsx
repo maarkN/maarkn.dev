@@ -37,6 +37,10 @@ const parse = (html: string) => new JSDOM(html).window.document;
 
 const { default: ListPage } = await import("./page");
 const { default: DetailPage } = await import("./[slug]/page");
+const { quickAnswers } = await import("@/components/site/projects/detail");
+const { getAllProjects } = await import("@/lib/projects-repo");
+const en = (await import("@/dictionaries/en.json")).default;
+const ptBR = (await import("@/dictionaries/pt-BR.json")).default;
 
 type Search = Record<string, string | string[] | undefined>;
 
@@ -274,5 +278,43 @@ describe("the detail, on the server", () => {
   it("answers 404 for an address that is no project", async () => {
     await expect(detail("en", "nope")).rejects.toThrow("NEXT_HTTP_ERROR_FALLBACK;404");
     await expect(detail("xx", "remote-harness")).rejects.toThrow("NEXT_HTTP_ERROR_FALLBACK;404");
+  });
+});
+
+describe("the quick questions, for each situation", () => {
+  const labels = (dict: typeof en) => ({ questions: dict.projects.detail.questions, privateNote: dict.projects.privateNote });
+  const answers = async (locale: "en" | "pt-BR", slug: string, change: Record<string, unknown> = {}) => {
+    const project = { ...(await getAllProjects(locale)).find((p) => p.slug === slug)!, ...change };
+    return Object.fromEntries(
+      quickAnswers(project, locale, labels(locale === "en" ? en : (ptBR as typeof en))).map((a) => [a.question, a.answer]),
+    );
+  };
+
+  it("say where a live project is, and when it has no address, only that it is live", async () => {
+    expect((await answers("en", "remote-harness"))["Is it live?"]).toBe("Yes, at remoteharness.app.");
+    expect((await answers("en", "remote-harness", { links: {} }))["Is it live?"]).toBe("Yes, it is live.");
+  });
+
+  it("never say a project that is not live is available", async () => {
+    expect((await answers("en", "go-v2-fiscal-backend"))["Is it live?"]).toBe("Not to the public: it is used internally.");
+    expect((await answers("en", "agritech-field-sales-platform"))["Is it live?"]).toBe(
+      "It is under an NDA, so it cannot be shown in public.",
+    );
+    const wound = await answers("pt-BR", "cloudscraper-js");
+    expect(wound["Está no ar?"]).toBe("Não. O projeto foi encerrado.");
+  });
+
+  it("say whether the code is open, from the visibility and the repository", async () => {
+    expect((await answers("en", "jobradar-ai"))["Is the code open?"]).toBe("Yes, on github.com.");
+    expect((await answers("en", "jobradar-ai", { links: {} }))["Is the code open?"]).toBe("It is not published.");
+    expect((await answers("pt-BR", "drug-leaflet-platform"))["O código é aberto?"]).toBe(ptBR.projects.privateNote);
+  });
+
+  it("sum up the role and list the technologies in the language of the page", async () => {
+    const pt = await answers("pt-BR", "medical-shift-marketplace");
+    expect(pt["Qual foi a sua função?"]).toBe("Backend, painel interno, documentação e infraestrutura");
+    expect(pt["Com o que foi feito?"]).toBe("NestJS, PostgreSQL + PostGIS, Flutter, React e Redis.");
+    const none = await answers("en", "medical-shift-marketplace", { role: null, stack: [] });
+    expect(Object.keys(none)).toEqual(["Is it live?", "Is the code open?"]);
   });
 });
