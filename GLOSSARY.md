@@ -45,8 +45,16 @@ Tudo o que se sabe sobre uma candidatura, reunido em um lugar.
 ## Agenda
 
 **Compromisso**:
-Um item do Google Calendar, ligado ou não a uma entrevista.
+Um item do Google Calendar, ligado ou não a uma entrevista. É lido ao vivo; o que não é de entrevista nunca é gravado no banco, e um agente o vê só como "ocupado".
 _Avoid_: Evento, reunião
+
+**Entrevistas** (o calendário):
+O calendário do Google em que o backoffice escreve, e o único. Os compromissos dele não têm participantes e não avisam ninguém.
+_Avoid_: Agenda (sozinho), calendário do backoffice
+
+**Pendência do compromisso** (`InterviewCalendarLink.pending`):
+O que o Google ainda não recebeu de uma entrevista: criar, atualizar ou remover o compromisso dela. A entrevista já está gravada; a pendência aparece no dossiê e se repete com "tentar de novo".
+_Avoid_: Erro de sincronização, fila
 
 ## Portfólio
 

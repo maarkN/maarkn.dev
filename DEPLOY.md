@@ -54,6 +54,12 @@ CHAT_IP_SALT=<openssl rand -base64 32>   # strongly recommended: see the note be
 # --- terminal (build-time; see the note below) ---
 NEXT_PUBLIC_TERMINAL_ASK_FALLBACK=false
 
+# --- optional: Google Calendar in the backoffice (see §9) ---
+# GOOGLE_CALENDAR_CLIENT_ID=<id>.apps.googleusercontent.com
+# GOOGLE_CALENDAR_CLIENT_SECRET=<secret>
+# GOOGLE_CALENDAR_TOKEN_KEY=<openssl rand -base64 32>
+# GOOGLE_CALENDAR_REDIRECT_URI=https://maarkn.dev/api/admin/google-calendar/callback
+
 # --- optional ---
 # CLAUDE_REMOTE_UPDATES_TOKEN=<openssl rand -base64 32>      # publishes Claude Remote OTA updates to any channel
 # CLAUDE_REMOTE_UPDATES_DEV_TOKEN=<openssl rand -base64 32>  # only the `development` channel (kept in GitHub Actions)
@@ -303,6 +309,72 @@ production private key held by GitHub.
 The `deploy` job targets a GitHub **Environment** named `production` — create it
 under repo → Settings → Environments. Leave it unprotected for auto-deploy, or add
 *required reviewers* later if you want a manual approval gate before each release.
+
+## 9. Google Calendar (optional)
+The backoffice reads the week live from Google Calendar and writes only to a calendar
+named **Entrevistas**, without attendees and without notifying anyone
+([ADR 0004](./docs/adr/0004-google-calendar-como-fonte-dos-compromissos.md)). Without the
+variables below the integration is off and nothing else changes; `/admin/settings`
+says what is missing.
+
+**What the code asks Google for** (the minimum of the design: read calendars and
+compromissos, write compromissos):
+
+| Scope | Why |
+|---|---|
+| `https://www.googleapis.com/auth/calendar.calendarlist.readonly` | list the calendars, to choose which the week shows and to find "Entrevistas" |
+| `https://www.googleapis.com/auth/calendar.events` | read the compromissos of the chosen calendars; create, move and remove those of "Entrevistas" |
+
+Google has no scope for a single calendar: "only Entrevistas" is enforced by the server.
+Neither scope lets the app create a calendar, so **"Entrevistas" is created by hand**
+(step 5).
+
+**Return addresses** (must match the client exactly, scheme, port and path included):
+- production: `https://maarkn.dev/api/admin/google-calendar/callback`
+- development: `http://localhost:5050/api/admin/google-calendar/callback`
+
+Steps, in the [Google Cloud console](https://console.cloud.google.com/), signed in with the
+account whose calendar the backoffice will read:
+1. **Project.** Pick the project (for maarkn.dev: `maarkn-dev`, where the Google Calendar
+   API is already enabled). In a fork: create one and enable *Google Calendar API* under
+   *APIs & Services → Library*.
+2. **Consent screen** (*Google Auth Platform*):
+   - *Branding*: app name (e.g. `maarkn.dev backoffice`), support e-mail and developer
+     contact.
+   - *Audience*: user type **External**, then **Publish app** so the status is
+     **In production**. Do not leave it in *Testing*: there the refresh token expires
+     after seven days and the connection would drop every week. The app stays
+     **unverified**: Google shows "Google hasn't verified this app" on the consent screen.
+     Only the owner sees it, once per connection: *Advanced → Go to … (unsafe)*.
+   - *Data access → Add or remove scopes*: add the two scopes of the table above, and
+     nothing else.
+3. **Client** (*Clients → Create client*): type **Web application**. Under *Authorized
+   redirect URIs* add the two return addresses above. No JavaScript origin is needed.
+   Copy the client id and secret into `.env` as `GOOGLE_CALENDAR_CLIENT_ID` and
+   `GOOGLE_CALENDAR_CLIENT_SECRET`. They never go into the repository.
+4. **Encryption key.** `openssl rand -base64 32` into `GOOGLE_CALENDAR_TOKEN_KEY`. It seals
+   the refresh token in the database (AES-256-GCM) and is separate from `AUTH_SECRET` so
+   either can be rotated alone; rotating it means connecting again. Without it the
+   connection stays unavailable, with the reason, instead of storing the token in clear.
+   Optionally pin `GOOGLE_CALENDAR_REDIRECT_URI` to the production address; without it the
+   app uses the origin of the request plus `/api/admin/google-calendar/callback`.
+5. **Calendar "Entrevistas".** In Google Calendar, *Settings → Add calendar → Create new
+   calendar*, named exactly `Entrevistas`. (If it is missing when you connect, the settings
+   screen says so and has `[ procurar de novo ]`.)
+6. **Restart the app** so it reads the new variables:
+   `docker compose -f docker-compose.prod.yml up -d app`.
+7. **Connect.** `/admin/settings` → `[ conectar conta google ]` → consent → back on the
+   settings screen, choose the calendars the week shows → `[ salvar calendários ]`.
+8. **Check.** With an MCP key that has `calendar:write` (scopes `calendar:read` and
+   `calendar:write` are opt-in: no existing key has them), `schedule_interview` an
+   interview and confirm the compromisso appears in "Entrevistas", with no guests and no
+   e-mail sent. `list_calendar` with `calendar:read` shows personal compromissos only as
+   "ocupado".
+
+Disconnecting in `/admin/settings` revokes the grant at Google and deletes the token. A
+grant removed at [myaccount.google.com/permissions](https://myaccount.google.com/permissions)
+makes the backoffice ask to connect again; the interviews stay. To turn the integration
+off, remove the variables and restart.
 
 ## Persistence & backups
 - **Uploaded images** → `maarkn-uploads` volume (`/data/uploads` in the app).
