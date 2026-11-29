@@ -36,4 +36,8 @@ Ver proposal.md. O lugar do arquivo já está decidido no ADR 0002: no Postgres,
 
 ## Migration Plan
 
-`20261129100000_sent_documents` é aditiva: tipo, tabela, CHECK e gatilhos novos. Aplicada pelo `migrate` do deploy depois do dump. Voltar o código não exige voltar o banco: a versão anterior ignora a tabela, mas não apaga candidatura que tenha documento enviado.
+`20261129100000_sent_documents` é aditiva: tipo, tabela, CHECK e gatilhos novos. Aplicada pelo `migrate` do deploy depois do dump. Ainda não foi aplicada em produção, por isso o limite de 3 MB e o teto mudaram nela mesma; quem a aplicou numa base local desta branch precisa recriar essa base.
+
+Voltar o código não exige voltar o banco: a versão anterior ignora a tabela (o `migrate` dela responde "No pending migrations to apply"), mas não apaga candidatura que tenha documento enviado.
+
+Voltar o banco ao dump de antes do deploy não é `pg_restore --clean` sobre o banco vivo, como o `DEPLOY.md` dizia: o `--clean` só derruba o que o dump conhece, e `SentDocument` ainda referencia `Application`. Medido: exit 1, 15 erros, `Application` não restaurada, `_prisma_migrations` sem a migração com a tabela de pé, e o deploy seguinte para em `P3018`. O `DEPLOY.md` passou a dar o caminho que funciona: restaurar num banco novo (`--exit-on-error --single-transaction`) e trocar os nomes com o app parado; o banco de antes fica ao lado, com os documentos enviados depois do dump, até alguém guardá-los e apagá-lo. Executado num container pgvector/pg17 com os mesmos comandos: dump de antes, migração, documento anexado, restauração com exit 0, banco de volta ao dump, documento no banco ao lado, e a migração aplicada de novo no `migrate` seguinte.
