@@ -150,8 +150,8 @@ describe("the highlights", () => {
 /* ── gallery ─────────────────────────────────────────────────────────────── */
 
 const images = [
-  { url: "/uploads/a.webp", alt: "The board", caption: "The board" },
-  { url: "/uploads/b.webp", alt: "Só em português", caption: "Só em português", captionLang: "pt-BR" },
+  { url: "/uploads/a.webp", alt: "Demo, image 1", caption: "The board" },
+  { url: "/uploads/b.webp", alt: "Demo, image 2", caption: "Só em português", captionLang: "pt-BR" },
   { url: "/uploads/c.webp", alt: "Demo, image 3", caption: null },
 ];
 
@@ -169,24 +169,37 @@ const position = () => text($("dialog [aria-live]"));
 const enlarged = () => $<HTMLImageElement>("dialog img").getAttribute("alt");
 
 describe("the gallery", () => {
-  it("shows every image as a screen, with its caption or its number", () => {
+  it("shows every image as a screen, named by its caption or its number, linked to the image", () => {
     gallery();
-    expect($$("ul h3 button").map(text)).toEqual(["The board", "Só em português", "Image 3"]);
-    expect($$("ul img").map((img) => img.getAttribute("alt"))).toEqual(["The board", "Só em português", "Demo, image 3"]);
+    expect($$("ul h3 a").map(text)).toEqual(["The board", "Só em português", "Image 3"]);
+    expect($$("ul h3 a").map((a) => a.getAttribute("href"))).toEqual(images.map((image) => image.url));
+    expect($$("ul h3").map((h) => h.getAttribute("lang"))).toEqual([null, "pt-BR", null]);
+    expect($$("ul img").map((img) => img.getAttribute("alt"))).toEqual(["Demo, image 1", "Demo, image 2", "Demo, image 3"]);
     expect($("dialog").hasAttribute("open")).toBe(false);
+  });
+
+  it("leaves a click with a modifier to the link: the image opens apart", () => {
+    gallery();
+    const click = new MouseEvent("click", { bubbles: true, cancelable: true, metaKey: true });
+    act(() => {
+      $$("ul h3 a")[0].dispatchEvent(click);
+    });
+    expect(click.defaultPrevented).toBe(false);
+    expect($("dialog img")).toBeNull();
   });
 
   it("enlarges the chosen image, whole, and the arrows walk the others both ways", () => {
     gallery();
-    act(() => $$("ul h3 button")[1].click());
+    act(() => $$("ul h3 a")[1].click());
     expect($<HTMLDialogElement>("dialog").open).toBe(true);
-    expect(enlarged()).toBe("Só em português");
+    expect(enlarged()).toBe("Demo, image 2");
     expect(position()).toBe("2 of 3");
     expect($("dialog figcaption [lang]").getAttribute("lang")).toBe("pt-BR");
     press("ArrowRight");
     expect([enlarged(), position()]).toEqual(["Demo, image 3", "3 of 3"]);
     press("ArrowRight");
-    expect([enlarged(), position()]).toEqual(["The board", "1 of 3"]);
+    expect([enlarged(), position()]).toEqual(["Demo, image 1", "1 of 3"]);
+    expect(text($("dialog figcaption"))).toContain("The board");
     press("ArrowLeft");
     expect(position()).toBe("3 of 3");
     act(() => $<HTMLButtonElement>(`dialog button[aria-label="${d.gallery.previous}"]`).click());
@@ -197,7 +210,7 @@ describe("the gallery", () => {
 
   it("opens from the screen at the top, and closes with Esc", () => {
     gallery();
-    act(() => $("#screen button").click());
+    act(() => $("#screen a").click());
     expect(position()).toBe("1 of 3");
     const cancel = new Event("cancel", { cancelable: true });
     act(() => {
@@ -214,7 +227,7 @@ describe("the gallery", () => {
         <GalleryGrid />
       </ProjectGallery>,
     );
-    act(() => $("ul h3 button").click());
+    act(() => $("ul h3 a").click());
     expect($$(`dialog button[aria-label="${d.gallery.next}"]`)).toHaveLength(0);
     press("ArrowRight");
     expect(position()).toBe("1 of 1");

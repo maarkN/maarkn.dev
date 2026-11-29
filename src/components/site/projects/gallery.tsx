@@ -6,12 +6,13 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { HoloIconButton } from "@/components/holo/button";
 import { HoloScreen } from "@/components/holo/card";
 import { HoloDialog } from "@/components/holo/dialog";
+import { plainClick } from "@/components/site/links";
 import { fill } from "@/lib/admin/text";
 import styles from "./projects.module.css";
 
 export type GalleryImage = {
   url: string;
-  /** Text alternative: the caption, or the project's name and the number. */
+  /** Text alternative: the project's name and the number. The caption is beside the image. */
   alt: string;
   caption: string | null;
   captionLang?: string;
@@ -124,14 +125,22 @@ export function GalleryScreen({
   const { images, labels, show } = useGallery();
   const image = images[index];
   if (!image) return null;
-  // The caption is the card's name and the image's text: both in its language.
+  // A link to the image, which the click takes over to enlarge it here: without
+  // JavaScript, or opened apart, the link still shows it.
   return (
-    <div lang={image.captionLang} className={styles.galleryItem}>
+    <div className={styles.galleryItem}>
       <HoloScreen
         title={image.caption ?? fill(labels.image, { n: index + 1 })}
+        titleLang={image.caption ? image.captionLang : undefined}
         heading={heading}
         seed={image.url}
-        onClick={() => show(index)}
+        href={image.url}
+        prefetch={false}
+        onClick={(event) => {
+          if (!plainClick(event)) return;
+          event.preventDefault();
+          show(index);
+        }}
         media={
           <Image
             src={image.url}

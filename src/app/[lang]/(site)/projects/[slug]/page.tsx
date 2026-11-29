@@ -55,7 +55,8 @@ export default async function ProjectPage({ params }: PageProps<"/[lang]/project
   const { tagline, description, role, features } = project;
   const images = project.gallery.map((image, index) => ({
     url: image.url,
-    alt: image.caption?.value ?? fill(d.gallery.alt, { name: project.name, n: index + 1 }),
+    // Not the caption: it is beside the image, as the name of its link.
+    alt: fill(d.gallery.alt, { name: project.name, n: index + 1 }),
     caption: image.caption?.value ?? null,
     captionLang: langAttr(image.caption, lang),
   }));

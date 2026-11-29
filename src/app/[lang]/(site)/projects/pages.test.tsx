@@ -239,9 +239,14 @@ describe("the detail, on the server", () => {
     const gallery = doc.querySelector("section[aria-labelledby=gallery]")!;
     expect([...gallery.querySelectorAll("h3")].map(text)).toEqual(["The board", "Só em português", "Image 3"]);
     expect([...gallery.querySelectorAll("img")].map((img) => img.getAttribute("alt"))).toEqual([
-      "The board",
-      "Só em português",
+      "SHOTS, image 1",
+      "SHOTS, image 2",
       "SHOTS, image 3",
+    ]);
+    expect([...gallery.querySelectorAll("h3 a")].map((a) => a.getAttribute("href"))).toEqual([
+      "/uploads/a.webp",
+      "/uploads/b.webp",
+      "/uploads/c.webp",
     ]);
     expect([...gallery.querySelectorAll("[lang]")].map((el) => el.getAttribute("lang"))).toEqual(["pt-BR"]);
     expect(doc.querySelector("[class*=screen] h2")?.textContent).toBe("The board");

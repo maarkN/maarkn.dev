@@ -300,9 +300,9 @@ async function missing(page, t) {
 /** A galeria abre ampliada, inteira, e as setas a percorrem (verificação 18). */
 async function gallery(page, t) {
   await site(page, `/en/projects/${GALLERY}`);
-  const screens = await page.evaluate(`document.querySelectorAll("section[aria-labelledby=gallery] h3 button").length`);
+  const screens = await page.evaluate(`document.querySelectorAll("section[aria-labelledby=gallery] h3 a").length`);
   t.ok(screens >= 2, "o projeto tem galeria", `${screens}`);
-  const second = "section[aria-labelledby=gallery] li:nth-child(2) h3 button";
+  const second = "section[aria-labelledby=gallery] li:nth-child(2) h3 a";
   await page.click(second);
   await page.waitFor(`!!${$("dialog[open] img")} && ${$("dialog[open] img")}.complete`, "a imagem ampliada", 5000);
   const position = text("dialog[open] figcaption [aria-live]");
@@ -324,10 +324,18 @@ async function gallery(page, t) {
   await page.press("Escape");
   await page.waitFor(`!${$("dialog[open]")}`, "a janela fechar", 3000);
   t.equal(await page.evaluate(`document.activeElement === ${$(second)}`), true, "Esc fecha e devolve o foco");
-  await page.click("main [class*=screen] h2 button");
+  await page.click("main [class*=screen] h2 a");
   await page.waitFor(`!!${$("dialog[open]")}`, "a janela", 3000);
   t.equal(await page.evaluate(position), `1 of ${screens}`, "a tela do topo abre a primeira");
   t.equal(page.errors, [], "nenhum erro no console");
+
+  /* Sem JavaScript, cada tela é o link da imagem: abre-a inteira. */
+  await page.call("Emulation.setScriptExecutionDisabled", { value: true });
+  await page.open(`/en/projects/${GALLERY}`);
+  const href = await page.evaluate(`${$(second)}.getAttribute("href")`);
+  await page.evaluate(`${$(second)}.click()`);
+  await page.waitFor(`location.pathname === ${js(href)} && document.readyState === "complete"`, "a imagem", 8000).catch(() => {});
+  t.equal(await page.evaluate(`[location.pathname, document.contentType.startsWith("image/")]`), [href, true], "sem JavaScript, a tela abre a imagem");
 }
 
 /**
