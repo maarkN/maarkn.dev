@@ -3,6 +3,7 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
 import { httpHref, httpUrlSchema, isHttpUrl } from "@/lib/http-url";
+import { linkRule } from "@/lib/project-rules";
 
 /** Payloads que viram XSS quando um `href` os aceita. */
 const HOSTILE = [
@@ -54,16 +55,23 @@ describe("http-url", () => {
 });
 
 describe("os campos de URL do admin de projetos usam a allowlist", () => {
-  // Contrato de UM arquivo (`"use server"` nao pode exportar o schema para o
-  // teste importar): se `repoUrl`/`demoUrl`/`caseUrl` voltarem para
-  // `z.string().url()`, o site publico volta a aceitar `javascript:` num href.
+  // As regras dos campos moram em `project-rules.ts`, que o formulario e os
+  // rascunhos de agente usam. O `"use server"` nao pode exportar o schema para
+  // o teste importar, entao o contrato do formulario continua lido no fonte:
+  // se `repoUrl`/`demoUrl`/`caseUrl` voltarem para `z.string().url()`, o site
+  // publico volta a aceitar `javascript:` num href.
   const action = readFileSync(
     fileURLToPath(new URL("../app/_actions/admin-projects.ts", import.meta.url)),
     "utf8",
   );
 
-  it.each(["repoUrl", "demoUrl", "caseUrl"])("%s usa httpUrlSchema", (field) => {
-    expect(action).toMatch(new RegExp(`${field}: httpUrlSchema`));
+  it("a regra de link e a allowlist http(s)", () => {
+    expect(linkRule).toBe(httpUrlSchema);
+    expect(linkRule.safeParse("javascript:alert(1)").success).toBe(false);
+  });
+
+  it.each(["repoUrl", "demoUrl", "caseUrl"])("%s usa a regra de link", (field) => {
+    expect(action).toMatch(new RegExp(`${field}: blank\\(linkRule\\)`));
     expect(action).not.toMatch(new RegExp(`${field}: z\\.string\\(\\)\\.url`));
   });
 });
