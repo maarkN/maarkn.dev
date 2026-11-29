@@ -5,7 +5,12 @@ import type { RepoProject } from "@/lib/projects-repo";
 import { ProjectIcon } from "./project-icon";
 import styles from "./projects.module.css";
 
-/** A project in a list: icon, name, summary and what it is. The whole card opens it. */
+/**
+ * A project in a list: icon, name, summary, what it is and what it is made
+ * with, so a search by technology shows why the project matched. The whole
+ * card opens it. Its slug is in the address only (design.md of
+ * `rebrand-05-projects`).
+ */
 export function ProjectCard({
   project,
   locale,
@@ -35,6 +40,7 @@ export function ProjectCard({
       <p className={styles.cardMeta}>
         {[project.year, labels.categories[project.category], labels.statuses[project.status]].join(" · ")}
       </p>
+      {project.stack.length > 0 && <p className={styles.cardStack}>{project.stack.join(" · ")}</p>}
     </HoloCard>
   );
 }

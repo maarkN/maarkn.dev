@@ -413,6 +413,12 @@ button.pick {
   font-family: var(--type-label);
   font-size: .75rem;
 }
+.cardStack {
+  margin: 6px 0 0 70px;
+  color: var(--ink-2);
+  font-family: var(--type-label);
+  font-size: .75rem;
+}
 
 .empty {
   display: grid;
@@ -782,7 +788,8 @@ img.viewerImage {
   }
   .card :is(h2, h3),
   .cardTagline,
-  .cardMeta {
+  .cardMeta,
+  .cardStack {
     margin-left: 64px;
   }
   .facts div {

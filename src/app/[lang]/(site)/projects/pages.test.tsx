@@ -157,6 +157,20 @@ describe("the list, on the server", () => {
     expect(text(empty.querySelector("nav[aria-label=Categorias] a[aria-current]"))).toBe("Trabalho de cliente0");
   });
 
+  it("shows on each card what the project is made with, so a search by technology shows why it matched", async () => {
+    for (const lang of ["en", "pt-BR"]) {
+      const doc = await list(lang);
+      for (const project of await getAllProjects(lang)) {
+        const card = doc.querySelector(`ul[class*=grid] a[href="/${lang}/projects/${project.slug}"]`)?.closest("article");
+        expect(project.stack.length).toBeGreaterThan(0);
+        expect(text(card)).toContain(project.stack.join(" · "));
+      }
+    }
+    const found = [...(await list("pt-BR", { q: "flutter" })).querySelectorAll("ul[class*=grid] article")];
+    expect(found).toHaveLength(3);
+    for (const card of found) expect(text(card)).toContain("Flutter");
+  });
+
   it("shows everything for a category it does not know", async () => {
     expect(names(await list("en", { cat: "design" }))).toHaveLength(19);
   });
