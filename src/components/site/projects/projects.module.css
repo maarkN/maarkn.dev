@@ -437,6 +437,8 @@ button.pick {
   color: var(--ink-2);
 }
 .trail li + li::before {
+  /* Seen, not read; an engine without alternative text still shows it. */
+  content: "/";
   content: "/" / "";
   margin-right: 10px;
   color: var(--ink-3);
