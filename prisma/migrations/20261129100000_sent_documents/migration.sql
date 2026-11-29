@@ -3,7 +3,7 @@
 -- `pg_dump` carries it, and it is never served from `/uploads`, which is
 -- public and cached forever.
 --
--- Additive only: a new enum, a new table, its CHECKs and a trigger. The
+-- Additive only: a new enum, a new table, its CHECKs and triggers. The
 -- version of the app that does not know the table keeps working. What it
 -- cannot do any more is delete an application that has a sent document: the
 -- foreign key refuses it (ON DELETE RESTRICT), because the document cannot go.
@@ -74,3 +74,31 @@ CREATE TRIGGER "SentDocument_immutable_row"
 CREATE TRIGGER "SentDocument_immutable_truncate"
   BEFORE TRUNCATE ON "SentDocument"
   FOR EACH STATEMENT EXECUTE FUNCTION "sent_document_immutable"();
+
+-- At most 10 sent documents per application, CV and letter together
+-- (`SENT_DOCUMENT_MAX_PER_APPLICATION`). A sent document cannot be deleted, so
+-- without a cap only the MCP's rate limit would bound what an agent attaches.
+-- The row lock on the application makes two inserts for it wait for each
+-- other; under READ COMMITTED (the default) each statement of the function
+-- takes a new snapshot, so the second one counts after the first committed.
+-- Triggers are created after the data in a restore (post-data), so a restore
+-- does not go through this.
+CREATE FUNCTION "sent_document_cap"() RETURNS trigger
+LANGUAGE plpgsql AS $$
+DECLARE
+  held integer;
+BEGIN
+  PERFORM 1 FROM "Application" WHERE "id" = NEW."applicationId" FOR NO KEY UPDATE;
+  SELECT count(*) INTO held FROM "SentDocument" WHERE "applicationId" = NEW."applicationId";
+  IF held >= 10 THEN
+    RAISE EXCEPTION 'sent document cap: the application already has % sent documents, at most 10', held
+      USING ERRCODE = 'check_violation',
+            HINT = 'A sent document cannot be deleted, so its slot never comes back. Raising the cap is a decision of its own.';
+  END IF;
+  RETURN NEW;
+END;
+$$;
+
+CREATE TRIGGER "SentDocument_cap"
+  BEFORE INSERT ON "SentDocument"
+  FOR EACH ROW EXECUTE FUNCTION "sent_document_cap"();

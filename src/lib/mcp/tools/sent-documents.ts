@@ -4,7 +4,9 @@ import { SentDocumentKind } from "@prisma/client";
 import {
   SENT_DOCUMENT_LIMIT_LABEL,
   SENT_DOCUMENT_MAX_BYTES,
+  SENT_DOCUMENT_MAX_PER_APPLICATION,
   checkSentPdf,
+  sentDocumentCapMessage,
   sentDocumentPath,
   tooLargeMessage,
 } from "@/lib/sent-documents";
@@ -70,6 +72,7 @@ export const attachSentDocumentTool = defineMcpTool({
     `So PDF, de ate ${SENT_DOCUMENT_LIMIT_LABEL}, em base64 padrao numa linha so (quebras de linha estouram o corpo de um arquivo perto do limite): o nome termina em .pdf e o conteudo comeca por '%PDF-'. Imagem renomeada, arquivo vazio ou acima do limite sao recusados e nada e gravado. ` +
     "Idempotente pelo conteudo: o mesmo arquivo anexado de novo a mesma candidatura devolve o documento que ja existe (criado: false) e nao grava nada. " +
     "Um documento enviado nunca muda nem e apagado: um arquivo diferente do mesmo tipo e outra versao, e a anterior fica no historico. Por isso nao recebe syncRunId e revert_sync_run nao o desfaz. " +
+    `No maximo ${SENT_DOCUMENT_MAX_PER_APPLICATION} documentos enviados por candidatura, curriculo e carta somados: o seguinte e recusado e nada e gravado (a repeticao de um arquivo que ja esta la continua respondendo o documento). Anexe so o que o recrutador recebeu de fato. ` +
     "O conteudo nunca volta por nenhuma tool: get_application devolve nome, tipo, tamanho, hash, data e o endereco do backoffice onde o arquivo abre com sessao.",
   scopes: ["applications:write"],
   inputSchema: {
@@ -140,7 +143,12 @@ export const attachSentDocumentTool = defineMcpTool({
       sentAt,
       stamp: { lastMcpTool: ctx.tool, lastApiKeyId: ctx.apiKeyId },
     });
-    if (!result.ok) throw new McpToolError(result.message, "invalid_arguments");
+    if (!result.ok) {
+      if (result.reason === "cap") {
+        throw new McpToolError(sentDocumentCapMessage(`A candidatura '${folderName}'`));
+      }
+      throw new McpToolError(result.message, "invalid_arguments");
+    }
 
     const doc = result.document;
     if (result.created) {

@@ -376,3 +376,46 @@ describe("revert_sync_run over an application that received a sent document", ()
     expect(db.rows.application().map((row) => row.folderName)).toEqual(["acme--engineer"]);
   });
 });
+
+describe("the cap of sent documents per application", () => {
+  /** Ten different files on `acme--engineer`, CV and letter mixed. */
+  async function fill(count = 10): Promise<Uint8Array[]> {
+    const files = Array.from({ length: count }, (_, index) => pdfBytes(2048 + index, index));
+    for (const [index, file] of files.entries()) {
+      await ok(
+        "attach_sent_document",
+        attach(file, { kind: index % 2 ? "cover_letter" : "cv", fileName: `v${index}.pdf` }),
+      );
+    }
+    return files;
+  }
+
+  it("refuses the eleventh document of one application, saying the cap, and keeps ten", async () => {
+    await fill();
+    const text = await refused("attach_sent_document", attach(pdfBytes(9000, 3), { fileName: "v11.pdf" }));
+
+    expect(text).toContain("A candidatura 'acme--engineer' já tem 10 documentos enviados");
+    expect(text).toContain("Nada foi gravado");
+    expect(sentDocs()).toHaveLength(10);
+    expect(db.rows.provenance()).toHaveLength(10);
+  });
+
+  it("at the cap, the same file again is still the document already there", async () => {
+    const [first] = await fill();
+    const again = await ok("attach_sent_document", attach(first, { fileName: "v0.pdf" }));
+    expect(again.documentoEnviado).toMatchObject({ criado: false });
+    expect(sentDocs()).toHaveLength(10);
+  });
+
+  it("is per application: another one still takes documents", async () => {
+    await fill();
+    await db.application.create({ data: { folderName: "beta--engineer" } });
+    await ok("attach_sent_document", attach(pdfBytes(9000, 3), { folderName: "beta--engineer" }));
+    expect(sentDocs()).toHaveLength(11);
+  });
+
+  it("says the cap in the description of the tool", async () => {
+    const { MCP_TOOLS_BY_NAME } = await import("@/lib/mcp/tools");
+    expect(MCP_TOOLS_BY_NAME.get("attach_sent_document")!.description).toContain("10 documentos enviados por candidatura");
+  });
+});

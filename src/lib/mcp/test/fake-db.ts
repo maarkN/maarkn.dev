@@ -6,8 +6,9 @@ import { Prisma } from "@prisma/client";
  * without a database (CI has none). It holds the two CHECKs of the `dossier_fields` migration, with the
  * message Postgres gives: a write that the real database would refuse is
  * refused here too. The sent documents keep what the `sent_documents`
- * migration holds: one row per file and application, never changed nor
- * deleted. What only a real Postgres can answer is in
+ * migration holds: one row per file and application, at most 10 per
+ * application, never changed nor deleted, and an application that holds one
+ * is not deleted. What only a real Postgres can answer is in
  * `src/lib/dossier-db.test.ts` and `src/lib/sent-documents-db.test.ts`.
  */
 
@@ -273,6 +274,9 @@ export function createFakeDb() {
       findUnique: async (args: { where: Where; select?: Where }) =>
         selected(await sentDocument.findUnique({ where: flatKey(args.where) }), args.select),
       create: async (args: { data: Where; select?: Where }) => {
+        // The trigger `SentDocument_cap` runs before the unique index.
+        const held = sentDocument.rows.filter((row) => row.applicationId === args.data.applicationId).length;
+        if (held >= 10) throw new Error(`sent document cap: the application already has ${held} sent documents, at most 10`);
         const taken = sentDocument.rows.some(
           (row) => row.applicationId === args.data.applicationId && row.sha256 === args.data.sha256,
         );

@@ -223,6 +223,75 @@ describe.skipIf(!SERVER)("sent documents on a real Postgres", () => {
     });
   });
 
+  describe("at most 10 sent documents per application", () => {
+    const CAP = /sent document cap/;
+    /** `count` different files on this application, one after the other. */
+    const fill = async (count: number) => {
+      for (let index = 0; index < count; index += 1) {
+        const result = await attach(pdfBytes(2048 + index, index), { fileName: `v${index}.pdf` });
+        if (!result.ok) throw new Error(result.message);
+      }
+    };
+
+    it("refuses the eleventh, saying the cap, and keeps ten", async () => {
+      await fill(10);
+      const result = await attach(pdfBytes(9000, 3), { fileName: "v11.pdf" });
+      expect(result).toMatchObject({ ok: false, reason: "cap" });
+      expect(!result.ok && result.message).toContain("já tem 10 documentos enviados");
+      expect(await db.sentDocument.count({ where: { applicationId } })).toBe(10);
+    });
+
+    it("holds under concurrency: with nine kept, six different files at once leave ten", async () => {
+      await fill(9);
+      // A barrier on the store's own count: all six see nine before any of
+      // them writes, so the app's check lets all six through, and only the
+      // database's trigger, which locks the application, can keep it at ten.
+      const RACERS = 6;
+      let counted = 0;
+      let release!: () => void;
+      const allCounted = new Promise<void>((resolve) => (release = resolve));
+      const racing = {
+        findUnique: (args: never) => db.sentDocument.findUnique(args),
+        create: (args: never) => db.sentDocument.create(args),
+        count: async (args: never) => {
+          const value = await db.sentDocument.count(args);
+          counted += 1;
+          if (counted === RACERS) release();
+          await allCounted;
+          return value;
+        },
+      };
+      held.db = new Proxy(db, { get: (target, model) => (model === "sentDocument" ? racing : Reflect.get(target, model)) });
+      try {
+        const results = await Promise.all(
+          Array.from({ length: RACERS }, (_, index) =>
+            attach(pdfBytes(9000 + index, index), { fileName: `race${index}.pdf` }),
+          ),
+        );
+        expect(counted).toBe(RACERS);
+        expect(results.filter((result) => result.ok && result.created)).toHaveLength(1);
+        expect(results.filter((result) => !result.ok && result.reason === "cap")).toHaveLength(RACERS - 1);
+      } finally {
+        held.db = db;
+      }
+      expect(await db.sentDocument.count({ where: { applicationId } })).toBe(10);
+    });
+
+    it("the database refuses the eleventh written by hand", async () => {
+      for (let index = 0; index < 10; index += 1) await rawInsert(pdfBytes(1024 + index, index));
+      await expect(rawInsert(pdfBytes(4000, 1))).rejects.toThrow(CAP);
+      expect(await db.sentDocument.count({ where: { applicationId } })).toBe(10);
+    });
+
+    it("and counts per application", async () => {
+      await fill(10);
+      const other = await db.application.create({ data: { folderName: `other-${seq}` } });
+      await expect(
+        attach(pdfBytes(9000, 3), { applicationId: other.id, fileName: "v1.pdf" }),
+      ).resolves.toMatchObject({ ok: true, created: true });
+    });
+  });
+
   describe("the CHECK refuses what the app would refuse, written by hand", () => {
     it("an image under a .pdf name", async () => {
       await expect(rawInsert(PNG_BYTES)).rejects.toThrow(/SentDocument_file/);

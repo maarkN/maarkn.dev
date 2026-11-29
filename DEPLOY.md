@@ -318,8 +318,9 @@ under repo → Settings → Environments. Leave it unprotected for auto-deploy, 
     'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "SELECT count(*), pg_size_pretty(sum(\"sizeBytes\")::bigint) FROM \"SentDocument\""'
   du -sh ~/db-backups
   ```
-  The database refuses to change or delete a sent document, and an application that
-  has one cannot be deleted. A restore (`pg_restore --clean`) drops and recreates the
+  At most 10 per application (the database holds it too), so 30 MB per application at
+  worst; the total is what the query above measures. The database refuses to change or
+  delete a sent document, and an application that has one cannot be deleted. A restore (`pg_restore --clean`) drops and recreates the
   table, so it is not affected. Moving the files out of the database is a change of
   its own (ADR 0002, Consequences).
 - **Claude Remote OTA updates** → `claude-remote-updates` volume

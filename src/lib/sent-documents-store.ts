@@ -2,7 +2,12 @@ import "server-only";
 import { createHash } from "node:crypto";
 import { Prisma, type SentDocumentKind } from "@prisma/client";
 import { db } from "@/lib/db";
-import { checkSentPdf, type SentPdfRefusal } from "@/lib/sent-documents";
+import {
+  SENT_DOCUMENT_MAX_PER_APPLICATION,
+  checkSentPdf,
+  sentDocumentCapMessage,
+  type SentPdfRefusal,
+} from "@/lib/sent-documents";
 
 /**
  * Guarda e leitura do documento enviado. Só três coisas existem aqui, de
@@ -46,11 +51,22 @@ export type AttachInput = {
   stamp?: { lastMcpTool?: string; lastApiKeyId?: string };
 };
 
+/** A candidatura já tem `SENT_DOCUMENT_MAX_PER_APPLICATION` documentos: nada foi gravado. */
+export type SentDocumentCapRefusal = { ok: false; reason: "cap"; message: string };
+
 export type AttachResult =
   | { ok: true; created: true; document: SentDocumentMeta }
   /** O mesmo arquivo já estava nesta candidatura: nada foi gravado. */
   | { ok: true; created: false; document: SentDocumentMeta }
-  | SentPdfRefusal;
+  | SentPdfRefusal
+  | SentDocumentCapRefusal;
+
+const capRefusal = (): SentDocumentCapRefusal => ({ ok: false, reason: "cap", message: sentDocumentCapMessage() });
+
+/** O gatilho `SentDocument_cap` recusou o INSERT (a mensagem é a do `RAISE`). */
+function isCapViolation(err: unknown): boolean {
+  return err instanceof Error && /sent document cap/.test(err.message);
+}
 
 /**
  * Anexa um PDF a uma candidatura. Idempotente pelo hash: o mesmo arquivo na
@@ -58,6 +74,12 @@ export type AttachResult =
  * quando duas chamadas chegam juntas (a segunda bate no `@@unique` e lê a
  * primeira). Um arquivo diferente, do mesmo tipo, é uma versão nova; a
  * anterior continua no histórico.
+ *
+ * Até `SENT_DOCUMENT_MAX_PER_APPLICATION` por candidatura. A contagem daqui dá
+ * a explicação; sob concorrência quem segura é o gatilho `SentDocument_cap`,
+ * que trava a candidatura antes de contar, e a recusa dele vira a mesma
+ * resposta. A repetição de um arquivo que já está lá continua respondendo o
+ * documento, mesmo no teto.
  */
 export async function attachSentDocument(input: AttachInput): Promise<AttachResult> {
   const check = checkSentPdf({ fileName: input.fileName, bytes: input.bytes });
@@ -68,6 +90,9 @@ export async function attachSentDocument(input: AttachInput): Promise<AttachResu
 
   const existing = await db.sentDocument.findUnique({ where: key, select: SENT_DOCUMENT_META_SELECT });
   if (existing) return { ok: true, created: false, document: existing };
+
+  const held = await db.sentDocument.count({ where: { applicationId: input.applicationId } });
+  if (held >= SENT_DOCUMENT_MAX_PER_APPLICATION) return capRefusal();
 
   try {
     const document = await db.sentDocument.create({
@@ -90,6 +115,7 @@ export async function attachSentDocument(input: AttachInput): Promise<AttachResu
       const raced = await db.sentDocument.findUnique({ where: key, select: SENT_DOCUMENT_META_SELECT });
       if (raced) return { ok: true, created: false, document: raced };
     }
+    if (isCapViolation(err)) return capRefusal();
     throw err;
   }
 }

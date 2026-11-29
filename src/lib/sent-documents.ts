@@ -29,6 +29,26 @@ export const SENT_DOCUMENT_LIMIT_LABEL = "3 MB";
  */
 export const SENT_DOCUMENT_MAX_BASE64_CHARS = Math.ceil(SENT_DOCUMENT_MAX_BYTES / 3) * 4;
 
+/**
+ * Teto de documentos enviados por candidatura, currículo e carta somados.
+ * Proposto em 2026-11-29 e à espera da revisão de Marco (design.md). Um
+ * documento enviado não se apaga, então nada além do rate limit do MCP
+ * limitaria o que um agente anexa; e, pelo mesmo motivo, uma vaga ocupada não
+ * volta, então o teto fica bem acima do uso real (dois a quatro numa
+ * candidatura longa). 10 de 3 MB são 30 MB por candidatura no banco. O gatilho
+ * `SentDocument_cap` da migração `sent_documents` tem o mesmo número.
+ */
+export const SENT_DOCUMENT_MAX_PER_APPLICATION = 10;
+
+/** Por que o arquivo não entrou: o teto. `application` é como a frase começa. */
+export function sentDocumentCapMessage(application = "Esta candidatura"): string {
+  return (
+    `${application} já tem ${SENT_DOCUMENT_MAX_PER_APPLICATION} documentos enviados, o teto por candidatura ` +
+    "(currículo e carta somados). Nada foi gravado. Documento enviado não se apaga, então a vaga não volta: " +
+    "anexar mais exige subir o teto, decisão de Marco."
+  );
+}
+
 /** O único tipo aceito e o único servido. */
 export const SENT_DOCUMENT_MIME = "application/pdf";
 
