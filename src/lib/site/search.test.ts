@@ -63,6 +63,15 @@ describe("search", () => {
     expect(search(list, "flutter").map(({ id }) => id)).toEqual(["name", "tech", "text"]);
   });
 
+  it("puts what is called exactly what was typed before what only has the word", () => {
+    const list = [
+      item("section", "section", "Personal projects"),
+      item("page", "page", "Projects"),
+    ];
+    expect(search(list, "projects").map(({ id }) => id)).toEqual(["page", "section"]);
+    expect(search(list, "personal").map(({ id }) => id)).toEqual(["section"]);
+  });
+
   it("suggests where to go when nothing was typed, not the whole catalogue", () => {
     expect(ids("")).toEqual(["contact", "career", "projects", "dracula", "cv"]);
     expect(ids("   ")).toEqual(ids(""));
