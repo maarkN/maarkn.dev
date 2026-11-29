@@ -10,6 +10,7 @@ import {
   contentFromColumns,
   draftHash,
   draftIssues,
+  editedSincePublication,
   liveHash,
   mergeDrafts,
   parseDraftContent,
@@ -40,7 +41,10 @@ import { revalidateProjectPages } from "@/lib/project-revalidation";
  * by the next comparison.
  *
  * Nothing here deletes a draft or a publication. The one delete is undoing the
- * publication that created a project: the site goes back to not having it.
+ * publication that created a project: the site goes back to not having it. It
+ * is refused while the project has anything added after it, which the delete
+ * would take along; and undoing never loses an edit made after the publication
+ * without the backoffice having said so (`overwrite`).
  */
 
 /** Who is acting: "mcp:<key> (<prefix>)" or "admin:<email>", plus the key's id. */
@@ -59,7 +63,9 @@ export type DraftErrorCode =
   | "draft_changed"
   | "project_changed"
   | "nothing_to_publish"
-  | "nothing_to_undo";
+  | "nothing_to_undo"
+  | "edited_after"
+  | "added_after";
 
 /** A refusal, with a pt-BR message ready for the agent or the backoffice. */
 export class ProjectDraftError extends Error {
@@ -87,6 +93,20 @@ export type PublicationSummary = {
   id: string;
   publishedAt: Date;
   publishedBy: string;
+  /** It created the project: undoing it takes the project off the site. */
+  created: boolean;
+  /**
+   * Fields it changed that were edited after it (`taglinePt`, `stack`).
+   * Undoing puts them back as they were before and loses those edits, so the
+   * backoffice says so and passes them as `overwrite`.
+   */
+  editedAfter: string[];
+  /**
+   * What the project it created gained after it, in pt-BR: gallery images, a
+   * cover, a success-case position, a career link. Removing the project would
+   * take them along, so undoing is refused while there is any.
+   */
+  addedAfter: string[];
 };
 
 /** A draft side by side with the project on the site. */
@@ -108,10 +128,16 @@ const PROJECT_SELECT = {
   id: true,
   slug: true,
   casePosition: true,
+  coverImage: true,
   ...Object.fromEntries(CONTENT_COLUMNS.map((column) => [column, true])),
-} as { [K in keyof ContentColumns | "id" | "slug" | "casePosition"]: true };
+} as { [K in keyof ContentColumns | "id" | "slug" | "casePosition" | "coverImage"]: true };
 
-type ProjectRow = ContentColumns & { id: string; slug: string; casePosition: number | null };
+type ProjectRow = ContentColumns & {
+  id: string;
+  slug: string;
+  casePosition: number | null;
+  coverImage: string | null;
+};
 type DraftRow = Prisma.ProjectDraftGetPayload<true>;
 
 /* ── reading ───────────────────────────────────────────────────── */
@@ -119,6 +145,13 @@ type DraftRow = Prisma.ProjectDraftGetPayload<true>;
 async function findProject(client: Client, slug: string): Promise<ProjectRow | null> {
   return (await client.project.findUnique({
     where: { slug },
+    select: PROJECT_SELECT,
+  })) as ProjectRow | null;
+}
+
+async function findProjectById(client: Client, id: string): Promise<ProjectRow | null> {
+  return (await client.project.findUnique({
+    where: { id },
     select: PROJECT_SELECT,
   })) as ProjectRow | null;
 }
@@ -420,15 +453,50 @@ async function lastPublication(client: Client, projectId: string) {
   });
 }
 
+type PublicationRow = NonNullable<Awaited<ReturnType<typeof lastPublication>>>;
+
+/** What undoing `last` would cost, on the project as it is now. */
+async function undoImpact(
+  client: Client,
+  project: ProjectRow,
+  last: PublicationRow,
+): Promise<Pick<PublicationSummary, "created" | "editedAfter" | "addedAfter">> {
+  const before = last.before === null ? null : (last.before as Partial<ContentColumns>);
+  const editedAfter = editedSincePublication(project, before, last.after as Partial<ContentColumns>);
+  const addedAfter: string[] = [];
+  if (before === null) {
+    // A draft carries none of these, so the project got them after it was created.
+    const images = await client.projectImage.count({ where: { projectId: project.id } });
+    const career = await client.careerProject.count({ where: { portfolioProjectId: project.id } });
+    if (images > 0) addedAfter.push(images === 1 ? "1 imagem na galeria" : `${images} imagens na galeria`);
+    if (project.coverImage) addedAfter.push("a capa");
+    if (project.casePosition !== null) addedAfter.push("a posição de caso de sucesso");
+    if (career > 0) addedAfter.push("a ligação com um projeto de carreira");
+  }
+  return { created: before === null, editedAfter, addedAfter };
+}
+
+/** "a", "a e b", "a, b e c". */
+function listPt(items: readonly string[]): string {
+  return items.length < 2 ? items.join("") : `${items.slice(0, -1).join(", ")} e ${items[items.length - 1]}`;
+}
+
 /**
  * The publication the backoffice may offer to undo: the last one of the
- * project, while it is not undone. Null when there is nothing to undo, and then
- * the option is not offered.
+ * project, while it is not undone, with what undoing it would cost. Null when
+ * there is nothing to undo, and then the option is not offered.
  */
 export async function undoablePublication(projectId: string): Promise<PublicationSummary | null> {
   const last = await lastPublication(db, projectId);
   if (!last || last.undoneAt) return null;
-  return { id: last.id, publishedAt: last.publishedAt, publishedBy: last.publishedBy };
+  const project = await findProjectById(db, projectId);
+  if (!project) return null;
+  return {
+    id: last.id,
+    publishedAt: last.publishedAt,
+    publishedBy: last.publishedBy,
+    ...(await undoImpact(db, project, last)),
+  };
 }
 
 export type UndoOutcome = {
@@ -442,9 +510,18 @@ export type UndoOutcome = {
  * Undoes the last publication of a project: the columns it changed go back to
  * what they were, or the project it created goes away. The publication stays,
  * with who undid it and when. Columns the publication did not change are left
- * as they are; one it changed and that was edited after it goes back too.
+ * as they are.
+ *
+ * Refused, with nothing undone, when a column it changed was edited after it
+ * and is not in `overwrite` (the fields the backoffice showed would lose their
+ * edit), and when the project it created gained images, a cover, a case
+ * position or a career link, which the delete would take along.
  */
-export async function undoLastPublication(projectId: string, actor: DraftActor): Promise<UndoOutcome> {
+export async function undoLastPublication(
+  projectId: string,
+  actor: DraftActor,
+  options: { overwrite?: readonly string[] } = {},
+): Promise<UndoOutcome> {
   const nothing = () =>
     new ProjectDraftError("nothing_to_undo", "Este projeto não tem publicação por rascunho a desfazer.");
 
@@ -454,19 +531,33 @@ export async function undoLastPublication(projectId: string, actor: DraftActor):
     if (!found) throw nothing();
     await lockSlug(tx, found.slug);
     await lockProjectRow(tx, projectId);
-    const project = (await tx.project.findUnique({
-      where: { id: projectId },
-      select: PROJECT_SELECT,
-    })) as ProjectRow | null;
+    // Read under the lock: this is the state that is checked and restored.
+    const project = await findProjectById(tx, projectId);
     const last = project ? await lastPublication(tx, projectId) : null;
     if (!project || !last || last.undoneAt) throw nothing();
 
-    await tx.projectPublication.update({
-      where: { id: last.id },
-      data: { undoneAt: new Date(), undoneBy: actor.label },
-    });
+    const impact = await undoImpact(tx, project, last);
+    if (impact.addedAfter.length > 0) {
+      throw new ProjectDraftError(
+        "added_after",
+        `Esta publicação criou o projeto, e desfazê-la o tiraria do site junto com o que ele ganhou depois: ${listPt(impact.addedAfter)}. Nada foi desfeito. Para tirar o projeto do site mesmo assim, exclua-o na lista de projetos.`,
+      );
+    }
+    const confirmed = new Set(options.overwrite ?? []);
+    const unconfirmed = impact.editedAfter.filter((key) => !confirmed.has(key));
+    if (unconfirmed.length > 0) {
+      throw new ProjectDraftError(
+        "edited_after",
+        `Editado depois da publicação: ${listPt(unconfirmed)}. Desfazer ${impact.created ? "tira o projeto do site" : "volta esses campos ao que eram antes dela"} e perde essa edição. Nada foi desfeito: confirme de novo, sabendo disso.`,
+        unconfirmed.map((campo) => ({ campo, mensagem: "Editado depois da publicação; desfazer perde essa edição." })),
+      );
+    }
 
     if (last.before === null) {
+      await tx.projectPublication.update({
+        where: { id: last.id },
+        data: { undoneAt: new Date(), undoneBy: actor.label },
+      });
       await tx.project.delete({ where: { id: projectId } });
       return { publicationId: last.id, slug: project.slug, removed: true };
     }
@@ -487,6 +578,10 @@ export async function undoLastPublication(projectId: string, actor: DraftActor):
         missing,
       );
     }
+    await tx.projectPublication.update({
+      where: { id: last.id },
+      data: { undoneAt: new Date(), undoneBy: actor.label },
+    });
     await tx.project.update({ where: { id: projectId }, data: before });
     return { publicationId: last.id, slug: project.slug, removed: false };
   });

@@ -266,6 +266,35 @@ export function changedColumns(
   return out as { before: Partial<ContentColumns>; after: Partial<ContentColumns> };
 }
 
+/** The name of a column's field in a proposal and in errors: `stack`, `taglineEn`. */
+export function columnKey(column: keyof ContentColumns): string {
+  if (column === "stackJson") return "stack";
+  for (const field of TEXT_FIELDS) {
+    for (const lang of DRAFT_LANGS) {
+      if (TEXT_COLUMN[field][lang] === column) return textFieldName(field, lang);
+    }
+  }
+  return column;
+}
+
+/**
+ * The fields a publication changed that were edited after it: they are
+ * neither what it left nor what was there before it. Undoing the publication
+ * puts them back as they were before, so it would lose that edit. For a
+ * publication that created the project (`before` is null), every field that
+ * is not what it left. Named as in a proposal, in the order of the columns.
+ */
+export function editedSincePublication(
+  current: ContentColumns,
+  before: Partial<ContentColumns> | null,
+  after: Partial<ContentColumns>,
+): string[] {
+  return CONTENT_COLUMNS.filter(
+    (column) =>
+      column in after && current[column] !== after[column] && (!before || current[column] !== before[column]),
+  ).map(columnKey);
+}
+
 /* ── normalizing ───────────────────────────────────────────────── */
 
 function nullable(value: string | null | undefined): string | null {

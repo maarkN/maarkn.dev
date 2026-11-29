@@ -9,9 +9,10 @@ import type { ActionResult } from "./action-result";
 
 /**
  * The backoffice side of the drafts (ADR 0005): undoing the last publication
- * of a project. The screen that offers it is `rebrand-11-admin-screens`; it
- * asks `undoablePublication` (`@/lib/project-drafts`) whether there is one, and
- * offers nothing when there is not.
+ * of a project. The project's edit page offers it (`UndoPublication`) when
+ * `undoablePublication` (`@/lib/project-drafts`) says there is one, and offers
+ * nothing when there is not; the review screen of `rebrand-11-admin-screens`
+ * takes it over.
  */
 
 /** A2 — every action starts here. `redirect` throws, so it stays out of try/catch. */
@@ -21,8 +22,14 @@ async function requireAdmin() {
   return session;
 }
 
+/**
+ * `overwrite` names the fields the screen said would lose an edit made after
+ * the publication (`PublicationSummary.editedAfter`); one edited since the
+ * screen was drawn is refused instead of lost.
+ */
 export async function undoProjectPublication(
   projectId: string,
+  overwrite: readonly string[] = [],
 ): Promise<ActionResult<{ slug: string; removed: boolean }>> {
   const session = await requireAdmin();
   if (!dbConfigured) {
@@ -30,9 +37,15 @@ export async function undoProjectPublication(
   }
 
   try {
-    const outcome = await undoLastPublication(projectId, {
-      label: `admin:${session.user?.email ?? "admin"}`,
-    });
+    // Arguments of a Server Action come from the client: keep only names.
+    const confirmed = Array.isArray(overwrite)
+      ? overwrite.filter((key): key is string => typeof key === "string").slice(0, 64)
+      : [];
+    const outcome = await undoLastPublication(
+      projectId,
+      { label: `admin:${session.user?.email ?? "admin"}` },
+      { overwrite: confirmed },
+    );
     return {
       ok: true,
       data: { slug: outcome.slug, removed: outcome.removed },

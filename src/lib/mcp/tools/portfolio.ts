@@ -84,7 +84,10 @@ const REASON: Record<ProjectDraftError["code"], "invalid_arguments" | "revision_
   draft_changed: "revision_conflict",
   project_changed: "revision_conflict",
   nothing_to_publish: "tool_error",
+  // Undoing is the backoffice's; no tool reaches these three.
   nothing_to_undo: "tool_error",
+  edited_after: "tool_error",
+  added_after: "tool_error",
 };
 
 /** A refusal of the drafts, for the agent. The redone comparison never reaches the audit. */

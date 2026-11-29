@@ -3,11 +3,13 @@ import {
   applyDraft,
   canonicalJson,
   changedColumns,
+  columnKey,
   columnsFromContent,
   compareDraft,
   contentFromColumns,
   draftHash,
   draftIssues,
+  editedSincePublication,
   liveHash,
   mergeDrafts,
   proposalToDraft,
@@ -265,5 +267,49 @@ describe("the columns", () => {
       after: { taglinePt: "novo", featuresJson: '["x"]' },
     });
     expect(changedColumns(null, after).before).toBeNull();
+  });
+});
+
+describe("undoing a publication", () => {
+  const published = changedColumns(
+    ROW,
+    columnsFromContent(applyDraft(LIVE, propose({ taglinePt: "do agente", stack: ["Rust"], roleEn: "agent" }))),
+  );
+
+  it("names a column by its field in a proposal", () => {
+    expect(columnKey("taglinePt")).toBe("taglinePt");
+    expect(columnKey("tagline")).toBe("taglineEn");
+    expect(columnKey("featuresPtJson")).toBe("featuresPt");
+    expect(columnKey("caseWorkEn")).toBe("caseWorkEn");
+    expect(columnKey("stackJson")).toBe("stack");
+    expect(columnKey("demoUrl")).toBe("demoUrl");
+  });
+
+  it("finds nothing edited while the project is as the publication left it", () => {
+    const now = { ...ROW, ...published.after };
+    expect(editedSincePublication(now, published.before, published.after)).toEqual([]);
+  });
+
+  it("finds the fields it changed that were edited after it, and only those", () => {
+    const now = {
+      ...ROW,
+      ...published.after,
+      taglinePt: "corrigido por Marco depois",
+      stackJson: '["Rust","Go"]',
+      // Not changed by the publication: undoing does not touch it.
+      descriptionPt: "editada no backoffice",
+    };
+    expect(editedSincePublication(now, published.before, published.after)).toEqual(["stack", "taglinePt"]);
+  });
+
+  it("does not count a field already put back as it was before", () => {
+    const now = { ...ROW, ...published.after, taglinePt: "Um resumo" };
+    expect(editedSincePublication(now, published.before, published.after)).toEqual([]);
+  });
+
+  it("of a creation counts every field that is not what it left", () => {
+    const created = changedColumns(null, { ...ROW });
+    expect(editedSincePublication({ ...ROW }, created.before, created.after)).toEqual([]);
+    expect(editedSincePublication({ ...ROW, rolePt: "nova" }, created.before, created.after)).toEqual(["rolePt"]);
   });
 });

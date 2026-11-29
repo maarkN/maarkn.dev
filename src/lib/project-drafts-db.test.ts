@@ -165,6 +165,7 @@ describe.skipIf(!SERVER)("project drafts on a real Postgres", () => {
       mocks.revalidatePath.mockClear();
       await db.projectPublication.deleteMany();
       await db.projectDraft.deleteMany();
+      await db.careerProject.deleteMany();
       await db.project.deleteMany();
       await db.mcpAuditLog.deleteMany();
       await db.project.create({ data: ROW });
@@ -206,7 +207,6 @@ describe.skipIf(!SERVER)("project drafts on a real Postgres", () => {
       );
       return settled;
     }
-
 
     describe("one open draft per project", () => {
       it("many proposals at once change one draft, with all of them", async () => {
@@ -472,6 +472,84 @@ describe.skipIf(!SERVER)("project drafts on a real Postgres", () => {
         expect(await drafts.undoLastPublication(projectId, MARCO)).toMatchObject({ removed: true });
         expect(await db.project.findUnique({ where: { slug: "fresh" } })).toBeNull();
         expect(await db.projectPublication.findFirstOrThrow()).toMatchObject({ projectId: null, slug: "fresh" });
+      });
+
+      it("does not lose a field edited after the publication without being told so", async () => {
+        const shown = await propose({ text: { "pt-BR": { tagline: "do agente", role: "função do agente" } } });
+        await drafts.publishProjectDraft({ slug: "demo", revision: shown.revision }, AGENT);
+        await db.project.update({ where: { slug: "demo" }, data: { taglinePt: "corrigido por Marco depois" } });
+        const demo = await project();
+        expect(await drafts.undoablePublication(demo.id)).toMatchObject({
+          created: false,
+          editedAfter: ["taglinePt"],
+          addedAfter: [],
+        });
+
+        await expect(drafts.undoLastPublication(demo.id, MARCO)).rejects.toMatchObject({
+          code: "edited_after",
+          issues: [expect.objectContaining({ campo: "taglinePt" })],
+        });
+        expect(await project()).toMatchObject({ taglinePt: "corrigido por Marco depois", rolePt: "função do agente" });
+        expect(await db.projectPublication.findFirstOrThrow()).toMatchObject({ undoneAt: null });
+
+        // An edit saved after the confirmation was shown is refused too.
+        await db.project.update({ where: { slug: "demo" }, data: { rolePt: "também corrigida" } });
+        const { undoProjectPublication } = await import("@/app/_actions/project-drafts");
+        const stale = await undoProjectPublication(demo.id, ["taglinePt"]);
+        expect(stale).toMatchObject({ ok: false });
+        expect(stale.message).toContain("rolePt");
+        expect(await project()).toMatchObject({ taglinePt: "corrigido por Marco depois", rolePt: "também corrigida" });
+
+        // Told, and confirmed: both go back to what they were before the publication.
+        expect(await undoProjectPublication(demo.id, ["taglinePt", "rolePt"])).toMatchObject({ ok: true });
+        expect(await project()).toMatchObject({ taglinePt: "Um resumo", rolePt: "Uma função" });
+      });
+
+      it("waits for a backoffice save in progress, and sees the edit it made", async () => {
+        const shown = await propose(tagline("do agente"));
+        await drafts.publishProjectDraft({ slug: "demo", revision: shown.revision }, AGENT);
+        const demo = await project();
+        const result = await whileASaveIsOpen({ taglinePt: "corrigido por Marco" }, () =>
+          drafts.undoLastPublication(demo.id, MARCO),
+        );
+        expect(result).toMatchObject({ code: "edited_after" });
+        expect(await project()).toMatchObject({ taglinePt: "corrigido por Marco" });
+      });
+
+      it("of a creation is refused while the project has what was added after it", async () => {
+        const fresh = { name: "Fresh", year: "2026", category: "ai", monogram: "FR", accentFrom: "#000000", accentTo: "#ffffff", stack: ["Go"] };
+        const shown = await propose(fresh, "fresh", true);
+        const { projectId } = await drafts.publishProjectDraft({ slug: "fresh", revision: shown.revision }, AGENT);
+        const refused = async (addedAfter: string[]) => {
+          expect(await drafts.undoablePublication(projectId)).toMatchObject({ created: true, addedAfter });
+          await expect(drafts.undoLastPublication(projectId, MARCO)).rejects.toMatchObject({ code: "added_after" });
+          expect(await db.project.findUnique({ where: { id: projectId } })).not.toBeNull();
+          expect(await db.projectPublication.findFirstOrThrow()).toMatchObject({ undoneAt: null });
+        };
+
+        await db.projectImage.create({ data: { projectId, position: 1, path: "/uploads/a.webp" } });
+        await db.project.update({ where: { id: projectId }, data: { coverImage: "/uploads/cover.webp" } });
+        await refused(["1 imagem na galeria", "a capa"]);
+        expect(await db.projectImage.count({ where: { projectId } })).toBe(1);
+
+        await db.projectImage.deleteMany({ where: { projectId } });
+        await db.project.update({ where: { id: projectId }, data: { coverImage: null, ...CASE, casePosition: 1 } });
+        const career = await db.careerProject.create({
+          data: { slug: `career-${suffix}`, publicName: "fresh", techStack: [], portfolioProjectId: projectId },
+        });
+        await refused(["a posição de caso de sucesso", "a ligação com um projeto de carreira"]);
+
+        await db.careerProject.delete({ where: { id: career.id } });
+        await db.project.update({ where: { id: projectId }, data: { casePosition: null } });
+        // What is left is text edited after it: told, and confirmed, it goes.
+        expect(await drafts.undoablePublication(projectId)).toMatchObject({ addedAfter: [] });
+        await expect(drafts.undoLastPublication(projectId, MARCO)).rejects.toMatchObject({ code: "edited_after" });
+        const edited = (await drafts.undoablePublication(projectId))!.editedAfter;
+        expect(edited).toEqual(expect.arrayContaining(["caseProblemPt", "caseResultEn"]));
+        expect(await drafts.undoLastPublication(projectId, MARCO, { overwrite: edited })).toMatchObject({
+          removed: true,
+        });
+        expect(await db.project.findUnique({ where: { id: projectId } })).toBeNull();
       });
 
       it("is not offered, and is refused, when the project has no publication by draft", async () => {
