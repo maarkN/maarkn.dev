@@ -50,6 +50,7 @@ Built on `docs/design/fundamentos.md` and `docs/design/moldura.md`. Every elemen
 - Colours come from the tokens. `--ink-3`, `--beam`, `--beam-2` and `--bad` are for large bold text, icons and edges on `--bg-3`, so a `BeamLink` or a `HoloField` goes on the other surfaces. Text inside a hologram is `--ink` (or `--ink-2` in cards and windows); `BeamLink` and `HoloField` already switch to it there.
 - Cards go on `--bg` or `--bg-2`, and the tag of a section on `--bg`. A new colour in `holo.module.css` enters `WRITTEN` (`src/lib/theme-audit.ts`) with the places it is read over.
 - Primitives carry no visible string: names such as `closeLabel` come from the dictionaries through props.
+- The projects pages (`src/app/[lang]/(site)/projects`, `src/components/site/projects/`) read `?cat=` and `?q=` on the server; what they decide (filter, search, highlights, similar projects, quick answers) is `src/lib/site/projects.ts`, pure. A project's icon is `PROJECT_ICONS` (`project-icon.tsx`), by slug; one without an icon shows its monogram.
 - `/[lang]/holo` shows every primitive and state. It exists in `pnpm dev` and in `HOLO_REFERENCE=1 pnpm build` (`*.dev.tsx`), never in production. A new state or primitive goes there, and `node scripts/e2e-site.mjs --holo` covers it.
 
 ### Chrome
