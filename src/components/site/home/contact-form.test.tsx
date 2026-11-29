@@ -59,6 +59,7 @@ function fill() {
 
 beforeEach(() => {
   sessionStorage.clear();
+  Element.prototype.scrollIntoView = vi.fn();
   send = vi.fn();
   container = document.createElement("div");
   document.body.append(container);
@@ -82,8 +83,10 @@ describe("the contact form", () => {
     expect(field("name").getAttribute("aria-invalid")).toBeNull();
     expect(container.textContent).toContain(t.errors.email);
     expect(container.textContent).toContain(t.errors.message);
-    // The first in the order of the form, not of the answer.
+    // The first in the order of the form, not of the answer, brought clear of the bars.
     expect(document.activeElement).toBe(field("email"));
+    expect(vi.mocked(Element.prototype.scrollIntoView).mock.contexts.at(-1)).toBe(field("email"));
+    expect(vi.mocked(Element.prototype.scrollIntoView)).toHaveBeenLastCalledWith({ block: "nearest" });
     // What was typed stays.
     expect(field("email").value).toBe("ana@");
     // Fixing a field takes its error away.
