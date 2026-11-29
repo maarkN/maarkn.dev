@@ -18,6 +18,7 @@ import {
 } from "@/lib/mcp/guards";
 import { safeErrorMessage } from "@/lib/mcp/redact";
 import { buildMcpServer } from "@/lib/mcp/server";
+import { SENT_DOCUMENT_LIMIT_LABEL } from "@/lib/sent-documents";
 
 /**
  * Servidor MCP — transporte **Streamable HTTP**, autenticado por
@@ -87,7 +88,9 @@ export const dynamic = "force-dynamic";
 const MAX_BODY_BYTES = (() => {
   const raw = process.env.MCP_MAX_BODY_BYTES;
   const n = raw ? Number.parseInt(raw, 10) : NaN;
-  return Number.isFinite(n) && n > 0 ? n : 4 * 1024 * 1024; // 4 MiB
+  // 4 MiB. Precisa de folga para um PDF de 2 MB em base64 (~2,8 MB): e o
+  // maior argumento que uma tool recebe (`attach_sent_document`).
+  return Number.isFinite(n) && n > 0 ? n : 4 * 1024 * 1024;
 })();
 
 /**
@@ -297,10 +300,14 @@ export async function POST(request: Request): Promise<Response> {
       reason: "payload_too_large",
       latencyMs: Date.now() - startedAt,
     });
+    // Quem bate aqui quase sempre e um PDF grande demais para
+    // `attach_sent_document`: o corpo recusado nem chega a tool, entao a
+    // mensagem diz o limite do documento tambem.
     return jsonRpcError(
       413,
       -32000,
-      `Corpo maior que o limite de ${MAX_BODY_BYTES} bytes.`
+      `Corpo maior que o limite de ${MAX_BODY_BYTES} bytes. Um documento enviado ` +
+        `(attach_sent_document) tem no maximo ${SENT_DOCUMENT_LIMIT_LABEL}.`
     );
   }
 

@@ -155,3 +155,45 @@ describe("POST /api/mcp — teto de mensagens por requisicao", () => {
     expect(handleRequest).toHaveBeenCalledTimes(1);
   });
 });
+
+describe("POST /api/mcp — teto do corpo e o documento enviado", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    consumeIpBudget.mockResolvedValue({ ok: true });
+    consumeKeyBudget.mockResolvedValue({ ok: true });
+    buildMcpServer.mockReturnValue({ connect: serverConnect, close: serverClose });
+  });
+
+  const attach = (base64Chars: number) => ({
+    jsonrpc: "2.0",
+    id: 1,
+    method: "tools/call",
+    params: {
+      name: "attach_sent_document",
+      arguments: {
+        folderName: "acme",
+        kind: "cv",
+        fileName: "cv.pdf",
+        sentAt: "2026-11-20",
+        contentBase64: "A".repeat(base64Chars),
+      },
+    },
+  });
+
+  it("deixa entrar um PDF de 2 MB em base64: o teto do corpo cabe o do documento", async () => {
+    const twoMbInBase64 = Math.ceil((2 * 1024 * 1024) / 3) * 4;
+    const response = await POST(post(attach(twoMbInBase64)));
+
+    expect(response.status).toBe(200);
+    expect(handleRequest).toHaveBeenCalled();
+  });
+
+  it("recusa 413 o arquivo que nem cabe no corpo, dizendo o limite do documento enviado", async () => {
+    const response = await POST(post(attach(4 * 1024 * 1024)));
+
+    expect(response.status).toBe(413);
+    const body = (await response.json()) as { error: { message: string } };
+    expect(body.error.message).toContain("2 MB");
+    expect(handleRequest).not.toHaveBeenCalled();
+  });
+});
