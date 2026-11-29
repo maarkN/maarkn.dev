@@ -4,23 +4,37 @@ import { Menu, X } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, type FocusEvent, type KeyboardEvent, type MouseEvent } from "react";
 import { clsx } from "clsx";
-import { controlClass } from "@/components/holo/button";
+import { controlClass, HoloButton } from "@/components/holo/button";
 import { HoloFrame } from "@/components/holo/frame";
 import { HoloLink } from "@/components/holo/link";
+import { isFound } from "@/lib/site/discovery";
 import { ariaCurrent, currentPage, PAGES, SECTIONS } from "@/lib/site/pages";
-import { pageLink, SectionLink } from "./links";
+import { pageLink, sectionLink } from "./links";
+import { progressOf } from "./rail";
+import { revealAll, revealSection, useRail } from "./rail-state";
 import type { SiteLabels } from "./labels";
 import styles from "./site.module.css";
 
 /**
- * Pages and sections, at the base of the screen, where the top has no room for
- * them. A <details>, so it opens and its links work without JavaScript; with
- * it, choosing, `Esc`, the focus leaving and a tap outside close it.
+ * Pages and sections, at the base of the screen, where the top and the rail
+ * have no room. A <details>, so it opens and its links work without
+ * JavaScript; with it, choosing, `Esc`, the focus leaving and a tap outside
+ * close it. Its button says where the visitor is (the section, on the home)
+ * and how much of the home was found; the sections not found yet are dim,
+ * and still links.
  */
 export function BaseMenu({ locale, labels }: { locale: string; labels: SiteLabels }) {
   const pathname = usePathname();
   const details = useRef<HTMLDetailsElement>(null);
+  const sections = useRef<HTMLUListElement>(null);
+  const { found, current } = useRail();
   const here = currentPage(pathname)?.page ?? "home";
+  const where = here === "home" && current ? labels.sections[current] : labels.pages[here];
+
+  const showAll = () => {
+    revealAll();
+    sections.current?.querySelector<HTMLElement>("a")?.focus();
+  };
 
   const close = () => {
     if (details.current) details.current.open = false;
@@ -61,7 +75,12 @@ export function BaseMenu({ locale, labels }: { locale: string; labels: SiteLabel
             <Menu className={styles.whenClosed} aria-hidden="true" />
             <X className={styles.whenOpen} aria-hidden="true" />
             <span>{labels.menu}</span>
-            <span className={styles.baseHere}>{labels.pages[here]}</span>
+            <span className={styles.baseHere}>{where}</span>
+            <span className={styles.baseProgress} aria-hidden="true">
+              {SECTIONS.map((section) => (
+                <span key={section} data-found={isFound(found, section) ? "" : undefined} />
+              ))}
+            </span>
           </span>
         </summary>
         <div className={styles.basePanel} onClick={onChoose}>
@@ -74,15 +93,27 @@ export function BaseMenu({ locale, labels }: { locale: string; labels: SiteLabel
               </li>
             ))}
           </ul>
-          <ul>
+          <ul ref={sections} aria-label={labels.rail.label}>
             {SECTIONS.map((section) => (
-              <li key={section}>
-                <SectionLink locale={locale} section={section}>
+              <li key={section} data-found={isFound(found, section) ? "" : undefined}>
+                <HoloLink
+                  {...sectionLink(locale, section)}
+                  aria-current={here === "home" && current === section ? "location" : undefined}
+                  onFocus={() => revealSection(section)}
+                >
                   {labels.sections[section]}
-                </SectionLink>
+                </HoloLink>
               </li>
             ))}
           </ul>
+          <div className={styles.baseFoot}>
+            <span aria-hidden="true">{progressOf(labels.rail, found.length)}</span>
+            {found.length < SECTIONS.length && (
+              <HoloButton size="sm" onClick={showAll}>
+                {labels.rail.showAll}
+              </HoloButton>
+            )}
+          </div>
         </div>
       </details>
     </nav>
