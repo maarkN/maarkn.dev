@@ -41,6 +41,7 @@ vi.mock("@/lib/mcp/audit", () => ({
 vi.mock("@/lib/mcp/rate-limit", () => ({ consumeToolCallBudget: async () => ({ ok: true }) }));
 
 const { buildMcpServer } = await import("@/lib/mcp/server");
+const { summarizeForAudit } = await import("@/lib/mcp/redact");
 const { configure, connect } = await import("@/lib/google-calendar/test/harness");
 
 /** Every scope a key could have before this change. */
@@ -85,6 +86,30 @@ async function call(name: string, args: Json, scopes: string[]): Promise<CallRes
     await client.close();
     await server.close();
   }
+}
+
+async function listTools() {
+  const server = buildMcpServer({
+    auth: { apiKeyId: "key_1", name: "test", keyPrefix: "mk_test_ab12cd34", scopes: READER, expiresAt: null } as never,
+    ip: "127.0.0.1",
+    userAgent: null,
+  });
+  const client = new Client({ name: "test", version: "0" });
+  const [a, b] = InMemoryTransport.createLinkedPair();
+  await Promise.all([server.connect(a), client.connect(b)]);
+  try {
+    return (await client.listTools()).tools;
+  } finally {
+    await client.close();
+    await server.close();
+  }
+}
+
+/** What `finishAudit` writes to `McpAuditLog.result` for the last call (`audit.ts`). */
+function lastAuditResult(): string {
+  const [, finish] = mocks.finishAudit.mock.calls.at(-1) as [string, { status: string; result: unknown }];
+  expect(finish.status).toBe("ok");
+  return summarizeForAudit(finish.result, 1_000);
 }
 
 async function ok(name: string, args: Json, scopes: string[]): Promise<Json> {
@@ -250,6 +275,79 @@ describe("list_calendar", () => {
     expect(audited).not.toContain(google.issued.accessToken);
     expect(audited).not.toContain("gcm1.");
   });
+
+  it("keeps the personal compromissos out of the audit: McpAuditLog gets counts, never their times", async () => {
+    google.putEvent(PERSONAL, {
+      id: "terapia",
+      summary: "Terapia",
+      start: { dateTime: "2026-12-02T09:00:00-03:00" },
+      end: { dateTime: "2026-12-02T10:00:00-03:00" },
+    });
+    const week = await ok("list_calendar", { semana: "2026-12-01" }, READER);
+    // The agent sees the two busy slots...
+    expect((week.compromissos as Json[]).map((item) => item.inicio)).toEqual([
+      "2026-12-01T12:00:00.000Z",
+      "2026-12-02T12:00:00.000Z",
+    ]);
+    // ...and the database does not.
+    const stored = lastAuditResult();
+    for (const slot of ["2026-12-01T12:00", "2026-12-01T13:00", "2026-12-02T12:00", "2026-12-02T13:00", '"tipo"']) {
+      expect(stored).not.toContain(slot);
+    }
+    expect(JSON.parse(stored).structured).toMatchObject({
+      semana: { de: "2026-11-30", ate: "2026-12-07" },
+      google: { ok: true },
+      compromissos: { total: 2, pessoais: 2, emEntrevistas: 0 },
+      entrevistasConhecidas: 0,
+    });
+  });
+
+  it("an interview whose compromisso was moved to another week follows it when that week is listed", async () => {
+    await ok("schedule_interview", { sourceKey: "acme#interview#1", scheduledAt: "2026-12-03T14:00:00-03:00" }, WRITER);
+    const eventId = String(db.rows.interviewCalendarLink()[0]!.eventId);
+    google.moveEvent(ENTREVISTAS, eventId, "2026-12-10T14:00:00-03:00", "2026-12-10T15:00:00-03:00");
+
+    const week = await ok("list_calendar", { semana: "2026-12-10" }, READER);
+
+    expect(interview()).toMatchObject({ status: "scheduled", scheduledAt: new Date("2026-12-10T17:00:00.000Z") });
+    expect(week.compromissos).toEqual([
+      expect.objectContaining({
+        tipo: "entrevista",
+        empresa: "Acme",
+        etapa: "Técnica",
+        inicio: "2026-12-10T17:00:00.000Z",
+        entrevista: expect.objectContaining({ sourceKey: "acme#interview#1" }),
+      }),
+    ]);
+    expect(week.entrevistasConhecidas).toEqual([
+      expect.objectContaining({ sourceKey: "acme#interview#1", inicio: "2026-12-10T17:00:00.000Z" }),
+    ]);
+    expect(week.acompanhouOGoogle).toEqual([{ interviewId: interview().id, change: "moved" }]);
+  });
+
+  it("says it may write: what the reconciliation writes carries the tool and the key", async () => {
+    const tool = (await listTools()).find((entry) => entry.name === "list_calendar")!;
+    expect(tool.annotations).toMatchObject({ readOnlyHint: false, destructiveHint: false, idempotentHint: true });
+    expect(tool.description).toContain("NAO e so leitura");
+
+    await ok("schedule_interview", { sourceKey: "acme#interview#1", scheduledAt: "2026-12-03T14:00:00-03:00" }, WRITER);
+    const eventId = String(db.rows.interviewCalendarLink()[0]!.eventId);
+    google.moveEvent(ENTREVISTAS, eventId, "2026-12-04T14:00:00-03:00", "2026-12-04T15:00:00-03:00");
+    await ok("list_calendar", { semana: "2026-12-03" }, ["calendar:read"]);
+
+    expect(interview()).toMatchObject({
+      scheduledAt: new Date("2026-12-04T17:00:00.000Z"),
+      lastMcpTool: "list_calendar",
+      lastApiKeyId: "key_1",
+    });
+    expect(db.rows.applicationEvent().at(-1)).toMatchObject({
+      type: "interview_rescheduled",
+      lastMcpTool: "list_calendar",
+      lastApiKeyId: "key_1",
+    });
+    // The audit keeps which interviews followed Google, still with no time of the week.
+    expect(JSON.parse(lastAuditResult()).structured.acompanhouOGoogle).toEqual([{ interviewId: interview().id, change: "moved" }]);
+  });
 });
 
 describe("schedule_interview and unschedule_interview", () => {
@@ -317,5 +415,85 @@ describe("schedule_interview and unschedule_interview", () => {
     const sent = await ok("schedule_interview", { sourceKey: "acme#interview#1", scheduledAt: "2026-12-04T10:00:00-03:00" }, WRITER);
     expect(sent.compromisso).toMatchObject({ status: "atualizado" });
     expect(appId).toBeTruthy();
+  });
+});
+
+/**
+ * The vault sync (`upsert_interview`, `revert_sync_run`) changes interviews
+ * with keys that have no `calendar:write`. It never writes to Google; what
+ * Google is missing becomes a pending on the link, visible in the dossier and
+ * in the week, and sent by `schedule_interview` or [ tentar de novo ].
+ */
+describe("a date given or taken outside the calendar tools", () => {
+  const SYNC = ["applications:write", "sync:write"];
+  const VAULT = ["applications:write"];
+  const args = { folderName: "acme--engineer", sourceKey: "acme#interview#1", scheduledAt: "2026-12-04T10:00:00-03:00" };
+
+  it("upsert_interview giving a date, with Google connected: nothing written there, and a visible pending to create it", async () => {
+    const marked = await ok("upsert_interview", args, VAULT);
+
+    expect(interview()).toMatchObject({ status: "scheduled" });
+    expect(google.writes()).toHaveLength(0);
+    expect((marked.entrevista as Json).compromissoPendente).toMatchObject({ motivo: expect.stringContaining("fora da agenda") });
+    expect(db.rows.interviewCalendarLink()).toEqual([
+      expect.objectContaining({ interviewId: interview().id, pending: "create", eventId: null, calendarId: ENTREVISTAS }),
+    ]);
+    // The week shows it too.
+    const week = await ok("list_calendar", { semana: "2026-12-04" }, READER);
+    expect(week.entrevistasConhecidas).toEqual([
+      expect.objectContaining({ sourceKey: "acme#interview#1", pendenciaNoGoogle: expect.objectContaining({ falta: "criar" }) }),
+    ]);
+
+    // The calendar key sends it, once.
+    const sent = await ok("schedule_interview", { sourceKey: args.sourceKey, scheduledAt: args.scheduledAt }, WRITER);
+    expect(sent.compromisso).toMatchObject({ status: "criado" });
+    expect(google.eventsOf(ENTREVISTAS)).toHaveLength(1);
+    expect(db.rows.interviewCalendarLink()[0]).toMatchObject({ pending: null });
+  });
+
+  it("an interview born with a date gets the same pending", async () => {
+    await ok("upsert_interview", { ...args, sourceKey: "acme#interview#2", kind: "final" }, VAULT);
+    const born = db.rows.interview().find((row) => row.sourceKey === "acme#interview#2")!;
+    expect(db.rows.interviewCalendarLink()).toEqual([expect.objectContaining({ interviewId: born.id, pending: "create" })]);
+    expect(google.writes()).toHaveLength(0);
+  });
+
+  it("without a connection, a date leaves no link and no pending", async () => {
+    vi.stubEnv("GOOGLE_CALENDAR_CLIENT_ID", "");
+    const marked = await ok("upsert_interview", args, VAULT);
+    expect((marked.entrevista as Json).compromissoPendente).toBeUndefined();
+    expect(db.rows.interviewCalendarLink()).toHaveLength(0);
+  });
+
+  it("revert_sync_run taking the date away leaves the removal of the compromisso pending, and says so", async () => {
+    const syncRunId = (await ok("open_sync_run", { resume: false }, SYNC)).syncRunId as string;
+    await ok("upsert_interview", { ...args, syncRunId }, SYNC);
+    await ok("schedule_interview", { sourceKey: args.sourceKey, scheduledAt: args.scheduledAt }, WRITER);
+    expect(google.eventsOf(ENTREVISTAS)).toHaveLength(1);
+    await ok("close_sync_run", { syncRunId, status: "ok" }, SYNC);
+    const writes = google.writes().length;
+
+    const reverted = await ok("revert_sync_run", { syncRunId, confirm: "reverter" }, SYNC);
+
+    expect(interview()).toMatchObject({ status: "planned", scheduledAt: null, notesMd: "Notas." });
+    expect(google.writes()).toHaveLength(writes);
+    expect(db.rows.interviewCalendarLink()[0]).toMatchObject({ pending: "delete", eventId: expect.any(String) });
+    expect(reverted.ajustes).toEqual([
+      expect.objectContaining({ entityType: "Interview", nota: expect.stringContaining("Entrevistas") }),
+    ]);
+  });
+
+  it("revert_sync_run deleting an interview that has a compromisso says the compromisso stays in Google", async () => {
+    const syncRunId = (await ok("open_sync_run", { resume: false }, SYNC)).syncRunId as string;
+    await ok("upsert_interview", { ...args, sourceKey: "acme#interview#2", kind: "final", syncRunId }, SYNC);
+    await ok("schedule_interview", { sourceKey: "acme#interview#2", scheduledAt: args.scheduledAt }, WRITER);
+    await ok("close_sync_run", { syncRunId, status: "ok" }, SYNC);
+
+    const reverted = await ok("revert_sync_run", { syncRunId, confirm: "reverter" }, SYNC);
+
+    expect(db.rows.interview().map((row) => row.sourceKey)).toEqual(["acme#interview#1"]);
+    expect(reverted.ajustes).toEqual([
+      expect.objectContaining({ entityType: "Interview", nota: expect.stringContaining("continua") }),
+    ]);
   });
 });

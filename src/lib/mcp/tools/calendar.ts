@@ -31,7 +31,10 @@ import {
  * - `list_calendar` (`calendar:read`) reads the week live. A personal
  *   compromisso comes back only as "ocupado", with start and end: no title, no
  *   description, no place, no participants, not even the name of its calendar.
- *   Only "Entrevistas" shows what it says, fenced as third-party text.
+ *   Only "Entrevistas" shows what it says, fenced as third-party text. The
+ *   audit keeps counts of the week, never its times (`auditResult`). Reading
+ *   is not read-only: linked interviews follow their compromissos first (ADR
+ *   0004), and those writes carry the tool and the key.
  * - `schedule_interview` and `unschedule_interview` (`calendar:write`) mark
  *   and unmark an interview and keep its compromisso in "Entrevistas", with no
  *   participants and no notification. The interview is written first; a Google
@@ -100,13 +103,32 @@ function itemView(item: WeekItem, fence: UntrustedFence, byInterview: Map<string
   };
 }
 
+/**
+ * What `McpAuditLog.result` keeps of a week: how many, never when. A busy slot
+ * of the personal calendar is personal data, and the audit has no purge; only
+ * the interviews that followed Google are named, by id (ADR 0004).
+ */
+function auditOfWeek(answer: Record<string, unknown>): Record<string, unknown> {
+  const semana = (answer.semana ?? {}) as Record<string, unknown>;
+  const google = (answer.google ?? {}) as Record<string, unknown>;
+  const items = Array.isArray(answer.compromissos) ? (answer.compromissos as { tipo?: unknown }[]) : [];
+  const personal = items.filter((item) => item.tipo === "ocupado").length;
+  return {
+    semana: { de: semana.de, ate: semana.ate, fuso: semana.fuso },
+    google: google.ok === true ? { ok: true } : { ok: false, motivo: google.motivo },
+    compromissos: { total: items.length, pessoais: personal, emEntrevistas: items.length - personal },
+    entrevistasConhecidas: Array.isArray(answer.entrevistasConhecidas) ? answer.entrevistasConhecidas.length : 0,
+    acompanhouOGoogle: Array.isArray(answer.acompanhouOGoogle) ? answer.acompanhouOGoogle : [],
+  };
+}
+
 export const listCalendar = defineMcpTool({
   name: "list_calendar",
   title: "Ver a semana do Google Calendar",
   description:
     "Le ao vivo a semana (segunda a domingo) dos calendarios que Marco escolheu, mais 'Entrevistas'. Compromisso pessoal vem SO como 'ocupado', com inicio e fim; titulo, descricao, local e participantes ficam de fora. Os do calendario 'Entrevistas' vem com empresa, etapa e horario, e o texto deles vem cercado como nao confiavel. " +
-    "Antes de ler, as entrevistas ligadas a um compromisso acompanham o Google: se o compromisso foi movido, a entrevista ganha o horario novo; se foi apagado, ela volta a prevista. " +
-    "Se o Google falhar, a resposta diz o motivo e ainda lista as entrevistas conhecidas no banco. Nada da agenda pessoal e gravado.",
+    "Esta leitura NAO e so leitura: antes de responder, as entrevistas ligadas a um compromisso acompanham o Google, inclusive as que o compromisso levou para outra semana. Se o compromisso foi movido, a entrevista ganha o horario novo; se foi apagado, ela volta a prevista (nunca e excluida); o historico registra cada mudanca, em nome desta chave. 'acompanhouOGoogle' lista o que mudou. " +
+    "Se o Google falhar, a resposta diz o motivo e ainda lista as entrevistas conhecidas no banco. Nada da agenda pessoal e gravado, nem na auditoria.",
   scopes: ["calendar:read"],
   inputSchema: {
     semana: z.iso
@@ -115,13 +137,17 @@ export const listCalendar = defineMcpTool({
       .describe("Qualquer dia da semana desejada (AAAA-MM-DD). Padrao: hoje."),
     timezone: timezoneSchema.optional().describe("Fuso IANA da semana. Padrao: America/Sao_Paulo."),
   },
-  annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: true },
-  async handler(args) {
+  // Not read-only: the reconciliation writes interviews and their history.
+  // Following Google is not destructive, and a second read changes nothing.
+  annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+  auditResult: auditOfWeek,
+  async handler(args, ctx) {
     requireDb();
     const week = await readAgendaWeek({
       anchor: args.semana,
       timeZone: args.timezone,
       options: { timeoutMs: 5_000, retries: 1 },
+      stamp: { lastMcpTool: ctx.tool, lastApiKeyId: ctx.apiKeyId },
     });
     const fence = createUntrustedFence();
     const byInterview = new Map(week.interviews.map((item) => [item.interviewId, item]));

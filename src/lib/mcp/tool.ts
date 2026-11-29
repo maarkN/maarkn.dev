@@ -116,6 +116,12 @@ export type McpToolDefinition<Shape extends z.ZodRawShape = z.ZodRawShape> = {
     idempotentHint?: boolean;
     openWorldHint?: boolean;
   };
+  /**
+   * O que `McpAuditLog.result` guarda do `structuredContent` de uma resposta,
+   * no lugar da copia encurtada. Para a tool cuja resposta traz o que o banco
+   * nunca pode guardar (os horarios da agenda pessoal): contagens, nunca o dado.
+   */
+  auditResult?: (structured: Record<string, unknown>) => Record<string, unknown>;
   handler: (
     args: z.infer<z.ZodObject<Shape>>,
     ctx: McpToolContext

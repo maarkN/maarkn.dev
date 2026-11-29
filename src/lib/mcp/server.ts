@@ -175,7 +175,7 @@ export function buildMcpServer(options: BuildMcpServerOptions): McpServer {
           await finishAudit(auditId, {
             status: result.isError ? "error" : "ok",
             reason: result.isError ? "tool_error" : undefined,
-            result: summarizeResult(result),
+            result: summarizeResult(result, tool.auditResult),
             latencyMs: Date.now() - startedAt,
           });
           return result;
@@ -217,14 +217,32 @@ export function buildMcpServer(options: BuildMcpServerOptions): McpServer {
  * `get_application` devolve o dossie inteiro e a auditoria viraria uma segunda
  * copia do vault (com os mesmos dados sensiveis, e sem o CHECK de visibilidade
  * que as tabelas de verdade tem).
+ *
+ * Uma tool com `auditResult` decide o que fica do `structuredContent`: e o
+ * caso de `list_calendar`, cuja resposta traz os horarios da agenda pessoal,
+ * que nao entram no banco (ADR 0004), nem por aqui.
  */
-function summarizeResult(result: McpToolResult): Record<string, unknown> {
+function summarizeResult(
+  result: McpToolResult,
+  audit?: AnyMcpTool["auditResult"]
+): Record<string, unknown> {
   const chars = result.content.reduce((sum, block) => sum + block.text.length, 0);
+  let structured: unknown;
+  if (audit && result.structuredContent) {
+    try {
+      structured = audit(result.structuredContent);
+    } catch {
+      // Sem o resumo proprio, nada da resposta: nunca a copia encurtada.
+      structured = "[resumo indisponivel]";
+    }
+  } else {
+    structured = shortenStrings(result.structuredContent);
+  }
   return {
     isError: result.isError === true,
     blocos: result.content.length,
     chars,
-    structured: shortenStrings(result.structuredContent),
+    structured,
   };
 }
 
