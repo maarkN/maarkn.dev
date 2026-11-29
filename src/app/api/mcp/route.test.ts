@@ -180,20 +180,45 @@ describe("POST /api/mcp — teto do corpo e o documento enviado", () => {
     },
   });
 
-  it("deixa entrar um PDF de 2 MB em base64: o teto do corpo cabe o do documento", async () => {
-    const twoMbInBase64 = Math.ceil((2 * 1024 * 1024) / 3) * 4;
-    const response = await POST(post(attach(twoMbInBase64)));
+  /** Um PDF de 3 MiB em base64: 4.194.304 caracteres, exatamente 4 MiB. */
+  const threeMbInBase64 = Math.ceil((3 * 1024 * 1024) / 3) * 4;
+
+  it("deixa entrar um PDF de 3 MB em base64: o teto do corpo cabe o do documento e o envelope", async () => {
+    const response = await POST(post(attach(threeMbInBase64)));
 
     expect(response.status).toBe(200);
     expect(handleRequest).toHaveBeenCalled();
   });
 
+  it("o teto padrao e o PDF de 3 MB em base64 mais 16 KiB de envelope, e nem um byte a mais", async () => {
+    // O envelope de `attach` sem o base64, para chegar ao corpo de N bytes exatos.
+    const envelope = JSON.stringify(attach(0)).length;
+    const fits = await POST(post(attach(4_210_688 - envelope)));
+    expect(fits.status).toBe(200);
+
+    const over = await POST(post(attach(4_210_688 - envelope + 1)));
+    expect(over.status).toBe(413);
+  });
+
   it("recusa 413 o arquivo que nem cabe no corpo, dizendo o limite do documento enviado", async () => {
-    const response = await POST(post(attach(4 * 1024 * 1024)));
+    const response = await POST(post(attach(threeMbInBase64 + 16 * 1024 + 1)));
 
     expect(response.status).toBe(413);
     const body = (await response.json()) as { error: { message: string } };
-    expect(body.error.message).toContain("2 MB");
+    expect(body.error.message).toContain("no maximo 3 MB");
     expect(handleRequest).not.toHaveBeenCalled();
+  });
+
+  it("com MCP_MAX_BODY_BYTES no valor antigo (4 MiB), o PDF de 3 MB nao entra: a producao tem de acompanhar", async () => {
+    vi.resetModules();
+    vi.stubEnv("MCP_MAX_BODY_BYTES", String(4 * 1024 * 1024));
+    try {
+      const { POST: withOldCap } = await import("./route");
+      const response = await withOldCap(post(attach(threeMbInBase64)));
+      expect(response.status).toBe(413);
+    } finally {
+      vi.unstubAllEnvs();
+      vi.resetModules();
+    }
   });
 });

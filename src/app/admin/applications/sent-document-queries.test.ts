@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 /**
  * No listing of applications carries the file of a sent document. The file is
- * up to 2 MB; a page of 25 applications that loaded it would move 50 MB to draw
+ * up to 3 MB; a page of 25 applications that loaded it would move 75 MB to draw
  * rows of text. What is inspected here is the QUERY each listing sends, because
  * a listing that loads the file and does not show it looks fine on screen.
  *

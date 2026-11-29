@@ -1,6 +1,6 @@
 ## 1. Pré-condições
 
-- [ ] 1.1 Medir o tamanho dos PDFs reais de Marco e confirmar que 2 MB cobre todos; registrar no PR
+- [x] 1.1 Medir o tamanho dos PDFs reais de Marco e confirmar que 2 MB cobre todos; registrar no PR. Fechada por decisão: Marco fixou o limite em 3 MB (3 MiB) em 2026-11-29 (design.md)
 
 ## 2. Guarda
 

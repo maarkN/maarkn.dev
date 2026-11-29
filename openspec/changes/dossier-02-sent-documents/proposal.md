@@ -7,7 +7,7 @@ Marco precisa ter o PDF exato que o recrutador recebeu: é o que será comentado
 - Documento enviado: currículo ou carta em PDF, ligado à candidatura, guardado no banco (ADR 0002).
 - Leitura só com sessão do backoffice, sem cache compartilhado.
 - Imutável depois do envio: substituir cria outro documento e o anterior continua no histórico.
-- MCP: `attach_sent_document`, com PDF de até 2 MB. Agentes leem os metadados, nunca o arquivo.
+- MCP: `attach_sent_document`, com PDF de até 3 MB. Agentes leem os metadados, nunca o arquivo.
 
 **Fora do escopo:** tela (`rebrand-11-admin-screens`), outros tipos de arquivo e geração de PDF.
 

@@ -33,13 +33,21 @@ describe("checkSentPdf", () => {
     });
   });
 
-  it("refuses a file over 2 MB, saying the limit", () => {
-    const result = checkSentPdf({ fileName: "curriculo.pdf", bytes: pdfBytes(SENT_DOCUMENT_MAX_BYTES + 1) });
-    expect(result).toMatchObject({ ok: false, reason: "too_large" });
-    expect(!result.ok && result.message).toContain("2 MB");
+  it("is 3 MB as in MiB, the limit Marco set on 2026-11-29", () => {
+    expect(SENT_DOCUMENT_MAX_BYTES).toBe(3 * 1024 * 1024);
+    expect(SENT_DOCUMENT_MAX_BYTES).toBe(3_145_728);
   });
 
-  it("accepts a file of exactly 2 MB", () => {
+  it("refuses one byte over 3 MB, saying the limit and both sizes in bytes", () => {
+    const result = checkSentPdf({ fileName: "curriculo.pdf", bytes: pdfBytes(SENT_DOCUMENT_MAX_BYTES + 1) });
+    expect(result).toMatchObject({ ok: false, reason: "too_large" });
+    // At the edge "3,0 MB" alone would read as within the limit: the bytes say why not.
+    expect(!result.ok && result.message).toBe(
+      "O arquivo tem 3,0 MB (3.145.729 bytes); o limite de um documento enviado é 3 MB (3.145.728 bytes). Nada foi gravado.",
+    );
+  });
+
+  it("accepts a file of exactly 3 MB", () => {
     expect(checkSentPdf({ fileName: "a.pdf", bytes: pdfBytes(SENT_DOCUMENT_MAX_BYTES) }).ok).toBe(true);
   });
 

@@ -146,9 +146,16 @@ describe("attach_sent_document", () => {
     expect(db.rows.provenance()).toHaveLength(0);
   });
 
-  it("refuses a file over 2 MB, saying the limit, and writes nothing", async () => {
-    const text = await refused("attach_sent_document", attach(pdfBytes(2 * 1024 * 1024 + 1)));
-    expect(text).toContain("2 MB");
+  it("attaches a PDF of exactly 3 MB (3 MiB)", async () => {
+    const pdf = pdfBytes(3 * 1024 * 1024);
+    const result = await ok("attach_sent_document", attach(pdf));
+    expect(result.documentoEnviado).toMatchObject({ criado: true, sizeBytes: 3_145_728, sha256: sha(pdf) });
+    expect(sentDocs()).toHaveLength(1);
+  });
+
+  it("refuses one byte over 3 MB, saying the limit, and writes nothing", async () => {
+    const text = await refused("attach_sent_document", attach(pdfBytes(3 * 1024 * 1024 + 1)));
+    expect(text).toContain("o limite de um documento enviado é 3 MB");
     expect(sentDocs()).toHaveLength(0);
   });
 

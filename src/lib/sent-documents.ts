@@ -12,11 +12,22 @@
  * segura quem escrever sem passar por aqui.
  */
 
-/** 2 MB. O banco não é lugar para anexo grande (ADR 0002, Consequences). */
-export const SENT_DOCUMENT_MAX_BYTES = 2 * 1024 * 1024;
+/**
+ * 3 MB, contados em MiB: 3.145.728 bytes. Marco fixou o limite em 2026-11-29.
+ * O banco não é lugar para anexo grande (ADR 0002, Consequences). O CHECK
+ * `SentDocument_file` da migração `sent_documents` tem o mesmo número.
+ */
+export const SENT_DOCUMENT_MAX_BYTES = 3 * 1024 * 1024;
 
 /** Rótulo do limite nas mensagens. */
-export const SENT_DOCUMENT_LIMIT_LABEL = "2 MB";
+export const SENT_DOCUMENT_LIMIT_LABEL = "3 MB";
+
+/**
+ * O maior documento em base64, como `attach_sent_document` o recebe: 4
+ * caracteres a cada 3 bytes, 4.194.304 no total. É o que o corpo de `/api/mcp`
+ * precisa deixar entrar (`src/lib/mcp/body-limit.ts`).
+ */
+export const SENT_DOCUMENT_MAX_BASE64_CHARS = Math.ceil(SENT_DOCUMENT_MAX_BYTES / 3) * 4;
 
 /** O único tipo aceito e o único servido. */
 export const SENT_DOCUMENT_MIME = "application/pdf";
@@ -44,10 +55,21 @@ export function hasPdfSignature(bytes: Uint8Array): boolean {
   return PDF_SIGNATURE.every((byte, index) => bytes[index] === byte);
 }
 
-/** Mensagem do limite, com o tamanho de quem passou dele. */
+/** `3145729` -> `3.145.729`, sem depender do locale de quem roda. */
+function groupDigits(value: number): string {
+  return String(value).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+}
+
+/**
+ * Mensagem do limite, com o tamanho de quem passou dele. Os bytes vão junto
+ * porque, na borda, "3,0 MB" sozinho parece caber no limite de 3 MB.
+ */
 export function tooLargeMessage(sizeBytes: number): string {
   const mb = (sizeBytes / (1024 * 1024)).toFixed(1).replace(".", ",");
-  return `O arquivo tem ${mb} MB; o limite de um documento enviado é ${SENT_DOCUMENT_LIMIT_LABEL}. Nada foi gravado.`;
+  return (
+    `O arquivo tem ${mb} MB (${groupDigits(sizeBytes)} bytes); o limite de um documento enviado é ` +
+    `${SENT_DOCUMENT_LIMIT_LABEL} (${groupDigits(SENT_DOCUMENT_MAX_BYTES)} bytes). Nada foi gravado.`
+  );
 }
 
 /**

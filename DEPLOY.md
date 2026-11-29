@@ -307,7 +307,7 @@ under repo → Settings → Environments. Leave it unprotected for auto-deploy, 
 ## Persistence & backups
 - **Uploaded images** → `maarkn-uploads` volume (`/data/uploads` in the app).
 - **Database** → `maarkn-pg-data` volume. Back both up (`docker run --rm -v ...`).
-- **Sent documents** (the PDF a recruiter received, up to 2 MB each) → in the
+- **Sent documents** (the PDF a recruiter received, up to 3 MB each) → in the
   database, table `SentDocument`, not in a volume (ADR 0002). So the dump the deploy
   takes before migrating (`~/db-backups/pre-deploy-*.dump`, the last 5 kept) carries
   them, and it grows with them: a PDF is usually compressed already, so `pg_dump -Fc`

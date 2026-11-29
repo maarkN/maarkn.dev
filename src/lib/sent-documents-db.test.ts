@@ -159,8 +159,12 @@ describe.skipIf(!SERVER)("sent documents on a real Postgres", () => {
       await expect(rawInsert(PNG_BYTES)).rejects.toThrow(/SentDocument_file/);
     });
 
-    it("a file over 2 MB", async () => {
-      await expect(rawInsert(pdfBytes(2 * 1024 * 1024 + 1))).rejects.toThrow(/SentDocument_file/);
+    it("a file one byte over 3 MB (3 MiB)", async () => {
+      await expect(rawInsert(pdfBytes(3 * 1024 * 1024 + 1))).rejects.toThrow(/SentDocument_file/);
+    });
+
+    it("and keeps one of exactly 3 MB", async () => {
+      await expect(rawInsert(pdfBytes(3 * 1024 * 1024, 6))).resolves.toBe(1);
     });
 
     it("a size or a hash that is not the content's", async () => {

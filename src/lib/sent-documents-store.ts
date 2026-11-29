@@ -13,7 +13,7 @@ import { checkSentPdf, type SentPdfRefusal } from "@/lib/sent-documents";
 
 /**
  * O que uma listagem ou um dossiê pode ler de um documento enviado. Nunca
- * `content`: quem desenha uma linha de metadados não carrega 2 MB por arquivo,
+ * `content`: quem desenha uma linha de metadados não carrega 3 MB por arquivo,
  * e quem é agente não recebe o arquivo (`get_application`).
  */
 export const SENT_DOCUMENT_META_SELECT = {

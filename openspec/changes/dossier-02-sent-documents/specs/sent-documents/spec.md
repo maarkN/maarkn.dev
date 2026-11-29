@@ -7,7 +7,7 @@ Guarda o PDF exato que o recrutador recebeu, com acesso restrito ao backoffice e
 ## ADDED Requirements
 
 ### Requirement: Anexar documento enviado
-Uma candidatura SHALL aceitar currículo e carta em PDF de até 2 MB, com a data de envio.
+Uma candidatura SHALL aceitar currículo e carta em PDF de até 3 MB (3.145.728 bytes), com a data de envio.
 
 #### Scenario: Anexo válido
 - **WHEN** um PDF de 200 kB é anexado como currículo
@@ -17,8 +17,12 @@ Uma candidatura SHALL aceitar currículo e carta em PDF de até 2 MB, com a data
 - **WHEN** um arquivo com extensão de PDF e conteúdo de outro tipo é anexado
 - **THEN** é recusado com a explicação e nada é gravado
 
+#### Scenario: No limite
+- **WHEN** um PDF de exatamente 3 MB é anexado por um agente
+- **THEN** é aceito e guardado
+
 #### Scenario: Acima do limite
-- **WHEN** o arquivo passa de 2 MB
+- **WHEN** o arquivo passa de 3 MB, ainda que por um byte
 - **THEN** é recusado dizendo o limite
 
 ### Requirement: Imutável depois do envio

@@ -44,11 +44,11 @@ ALTER TABLE "SentDocument" ADD CONSTRAINT "SentDocument_applicationId_fkey" FORE
 -- future screen that forgets the check.
 -- --------------------------------------------------------------------------
 
--- A PDF of 1 byte to 2 MB, whose size and hash are the ones of its content.
--- `%PDF-` is 25 50 44 46 2d.
+-- A PDF of 1 byte to 3 MB (3 MiB, 3145728 bytes: `SENT_DOCUMENT_MAX_BYTES`),
+-- whose size and hash are the ones of its content. `%PDF-` is 25 50 44 46 2d.
 ALTER TABLE "SentDocument" ADD CONSTRAINT "SentDocument_file"
   CHECK (
-    "sizeBytes" BETWEEN 1 AND 2097152
+    "sizeBytes" BETWEEN 1 AND 3145728
     AND "sizeBytes" = octet_length("content")
     AND "sha256" = encode(sha256("content"), 'hex')
     AND substring("content" FROM 1 FOR 5) = '\x255044462d'::bytea

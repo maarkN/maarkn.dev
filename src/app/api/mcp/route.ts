@@ -18,6 +18,7 @@ import {
 } from "@/lib/mcp/guards";
 import { safeErrorMessage } from "@/lib/mcp/redact";
 import { buildMcpServer } from "@/lib/mcp/server";
+import { resolveMaxBodyBytes } from "@/lib/mcp/body-limit";
 import { SENT_DOCUMENT_LIMIT_LABEL } from "@/lib/sent-documents";
 
 /**
@@ -85,13 +86,12 @@ export const runtime = "nodejs";
 /** Nunca cacheado, nunca pre-renderizado: toca banco e le header de auth. */
 export const dynamic = "force-dynamic";
 
-const MAX_BODY_BYTES = (() => {
-  const raw = process.env.MCP_MAX_BODY_BYTES;
-  const n = raw ? Number.parseInt(raw, 10) : NaN;
-  // 4 MiB. Precisa de folga para um PDF de 2 MB em base64 (~2,8 MB): e o
-  // maior argumento que uma tool recebe (`attach_sent_document`).
-  return Number.isFinite(n) && n > 0 ? n : 4 * 1024 * 1024;
-})();
+/**
+ * Padrao de 4.210.688 bytes: um PDF de 3 MB em base64 (4 MiB), o maior
+ * argumento que uma tool recebe (`attach_sent_document`), mais 16 KiB de
+ * envelope. A conta esta em `src/lib/mcp/body-limit.ts`.
+ */
+const MAX_BODY_BYTES = resolveMaxBodyBytes(process.env.MCP_MAX_BODY_BYTES);
 
 /**
  * Teto de mensagens JSON-RPC por requisicao (batch). Folgado para o cliente
@@ -307,7 +307,7 @@ export async function POST(request: Request): Promise<Response> {
       413,
       -32000,
       `Corpo maior que o limite de ${MAX_BODY_BYTES} bytes. Um documento enviado ` +
-        `(attach_sent_document) tem no maximo ${SENT_DOCUMENT_LIMIT_LABEL}.`
+        `(attach_sent_document) tem no maximo ${SENT_DOCUMENT_LIMIT_LABEL}, em base64 numa linha so.`
     );
   }
 

@@ -9,6 +9,7 @@ import {
   tooLargeMessage,
 } from "@/lib/sent-documents";
 import { attachSentDocument, sha256Hex } from "@/lib/sent-documents-store";
+import { MCP_DEFAULT_MAX_BODY_BYTES } from "@/lib/mcp/body-limit";
 import { defineMcpTool, jsonResult, McpToolError } from "@/lib/mcp/tool";
 import {
   dateSchema,
@@ -38,11 +39,12 @@ import { requireApplicationId } from "@/lib/mcp/tools/_entities";
  */
 
 /**
- * Teto do texto base64. Folgado de proposito: o limite de 2 MB e conferido
- * depois, com a mensagem que diz o limite. Este so impede que o zod aceite um
- * texto maior que o corpo que `/api/mcp` deixa entrar (4 MiB).
+ * Teto do texto base64: o corpo inteiro que `/api/mcp` deixa entrar por
+ * padrao. Folgado de proposito: o limite de 3 MB e conferido depois, com a
+ * mensagem que diz o limite. Igual ao do documento (4.194.304), o zod
+ * recusaria um byte a mais com "Too big", sem dizer o limite.
  */
-const MAX_BASE64_CHARS = 4 * 1024 * 1024;
+const MAX_BASE64_CHARS = MCP_DEFAULT_MAX_BODY_BYTES;
 
 const DATA_URL_PREFIX = /^data:application\/pdf;base64,/i;
 const BASE64_RE = /^[A-Za-z0-9+/]*={0,2}$/;
@@ -65,7 +67,7 @@ export const attachSentDocumentTool = defineMcpTool({
   title: "Anexar o documento enviado de uma candidatura",
   description:
     "Anexa a uma candidatura o PDF exato que o recrutador recebeu: o curriculo (kind 'cv') ou a carta ('cover_letter'), com a data de envio. A candidatura precisa existir (folderName); esta tool nunca cria uma. " +
-    `So PDF, de ate ${SENT_DOCUMENT_LIMIT_LABEL}, em base64: o nome termina em .pdf e o conteudo comeca por '%PDF-'. Imagem renomeada, arquivo vazio ou acima do limite sao recusados e nada e gravado. ` +
+    `So PDF, de ate ${SENT_DOCUMENT_LIMIT_LABEL}, em base64 padrao numa linha so (quebras de linha estouram o corpo de um arquivo perto do limite): o nome termina em .pdf e o conteudo comeca por '%PDF-'. Imagem renomeada, arquivo vazio ou acima do limite sao recusados e nada e gravado. ` +
     "Idempotente pelo conteudo: o mesmo arquivo anexado de novo a mesma candidatura devolve o documento que ja existe (criado: false) e nao grava nada. " +
     "Um documento enviado nunca muda nem e apagado: um arquivo diferente do mesmo tipo e outra versao, e a anterior fica no historico. Por isso nao recebe syncRunId e revert_sync_run nao o desfaz. " +
     "O conteudo nunca volta por nenhuma tool: get_application devolve nome, tipo, tamanho, hash, data e o endereco do backoffice onde o arquivo abre com sessao.",
@@ -83,7 +85,7 @@ export const attachSentDocumentTool = defineMcpTool({
       .string()
       .min(1)
       .max(MAX_BASE64_CHARS)
-      .describe(`O PDF em base64, ate ${SENT_DOCUMENT_LIMIT_LABEL} depois de decodificado.`),
+      .describe(`O PDF em base64 numa linha so, ate ${SENT_DOCUMENT_LIMIT_LABEL} depois de decodificado.`),
   },
   annotations: { readOnlyHint: false, idempotentHint: true, openWorldHint: false },
   auditArgs(args) {
