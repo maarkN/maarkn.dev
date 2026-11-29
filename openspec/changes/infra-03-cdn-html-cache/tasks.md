@@ -1,0 +1,18 @@
+## 1. Pré-condições
+
+- [ ] 1.1 Ler a regra de cache da zona (`cf rulesets entrypoint get … http_request_cache_settings`, só leitura) e o guia `self-hosting` em `node_modules/next/dist/docs`; reproduzir em produção uma página com `cf-cache-status: HIT` e `age` maior que o tempo desde o último deploy; registrar no PR
+
+## 2. Cabeçalho
+
+- [ ] 2.1 `Cloudflare-CDN-Cache-Control: no-store` em toda resposta, menos `/_next/static` e `/_next/image`, em `next.config.ts`; teste que lê os cabeçalhos configurados e falha sem a mudança ou se a exclusão sumir
+- [ ] 2.2 Com `pnpm build` e `pnpm start` sem `DATABASE_URL`: conferir com `curl` uma página estática, uma revalidada, uma dinâmica, um pedido de navegação (`?_rsc=`) e uma imagem de compartilhamento, que recebem o cabeçalho, e um arquivo de `/_next/static`, que não recebe; registrar no PR
+- [ ] 2.3 `DEPLOY.md`: a regra de cache da zona, o cabeçalho, por que não guardar HTML e a limpeza única depois do primeiro deploy
+
+## 3. Produção
+
+- [ ] 3.1 Depois do deploy, com autorização de Marco, limpar o cache da zona uma vez (`cf cache purge`); conferir que o HTML vem sem `cf-cache-status: HIT` e que um arquivo de `/_next/static` vem `HIT` no segundo pedido; registrar no PR
+- [ ] 3.2 No deploy seguinte, conferir que `/en/links` e `/en` já vêm da versão nova, sem limpeza; registrar no PR
+
+## 4. Fechamento
+
+- [ ] 4.1 Gates: `pnpm lint`, `pnpm test` e `pnpm build` (sem `DATABASE_URL`) passam; `openspec validate --all --strict` passa
