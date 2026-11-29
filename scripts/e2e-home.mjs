@@ -14,6 +14,15 @@ import { address, arrive, axe, covered, noOverflow, ready, site, visible } from 
 
 const THEMES = ["dusk", "light", "dracula"];
 const SECTIONS = ["about", "experience", "cases", "solve", "process", "tech", "projects", "contact"];
+/** O projeto que comprova cada dor de "O que resolvo", em ordem (docs/design/site.md). */
+const PROOFS = [
+  "dermatology-ai-platform",
+  "voip-platform",
+  "agritech-field-sales-platform",
+  "miami-real-estate-assistant",
+  "drug-leaflet-platform",
+  "go-v2-fiscal-backend",
+];
 /** A partir daqui o trilho fica à esquerda; abaixo, no menu da base. */
 const RAIL = 1180;
 
@@ -75,6 +84,12 @@ async function withoutScript(page, t, { width, locale }) {
     "o que resolvo: abrir a segunda dor fecha a primeira",
   );
   t.ok(await page.evaluate(visible(`#solve details[open] a[href="/${locale}/projects/voip-platform"]`)), "e o projeto que a comprova é um link");
+  t.equal(
+    await page.evaluate(`[...document.querySelectorAll("#solve details")].map((d) => d.querySelector("a")?.getAttribute("href").split("/").pop())`),
+    PROOFS,
+    "cada dor com o seu projeto, na ordem de docs/design/site.md",
+  );
+  t.equal(await page.evaluate(`document.querySelectorAll("#experience ol > li").length`), 3, "experiências: as três mais recentes");
 
   /* As oito no trilho, ou no menu da base, e funcionam. */
   if (width >= RAIL) {
@@ -376,9 +391,11 @@ async function experienceAndDestinations(page, t, { width }) {
 /* ── teclado virtual ────────────────────────────────────────────────────── */
 
 /**
- * Com o teclado do celular aberto sobra pouca altura. O pior caso é o do
- * navegador que encolhe a janela inteira, e o menu da base e o botão da
- * assistente sobem junto: nem assim cobrem o campo em que se escreve.
+ * Com o teclado do celular aberto sobra pouca altura. Aqui é o navegador que
+ * encolhe a janela inteira, e o menu da base e o botão da assistente sobem
+ * junto: nem assim cobrem o campo em que se escreve. O Safari do iOS e o
+ * Chrome do Android, por padrão, mantêm a janela e só encolhem a parte
+ * visível; isso a emulação não reproduz, e se confere num aparelho.
  */
 async function virtualKeyboard(page, t, { width }) {
   await page.density(1, { width, height: 420 });
