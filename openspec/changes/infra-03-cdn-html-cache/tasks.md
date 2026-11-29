@@ -5,8 +5,8 @@
 ## 2. Cabeçalho
 
 - [x] 2.1 `Cloudflare-CDN-Cache-Control: no-store` em toda resposta, menos `/_next/static` e `/_next/image`, em `next.config.ts`; teste que lê os cabeçalhos configurados e falha sem a mudança ou se a exclusão sumir
-- [ ] 2.2 Com `pnpm build` e `pnpm start` sem `DATABASE_URL`: conferir com `curl` uma página estática, uma revalidada, uma dinâmica, um pedido de navegação (`?_rsc=`) e uma imagem de compartilhamento, que recebem o cabeçalho, e um arquivo de `/_next/static`, que não recebe; registrar no PR
-- [ ] 2.3 `DEPLOY.md`: a regra de cache da zona, o cabeçalho, por que não guardar HTML e a limpeza única depois do primeiro deploy
+- [x] 2.2 Com `pnpm build` e `pnpm start` sem `DATABASE_URL`: conferir com `curl` uma página estática, uma revalidada, uma dinâmica, um pedido de navegação (`?_rsc=`) e uma imagem de compartilhamento, que recebem o cabeçalho, e um arquivo de `/_next/static`, que não recebe; registrar no PR
+- [x] 2.3 `DEPLOY.md`: a regra de cache da zona, o cabeçalho, por que não guardar HTML e a limpeza única depois do primeiro deploy
 
 ## 3. Produção
 
