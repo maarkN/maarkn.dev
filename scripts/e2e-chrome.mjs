@@ -164,8 +164,6 @@ async function oldCommands(page, t) {
   await opens("/en?cmd=%3Cscript%3E", "/en/terminal?cmd=<script>");
   t.equal(await page.evaluate(`document.querySelectorAll("main section").length`), 1, "entrada inválida: nada é executado");
 
-  await opens("/en/chat", "/en/terminal?cmd=ask");
-  t.equal(await page.evaluate(`${$("#cmd")}.value`), "ask ", "o endereço antigo do chat ainda digita ask");
   t.equal(page.errors, [], "nenhum erro no console");
 }
 
@@ -654,7 +652,7 @@ async function searchActs(page, t) {
   t.equal(await page.evaluate(`document.activeElement.id`), "contact", "uma seção: o foco vai a ela");
   t.ok(await page.inView("#contact", null), "e ela está à vista");
 
-  /* A assistente responde na Versão CLI; aqui, sem chave, só se confere a pergunta. */
+  /* A assistente abre ao lado, na mesma página; sem chave, só se confere a pergunta. */
   await page.call("Fetch.enable", { patterns: [{ urlPattern: "*/api/chat*" }] });
   const asked = [];
   const off = page.on("Fetch.requestPaused", ({ requestId, request }) => {
@@ -663,9 +661,10 @@ async function searchActs(page, t) {
   });
   await openSearch(page, "quanto custa um app? (urgente)");
   await page.press("Enter");
-  await page.waitFor(`location.pathname === "/pt-BR/terminal"`, "a assistente", 8000);
-  await page.waitFor(`document.querySelector("main")?.textContent.includes("ask quanto custa um app? (urgente)")`, "a pergunta na tela", 8000);
+  await page.waitFor(`!!document.querySelector("dialog[open] form textarea")`, "a assistente", 8000);
+  await page.waitFor(`document.querySelector("dialog[open]")?.textContent.includes("quanto custa um app? (urgente)")`, "a pergunta no painel", 8000);
   await sleep(300);
+  t.equal(await page.evaluate(address), "/pt-BR#contact", "a página continua onde estava");
   t.ok(
     asked.some((body) => body.includes("quanto custa um app? (urgente)")),
     "a pergunta chega à assistente como foi escrita",
@@ -818,7 +817,7 @@ async function anchor(page, t) {
     await lands(label);
   }
   await page.press("Tab");
-  t.equal(await page.evaluate(`document.activeElement.getAttribute("href")`), "mailto:contact@maarkn.dev", "e dali o Tab segue para os canais");
+  t.equal(await page.evaluate(`document.activeElement.getAttribute("name")`), "name", "e dali o Tab segue para o formulário");
   t.equal(page.errors, [], "nenhum erro no console");
 }
 

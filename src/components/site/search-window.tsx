@@ -18,10 +18,9 @@ import { HoloField } from "@/components/holo/field";
 import { HoloFrame } from "@/components/holo/frame";
 import { setSiteTheme } from "@/components/site-theme";
 import { search, type SearchItem } from "@/lib/site/search";
-import { terminalHref } from "@/lib/terminal/address";
-import { leaveQuestion } from "@/lib/terminal/handoff";
 import { localizedHref, otherLocale, rememberLocale, type TerminalLocale } from "@/lib/terminal/locale";
 import { arriveAgain } from "./arrival";
+import { openAssistant } from "./assistant/assistant-state";
 import type { SiteLabels } from "./labels";
 import styles from "./site.module.css";
 
@@ -70,8 +69,8 @@ export function SearchWindow({ open, onClose, locale, labels }: SearchWindowProp
     // The window is gone, and has given the focus back, before anything moves it.
     flushSync(onClose);
     if ("ask" in option) {
-      leaveQuestion(option.ask);
-      router.push(terminalHref(locale, "?cmd=ask"));
+      // The assistant opens beside the page, which stays where it is.
+      openAssistant(option.ask);
       return;
     }
     const { target } = option.item;

@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { getDictionary, hasLocale } from "@/i18n/config";
+import { AssistantButton } from "@/components/site/assistant/assistant-button";
 import { BaseMenu } from "@/components/site/base-menu";
 import { chromeLabels } from "@/components/site/labels";
 import { PagePassage } from "@/components/site/page-passage";
@@ -42,6 +43,7 @@ export default async function SiteLayout({ children, params }: LayoutProps<"/[la
       <PageTransition>{children}</PageTransition>
       <SiteFooter locale={lang} labels={labels} channels={dict.links.links} />
       <BaseMenu locale={lang} labels={labels} />
+      <AssistantButton locale={lang} labels={labels.assistant} />
       <PagePassage />
     </div>
   );

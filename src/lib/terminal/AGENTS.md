@@ -2,7 +2,8 @@
 
 - It lives at `/[lang]/terminal` (`src/app/[lang]/(terminal)/terminal`), indexable and out of the sitemap; `terminalHref` (`address.ts`) is the only place that knows the address. A home that carries `?cmd=` is redirected here by `src/proxy.ts`, value untouched. It keeps its own palettes (`soft`, `classic`) and fonts, independent of the site themes.
 - The way back to the site is in the status bar (`components/site/back-to-site.tsx`): the last page of the site, in the language being read. Links from here to the site are not prefetched, or its fonts would be downloaded.
-- A link never runs `ask` (`deeplink.ts`). The question sent from the site's search comes in the tab's storage (`handoff.ts`).
+- A link never runs `ask` (`deeplink.ts`). The site has its own way to the assistant, a panel (`components/site/assistant`), over the same `/api/chat`; the site's search sends what it did not find there, not here.
+- The old one-page anchors (`#about`, `#projects`, `#contact`) are sections of the site's home: the CLI version leaves a fragment alone.
 - Commands live in `src/lib/terminal/` (`content-commands.tsx`, `system-commands.tsx`, `nav-commands.tsx`, `ask-command.tsx`, `mail-command.tsx`); the engine is `registry.ts` + `parse.ts` + `run.ts` + `complete.ts` + `history.ts`, and `src/components/terminal/` only renders (shell, prompt, output, boot). `terminal-app.tsx` is where commands are registered, in `help` order.
 - The palette and font belong to `ThemeProvider` (`src/components/theme-provider.tsx`). It reapplies the visitor's choice before paint on every mount, since a language switch recreates `<html>` with the defaults, and writes storage only when the visitor switches. The screen rebuild replays `lastCommands` with a read-only theme, so a replayed `theme`/`font` only prints its line.
 - No `innerHTML` / `dangerouslySetInnerHTML` in the terminal: every output line is a `ReactNode`, and anything the visitor typed is displayed literally.
