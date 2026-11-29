@@ -84,10 +84,10 @@ export function BaseMenu({ locale, labels }: { locale: string; labels: SiteLabel
           </span>
         </summary>
         <div className={styles.basePanel} onClick={onChoose}>
-          <ul>
+          <ul className={styles.basePages}>
             {PAGES.map((page) => (
               <li key={page}>
-                <HoloLink {...pageLink(locale, page)} aria-current={ariaCurrent(pathname, page)}>
+                <HoloLink {...pageLink(locale, page)} size="sm" aria-current={ariaCurrent(pathname, page)}>
                   {labels.pages[page]}
                 </HoloLink>
               </li>
@@ -98,6 +98,7 @@ export function BaseMenu({ locale, labels }: { locale: string; labels: SiteLabel
               <li key={section} data-found={isFound(found, section) ? "" : undefined}>
                 <HoloLink
                   {...sectionLink(locale, section)}
+                  size="sm"
                   aria-current={here === "home" && current === section ? "location" : undefined}
                   onFocus={() => revealSection(section)}
                 >

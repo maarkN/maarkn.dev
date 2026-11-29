@@ -397,6 +397,15 @@ a.skip {
   .basePanel li > a {
     width: 100%;
   }
+  /* The pages side by side, the sections one under the other: all of it fits
+     the screen of a phone without scrolling the menu. */
+  .basePanel ul.basePages {
+    display: flex;
+    flex-wrap: wrap;
+  }
+  .basePages li > a {
+    width: auto;
+  }
   /* Not found yet: still a link, with its frame dimmed (never its words)
      until it takes the focus. */
   .basePanel li:not([data-found]) > a:not(:focus-visible) > span:first-child {

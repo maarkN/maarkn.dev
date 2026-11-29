@@ -230,6 +230,9 @@
 .wide .projection {
   max-width: 300px;
 }
+.wide.right .tagSlot {
+  order: 1;
+}
 
 @media (max-width: 979.98px) {
   .opening,
@@ -249,6 +252,9 @@
   .right .tagSlot,
   .left .tagSlot {
     justify-self: start;
+  }
+  .wide.right .tagSlot {
+    order: 0;
   }
   .projection,
   .wide .projection {
@@ -275,27 +281,6 @@
   }
   .lead {
     font-size: 1.0625rem;
-  }
-}
-
-/* Without JavaScript the controls that would not answer are text, without a frame. */
-@media (scripting: none) {
-  .destinations [data-holo],
-  .groups,
-  .tools [data-holo] {
-    pointer-events: none;
-    cursor: default;
-  }
-  .destinations [data-holo] > span:first-child,
-  .tools [data-holo] > span:first-child {
-    display: none;
-  }
-  .groups,
-  .steps,
-  .flowLines,
-  .contactForm,
-  .toolDetail {
-    display: none;
   }
 }
 
@@ -859,4 +844,26 @@
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+/* Without JavaScript the controls that would not answer are text, without a frame.
+   Last, so it wins over the rules above. */
+@media (scripting: none) {
+  .destinations [data-holo],
+  .groups,
+  .tools [data-holo] {
+    pointer-events: none;
+    cursor: default;
+  }
+  .destinations [data-holo] > span:first-child,
+  .tools [data-holo] > span:first-child {
+    display: none;
+  }
+  .groups,
+  .steps,
+  .flowLines,
+  .contactForm,
+  .toolDetail {
+    display: none;
+  }
 }
