@@ -175,6 +175,39 @@ describe.skipIf(!SERVER)("project drafts on a real Postgres", () => {
       drafts.proposeProjectDraft({ slug, isNew, proposal: fields }, AGENT);
     const tagline = (value: string) => ({ text: { "pt-BR": { tagline: value } } });
 
+    /** Resolves once another session of this database is waiting for a lock. */
+    async function untilSomeoneWaitsForALock(): Promise<void> {
+      for (let tries = 0; tries < 400; tries += 1) {
+        const [{ waiting }] = await db.$queryRaw<{ waiting: number }[]>`
+          SELECT count(*)::int AS waiting FROM pg_stat_activity
+          WHERE datname = current_database() AND wait_event_type = 'Lock'`;
+        if (waiting > 0) return;
+        await new Promise((resolve) => setTimeout(resolve, 25));
+      }
+      throw new Error("nobody waited for the project's row");
+    }
+
+    /**
+     * A backoffice save of the project that has written its row and not
+     * committed yet, while `during` runs and waits on it.
+     */
+    async function whileASaveIsOpen(data: Record<string, unknown>, during: () => Promise<unknown>) {
+      let settled!: Promise<unknown>;
+      await db.$transaction(
+        async (tx) => {
+          await tx.project.update({ where: { slug: "demo" }, data });
+          settled = during().then(
+            (value) => value,
+            (err: unknown) => err,
+          );
+          await untilSomeoneWaitsForALock();
+        },
+        { timeout: 20_000 },
+      );
+      return settled;
+    }
+
+
     describe("one open draft per project", () => {
       it("many proposals at once change one draft, with all of them", async () => {
         const fields = ["tagline", "description", "role"] as const;
@@ -325,6 +358,22 @@ describe.skipIf(!SERVER)("project drafts on a real Postgres", () => {
 
         await drafts.publishProjectDraft({ slug: "demo", revision: refusal.current!.revision! }, AGENT);
         expect(await project()).toMatchObject({ taglinePt: "resumo visto", name: "Renamed" });
+      });
+
+      it("waits for a backoffice save in progress, and compares what it left", async () => {
+        const shown = await propose(tagline("resumo visto"));
+        const result = await whileASaveIsOpen({ name: "Renamed", taglinePt: "corrigido por Marco" }, () =>
+          drafts.publishProjectDraft({ slug: "demo", revision: shown.revision }, AGENT),
+        );
+        // Without the row lock, or without reading the project again under it,
+        // the publication compares the project from before the save, finds the
+        // revision current and writes over the save.
+        expect(result).toMatchObject({ code: "project_changed" });
+        expect((result as InstanceType<typeof drafts.ProjectDraftError>).current?.live).toMatchObject({
+          name: "Renamed",
+        });
+        expect(await project()).toMatchObject({ name: "Renamed", taglinePt: "corrigido por Marco" });
+        expect(await db.projectPublication.count()).toBe(0);
       });
 
       it("refuses a draft equal to the site", async () => {
