@@ -4,6 +4,7 @@ import { submitContact, type ContactState } from "@/app/_actions/contact";
 import { A, D, G, O, R } from "@/components/terminal/primitives";
 import s from "@/components/terminal/terminal.module.css";
 import type { TerminalLabels } from "@/components/terminal/types";
+import { cooldownLeft, defaultStorage, rememberSent, type StorageLike } from "@/lib/contact-cooldown";
 import type { ContactInput } from "@/lib/contact-schema";
 import { site } from "@/lib/site";
 import { isAbortError } from "./abort";
@@ -18,14 +19,9 @@ import type { AskOptions, Command, CommandContext, OutputLine } from "./types";
  * `ctx.ask`, which keeps them out of the command history.
  */
 
-/** Minimum gap between two messages from the same tab. */
-export const MAIL_COOLDOWN_MS = 60_000;
-/** `sessionStorage` key holding the epoch ms of the last successful send. */
-export const MAIL_SENT_AT_KEY = "maarkn-mail-at";
+export { MAIL_COOLDOWN_MS, MAIL_SENT_AT_KEY } from "@/lib/contact-cooldown";
 /** Invalid answers tolerated on one field before the flow is cancelled. */
 const MAIL_MAX_ATTEMPTS = 3;
-
-type StorageLike = Pick<Storage, "getItem" | "setItem">;
 
 export type MailDeps = {
   /** The transport; defaults to the contact server action. */
@@ -42,36 +38,6 @@ class TooManyAttemptsError extends Error {
   constructor() {
     super("too many invalid attempts");
     this.name = "TooManyAttemptsError";
-  }
-}
-
-/* ── rate limit ────────────────────────────────────────────────── */
-
-function defaultStorage(): StorageLike | null {
-  try {
-    return typeof sessionStorage === "undefined" ? null : sessionStorage;
-  } catch {
-    return null;
-  }
-}
-
-/** Milliseconds until another message may be sent; `0` when allowed now. */
-function cooldownLeft(now: number, storage: StorageLike | null): number {
-  if (!storage) return 0;
-  try {
-    const at = Number(storage.getItem(MAIL_SENT_AT_KEY));
-    if (!Number.isFinite(at) || at <= 0) return 0;
-    return Math.max(0, at + MAIL_COOLDOWN_MS - now);
-  } catch {
-    return 0;
-  }
-}
-
-function rememberSent(now: number, storage: StorageLike | null) {
-  try {
-    storage?.setItem(MAIL_SENT_AT_KEY, String(now));
-  } catch {
-    /* quota / private mode: the server-side limit still applies */
   }
 }
 

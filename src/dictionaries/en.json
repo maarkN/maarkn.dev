@@ -806,6 +806,13 @@
       "links": "Links"
     },
     "sections": {
+      "about": "About me",
+      "experience": "Experience",
+      "cases": "Success cases",
+      "solve": "What I solve",
+      "process": "The process",
+      "tech": "Technologies",
+      "projects": "Personal projects",
       "contact": "Contact"
     },
     "contact": "Talk to me",
@@ -891,6 +898,50 @@
           ]
         },
         "sections": {
+          "about": [
+            "bio",
+            "who",
+            "Goiânia",
+            "relocation",
+            "languages"
+          ],
+          "experience": [
+            "jobs",
+            "companies",
+            "roles",
+            "work history"
+          ],
+          "cases": [
+            "case studies",
+            "results",
+            "Dermagenix",
+            "DoctorX",
+            "SenseVox"
+          ],
+          "solve": [
+            "problems",
+            "services",
+            "help",
+            "pain"
+          ],
+          "process": [
+            "how I work",
+            "method",
+            "steps",
+            "prototype"
+          ],
+          "tech": [
+            "stack",
+            "skills",
+            "tools",
+            "languages"
+          ],
+          "projects": [
+            "side projects",
+            "open source",
+            "code",
+            "GitHub"
+          ],
           "contact": [
             "talk",
             "hire",
@@ -951,6 +1002,255 @@
       "title": "From a rough brief to a live product.",
       "available": "open to senior roles, remote or with relocation",
       "numbers": "In numbers"
+    },
+    "home": {
+      "about": {
+        "title": "One person, the whole cycle.",
+        "paragraphs": [
+          "I take products from a rough brief to a working system: architecture, APIs, deploy and the messy data in between. I've built {products} products across proptech, healthtech, govtech, fintech and SaaS, usually as the only engineer or the technical lead.",
+          "Today I'm Tech Lead at Imobitech, where I led the Go rewrite of the CRM backend and write the backend of its tax platform. Most of my work is backend in Go and TypeScript plus LLM features inside products: RAG, WhatsApp agents, extraction pipelines with evaluation. I pick the simplest architecture that solves the problem and won't surprise whoever maintains it next.",
+          "I work with AI coding agents (Claude Code, Codex): they write most of the code; I own the spec, the architecture, the review and what ships."
+        ],
+        "facts": {
+          "base": "Based in",
+          "baseValue": "Goiânia, Brazil · UTC−3",
+          "languages": "Languages",
+          "languagesValue": "Portuguese (native) · English, every day at work",
+          "sectors": "Sectors",
+          "sectorsValue": "Proptech, healthtech, govtech, fintech and SaaS"
+        },
+        "destinations": {
+          "title": "Where I can work from",
+          "lead": "Remote from anywhere, or relocating to one of these countries. Pick one to trace the route from {home}.",
+          "home": "Goiânia",
+          "names": {
+            "canada": "Canada",
+            "ireland": "Ireland",
+            "germany": "Germany",
+            "spain": "Spain",
+            "netherlands": "Netherlands"
+          }
+        }
+      },
+      "experience": {
+        "title": "Where I worked last.",
+        "now": "now",
+        "details": "Details",
+        "all": "Full career",
+        "page": "Open as a page",
+        "close": "Close",
+        "figures": {
+          "imobitech": {
+            "value": "2,419 → 18.8 ms",
+            "label": "on the heaviest inbox query (synthetic base of 200k conversations)"
+          },
+          "freelance": {
+            "value": "11,744",
+            "label": "drugs structured from ANVISA, along with 6,780 leaflets"
+          },
+          "nectar": {
+            "value": "~60%",
+            "label": "lower cost per service than Twilio, in a pilot with 4 clients"
+          }
+        }
+      },
+      "cases": {
+        "title": "From the problem to the result.",
+        "problem": "The problem",
+        "work": "What I did",
+        "result": "The result",
+        "all": "All projects",
+        "empty": "The cases will be here soon. Meanwhile, every project is on the projects page."
+      },
+      "solve": {
+        "title": "You bring the pain. I return it working.",
+        "lead": "Pick the one that sounds like yours.",
+        "items": [
+          {
+            "pain": "I have the idea, but no technical team.",
+            "solution": "I take it from architecture to deploy: I design the product, build web, mobile and backend, and publish to the stores. Dermagenix was born that way, with a single person on engineering."
+          },
+          {
+            "pain": "I pay a lot for a third-party tool.",
+            "solution": "I build your own replacement and put it in production. At Nectar CRM, SenseVox took Twilio's place at about 60% lower cost per service."
+          },
+          {
+            "pain": "Whoever built the system left, and nobody touches it.",
+            "solution": "I take it over without a hand-off: I protect production, document, stabilize, and only then evolve it. That's what I did with the field-visit app for agribusiness."
+          },
+          {
+            "pain": "My WhatsApp support can't keep up.",
+            "solution": "Assistants that answer with your company's content, by text and voice, and say when a person needs to step in."
+          },
+          {
+            "pain": "The information exists, but it's scattered and messy.",
+            "solution": "I collect it, structure it and make it searchable. Bula Digital structured 11,744 drugs and 6,780 ANVISA leaflets, and rewrites all of it in plain language."
+          },
+          {
+            "pain": "The system got slow and hard to change.",
+            "solution": "I rewrite the right part without stopping what works. In Imobitech's CRM, a critical query went from 2,419 ms to 18.8 ms on a synthetic base of 200k conversations."
+          }
+        ]
+      },
+      "process": {
+        "title": "From conversation to delivery, with you in it.",
+        "label": "Steps of the process",
+        "step": "Step {n}",
+        "happens": "What happens",
+        "part": "Your part",
+        "get": "You receive",
+        "loops": {
+          "adjust": "adjusts until it makes sense",
+          "next": "next cycle",
+          "between": "from step {from} back to step {to}"
+        },
+        "steps": [
+          {
+            "name": "I listen to the pain",
+            "happens": "A direct conversation with whoever feels the problem. No middleman and no jargon: I want to understand what blocks your day, not just the feature you asked for.",
+            "part": "Tell me how it is today and what you've already tried.",
+            "get": "The problem written on one page, for you to confirm."
+          },
+          {
+            "name": "I propose paths",
+            "happens": "I bring options with pros, cons and effort. I recommend one and say what I wouldn't do now.",
+            "part": "Choose the path and what stays out.",
+            "get": "A closed scope and the simplest architecture that solves it."
+          },
+          {
+            "name": "I prototype",
+            "happens": "Before building, you click. The prototype shows the whole flow, and changing your mind here costs hours, not weeks.",
+            "part": "Use it, point out what bothers you and approve it.",
+            "get": "A clickable prototype of your solution."
+          },
+          {
+            "name": "I build",
+            "happens": "Short deliveries, with something working to see every cycle. Web, mobile, backend and AI with the same person, so nothing gets lost between teams.",
+            "part": "Follow along and set the priorities of the next cycle.",
+            "get": "Real, tested versions, every cycle."
+          },
+          {
+            "name": "I ship it live",
+            "happens": "Infrastructure, deploy, app stores and documentation. I deliver it running and explain how to maintain it.",
+            "part": "Use it with your customers and tell me what you saw.",
+            "get": "The product live, with the code and the documentation yours."
+          }
+        ]
+      },
+      "tech": {
+        "title": "Tools, and where I used each one.",
+        "lead": "Pick a technology to see the projects and companies it went into.",
+        "groupsLabel": "Groups of technologies",
+        "groups": {
+          "frontend": {
+            "name": "Web interfaces",
+            "caption": "Interfaces people actually want to use."
+          },
+          "backend": {
+            "name": "Backend",
+            "caption": "The plumbing that has to work every time."
+          },
+          "mobile": {
+            "name": "Mobile apps",
+            "caption": "Apps that ship to real stores."
+          },
+          "data": {
+            "name": "Data and AI",
+            "caption": "Where things live and how they're found."
+          },
+          "infra": {
+            "name": "Infrastructure",
+            "caption": "Putting code in front of users, safely."
+          },
+          "practices": {
+            "name": "Practices",
+            "caption": "How I work with code and with people."
+          }
+        },
+        "years": {
+          "one": "{n} year",
+          "many": "{n} years"
+        },
+        "projects": "Projects",
+        "companies": "At companies",
+        "daily": "Part of the day-to-day: it goes into all of the work, not into one project in particular."
+      },
+      "projects": {
+        "title": "What I build on my own.",
+        "featured": "Featured",
+        "site": "Site",
+        "code": "Code",
+        "all": "All projects",
+        "empty": "My own projects will be here soon. Meanwhile, every project is on the projects page."
+      },
+      "contact": {
+        "title": "What's holding you up today?",
+        "lead": "I read every message and reply within a couple of working days.",
+        "form": "Write to me",
+        "name": "Your name",
+        "email": "Email",
+        "company": "Company (optional)",
+        "message": "Tell me what's going on",
+        "send": "Send message",
+        "sending": "Sending…",
+        "errors": {
+          "name": "Write your name, with 2 to 80 characters.",
+          "email": "Write an email address like name@company.com.",
+          "company": "Shorten the company name to 120 characters.",
+          "message": "Write at least 10 characters, and at most 4,000."
+        },
+        "sent": {
+          "title": "Message sent.",
+          "body": "I read every message and reply within a couple of working days."
+        },
+        "failed": {
+          "title": "The message did not go out.",
+          "body": "What you wrote is still here. Try again, or write to {email}."
+        },
+        "retry": "Try again",
+        "wait": "Wait {seconds}s before sending another message.",
+        "direct": "Or talk to me directly",
+        "dismiss": "Close the notice"
+      }
+    },
+    "rail": {
+      "label": "Sections of the home",
+      "progress": "{count}/{total}",
+      "showAll": "Show all"
+    },
+    "assistant": {
+      "open": "Ask the assistant",
+      "title": "Assistant",
+      "close": "Close the assistant",
+      "intro": "I answer from Marco's CV and projects, and I can get things wrong: for anything important, write to him.",
+      "suggestionsLabel": "Suggested questions",
+      "suggestions": [
+        "What did you build with LLMs?",
+        "Are you open to relocation?",
+        "What is your main stack?",
+        "How do you work with a client?"
+      ],
+      "label": "Your question",
+      "send": "Send",
+      "stop": "Stop",
+      "stopped": "Stopped here.",
+      "you": "You",
+      "answer": "Assistant",
+      "thinking": "Thinking…",
+      "reset": "New conversation",
+      "limit": {
+        "title": "You reached the message limit.",
+        "body": "You can ask again at {time}. Meanwhile, write to {email}."
+      },
+      "unavailable": {
+        "title": "The assistant is unavailable right now.",
+        "body": "Try again in a moment, or write to {email}."
+      },
+      "cut": {
+        "title": "The answer was cut off.",
+        "body": "What arrived is above. Try again, or write to {email}."
+      },
+      "retry": "Try again"
     }
   },
   "admin": {

@@ -21,8 +21,21 @@ export const TOP_PAGES: readonly PageKey[] = ["career", "projects", "blog"];
 
 export const pageHref = (locale: string, page: PageKey) => `/${locale}${PATHS[page]}`;
 
-/** The sections of the home, by their anchor. */
-export const SECTIONS = ["contact"] as const;
+/**
+ * The eight sections of the home, in the order they are read, by their anchor.
+ * Three of them are the anchors of the old one-page home (`#about`,
+ * `#projects`, `#contact`), so a link that carries one still lands there.
+ */
+export const SECTIONS = [
+  "about",
+  "experience",
+  "cases",
+  "solve",
+  "process",
+  "tech",
+  "projects",
+  "contact",
+] as const;
 export type SectionKey = (typeof SECTIONS)[number];
 
 export const sectionHref = (locale: string, section: SectionKey) => `/${locale}#${section}`;
