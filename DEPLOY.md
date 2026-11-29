@@ -332,7 +332,8 @@ So the app sends `Cloudflare-CDN-Cache-Control: no-store` on every response exce
   in the CDN: their names change with their content. Without that exclusion every visit
   would fetch every script from the droplet.
 - With nothing stored, an origin that is down shows Cloudflare's error page, never an old
-  copy. Always Online would show an archived one: leave it off.
+  copy. Always Online would show an archived one: leave it off, and read it with
+  `cf zones settings get always_online --zone maarkn.dev` (`value` must be `off`).
 
 The header only works while the rule respects the origin. **An Edge TTL override
 ("ignore cache-control header and use this TTL") in that rule wins over it** and brings

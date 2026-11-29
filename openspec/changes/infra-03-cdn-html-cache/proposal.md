@@ -20,6 +20,6 @@ O Cloudflare guarda o HTML das páginas públicas pelo tempo que o Next pede: um
 
 ## Impact
 
-- `next.config.ts` e seus testes; `DEPLOY.md`.
+- `next.config.ts` e seus testes; `DEPLOY.md`; `GLOSSARY.md` ganha o termo Deploy.
 - **Branch:** main
 - **Depende de:** infra-01-pr-checks

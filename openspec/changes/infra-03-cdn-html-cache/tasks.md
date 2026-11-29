@@ -11,7 +11,8 @@
 ## 3. Produção
 
 - [ ] 3.1 Depois do deploy, com autorização de Marco, limpar o cache da zona uma vez (`cf cache purge`); conferir que o HTML vem sem `cf-cache-status: HIT` e que um arquivo de `/_next/static` vem `HIT` no segundo pedido; registrar no PR
-- [ ] 3.2 No deploy seguinte, conferir que `/en/links` e `/en` já vêm da versão nova, sem limpeza; registrar no PR
+- [ ] 3.2 No deploy seguinte, conferir que `/en/links` e `/en` já vêm do build novo, sem limpeza; registrar no PR
+- [ ] 3.3 Com Marco, ler o Always Online da zona (`cf zones settings get always_online --zone maarkn.dev`, só leitura, ou Caching > Configuration no painel) e conferir que está desligado: ligado, ele mostra uma cópia arquivada quando a origem cai, e o cenário "Origem fora do ar" deixa de valer; registrar no PR o valor lido
 
 ## 4. Fechamento
 

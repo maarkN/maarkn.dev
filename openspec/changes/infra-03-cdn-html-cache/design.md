@@ -4,7 +4,7 @@ Ver proposal.md. A zona tem uma regra de cache (`http_request_cache_settings`) q
 
 ## Goals / Non-Goals
 
-**Goals:** nenhuma página pública servida de uma versão anterior; scripts e estilos continuam em cache longo.
+**Goals:** nenhuma página pública servida de um build anterior; scripts e estilos continuam em cache longo.
 
 **Non-Goals:** mudar o tempo de revalidação das páginas na origem; proteger abas abertas durante o deploy.
 
@@ -23,3 +23,4 @@ Ver proposal.md. A zona tem uma regra de cache (`http_request_cache_settings`) q
 - [Toda visita a uma página vai à origem] → A origem serve o HTML pré-renderizado do próprio cache; o volume do site é baixo.
 - [Alguém troca a regra da zona para ignorar a origem] → O cabeçalho deixa de valer. `DEPLOY.md` registra a regra e o motivo.
 - [O que já está em cache continua lá até vencer, por até um ano] → Limpeza única do cache depois do primeiro deploy com a mudança (tarefa 3.1).
+- [Always Online ligado na zona] → Com a origem fora do ar, o Cloudflare mostra uma cópia arquivada da página, que o cabeçalho não impede. `DEPLOY.md` manda deixá-lo desligado, e a tarefa 3.3 lê o estado com Marco.
