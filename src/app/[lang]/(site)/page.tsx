@@ -1,57 +1,58 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getDictionary, hasLocale, defaultLocale } from "@/i18n/config";
-import { BeamLink } from "@/components/holo/link";
 import { HomeScroll } from "@/components/site/home-scroll";
-import { SectionLink } from "@/components/site/links";
-import styles from "@/components/site/site.module.css";
+import { About } from "@/components/site/home/about";
+import { Cases } from "@/components/site/home/cases";
+import { Contact } from "@/components/site/home/contact";
+import { Experience } from "@/components/site/home/experience";
+import { HomeTracker } from "@/components/site/home/home-tracker";
+import { Opening } from "@/components/site/home/opening";
+import { PersonalProjects } from "@/components/site/home/personal-projects";
+import { Process } from "@/components/site/home/process";
+import { Solve } from "@/components/site/home/solve";
+import { Tech } from "@/components/site/home/tech";
+import styles from "@/components/site/home/home.module.css";
+import { getAllProjects, getSuccessCases } from "@/lib/projects-repo";
 import { routeAlternates } from "@/lib/seo";
-import { site } from "@/lib/site";
+import { timeline } from "@/lib/timeline";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]">): Promise<Metadata> {
   const { lang } = await params;
   return { alternates: routeAlternates(hasLocale(lang) ? lang : defaultLocale) };
 }
 
-/** The home. Only the opening so far: the sections are `rebrand-03-home`. */
+// Built once and kept for an hour, like the CLI version: the cases and the
+// projects come from the database, and saving one in the backoffice
+// revalidates this path (`revalidateProjects` in _actions/admin-projects.ts).
+export const revalidate = 3600;
+
+/**
+ * The home: the opening and the eight sections, all of it rendered here and
+ * readable without JavaScript. What answers on the client is small and
+ * local: the destinations, the experience window, the process, the
+ * technologies, the form, and the tracker that tells the rail where the
+ * visitor is.
+ */
 export default async function HomePage({ params }: PageProps<"/[lang]">) {
   const { lang } = await params;
   if (!hasLocale(lang)) notFound();
 
-  const dict = await getDictionary(lang);
-  const t = dict.site.opening;
-  const { years, projects, stacks } = dict.bigNumbers.items;
+  const [dict, projects, cases] = await Promise.all([getDictionary(lang), getAllProjects(lang), getSuccessCases(lang)]);
 
   return (
     <main id="content" tabIndex={-1} className={`site-root ${styles.home}`}>
       <HomeScroll />
-      <section className={styles.opening} aria-labelledby="opening-title">
-        <p className={styles.who}>
-          {site.available && <span className={styles.dot} aria-hidden="true" />}
-          <strong>{site.name}</strong>
-          {site.available && ` · ${t.available}`}
-        </p>
-        <h1 id="opening-title" tabIndex={-1}>
-          {t.title}
-        </h1>
-        <p className={styles.lead}>{dict.links.bio}</p>
-        <p className={styles.actions}>
-          <SectionLink locale={lang} section="contact" size="lg" variant="primary">
-            {dict.site.contact}
-          </SectionLink>
-          <BeamLink href={site.cvPath} prefetch={false} target="_blank" rel="noopener noreferrer">
-            {dict.links.links.cv.label}
-          </BeamLink>
-        </p>
-        <dl className={styles.numbers} aria-label={t.numbers}>
-          {[years, projects, stacks].map(({ value, label }) => (
-            <div key={label}>
-              <dt>{label}</dt>
-              <dd>{value}</dd>
-            </div>
-          ))}
-        </dl>
-      </section>
+      <HomeTracker />
+      <Opening locale={lang} dict={dict} />
+      <About locale={lang} dict={dict} />
+      <Experience locale={lang} dict={dict} entries={timeline} />
+      <Cases locale={lang} dict={dict} cases={cases} />
+      <Solve locale={lang} dict={dict} projects={projects} />
+      <Process locale={lang} dict={dict} />
+      <Tech locale={lang} dict={dict} projects={projects} entries={timeline} />
+      <PersonalProjects locale={lang} dict={dict} projects={projects} />
+      <Contact locale={lang} dict={dict} />
     </main>
   );
 }
