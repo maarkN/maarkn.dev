@@ -31,6 +31,8 @@ export const MCP_SCOPES = [
   "content:write",
   "profile:read",
   "resume:generate",
+  "calendar:read",
+  "calendar:write",
 ] as const;
 
 export type McpScope = (typeof MCP_SCOPES)[number];
@@ -48,6 +50,10 @@ export const MCP_SCOPE_LABELS: Record<McpScope, string> = {
   "content:write": "Criar/atualizar experiencias e projetos (upsert por slug)",
   "profile:read": "Ler fatos de perfil (pretensao, referencias, regras R1-R8)",
   "resume:generate": "Gerar CV/carta a partir de um job spec",
+  "calendar:read":
+    "Ver a semana do Google Calendar (compromisso pessoal so como 'ocupado')",
+  "calendar:write":
+    "Marcar e desmarcar entrevistas, com o compromisso em 'Entrevistas'",
 };
 
 /**
@@ -61,7 +67,20 @@ export const MCP_WRITE_SCOPES: readonly McpScope[] = [
   "jobs:write",
   "content:write",
   "resume:generate",
+  "calendar:write",
 ];
+
+/**
+ * Escopos que nenhuma chave recebe sem pedir pelo nome: ficam fora do atalho
+ * "so leitura" da tela de chaves e nenhuma migracao os acrescenta a uma chave
+ * existente. A agenda pessoal de Marco nao entra numa chave por arrasto.
+ */
+export const MCP_OPT_IN_SCOPES: readonly McpScope[] = ["calendar:read", "calendar:write"];
+
+/** O atalho "so leitura" da tela de chaves: toda leitura, menos as opt-in. */
+export const MCP_READ_PRESET: readonly McpScope[] = MCP_SCOPES.filter(
+  (scope) => !MCP_WRITE_SCOPES.includes(scope) && !MCP_OPT_IN_SCOPES.includes(scope)
+);
 
 const SCOPE_SET: ReadonlySet<string> = new Set<string>(MCP_SCOPES);
 

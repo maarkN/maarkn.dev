@@ -1,7 +1,9 @@
 import "server-only";
 import { z } from "zod";
 import { db } from "@/lib/db";
+import { markCalendarStale } from "@/lib/google-calendar/interview-sync";
 import { resolveInterviewState } from "@/lib/interviews";
+import { safeErrorMessage } from "@/lib/mcp/redact";
 import { defineMcpTool, jsonResult, McpToolError } from "@/lib/mcp/tool";
 import {
   assertOpenSyncRun,
@@ -153,6 +155,25 @@ export const upsertInterview = defineMcpTool({
     });
     await bumpSyncRun(syncRunId, { entitiesWritten: outcome.alterado ? 1 : 0, toolCalls: 1 });
 
+    // A key with `applications:write` does not write to Google: if this
+    // interview has a compromisso and its time changed, the link records the
+    // pending, and `schedule_interview` (or "tentar de novo") sends it.
+    const timeChanged =
+      before !== null &&
+      (before.status !== state.status ||
+        before.scheduledAt?.getTime() !== state.scheduledAt?.getTime() ||
+        (args.durationMin !== undefined && before.durationMin !== args.durationMin));
+    let pending: Awaited<ReturnType<typeof markCalendarStale>> = null;
+    if (timeChanged) {
+      try {
+        pending = await markCalendarStale(row.id);
+      } catch (err) {
+        // The interview is written; the link is bookkeeping and the next read
+        // of the week finds the difference again.
+        console.error("[mcp] upsert_interview: calendar link not marked", safeErrorMessage(err));
+      }
+    }
+
     return jsonResult({
       applicationId: app.id,
       folderName,
@@ -162,6 +183,14 @@ export const upsertInterview = defineMcpTool({
         orderIndex: facts.orderIndex,
         status: state.status,
         scheduledAt: state.scheduledAt ? state.scheduledAt.toISOString() : null,
+        ...(pending
+          ? {
+              compromissoPendente: {
+                motivo: pending.message,
+                comoResolver: "Chame 'schedule_interview' (escopo calendar:write) ou use [ tentar de novo ] no dossie.",
+              },
+            }
+          : {}),
       },
       contexto: { syncRunId: syncRunId ?? null, auditId: ctx.auditId },
     });
