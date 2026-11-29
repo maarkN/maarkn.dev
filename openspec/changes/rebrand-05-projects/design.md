@@ -1,0 +1,13 @@
+## Context
+
+Ver proposal.md e `docs/design/site.md` (Projetos). A lista anterior era a saída do comando `projects` da Versão CLI: por projeto, índice `[n]`, slug como texto do link, ano, categoria, situação, resumo e tecnologias, sem o nome. Acima, `projects.db · 19 projects · some stay behind an NDA` e `filter: all · ai · web · backend · mobile · client`. O protótipo (`docs/design/screens/projetos-lista.webp`) mostra o card com ícone, nome e resumo e corta o resto; o texto de `site.md` não diz o que mais o card leva.
+
+## Decisions
+
+- **O card leva nome, resumo, ano, categoria, situação e tecnologias.** A busca acha por tecnologia (`site-projects`, "Busca por tecnologia"): sem as tecnologias no card, quem busca "flutter" vê três projetos sem ver por quê. O mesmo card aparece em projetos parecidos, que se medem por tecnologia em comum.
+- **O slug fica só no endereço. Decisão para Marco aprovar.** Na lista anterior, o slug era o texto do link, no lugar do nome. Agora o nome ocupa esse lugar, e o slug continua no `href` de cada card e no endereço do detalhe. Um identificador como `dermatology-ai-platform` é a linguagem de terminal que esta change tira, e o protótipo não o mostra. Alternativa: o slug em fonte de rótulo, ao lado do ano. Até a aprovação, a tarefa 4.1 fica aberta.
+- **A cabeça da lista vira contagem e categorias.** `projects.db · 19 projects · some stay behind an NDA` passa a ser a contagem por situação (19 projetos; No ar 3, Interno 4, Sob NDA 2, Arquivado 10), que diz o mesmo com números. `filter: …` passa a ser as categorias com quantidade, pelos nomes de `projects.categories`; categoria sem projeto não aparece, e `?cat=client` continua respondendo. O índice `[n]` sai; a ordem dos projetos não muda.
+
+## Risks / Trade-offs
+
+- [Entre arquivar esta change e a `rebrand-06-career-and-pages`, as specs principais ainda descrevem o chrome de terminal nas páginas de projeto] → Os requisitos são da `rebrand-06`, que os remove, e cada requisito é alterado por uma única change aberta: o delta desta não os toca. Em `terminal-page-chrome`, "Chrome comum" (o texto e o cenário "Página de projeto") e "Voltar como comando" (o cenário "Voltar de um projeto"); em `terminal-navigation`, "Retorno das páginas internas" (o `?cmd=projects`) e "Comando de contexto impresso uma vez" (os dois cenários passam pelo `cd ..` de `/en/projects`). O roteiro arquiva a `rebrand-06` logo depois desta; arquivar as duas em seguida fecha o intervalo. Alternativa, que muda a `rebrand-06`: trazer para cá a remoção desses quatro requisitos, ao custo de carreira, notas e links ficarem sem spec do chrome que ainda usam até a `rebrand-06`.
