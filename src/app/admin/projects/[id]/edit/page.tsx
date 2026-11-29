@@ -1,10 +1,13 @@
 import { notFound, redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { db, dbConfigured } from "@/lib/db";
+import { formatDateTime } from "@/lib/format";
 import { decodeStringList } from "@/lib/json-list";
+import { undoablePublication } from "@/lib/project-drafts";
 import { AdminShell } from "@/components/admin/admin-shell";
 import { PageHeader } from "@/components/admin/page-header";
 import { ProjectForm } from "@/components/admin/project-form";
+import { UndoPublication } from "@/components/admin/undo-publication";
 import { Card, CardContent } from "@/components/ui/card";
 
 export const dynamic = "force-dynamic";
@@ -36,6 +39,8 @@ export default async function EditProjectPage({
   const { id } = await params;
   const project = await db.project.findUnique({ where: { id } });
   if (!project) notFound();
+  // ADR 0005: the last publication by draft, while it can be undone.
+  const publication = await undoablePublication(project.id);
 
   return (
     <AdminShell email={session.user.email ?? "admin"}>
@@ -44,7 +49,22 @@ export default async function EditProjectPage({
           title={project.name}
           description={`/${project.slug} · ${project.year}`}
         />
+        {publication ? (
+          <UndoPublication
+            projectId={project.id}
+            publication={{
+              publishedBy: publication.publishedBy,
+              publishedAt: formatDateTime(publication.publishedAt),
+              created: publication.created,
+              editedAfter: publication.editedAfter,
+              addedAfter: publication.addedAfter,
+            }}
+          />
+        ) : null}
         <ProjectForm
+          // The fields are uncontrolled: a new version of the row, such as an
+          // undone publication, draws them again from it.
+          key={project.updatedAt.toISOString()}
           project={{
             id: project.id,
             slug: project.slug,
