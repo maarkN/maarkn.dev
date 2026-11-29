@@ -3,9 +3,11 @@ import { act, type ReactNode } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import en from "@/dictionaries/en.json";
+import { projects as seed } from "@/lib/projects";
 import { CopyLink } from "./copy-link";
 import { GalleryGrid, GalleryScreen, ProjectGallery } from "./gallery";
 import { HIGHLIGHT_MS, ProjectHighlights, type Highlight } from "./highlights";
+import { PROJECT_ICONS, ProjectIcon } from "./project-icon";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -269,5 +271,35 @@ describe("copying the link", () => {
     render(<CopyLink labels={d.actions} />);
     await act(async () => $("button").click());
     expect(text($("[role=status]"))).toContain(d.actions.copyFailed);
+  });
+});
+
+/* ── the icon ────────────────────────────────────────────────────────────── */
+
+describe("the icon of a project", () => {
+  const accent = { from: "#22d3ee", to: "#a78bfa" };
+
+  it("exists for every project of the seed", () => {
+    expect(seed.filter((p) => !PROJECT_ICONS[p.slug]).map((p) => p.slug)).toEqual([]);
+  });
+
+  it("is a glyph on a plate, and a project without one shows its monogram", () => {
+    render(
+      <>
+        <ProjectIcon project={{ slug: "remote-harness", monogram: "RH", accent }} />
+        <ProjectIcon project={{ slug: "made-in-the-backoffice", monogram: "NB", accent }} />
+      </>,
+    );
+    const [icon, monogram] = $$("[aria-hidden=true][class*=plate]");
+    expect(icon.querySelector("svg")).not.toBeNull();
+    expect(text(monogram)).toBe("NB");
+    expect(monogram.querySelector("svg")).toBeNull();
+  });
+
+  it("takes only colours from the database into its style", () => {
+    render(<ProjectIcon project={{ slug: "x", monogram: "XX", accent: { from: "red;background:url(/x)", to: "#fff" } }} />);
+    expect($("[class*=plate]").getAttribute("style")).toBeNull();
+    render(<ProjectIcon project={{ slug: "x", monogram: "XX", accent }} />);
+    expect($("[class*=plate]").getAttribute("style")).toContain("--accent-from: #22d3ee");
   });
 });
