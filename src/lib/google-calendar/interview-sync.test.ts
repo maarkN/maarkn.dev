@@ -1,0 +1,261 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { createFakeDb, type FakeDb } from "@/lib/mcp/test/fake-db";
+import { createFakeGoogle, type FakeGoogle } from "@/lib/google-calendar/test/fake-google";
+
+/**
+ * An interview and its compromisso in "Entrevistas", on the in-memory database
+ * and the fake Google: what marking sends (inspected request by request), how
+ * the interview follows the compromisso on the next read, and what a Google
+ * failure leaves behind.
+ */
+
+vi.mock("server-only", () => ({}));
+const held = vi.hoisted(() => ({ db: {} as Record<string, unknown> }));
+vi.mock("@/lib/db", () => ({
+  dbConfigured: true,
+  db: new Proxy({}, { get: (_target, model) => held.db[model as string] }),
+}));
+
+const { syncInterviewCalendar, reconcileApplication } = await import("@/lib/google-calendar/interview-sync");
+const { getApplicationDossier } = await import("@/app/admin/applications/[id]/dossier");
+const { configure, connect, ORIGIN } = await import("@/lib/google-calendar/test/harness");
+
+const ENTREVISTAS = "c_entrevistas@group.calendar.google.com";
+
+let db: FakeDb;
+let google: FakeGoogle;
+let appId: string;
+let interviewId: string;
+
+const at = (iso: string) => new Date(iso);
+
+async function setDate(scheduledAt: Date | null, status = scheduledAt ? "scheduled" : "planned") {
+  await db.interview.update({ where: { id: interviewId }, data: { scheduledAt, status } });
+}
+const interview = () => db.rows.interview().find((row) => row.id === interviewId)!;
+const link = () => db.rows.interviewCalendarLink().find((row) => row.interviewId === interviewId);
+const history = () => db.rows.applicationEvent().filter((row) => row.applicationId === appId);
+
+beforeEach(async () => {
+  db = createFakeDb();
+  held.db = db as unknown as Record<string, unknown>;
+  google = createFakeGoogle({
+    calendars: [
+      { id: "marco@example.com", summary: "marco@example.com", accessRole: "owner", primary: true },
+      { id: ENTREVISTAS, summary: "Entrevistas", accessRole: "owner" },
+    ],
+  });
+  const key = configure();
+  vi.stubGlobal("fetch", google.fetch);
+  vi.spyOn(console, "warn").mockImplementation(() => {});
+  vi.spyOn(console, "error").mockImplementation(() => {});
+  expect(await connect(google, key)).toBe("connected");
+
+  const company = await db.company.create({ data: { folderName: "acme", name: "Acme" } });
+  const job = await db.job.create({ data: { sourceUrl: "https://jobs.example/1", title: "Engineer" } });
+  const app = await db.application.create({ data: { folderName: "acme--engineer", companyId: company.id, jobId: job.id } });
+  appId = app.id;
+  const row = await db.interview.create({
+    data: { applicationId: app.id, kind: "technical", round: 2, sourceKey: "acme#interview#1", notesMd: "Perguntaram de filas." },
+  });
+  interviewId = row.id;
+});
+
+afterEach(() => {
+  vi.restoreAllMocks();
+  vi.unstubAllEnvs();
+  vi.unstubAllGlobals();
+});
+
+describe("marking an interview", () => {
+  it("creates the compromisso in Entrevistas with company, job, stage and the dossier, with no attendees and no notification", async () => {
+    await setDate(at("2026-12-03T17:00:00Z"));
+    const outcome = await syncInterviewCalendar(interviewId);
+    expect(outcome).toMatchObject({ status: "synced", action: "created" });
+
+    const insert = google.writes().find((request) => request.method === "POST")!;
+    expect(decodeURIComponent(insert.url.pathname)).toBe(`/calendar/v3/calendars/${ENTREVISTAS}/events`);
+    expect(insert.url.searchParams.get("sendUpdates")).toBe("none");
+    expect(insert.body).not.toHaveProperty("attendees");
+    expect(insert.body).not.toHaveProperty("conferenceData");
+    expect(insert.body).toMatchObject({
+      summary: "Entrevista: Acme (Técnica, rodada 2)",
+      start: { dateTime: "2026-12-03T17:00:00.000Z" },
+      end: { dateTime: "2026-12-03T18:00:00.000Z" },
+      guestsCanInviteOthers: false,
+      extendedProperties: { private: { maarknInterviewId: interviewId } },
+    });
+    const description = String(insert.body!.description);
+    expect(description).toContain("Empresa: Acme");
+    expect(description).toContain("Vaga: Engineer");
+    expect(description).toContain("Etapa: Técnica, rodada 2");
+    expect(description).toContain(`Dossiê: ${ORIGIN}/admin/applications/${appId}`);
+
+    expect(link()).toMatchObject({ calendarId: ENTREVISTAS, pending: null, eventStart: at("2026-12-03T17:00:00Z") });
+    expect(google.eventsOf(ENTREVISTAS)).toHaveLength(1);
+    expect(google.eventsOf("marco@example.com")).toHaveLength(0);
+  });
+
+  it("twice with the same time: one compromisso and no second write", async () => {
+    await setDate(at("2026-12-03T17:00:00Z"));
+    await syncInterviewCalendar(interviewId);
+    const writes = google.writes().length;
+    expect(await syncInterviewCalendar(interviewId)).toMatchObject({ status: "synced", action: "unchanged" });
+    expect(google.writes()).toHaveLength(writes);
+    expect(google.eventsOf(ENTREVISTAS)).toHaveLength(1);
+  });
+
+  it("moved: patches the same compromisso, still without notifying", async () => {
+    await setDate(at("2026-12-03T17:00:00Z"));
+    await syncInterviewCalendar(interviewId);
+    await setDate(at("2026-12-04T13:00:00Z"));
+    expect(await syncInterviewCalendar(interviewId)).toMatchObject({ status: "synced", action: "updated" });
+    const patch = google.writes().find((request) => request.method === "PATCH")!;
+    expect(patch.url.searchParams.get("sendUpdates")).toBe("none");
+    expect(patch.body).toMatchObject({ start: { dateTime: "2026-12-04T13:00:00.000Z" } });
+    expect(patch.body).not.toHaveProperty("attendees");
+    expect(google.eventsOf(ENTREVISTAS)).toHaveLength(1);
+  });
+
+  it("unmarked: removes the compromisso and the link forgets it; the interview stays", async () => {
+    await setDate(at("2026-12-03T17:00:00Z"));
+    await syncInterviewCalendar(interviewId);
+    await setDate(null);
+    expect(await syncInterviewCalendar(interviewId)).toMatchObject({ status: "synced", action: "deleted" });
+    const del = google.writes().find((request) => request.method === "DELETE")!;
+    expect(del.url.searchParams.get("sendUpdates")).toBe("none");
+    expect(link()).toMatchObject({ eventId: null, pending: null });
+    expect(interview()).toMatchObject({ status: "planned", notesMd: "Perguntaram de filas." });
+  });
+
+  it("without a connection: nothing in Google and no pending", async () => {
+    vi.stubEnv("GOOGLE_CALENDAR_CLIENT_ID", "");
+    await setDate(at("2026-12-03T17:00:00Z"));
+    expect((await syncInterviewCalendar(interviewId)).status).toBe("none");
+    expect(link()).toBeUndefined();
+  });
+});
+
+describe("Google failing", () => {
+  it("leaves the interview marked, with a visible and repeatable pending", async () => {
+    await setDate(at("2026-12-03T17:00:00Z"));
+    google.fail("eventInsert", 503, {}, 1);
+    const outcome = await syncInterviewCalendar(interviewId);
+    expect(outcome).toMatchObject({ status: "pending", action: "create", retryable: true });
+    expect(interview()).toMatchObject({ status: "scheduled", scheduledAt: at("2026-12-03T17:00:00Z") });
+    expect(link()).toMatchObject({ pending: "create", attempts: 1 });
+    expect(String(link()!.pendingError)).toMatch(/Google/);
+
+    // Visible in the dossier.
+    const dossier = await getApplicationDossier(appId);
+    expect(dossier.status === "ok" && dossier.application.interviews[0]!.calendarLink).toMatchObject({ pending: "create" });
+
+    // Repeatable: the second try creates it, once.
+    expect(await syncInterviewCalendar(interviewId)).toMatchObject({ status: "synced" });
+    expect(link()).toMatchObject({ pending: null, pendingError: null, attempts: 0 });
+    expect(google.eventsOf(ENTREVISTAS)).toHaveLength(1);
+  });
+
+  it("a create whose answer was lost is adopted, not made twice", async () => {
+    await setDate(at("2026-12-03T17:00:00Z"));
+    // Google creates it, the answer never arrives.
+    google.putEvent(ENTREVISTAS, {
+      id: "evt-lost",
+      start: { dateTime: "2026-12-03T17:00:00Z" },
+      end: { dateTime: "2026-12-03T18:00:00Z" },
+      extendedProperties: { private: { maarknInterviewId: interviewId } },
+    });
+    google.fail("eventInsert", 0, {}, 1);
+    expect((await syncInterviewCalendar(interviewId)).status).toBe("pending");
+    expect(await syncInterviewCalendar(interviewId)).toMatchObject({ status: "synced", eventId: "evt-lost" });
+    expect(google.eventsOf(ENTREVISTAS).filter((event) => event.status !== "cancelled")).toHaveLength(1);
+  });
+
+  it("with the access revoked: pending, and asks to connect again", async () => {
+    await setDate(at("2026-12-03T17:00:00Z"));
+    google.revokeFromGoogle();
+    const outcome = await syncInterviewCalendar(interviewId);
+    expect(outcome).toMatchObject({ status: "pending", action: "create" });
+    expect(outcome.status === "pending" && outcome.message).toMatch(/conecte a conta de novo/);
+    expect(interview().status).toBe("scheduled");
+  });
+});
+
+describe("the next read follows the compromisso", () => {
+  async function marked(iso = "2026-12-03T17:00:00Z") {
+    await setDate(at(iso));
+    await syncInterviewCalendar(interviewId);
+    return link()!.eventId as string;
+  }
+
+  it("unchanged: one conditional read, nothing rewritten", async () => {
+    await marked();
+    const before = { ...interview() };
+    const events = history().length;
+    expect(await reconcileApplication(appId)).toMatchObject({ status: "ok", changes: [{ change: "unchanged" }] });
+    const get = google.requests.filter((request) => request.method === "GET" && request.url.pathname.includes("/events/")).at(-1)!;
+    expect(get.headers["if-none-match"]).toBe(link()!.etag);
+    expect(interview()).toEqual(before);
+    expect(history()).toHaveLength(events);
+  });
+
+  it("moved on the phone: the interview takes the new day and the history says so", async () => {
+    const eventId = await marked();
+    google.moveEvent(ENTREVISTAS, eventId, "2026-12-05T13:00:00-03:00", "2026-12-05T14:30:00-03:00");
+    expect(await reconcileApplication(appId)).toMatchObject({ status: "ok", changes: [{ change: "moved" }] });
+    expect(interview()).toMatchObject({ status: "scheduled", scheduledAt: at("2026-12-05T16:00:00Z"), durationMin: 90 });
+    const moved = history().at(-1)!;
+    expect(moved).toMatchObject({ type: "interview_rescheduled", subject: "Entrevista remarcada no Google Calendar" });
+    expect(String(moved.bodyMd)).toContain("05/12/2026");
+    // A second read does not repeat it.
+    await reconcileApplication(appId);
+    expect(history().filter((row) => row.type === "interview_rescheduled")).toHaveLength(1);
+  });
+
+  it("deleted in Google: the interview goes back to planned, with its notes, and is not deleted", async () => {
+    const eventId = await marked();
+    google.deleteEvent(ENTREVISTAS, eventId);
+    expect(await reconcileApplication(appId)).toMatchObject({ status: "ok", changes: [{ change: "gone" }] });
+    expect(interview()).toMatchObject({ status: "planned", scheduledAt: null, notesMd: "Perguntaram de filas." });
+    expect(db.rows.interview()).toHaveLength(1);
+    expect(history().at(-1)).toMatchObject({ type: "interview_unscheduled" });
+    expect(link()!.goneAt).toBeInstanceOf(Date);
+  });
+
+  it("restored from Google's trash: marked again at its time", async () => {
+    const eventId = await marked();
+    google.deleteEvent(ENTREVISTAS, eventId);
+    await reconcileApplication(appId);
+    google.restoreEvent(ENTREVISTAS, eventId);
+    expect(await reconcileApplication(appId)).toMatchObject({ status: "ok", changes: [{ change: "restored" }] });
+    expect(interview()).toMatchObject({ status: "scheduled", scheduledAt: at("2026-12-03T17:00:00Z") });
+    expect(link()!.goneAt).toBeNull();
+  });
+
+  it("a completed interview does not change when its compromisso is deleted", async () => {
+    const eventId = await marked();
+    await db.interview.update({ where: { id: interviewId }, data: { status: "completed" } });
+    google.deleteEvent(ENTREVISTAS, eventId);
+    await reconcileApplication(appId);
+    expect(interview()).toMatchObject({ status: "completed", scheduledAt: at("2026-12-03T17:00:00Z") });
+    expect(history().some((row) => row.type === "interview_unscheduled")).toBe(false);
+  });
+
+  it("a pending change made here is not overwritten by the read", async () => {
+    const eventId = await marked();
+    google.fail("eventPatch", 503, {}, 3);
+    await setDate(at("2026-12-10T17:00:00Z"));
+    expect((await syncInterviewCalendar(interviewId)).status).toBe("pending");
+    google.moveEvent(ENTREVISTAS, eventId, "2026-12-05T13:00:00-03:00", "2026-12-05T14:00:00-03:00");
+    await reconcileApplication(appId);
+    expect(interview().scheduledAt).toEqual(at("2026-12-10T17:00:00Z"));
+  });
+
+  it("Google down: the interviews stay as they are and the read says why", async () => {
+    await marked();
+    google.fail("eventGet", 503, {}, 5);
+    const result = await reconcileApplication(appId);
+    expect(result).toMatchObject({ status: "unavailable", retryable: true });
+    expect(interview().scheduledAt).toEqual(at("2026-12-03T17:00:00Z"));
+  });
+});

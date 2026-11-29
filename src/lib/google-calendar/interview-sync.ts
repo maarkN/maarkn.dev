@@ -1,0 +1,535 @@
+import "server-only";
+import type { CalendarPendingAction, InterviewCalendarLink, InterviewStatus } from "@prisma/client";
+import { db } from "@/lib/db";
+import { formatDateTime } from "@/lib/format";
+import { resolveInterviewState } from "@/lib/interviews";
+import { safeDbError } from "@/lib/safe-error";
+import {
+  deleteEvent,
+  findInterviewEvents,
+  getEvent,
+  insertEvent,
+  patchEvent,
+  type CalendarAccess,
+  type WritableCalendar,
+} from "@/lib/google-calendar/api";
+import { DEFAULT_TIME_ZONE } from "@/lib/google-calendar/config";
+import {
+  asWritableCalendar,
+  CalendarWriteRefused,
+  ensureInterviewsCalendar,
+} from "@/lib/google-calendar/entrevistas";
+import { interviewEventText, stageLabel } from "@/lib/google-calendar/event-text";
+import { GoogleApiError } from "@/lib/google-calendar/http";
+import type { GoogleEvent } from "@/lib/google-calendar/schemas";
+import {
+  CalendarNotReady,
+  readConnection,
+  saveInterviewsCalendarId,
+  withCalendar,
+  type CalendarSession,
+  type SessionOptions,
+} from "@/lib/google-calendar/session";
+import { INTERVIEW_PROPERTY, normalizeEvent } from "@/lib/google-calendar/week";
+
+/**
+ * The link between an interview and its compromisso in "Entrevistas".
+ *
+ * Push (`syncInterviewCalendar`): marking writes the interview first and only
+ * then tries Google. A failure becomes a pending on the link, visible and
+ * repeatable, never an interview left unmarked: there is no distributed
+ * transaction with Google (design).
+ *
+ * Pull (`reconcileInterviews`): on the next read, the interview follows its
+ * compromisso. Moved in Google: the interview takes the new time and the
+ * history says so. Deleted: the interview goes back to planned, with its notes,
+ * and is never deleted. Restored: it is marked again. A completed or cancelled
+ * interview does not change. The etag of the compromisso is the version mark:
+ * an unchanged one costs a 304 and rewrites nothing.
+ */
+
+export type CalendarOutcome =
+  | { status: "synced"; action: "created" | "updated" | "deleted" | "unchanged"; eventId: string | null }
+  | { status: "pending"; action: CalendarPendingAction; message: string; retryable: boolean }
+  /** No compromisso is needed, or Google is not connected: nothing to do there. */
+  | { status: "none"; message?: string };
+
+type InterviewRow = {
+  id: string;
+  applicationId: string;
+  status: InterviewStatus;
+  scheduledAt: Date | null;
+  durationMin: number | null;
+  kind: string;
+  round: number | null;
+  sourceKey: string | null;
+};
+
+async function loadInterview(interviewId: string): Promise<InterviewRow | null> {
+  return db.interview.findUnique({
+    where: { id: interviewId },
+    select: {
+      id: true,
+      applicationId: true,
+      status: true,
+      scheduledAt: true,
+      durationMin: true,
+      kind: true,
+      round: true,
+      sourceKey: true,
+    },
+  }) as Promise<InterviewRow | null>;
+}
+
+async function loadLink(interviewId: string): Promise<InterviewCalendarLink | null> {
+  return db.interviewCalendarLink.findUnique({ where: { interviewId } });
+}
+
+async function eventInput(interview: InterviewRow, appOrigin: string) {
+  const app = (await db.application.findUnique({
+    where: { id: interview.applicationId },
+    select: {
+      id: true,
+      folderName: true,
+      roleTitle: true,
+      company: { select: { name: true } },
+      job: { select: { title: true } },
+    },
+  })) as {
+    id: string;
+    folderName: string;
+    roleTitle: string | null;
+    company: { name: string } | null;
+    job: { title: string } | null;
+  } | null;
+  return interviewEventText({
+    interviewId: interview.id,
+    applicationId: interview.applicationId,
+    kind: interview.kind,
+    round: interview.round,
+    scheduledAt: interview.scheduledAt!,
+    durationMin: interview.durationMin,
+    company: app?.company?.name ?? app?.folderName ?? "Empresa",
+    job: app?.roleTitle ?? app?.job?.title ?? null,
+    appOrigin,
+  });
+}
+
+/** What Google should hold for this interview. A completed one keeps whatever it has. */
+function wanted(interview: InterviewRow): "event" | "none" | "keep" {
+  if (interview.status === "scheduled" && interview.scheduledAt) return "event";
+  if (interview.status === "completed") return "keep";
+  return "none";
+}
+
+const same = (a: Date | null | undefined, b: Date | null | undefined) =>
+  (a?.getTime() ?? null) === (b?.getTime() ?? null);
+
+/** Message for a failure, ready for the screen and the agent. Never Google's body. */
+function failureMessage(err: unknown): { message: string; retryable: boolean } {
+  if (err instanceof GoogleApiError) return { message: err.message, retryable: err.retryable };
+  if (err instanceof CalendarNotReady) return { message: err.message, retryable: false };
+  if (err instanceof CalendarWriteRefused || err instanceof MissingInterviewsCalendar) {
+    return { message: err.message, retryable: false };
+  }
+  console.error("[google-calendar] unexpected failure", err instanceof Error ? err.name : "erro");
+  return { message: "Falha inesperada ao falar com o Google: tente de novo.", retryable: true };
+}
+
+class MissingInterviewsCalendar extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "MissingInterviewsCalendar";
+  }
+}
+
+/** "Entrevistas", found or created, and kept on the connection. */
+async function interviewsCalendar(session: CalendarSession): Promise<WritableCalendar> {
+  let id = session.connection.interviewsCalendarId;
+  if (!id) {
+    const found = await ensureInterviewsCalendar(session.access, null);
+    if (found.status === "missing") throw new MissingInterviewsCalendar(found.message);
+    id = found.id;
+    await saveInterviewsCalendarId(id);
+    session.connection.interviewsCalendarId = id;
+  }
+  return asWritableCalendar(id, id);
+}
+
+async function markPending(
+  interviewId: string,
+  link: InterviewCalendarLink | null,
+  action: CalendarPendingAction,
+  calendarId: string | null,
+): Promise<InterviewCalendarLink> {
+  const data = {
+    pending: action,
+    pendingSince: link?.pendingSince ?? new Date(),
+    calendarId: link?.calendarId ?? calendarId,
+  };
+  return db.interviewCalendarLink.upsert({
+    where: { interviewId },
+    create: {
+      interviewId,
+      eventId: null,
+      etag: null,
+      eventStart: null,
+      eventEnd: null,
+      goneAt: null,
+      pendingError: null,
+      attempts: 0,
+      ...data,
+    },
+    update: data,
+  });
+}
+
+async function recordFailure(link: InterviewCalendarLink, err: unknown, action: CalendarPendingAction): Promise<CalendarOutcome> {
+  const { message, retryable } = failureMessage(err);
+  await db.interviewCalendarLink.update({
+    where: { id: link.id },
+    data: { pendingError: message, attempts: link.attempts + 1 },
+  });
+  return { status: "pending", action, message, retryable };
+}
+
+function written(event: GoogleEvent, calendar: WritableCalendar) {
+  const item = normalizeEvent(event, { id: calendar.id, name: "", isInterviews: true }, DEFAULT_TIME_ZONE);
+  return {
+    calendarId: calendar.id,
+    eventId: event.id,
+    etag: event.etag ?? null,
+    eventStart: item?.start ?? null,
+    eventEnd: item?.end ?? null,
+    goneAt: null,
+    pending: null,
+    pendingError: null,
+    pendingSince: null,
+    attempts: 0,
+  };
+}
+
+/**
+ * Brings Google in line with the interview: creates, moves or removes its
+ * compromisso in "Entrevistas". Called after the interview is written; never
+ * throws for a Google failure, which becomes a pending.
+ */
+export async function syncInterviewCalendar(
+  interviewId: string,
+  options: SessionOptions = {},
+): Promise<CalendarOutcome> {
+  const interview = await loadInterview(interviewId);
+  if (!interview) return { status: "none" };
+  let link = await loadLink(interviewId);
+  const want = wanted(interview);
+
+  if (want === "keep") return { status: "synced", action: "unchanged", eventId: link?.eventId ?? null };
+
+  let action: CalendarPendingAction;
+  if (want === "none") {
+    if (!link?.eventId) {
+      if (link?.pending) {
+        await db.interviewCalendarLink.update({
+          where: { id: link.id },
+          data: { pending: null, pendingError: null, pendingSince: null, attempts: 0 },
+        });
+      }
+      return { status: "none" };
+    }
+    if (link.goneAt) {
+      // Already deleted in Google: only the link forgets it.
+      await db.interviewCalendarLink.update({
+        where: { id: link.id },
+        data: { eventId: null, etag: null, eventStart: null, eventEnd: null, goneAt: null, pending: null, pendingError: null, pendingSince: null, attempts: 0 },
+      });
+      return { status: "synced", action: "deleted", eventId: null };
+    }
+    action = "delete";
+  } else if (!link?.eventId) {
+    action = "create";
+  } else {
+    const minutes = interview.durationMin ?? 60;
+    const end = new Date(interview.scheduledAt!.getTime() + minutes * 60_000);
+    if (!link.pending && !link.goneAt && same(link.eventStart, interview.scheduledAt) && same(link.eventEnd, end)) {
+      return { status: "synced", action: "unchanged", eventId: link.eventId };
+    }
+    action = "update";
+  }
+
+  const state = await readConnection();
+  if (state.status !== "connected" && state.status !== "reconnect") {
+    // Never connected (or switched off): marking an interview does not need
+    // Google. A compromisso that already exists keeps its pending, so the
+    // next connection brings it in line.
+    if (action === "create" && !link) {
+      return { status: "none", message: "message" in state ? state.message : "Google Calendar não conectado." };
+    }
+  }
+
+  link = await markPending(
+    interviewId,
+    link,
+    action,
+    state.status === "connected" ? state.interviewsCalendarId : null,
+  );
+  if (state.status !== "connected") {
+    const message = "message" in state ? state.message : "Google Calendar não conectado: conecte para enviar o compromisso.";
+    await db.interviewCalendarLink.update({ where: { id: link.id }, data: { pendingError: message } });
+    return { status: "pending", action, message, retryable: false };
+  }
+
+  const current = link;
+  try {
+    return await withCalendar(async (session) => {
+      const calendar = await interviewsCalendar(session);
+      if (action === "delete") {
+        await deleteEvent(session.access, asWritableCalendar(current.calendarId ?? calendar.id, calendar.id), current.eventId!);
+        await db.interviewCalendarLink.update({
+          where: { id: current.id },
+          data: { eventId: null, etag: null, eventStart: null, eventEnd: null, goneAt: null, pending: null, pendingError: null, pendingSince: null, attempts: 0 },
+        });
+        return { status: "synced", action: "deleted", eventId: null } as const;
+      }
+
+      const text = await eventInput(interview, session.connection.appOrigin);
+      const write = { ...text, privateProperties: { [INTERVIEW_PROPERTY]: interview.id } };
+      let event: GoogleEvent | null = null;
+      if (action === "update") {
+        try {
+          event = await patchEvent(session.access, asWritableCalendar(current.calendarId ?? calendar.id, calendar.id), current.eventId!, write);
+        } catch (err) {
+          // Gone for good (emptied from Google's trash): a new one replaces it.
+          if (!(err instanceof GoogleApiError) || (err.reason !== "not_found" && err.reason !== "gone")) throw err;
+        }
+      } else if (current.attempts > 0) {
+        // A create that failed may have reached Google before the answer was lost.
+        const [existing] = await findInterviewEvents(session.access, calendar, INTERVIEW_PROPERTY, interview.id);
+        if (existing) event = await patchEvent(session.access, calendar, existing.id, write);
+      }
+      const created = !event;
+      event ??= await insertEvent(session.access, calendar, write);
+      await db.interviewCalendarLink.update({ where: { id: current.id }, data: written(event, calendar) });
+      return { status: "synced", action: created ? "created" : "updated", eventId: event.id } as const;
+    }, options);
+  } catch (err) {
+    return recordFailure(current, err, action);
+  }
+}
+
+/** The pending of an interview, for the screen and the agent. `null`: in line with Google. */
+export type CalendarPending = {
+  action: CalendarPendingAction;
+  message: string | null;
+  since: Date | null;
+  attempts: number;
+};
+
+export function pendingOf(link: Pick<InterviewCalendarLink, "pending" | "pendingError" | "pendingSince" | "attempts"> | null): CalendarPending | null {
+  if (!link?.pending) return null;
+  return { action: link.pending, message: link.pendingError, since: link.pendingSince, attempts: link.attempts };
+}
+
+/**
+ * The date of a linked interview changed outside the calendar tools
+ * (`upsert_interview`, the rollback of a sync run). Google is not written by
+ * them: their keys do not have `calendar:write`. The link records what is
+ * missing, visible and repeatable, and the next `schedule_interview` or
+ * "tentar de novo" sends it.
+ */
+export async function markCalendarStale(interviewId: string): Promise<CalendarPending | null> {
+  const link = await loadLink(interviewId);
+  if (!link?.eventId && !link?.pending) return null;
+  const interview = await loadInterview(interviewId);
+  if (!interview) return null;
+  const want = wanted(interview);
+  if (want === "keep") return pendingOf(link);
+  if (want === "none" && !link.eventId) {
+    await db.interviewCalendarLink.update({ where: { id: link.id }, data: { pending: null, pendingError: null, pendingSince: null } });
+    return null;
+  }
+  const minutes = interview.durationMin ?? 60;
+  const inLine =
+    want === "event" &&
+    link.eventId &&
+    !link.goneAt &&
+    same(link.eventStart, interview.scheduledAt) &&
+    same(link.eventEnd, new Date(interview.scheduledAt!.getTime() + minutes * 60_000));
+  if (inLine) return pendingOf(link);
+  const action: CalendarPendingAction = want === "none" ? "delete" : link.eventId ? "update" : "create";
+  const updated = await db.interviewCalendarLink.update({
+    where: { id: link.id },
+    data: {
+      pending: action,
+      pendingSince: link.pendingSince ?? new Date(),
+      pendingError: STALE_MESSAGE,
+    },
+  });
+  return pendingOf(updated);
+}
+
+export const STALE_MESSAGE =
+  "A entrevista mudou fora da agenda: tente de novo (ou chame schedule_interview) para levar a mudança ao Google.";
+
+// ---------------------------------------------------------------------------
+// reconciliation
+// ---------------------------------------------------------------------------
+
+export type ReconcileChange = "moved" | "gone" | "restored" | "local_changed" | "unchanged" | "skipped";
+
+export type ReconcileResult =
+  | { status: "ok"; changes: { interviewId: string; change: ReconcileChange }[] }
+  /** Never connected, or the integration is off: there is nothing to follow. */
+  | { status: "not_connected" }
+  /** Connected but Google could not be asked (down, or the access was revoked). */
+  | { status: "unavailable"; message: string; retryable: boolean };
+
+async function history(applicationId: string, type: string, subject: string, bodyMd: string): Promise<void> {
+  await db.applicationEvent.create({
+    data: { applicationId, type, subject, bodyMd, channel: "google_calendar" },
+  });
+}
+
+const when = (date: Date | null) => formatDateTime(date);
+
+async function reconcileOne(
+  access: CalendarAccess,
+  interviewsCalendarId: string,
+  interview: InterviewRow,
+  link: InterviewCalendarLink,
+): Promise<ReconcileChange> {
+  if (!link.eventId || link.pending || link.calendarId !== interviewsCalendarId) return "skipped";
+  const watching = interview.status === "scheduled" || (interview.status === "planned" && link.goneAt !== null);
+  if (!watching) return "skipped";
+
+  const lookup = await getEvent(access, interviewsCalendarId, link.eventId, link.goneAt ? null : link.etag);
+
+  if (lookup.found === false && lookup.reason === "not_modified") {
+    if (interview.status === "scheduled" && link.eventStart && !same(interview.scheduledAt, link.eventStart)) {
+      await markCalendarStale(interview.id);
+      return "local_changed";
+    }
+    return "unchanged";
+  }
+
+  // Compare-and-set on the version mark: two readers at once apply a change once.
+  const claim = (data: Record<string, unknown>) =>
+    db.interviewCalendarLink.updateMany({ where: { id: link.id, etag: link.etag }, data });
+
+  if (lookup.found === false) {
+    if (link.goneAt) return "unchanged";
+    if ((await claim({ goneAt: new Date() })).count !== 1) return "skipped";
+    const state = resolveInterviewState(interview, { scheduledAt: null });
+    if (!state.ok) return "skipped";
+    await db.interview.update({
+      where: { id: interview.id },
+      data: { status: state.status, scheduledAt: state.scheduledAt },
+    });
+    await history(
+      interview.applicationId,
+      "interview_unscheduled",
+      "Compromisso apagado no Google Calendar: a entrevista voltou a prevista",
+      `${stageLabel(interview.kind, interview.round)}, que estava marcada para ${when(interview.scheduledAt)}.`,
+    );
+    return "gone";
+  }
+
+  const item = normalizeEvent(lookup.event, { id: interviewsCalendarId, name: "", isInterviews: true }, DEFAULT_TIME_ZONE);
+  if (!item || item.allDay) return "skipped";
+  const minutes = Math.max(5, Math.round((item.end.getTime() - item.start.getTime()) / 60_000));
+  const linkData = { etag: lookup.event.etag ?? null, eventStart: item.start, eventEnd: item.end, goneAt: null };
+
+  if (interview.status === "planned") {
+    // Restored in Google after it was deleted there.
+    if (interview.scheduledAt !== null) return "skipped";
+    if ((await claim(linkData)).count !== 1) return "skipped";
+    await db.interview.update({
+      where: { id: interview.id },
+      data: { status: "scheduled", scheduledAt: item.start, durationMin: minutes },
+    });
+    await history(
+      interview.applicationId,
+      "interview_scheduled",
+      "Compromisso restaurado no Google Calendar: a entrevista voltou a marcada",
+      `${stageLabel(interview.kind, interview.round)}, em ${when(item.start)}.`,
+    );
+    return "restored";
+  }
+
+  if (lookup.event.etag && lookup.event.etag === link.etag) return "unchanged";
+  if ((await claim(linkData)).count !== 1) return "skipped";
+  if (same(interview.scheduledAt, item.start) && (interview.durationMin ?? 60) === minutes) return "unchanged";
+  await db.interview.update({
+    where: { id: interview.id },
+    data: { scheduledAt: item.start, durationMin: minutes },
+  });
+  if (!same(interview.scheduledAt, item.start)) {
+    await history(
+      interview.applicationId,
+      "interview_rescheduled",
+      "Entrevista remarcada no Google Calendar",
+      `${stageLabel(interview.kind, interview.round)}: de ${when(interview.scheduledAt)} para ${when(item.start)}.`,
+    );
+  }
+  return "moved";
+}
+
+/**
+ * Pulls the compromissos of these interviews. Without a connection there is
+ * nothing to follow and the interviews stay as they are; with Google down they
+ * also stay, and the caller says so.
+ */
+export async function reconcileInterviews(
+  interviewIds: string[],
+  options: SessionOptions = {},
+): Promise<ReconcileResult> {
+  const state = await readConnection();
+  if (state.status === "reconnect") return { status: "unavailable", message: state.message, retryable: false };
+  if (state.status !== "connected") return { status: "not_connected" };
+  if (interviewIds.length === 0 || !state.interviewsCalendarId) return { status: "ok", changes: [] };
+  const calendarId = state.interviewsCalendarId;
+
+  const links = (
+    await Promise.all(interviewIds.map((id) => loadLink(id)))
+  ).filter((link): link is InterviewCalendarLink => link !== null && link.eventId !== null);
+  if (links.length === 0) return { status: "ok", changes: [] };
+
+  try {
+    return await withCalendar(async (session) => {
+      const changes: { interviewId: string; change: ReconcileChange }[] = [];
+      for (const link of links) {
+        const interview = await loadInterview(link.interviewId);
+        if (!interview) continue;
+        try {
+          changes.push({ interviewId: interview.id, change: await reconcileOne(session.access, calendarId, interview, link) });
+        } catch (err) {
+          // Google failing fails the read (and a 401 gets its retry in
+          // `withCalendar`); a database failure on one interview skips it.
+          if (err instanceof GoogleApiError) throw err;
+          console.error("[google-calendar] reconcile failed", safeDbError(err));
+          changes.push({ interviewId: interview.id, change: "skipped" });
+        }
+      }
+      return { status: "ok", changes } as const;
+    }, options);
+  } catch (err) {
+    const { message, retryable } = failureMessage(err);
+    return { status: "unavailable", message, retryable };
+  }
+}
+
+/** The dossier: every interview of the application, with a short time limit. */
+export async function reconcileApplication(applicationId: string): Promise<ReconcileResult> {
+  try {
+    const state = await readConnection();
+    if (state.status === "reconnect") return { status: "unavailable", message: state.message, retryable: false };
+    if (state.status !== "connected") return { status: "not_connected" };
+    const interviews = await db.interview.findMany({ where: { applicationId }, select: { id: true } });
+    return await reconcileInterviews(
+      interviews.map((row) => row.id),
+      { timeoutMs: 3_000, retries: 1 },
+    );
+  } catch (err) {
+    console.error("[google-calendar] reconcile application failed", safeDbError(err));
+    return { status: "unavailable", message: "Não foi possível conferir os compromissos no Google.", retryable: true };
+  }
+}

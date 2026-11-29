@@ -1,0 +1,20 @@
+{
+  "kind": "calendar#event",
+  "etag": "\"3500000000000000\"",
+  "id": "intv0000000000000001",
+  "status": "confirmed",
+  "htmlLink": "https://www.google.com/calendar/event?eid=aW50djAwMDA",
+  "created": "2026-11-28T12:00:00.000Z",
+  "updated": "2026-11-28T12:00:00.000Z",
+  "summary": "Entrevista: Acme (Técnica)",
+  "description": "Empresa: Acme\nVaga: Engineer\nEtapa: Técnica\nDossiê: https://backoffice.example/admin/applications/app_1",
+  "creator": { "email": "marco@example.com", "self": true },
+  "organizer": { "email": "c_entrevistas0000000000@group.calendar.google.com", "displayName": "Entrevistas", "self": true },
+  "start": { "dateTime": "2026-12-03T14:00:00-03:00", "timeZone": "America/Sao_Paulo" },
+  "end": { "dateTime": "2026-12-03T15:00:00-03:00", "timeZone": "America/Sao_Paulo" },
+  "iCalUID": "intv0000000000000001@google.com",
+  "sequence": 0,
+  "extendedProperties": { "private": { "maarknInterviewId": "interview_1" } },
+  "reminders": { "useDefault": true },
+  "eventType": "default"
+}

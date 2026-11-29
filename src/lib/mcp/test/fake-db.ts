@@ -12,11 +12,29 @@ import { Prisma } from "@prisma/client";
 type Row = Record<string, unknown> & { id: string };
 type Where = Record<string, unknown>;
 
-/** Equality on plain values; everything else a tool sends is not a filter here. */
+const comparable = (value: unknown) => (value instanceof Date ? value.getTime() : value);
+
+/**
+ * Equality on plain values, and the range operators the calendar reads use
+ * (`gte`, `gt`, `lt`, `lte`, on dates or numbers). Everything else a tool
+ * sends is not a filter here.
+ */
 function matches(row: Row, where: Where | undefined): boolean {
-  return Object.entries(where ?? {}).every(([key, value]) =>
-    value === null || typeof value !== "object" ? row[key] === value : true,
-  );
+  return Object.entries(where ?? {}).every(([key, value]) => {
+    if (value === null || typeof value !== "object" || value instanceof Date) {
+      return comparable(row[key]) === comparable(value);
+    }
+    const ops = value as Record<string, unknown>;
+    const ranged = ["gte", "gt", "lt", "lte"].filter((op) => op in ops);
+    if (ranged.length === 0) return true;
+    const actual = comparable(row[key]);
+    if (actual === null || actual === undefined) return false;
+    return ranged.every((op) => {
+      const bound = comparable(ops[op]) as number;
+      const x = actual as number;
+      return op === "gte" ? x >= bound : op === "gt" ? x > bound : op === "lt" ? x < bound : x <= bound;
+    });
+  });
 }
 
 class Table {
@@ -177,6 +195,26 @@ export function createFakeDb() {
   const provenance = new Table("provenance", (seq) => ({ recordedAt: new Date(seq) }));
   const syncRun = new Table("syncRun", () => ({ startedAt: new Date(), finishedAt: null }));
   const syncState = new Table("syncState");
+  const googleCalendarConnection = new Table("googleCalendarConnection", {
+    accountEmail: null,
+    refreshTokenCipher: null,
+    scopes: [],
+    selectedCalendarIds: [],
+    interviewsCalendarId: null,
+    revokedAt: null,
+  });
+  const interviewCalendarLink = new Table("interviewCalendarLink", {
+    calendarId: null,
+    eventId: null,
+    etag: null,
+    eventStart: null,
+    eventEnd: null,
+    goneAt: null,
+    pending: null,
+    pendingError: null,
+    pendingSince: null,
+    attempts: 0,
+  });
 
   /** The relations `get_application` and `list_applications` read. */
   const withRelations = async (row: Row | null, include?: Where): Promise<Row | null> => {
@@ -197,7 +235,11 @@ export function createFakeDb() {
       honestyNotes: [],
       interviews: (
         await interview.findMany({ where: { applicationId: row.id }, orderBy: interviews.orderBy })
-      ).map((item) => ({ ...item, contact: null })),
+      ).map((item) => ({
+        ...item,
+        contact: null,
+        calendarLink: interviewCalendarLink.rows.find((link) => link.interviewId === item.id) ?? null,
+      })),
       events: (await applicationEvent.findMany({ where: { applicationId: row.id } })).map((event) => ({
         ...event,
       })),
@@ -223,6 +265,8 @@ export function createFakeDb() {
     provenance,
     syncRun,
     syncState,
+    googleCalendarConnection,
+    interviewCalendarLink,
     /** The operations already ran, one after the other; none fails here halfway. */
     $transaction: async (operations: Promise<unknown>[]) => Promise.all(operations),
     /** The raw rows, for assertions. */
@@ -232,6 +276,8 @@ export function createFakeDb() {
       interview: () => interview.rows,
       applicationEvent: () => applicationEvent.rows,
       provenance: () => provenance.rows,
+      googleCalendarConnection: () => googleCalendarConnection.rows,
+      interviewCalendarLink: () => interviewCalendarLink.rows,
     },
   };
 }
