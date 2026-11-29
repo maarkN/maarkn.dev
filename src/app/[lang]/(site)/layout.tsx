@@ -19,7 +19,8 @@ import "../../site.css";
  *
  * The chrome is dressed by itself (`site-island`): the pages under `(pages)`
  * still wear the CLI version's look, until their own changes redesign them. A
- * page that is already the site's is wrapped in `.site-root`.
+ * page that is already the site's (the home, `projects`) is wrapped in
+ * `.site-root`.
  */
 export default async function SiteLayout({ children, params }: LayoutProps<"/[lang]">) {
   const { lang } = await params;

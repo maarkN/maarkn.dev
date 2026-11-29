@@ -324,7 +324,118 @@
     },
     "gallery": {},
     "galleryHeading": "From the project",
-    "privateNote": "Source code is private — happy to walk a recruiter or hiring panel through it, live, on a call."
+    "privateNote": "Source code is private — happy to walk a recruiter or hiring panel through it, live, on a call.",
+    "list": {
+      "statuses": "Projects by status",
+      "total": {
+        "one": "1 project",
+        "many": "{count} projects"
+      },
+      "highlights": {
+        "label": "Highlights",
+        "roledescription": "carousel",
+        "slide": "highlight",
+        "position": "{current} of {total}",
+        "choose": "Choose a highlight",
+        "pause": "Pause highlights",
+        "play": "Resume highlights",
+        "view": "View project"
+      },
+      "filters": "Categories",
+      "all": "All",
+      "own": "Mine",
+      "search": "Search by name or technology",
+      "submit": "Search",
+      "results": {
+        "all": {
+          "one": "1 project",
+          "many": "{count} projects"
+        },
+        "some": "{count} of {total} projects"
+      },
+      "none": "Nothing here matches “{query}”.",
+      "clear": "Clear filters"
+    },
+    "detail": {
+      "trail": "Path",
+      "code": {
+        "open": "Open source",
+        "unpublished": "Code not published",
+        "private": "Private code"
+      },
+      "actions": {
+        "open": "Open {host}",
+        "openSite": "Open the site",
+        "code": "View the code",
+        "demo": "Request a demo",
+        "newTab": "(opens in a new tab)",
+        "copy": "Copy link",
+        "copied": "Link copied.",
+        "copyFailed": "The browser did not let the link be copied. Select the address below and copy it.",
+        "address": "Address of this page",
+        "dismiss": "Close notice"
+      },
+      "sections": {
+        "what": "What it is",
+        "role": "My role",
+        "delivered": "What I delivered",
+        "gallery": "Gallery",
+        "questions": "Quick questions"
+      },
+      "facts": {
+        "title": "Fact sheet",
+        "status": "Status",
+        "year": "Year",
+        "category": "Category",
+        "code": "Code",
+        "stack": "Technologies"
+      },
+      "links": {
+        "title": "Links",
+        "site": "Site",
+        "code": "Code"
+      },
+      "contact": {
+        "title": "Want something like it?"
+      },
+      "questions": {
+        "live": {
+          "question": "Is it live?",
+          "at": "Yes, at {host}.",
+          "yes": "Yes, it is live.",
+          "internal": "Not to the public: it is used internally.",
+          "nda": "It is under an NDA, so it cannot be shown in public.",
+          "archived": "No. The project has been wound down."
+        },
+        "role": {
+          "question": "What was your role?"
+        },
+        "code": {
+          "question": "Is the code open?",
+          "at": "Yes, on {host}.",
+          "yes": "Yes.",
+          "unpublished": "It is not published."
+        },
+        "stack": {
+          "question": "What is it built with?"
+        }
+      },
+      "gallery": {
+        "image": "Image {n}",
+        "alt": "{name}, image {n}",
+        "position": "{current} of {total}",
+        "previous": "Previous image",
+        "next": "Next image",
+        "close": "Close"
+      },
+      "similar": "Similar projects",
+      "next": "Next project",
+      "notFound": {
+        "title": "This project is not here.",
+        "text": "The address may have changed, or the project left the portfolio.",
+        "list": "See all projects"
+      }
+    }
   },
   "links": {
     "name": "Marco Filho",

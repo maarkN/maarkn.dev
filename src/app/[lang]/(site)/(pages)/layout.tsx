@@ -5,8 +5,9 @@ import { PageFooter } from "@/components/terminal/page-footer";
 import "@/components/terminal/prose.css";
 
 /**
- * Inner pages (`/projects`, `/career`, `/blog`, `/links`): files opened in a
- * terminal, inside the site's top and foot, until each is redesigned. The
+ * Inner pages (`/career`, `/blog`, `/links`): files opened in a terminal,
+ * inside the site's top and foot, until each is redesigned (the projects
+ * already were: `(site)/projects`). The
  * chrome (status bar with the path, `ps1 + command` breadcrumb, `cd ..`,
  * footer) is applied once here; pages only render their content. The document
  * scrolls normally — only the terminal route locks it.
