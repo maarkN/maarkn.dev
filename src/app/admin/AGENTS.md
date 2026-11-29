@@ -939,6 +939,10 @@ toast.info("Nada mudou desde a última sincronização.");
 | `src/components/admin/status-badge.tsx` | `makeStatusBadge` · `StatusBadge` · `statusLabelFrom` · `FunnelStageBadge` · `SponsorshipBadge` · `ApplicationSourceBadge` · badges de status/categoria de projeto e visibilidade |
 | `src/lib/format.ts` | `formatDate` (data de calendário, UTC) · `formatDateTime` (instante, America/Sao_Paulo) · `formatMoney(value, currency = "BRL")` · `formatNumber` · `formatPercent` · `toDateInputValue` (inverso exato de `new Date("YYYY-MM-DD")`) · `EMPTY` (`"—"`) |
 | `src/components/ui/*` | 19 primitivos shadcn (style `radix-lyra`) |
+| `src/lib/project-rules.ts` | as regras de cada campo de um projeto (`slugRule`, `categoryRule`, `linkRule`, …) e do caso de sucesso (`missingCaseText`); o formulário e os rascunhos usam as mesmas |
+| `src/lib/project-revalidation.ts` | **(`server-only`)** `revalidateProjectPages(slugs)` — home, listagem, detalhe e sitemap nos dois idiomas, mais `/admin/projects`; quem muda o conteúdo de um projeto chama esta |
+| `src/lib/project-drafts.ts` | **(`server-only`)** rascunhos de projeto (ADR 0005): `readProjectDraft` (comparação e revisão, calculadas na leitura) · `proposeProjectDraft` · `publishProjectDraft` (recusa revisão velha) · `undoablePublication` (`null` = não ofereça desfazer) · `undoLastPublication` · `listProjectsWithDrafts` |
+| `src/app/_actions/project-drafts.ts` | `undoProjectPublication(projectId)` → `ActionResult`; a tela que o oferece é da `rebrand-11-admin-screens` |
 | `src/lib/db.ts` | `db` (PrismaClient) e `dbConfigured` |
 | `src/lib/auth.ts` | `auth()` |
 | `src/lib/applications.ts` | **(cliente)** `FUNNEL_STAGES` · `FUNNEL_STAGE_LABELS` · `FUNNEL_STAGE_PHASES` · `SENT_STAGES` · `INTERVIEW_STAGES` · `SPONSORSHIP_SIGNALS` · `SPONSORSHIP_LABELS`/`_HINTS`/`_GATES` · `SPONSORSHIP_ROUTES` (as duas rotas) · `CLOSURE_REASONS`/`CLOSURE_REASON_LABELS` e `INTERVIEW_STATUSES`/`INTERVIEW_STATUS_LABELS` (pt-BR e en) · `closureReasonOnStageChange` (todo caminho que escreve `stage` grava o `patch` dela no mesmo update) · `APPLICATION_SOURCES` · `SOURCE_LABELS` · `slugPart` · `buildFolderName` |

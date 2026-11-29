@@ -32,14 +32,15 @@ import { findCompanyId, skillInputSchema, upsertSkills } from "@/lib/mcp/tools/_
 /**
  * Conteudo de carreira: `Experience` (os dossies de `02 - Experiencias`) e
  * `CareerProject` (o dossie PRIVADO de projeto — atencao, o model chama-se
- * `CareerProject`, nao `Project`; `Project` e a vitrine publica do site e o MCP
- * nao escreve nela).
+ * `CareerProject`, nao `Project`; `Project` e a vitrine publica do site, que
+ * estas tools nao escrevem: ela muda so por rascunho, em `tools/portfolio.ts`,
+ * e so vai ao ar pela revisao vista, nos termos do ADR 0005).
  *
  * Confidencialidade estrutural: as duas tabelas carregam `publicName` (alias
  * anonimizado) e `realName` (nome real do cliente). O `realName` e inelegivel
  * para o indice publico por CHECK no banco — promover exige alias distinto e,
- * em `CareerProject`, `ndaProtected = false`. O MCP nunca promove nada: tudo
- * nasce privado e quem publica e humano, na UI.
+ * em `CareerProject`, `ndaProtected = false`. Nada aqui promove: tudo nasce
+ * privado e quem promove para o indice publico e humano, na UI.
  */
 
 const bulletInputSchema = z.object({
@@ -274,7 +275,7 @@ export const upsertProject = defineMcpTool({
   title: "Criar ou atualizar um projeto de carreira",
   description:
     "Upsert de um PROJETO DE CARREIRA (o dossie privado, model CareerProject) pela CHAVE NATURAL 'slug'. Sem slug a chamada e recusada. " +
-    "Nao confunda com a vitrine publica do site (model Project): o MCP nao escreve nela. Para amarrar os dois, informe 'portfolioProjectSlug' — o slug do projeto publico ja existente. " +
+    "Nao confunda com a vitrine publica do site (model Project): esta tool nao escreve nela; mudancas no site sao propostas com upsert_project_draft. Para amarrar os dois, informe 'portfolioProjectSlug' — o slug do projeto publico ja existente. " +
     "'publicName' e o nome anonimizado exposto (ex.: 'fintech-loan-api'); 'realName' e o nome real do cliente e nunca vai para o indice publico. " +
     "Marque 'ndaProtected' quando houver NDA: o banco impede promover para publico nesse caso. " +
     "Aceita 'bullets' (com camada explicita) e 'skills' (conexao aditiva por slug). Tudo nasce privado.",

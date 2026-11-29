@@ -13,9 +13,10 @@ import "server-only";
  * Nomes de campo proibidos em QUALQUER nivel do payload.
  *
  * Regra 1 de F3: nenhuma tool aceita `visibility` como argumento. Tudo que
- * entra pelo MCP nasce `private`; promover para publico e acao explicita de
- * humano na UI do admin. Se o agente pudesse decidir visibilidade, uma unica
- * alucinacao publicaria telefone de recrutador no chat do site.
+ * entra pelo MCP nasce `private`. Se o agente pudesse decidir visibilidade,
+ * uma unica alucinacao publicaria telefone de recrutador no chat do site. A
+ * unica coisa que um agente leva ao site e um rascunho de projeto, por
+ * `publish_project_draft` (ADR 0005), e nao por um campo de visibilidade.
  *
  * A comparacao e por **nome exato de chave**, minusculado. Campos legitimos que
  * apenas contem a palavra (`publicName`, `publicUrl`, `visibilityNote`)
