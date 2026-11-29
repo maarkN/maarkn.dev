@@ -5,8 +5,10 @@ import { Prisma } from "@prisma/client";
  * rollback of a sync run and the dossier's loader make, so their tests run
  * without a database (CI has none). It holds the two CHECKs of the `dossier_fields` migration, with the
  * message Postgres gives: a write that the real database would refuse is
- * refused here too. What only a real Postgres can answer is in
- * `src/lib/dossier-db.test.ts`.
+ * refused here too. The sent documents keep what the `sent_documents`
+ * migration holds: one row per file and application, never changed nor
+ * deleted. What only a real Postgres can answer is in
+ * `src/lib/dossier-db.test.ts` and `src/lib/sent-documents-db.test.ts`.
  */
 
 type Row = Record<string, unknown> & { id: string };
@@ -124,6 +126,20 @@ function checkViolation(table: string, constraint: string): Error {
   );
 }
 
+/** What Prisma throws on a taken unique key. */
+function uniqueViolation(model: string): Error {
+  return new Prisma.PrismaClientKnownRequestError(`Unique constraint failed on ${model}`, {
+    code: "P2002",
+    clientVersion: "fake",
+    meta: { modelName: model },
+  });
+}
+
+/** What the trigger of the `sent_documents` migration raises. */
+function immutable(operation: string): Error {
+  return new Error(`sent document is immutable: ${operation} refused`);
+}
+
 function sort(rows: Row[], orderBy: unknown): Row[] {
   const keys = (Array.isArray(orderBy) ? orderBy : orderBy ? [orderBy] : []) as Record<
     string,
@@ -177,6 +193,11 @@ export function createFakeDb() {
   const provenance = new Table("provenance", (seq) => ({ recordedAt: new Date(seq) }));
   const syncRun = new Table("syncRun", () => ({ startedAt: new Date(), finishedAt: null }));
   const syncState = new Table("syncState");
+  const sentDocument = new Table("sentDocument", (seq) => ({ createdAt: new Date(seq) }));
+  /** `{ applicationId_sha256: {...} }` is a compound key: compare its parts. */
+  const flatKey = (where: Where): Where =>
+    (where.applicationId_sha256 as Where | undefined) ?? where;
+  const selected = (row: Row | null, select?: Where) => (row && select ? project(row, select) : row);
 
   /** The relations `get_application` and `list_applications` read. */
   const withRelations = async (row: Row | null, include?: Where): Promise<Row | null> => {
@@ -198,6 +219,12 @@ export function createFakeDb() {
       interviews: (
         await interview.findMany({ where: { applicationId: row.id }, orderBy: interviews.orderBy })
       ).map((item) => ({ ...item, contact: null })),
+      // What the query selects, as Prisma would: the content only when asked.
+      sentDocuments: await (async () => {
+        const spec = include?.sentDocuments as { select?: Where; orderBy?: unknown } | undefined;
+        const rows = await sentDocument.findMany({ where: { applicationId: row.id }, orderBy: spec?.orderBy });
+        return spec?.select ? rows.map((doc) => project(doc, spec.select!)) : rows;
+      })(),
       events: (await applicationEvent.findMany({ where: { applicationId: row.id } })).map((event) => ({
         ...event,
       })),
@@ -223,6 +250,32 @@ export function createFakeDb() {
     provenance,
     syncRun,
     syncState,
+    sentDocument: Object.assign(Object.create(sentDocument) as Table, {
+      findUnique: async (args: { where: Where; select?: Where }) =>
+        selected(await sentDocument.findUnique({ where: flatKey(args.where) }), args.select),
+      create: async (args: { data: Where; select?: Where }) => {
+        const taken = sentDocument.rows.some(
+          (row) => row.applicationId === args.data.applicationId && row.sha256 === args.data.sha256,
+        );
+        if (taken) throw uniqueViolation("SentDocument");
+        return selected(await sentDocument.create({ data: args.data }), args.select);
+      },
+      update: async () => {
+        throw immutable("UPDATE");
+      },
+      updateMany: async () => {
+        throw immutable("UPDATE");
+      },
+      upsert: async () => {
+        throw immutable("UPDATE");
+      },
+      delete: async () => {
+        throw immutable("DELETE");
+      },
+      deleteMany: async () => {
+        throw immutable("DELETE");
+      },
+    }),
     /** The operations already ran, one after the other; none fails here halfway. */
     $transaction: async (operations: Promise<unknown>[]) => Promise.all(operations),
     /** The raw rows, for assertions. */
@@ -232,6 +285,7 @@ export function createFakeDb() {
       interview: () => interview.rows,
       applicationEvent: () => applicationEvent.rows,
       provenance: () => provenance.rows,
+      sentDocument: () => sentDocument.rows,
     },
   };
 }
