@@ -24,7 +24,7 @@ const SCOPE_TEXT: Record<(typeof GOOGLE_CALENDAR_SCOPES)[number], string> = {
 };
 
 function Notice({ outcome }: { outcome: string | undefined }) {
-  if (!outcome || !(outcome in CALLBACK_MESSAGES)) return null;
+  if (!outcome || !Object.hasOwn(CALLBACK_MESSAGES, outcome)) return null;
   const message = CALLBACK_MESSAGES[outcome as Exclude<CallbackOutcome, "login">];
   return (
     <p role="status" className={message.ok ? "text-foreground" : "text-destructive"}>
