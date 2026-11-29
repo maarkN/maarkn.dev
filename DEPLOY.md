@@ -307,6 +307,21 @@ under repo → Settings → Environments. Leave it unprotected for auto-deploy, 
 ## Persistence & backups
 - **Uploaded images** → `maarkn-uploads` volume (`/data/uploads` in the app).
 - **Database** → `maarkn-pg-data` volume. Back both up (`docker run --rm -v ...`).
+- **Sent documents** (the PDF a recruiter received, up to 2 MB each) → in the
+  database, table `SentDocument`, not in a volume (ADR 0002). So the dump the deploy
+  takes before migrating (`~/db-backups/pre-deploy-*.dump`, the last 5 kept) carries
+  them, and it grows with them: a PDF is usually compressed already, so `pg_dump -Fc`
+  shrinks it little, and the 5 dumps hold about five copies of every file. Check what
+  they weigh before the disk does:
+  ```bash
+  docker compose -f docker-compose.prod.yml exec -T postgres sh -c \
+    'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "SELECT count(*), pg_size_pretty(sum(\"sizeBytes\")::bigint) FROM \"SentDocument\""'
+  du -sh ~/db-backups
+  ```
+  The database refuses to change or delete a sent document, and an application that
+  has one cannot be deleted. A restore (`pg_restore --clean`) drops and recreates the
+  table, so it is not affected. Moving the files out of the database is a change of
+  its own (ADR 0002, Consequences).
 - **Claude Remote OTA updates** → `claude-remote-updates` volume
   (`/data/claude-remote-updates`): content-addressed assets and signed manifests served
   under `/api/claude-remote/updates/` (Expo Updates protocol), per channel
@@ -330,8 +345,8 @@ under repo → Settings → Environments. Leave it unprotected for auto-deploy, 
 - Local dev uses an isolated pgvector container on host port **5433**
   (`npm run db:up`) + `npm run dev`; the database is `maarkn_website`.
 - `TEST_DATABASE_URL=postgresql://maarkn:maarkn@localhost:5433/maarkn_website pnpm test`
-  also runs the tests that need a real Postgres (`src/lib/portfolio-db.test.ts`), in a
-  database they create and drop.
+  also runs the tests that need a real Postgres (`src/lib/portfolio-db.test.ts`,
+  `dossier-db.test.ts`, `sent-documents-db.test.ts`), in a database they create and drop.
 - The slim runtime image has no Prisma CLI / tsx by design — migrations, seed and
   ingest run from the `migrate` service (built from the `builder` stage).
 - The image builds with **pnpm** (via corepack, pinned by `package.json`
