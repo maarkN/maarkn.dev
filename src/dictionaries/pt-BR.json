@@ -315,15 +315,12 @@
       }
     },
     "noLinks": "Sem links públicos",
-    "roleHeading": "Meu papel",
-    "featuresHeading": "Funcionalidades-chave",
     "page": {
       "title": "Todo produto que eu botaria meu nome.",
       "sub": "Todo o trabalho numa página só, filtrável por categoria — apostas pequenas, plataformas grandes e algumas que me dão orgulho de verdade.",
       "empty": "Nada nessa categoria ainda."
     },
     "gallery": {},
-    "galleryHeading": "Do projeto",
     "privateNote": "O código é privado — feliz em apresentar ao vivo pra recrutador ou painel técnico numa call.",
     "list": {
       "statuses": "Projetos por situação",
@@ -852,23 +849,6 @@
     "pages": {
       "back": "cd ..",
       "footer": "links",
-      "projects": {
-        "header": "projects.db · {count} projects · alguns ficam sob NDA",
-        "headerFiltered": "projects.db · {count} de {total} · {category}",
-        "filter": "filtro",
-        "all": "todos",
-        "labels": {
-          "year": "ano",
-          "category": "categoria",
-          "status": "status",
-          "stack": "stack",
-          "links": "links"
-        },
-        "openLive": "abrir site ↗",
-        "viewRepo": "ver repo ↗",
-        "privateRepo": "repo privado",
-        "gallery": "galeria"
-      },
       "career": {
         "title": "Carreira",
         "sub": "Seis anos construindo software, função por função. Abra qualquer posição pra ver o caso completo.",

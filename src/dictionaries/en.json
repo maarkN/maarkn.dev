@@ -315,15 +315,12 @@
       }
     },
     "noLinks": "Public links unavailable",
-    "roleHeading": "What I did",
-    "featuresHeading": "Key features",
     "page": {
       "title": "Every product I'm willing to put my name on.",
       "sub": "All the work on one page, filtered by category — small bets, big platforms, and a few I'm genuinely proud of.",
       "empty": "Nothing in this category yet."
     },
     "gallery": {},
-    "galleryHeading": "From the project",
     "privateNote": "Source code is private — happy to walk a recruiter or hiring panel through it, live, on a call.",
     "list": {
       "statuses": "Projects by status",
@@ -852,23 +849,6 @@
     "pages": {
       "back": "cd ..",
       "footer": "links",
-      "projects": {
-        "header": "projects.db · {count} projects · some stay behind an NDA",
-        "headerFiltered": "projects.db · {count} of {total} · {category}",
-        "filter": "filter",
-        "all": "all",
-        "labels": {
-          "year": "year",
-          "category": "category",
-          "status": "status",
-          "stack": "stack",
-          "links": "links"
-        },
-        "openLive": "open live ↗",
-        "viewRepo": "view repo ↗",
-        "privateRepo": "private repo",
-        "gallery": "gallery"
-      },
       "career": {
         "title": "Career",
         "sub": "Six years of building software, role by role. Open any position for the full case.",
