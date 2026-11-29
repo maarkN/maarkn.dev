@@ -49,7 +49,7 @@ Um item do Google Calendar, ligado ou não a uma entrevista. É lido ao vivo; o 
 _Avoid_: Evento, reunião
 
 **Entrevistas** (o calendário):
-O calendário do Google em que o backoffice escreve, e o único. Os compromissos dele não têm participantes e não avisam ninguém.
+O calendário do Google em que o backoffice escreve, e o único. O backoffice o cria e o reencontra pelo id; um de mesmo nome feito à mão não é ele. Os compromissos dele não têm participantes e não avisam ninguém.
 _Avoid_: Agenda (sozinho), calendário do backoffice
 
 **Pendência do compromisso** (`InterviewCalendarLink.pending`):
