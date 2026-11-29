@@ -495,20 +495,24 @@ export async function reconcileInterviews(
 
   try {
     return await withCalendar(async (session) => {
-      const changes: { interviewId: string; change: ReconcileChange }[] = [];
-      for (const link of links) {
-        const interview = await loadInterview(link.interviewId);
-        if (!interview) continue;
-        try {
-          changes.push({ interviewId: interview.id, change: await reconcileOne(session.access, calendarId, interview, link) });
-        } catch (err) {
-          // Google failing fails the read (and a 401 gets its retry in
-          // `withCalendar`); a database failure on one interview skips it.
-          if (err instanceof GoogleApiError) throw err;
-          console.error("[google-calendar] reconcile failed", safeDbError(err));
-          changes.push({ interviewId: interview.id, change: "skipped" });
-        }
-      }
+      // In parallel: the time limit of a read is the slowest compromisso, not
+      // their sum. Each link is claimed on its own version mark, so two at
+      // once never touch the same row.
+      const changes = await Promise.all(
+        links.map(async (link) => {
+          const interview = await loadInterview(link.interviewId);
+          if (!interview) return { interviewId: link.interviewId, change: "skipped" as const };
+          try {
+            return { interviewId: interview.id, change: await reconcileOne(session.access, calendarId, interview, link) };
+          } catch (err) {
+            // Google failing fails the read (and a 401 gets its retry in
+            // `withCalendar`); a database failure on one interview skips it.
+            if (err instanceof GoogleApiError) throw err;
+            console.error("[google-calendar] reconcile failed", safeDbError(err));
+            return { interviewId: interview.id, change: "skipped" as const };
+          }
+        }),
+      );
       return { status: "ok", changes } as const;
     }, options);
   } catch (err) {
@@ -524,9 +528,10 @@ export async function reconcileApplication(applicationId: string): Promise<Recon
     if (state.status === "reconnect") return { status: "unavailable", message: state.message, retryable: false };
     if (state.status !== "connected") return { status: "not_connected" };
     const interviews = await db.interview.findMany({ where: { applicationId }, select: { id: true } });
+    // A page waits for this: one short attempt, and the page says when it failed.
     return await reconcileInterviews(
       interviews.map((row) => row.id),
-      { timeoutMs: 3_000, retries: 1 },
+      { timeoutMs: 2_500, retries: 0 },
     );
   } catch (err) {
     console.error("[google-calendar] reconcile application failed", safeDbError(err));
