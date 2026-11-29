@@ -54,8 +54,9 @@ function subscribeVisibility(change: () => void) {
 /**
  * The highlights that open the list. They pass on their own, one every
  * `HIGHLIGHT_MS`; the visitor pauses them (until resuming) and chooses one.
- * They hold while the pointer or the focus is on them and while the tab is
- * hidden, and never pass on their own under reduced motion.
+ * They hold while the pointer or the focus is on them (but for the focus on
+ * the pause itself) and while the tab is hidden, and never pass on their own
+ * under reduced motion.
  *
  * Without JavaScript the first one is shown, with its link, and the controls
  * that would not answer are hidden (projects.module.css).
@@ -88,7 +89,9 @@ export function ProjectHighlights({ items, labels }: { items: Highlight[]; label
       aria-label={labels.label}
       onPointerEnter={() => setPointed(true)}
       onPointerLeave={() => setPointed(false)}
-      onFocus={() => setFocused(true)}
+      // The focus holds them, except on the control that resumes them: that is
+      // the visitor asking for them to pass.
+      onFocus={(event) => setFocused(!(event.target as HTMLElement).closest("[data-rotation]"))}
       onBlur={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setFocused(false);
       }}
@@ -150,7 +153,7 @@ export function ProjectHighlights({ items, labels }: { items: Highlight[]; label
             seed="highlights-rotation"
             className={styles.rotation}
             onClick={() => setPaused((was) => !was)}
-            data-paused={paused ? "" : undefined}
+            data-rotation=""
           >
             {paused ? <Play aria-hidden="true" /> : <Pause aria-hidden="true" />}
             {paused ? labels.play : labels.pause}

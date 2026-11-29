@@ -104,7 +104,11 @@ describe("the highlights", () => {
     expect($("[aria-live]").getAttribute("aria-live")).toBe("polite");
     wait(HIGHLIGHT_MS * 5);
     expect(shown()).toBe("ONE");
-    act(() => rotation().click());
+    // Resumed by the keyboard: the focus on the control does not hold them.
+    act(() => {
+      rotation().focus();
+      rotation().click();
+    });
     wait(HIGHLIGHT_MS);
     expect(shown()).toBe("TWO");
   });
