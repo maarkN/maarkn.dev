@@ -46,6 +46,7 @@ Built on `docs/design/fundamentos.md` and `docs/design/moldura.md`. Every elemen
 | `HoloFrame` (`frame.tsx`) | The frame itself, for a new primitive only. Geometry is `src/lib/frame/` (pure) |
 
 - A layout that shows site screens renders `.site-root` with `siteFontVars` (`src/app/site-fonts.ts`), imports `src/app/site.css` and mounts `SiteThemeSync`. Outside `.site-root` the site's tokens do not exist; the CLI version keeps its own, under some of the same names.
+- The home's sections are `src/components/site/home/`: each one renders on the server and declares `data-tag-slot` and `data-projection-slot`, the places `rebrand-04-projection` takes. Which sections exist is `SECTIONS` (`src/lib/site/pages.ts`); what the rail found is `rail-state.ts`; the assistant is a panel (`src/components/site/assistant/`) that anything opens with `openAssistant`.
 - Theme: `useSiteTheme` / `setSiteTheme` (`src/components/site-theme.tsx`). The inline boot script (`src/lib/theme-boot.ts`) is the only one; add to it, never a second.
 - Colours come from the tokens. `--ink-3`, `--beam`, `--beam-2` and `--bad` are for large bold text, icons and edges on `--bg-3`, so a `BeamLink` or a `HoloField` goes on the other surfaces. Text inside a hologram is `--ink` (or `--ink-2` in cards and windows); `BeamLink` and `HoloField` already switch to it there.
 - Cards go on `--bg` or `--bg-2`, and the tag of a section on `--bg`. A new colour in `holo.module.css` enters `WRITTEN` (`src/lib/theme-audit.ts`) with the places it is read over.

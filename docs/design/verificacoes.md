@@ -91,6 +91,17 @@ O que `scripts/e2e-site.mjs` precisa cobrir ao fim do rebranding. Cada change `r
 77. Todo texto atinge 4.5:1 contra os pixels de trás, e o axe não acha violação, na estrutura e no que ela abre, nos três temas e nos dois idiomas.
 78. Sem JavaScript, o menu leva às telas, dá para sair e o que não responderia não aparece. Na impressão sobra o papel. Nenhuma página do site traz texto do backoffice.
 
+**Home** (`rebrand-03-home`, em `scripts/e2e-home.mjs`)
+
+80. Sem JavaScript, as oito seções em ordem, com título e texto à vista; as etapas do processo e os grupos de tecnologia um depois do outro; a dor abre e fecha a outra; o trilho (ou o menu da base) leva à seção; o formulário, as abas e a assistente, que não responderiam, não aparecem.
+81. A partir de uma página interna, um item ainda não descoberto é alcançado pelo teclado e leva à home, na seção; focá-lo o mostra; uma sessão nova começa do zero.
+82. O processo avança sozinho à vista, para na primeira interação e nunca avança com movimento reduzido.
+83. O formulário diz o erro no campo e leva o foco ao primeiro; na falha, o texto fica e há tentar de novo e o e-mail; o limite de uma mensagem por minuto vale também aqui.
+84. A assistente só é baixada ao abrir, responde aos poucos, pode ser interrompida, diz o limite com a hora e o e-mail, oferece tentar de novo na falha e devolve o foco ao fechar.
+85. `/[lang]/chat` abre a home com a assistente; `/#about`, `/#projects` e `/#contact` abrem a home na seção.
+86. A experiência abre em janela sem sair da home; um destino, pelo teclado ou pelo ponteiro, traça a rota.
+87. Com 420 px de altura (o teclado do celular aberto), nada cobre o campo do formulário que tem o foco, e o menu da base aberto cabe.
+
 **Referência do holograma** (`--holo`, com `HOLO_REFERENCE=1 pnpm build`)
 
 37. Cada estado responde em até 100 ms e se distingue dos outros sem a cor do traço.

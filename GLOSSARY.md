@@ -91,6 +91,30 @@ _Avoid_: Bullet, bullet point
 O menu lateral que se monta à medida que as seções são descobertas.
 _Avoid_: Menu, sidebar
 
+**Descoberta**:
+O momento em que uma seção entra no trilho, por ter sido alcançada. Só cresce durante a sessão do navegador e só muda a aparência: toda seção está no trilho desde o início.
+_Avoid_: Desbloqueio, revelação
+
+**Dor**:
+Um problema de cliente listado em "O que resolvo", com a solução e o projeto que a comprova.
+_Avoid_: Problema (é a parte do caso de sucesso), pain point
+
+**Etapa do processo**:
+Um dos cinco passos de "O processo", da escuta à entrega.
+_Avoid_: Etapa (sozinha, é a da entrevista), fase
+
+**Destino**:
+Um país para onde Marco se mudaria a trabalho, mostrado em "Sobre mim" com a rota a partir de Goiânia.
+_Avoid_: País-alvo
+
+**Projeto pessoal**:
+Um projeto com código aberto em repositório público, mostrado em "Projetos pessoais".
+_Avoid_: Side project
+
+**Assistente**:
+A IA que responde sobre o trabalho de Marco a partir do CV e dos projetos: no site, num painel ao lado da página; na Versão CLI, pelo comando `ask`.
+_Avoid_: Chat, chatbot, bot
+
 **Projeção**:
 O objeto de partículas que acompanha a rolagem e muda de forma a cada seção.
 _Avoid_: Orb, partículas
