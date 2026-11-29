@@ -359,6 +359,32 @@ async function experienceAndDestinations(page, t, { width }) {
   t.equal(page.errors, [], "nenhum erro no console");
 }
 
+/* ── teclado virtual ────────────────────────────────────────────────────── */
+
+/**
+ * Com o teclado do celular aberto sobra pouca altura. O pior caso é o do
+ * navegador que encolhe a janela inteira, e o menu da base e o botão da
+ * assistente sobem junto: nem assim cobrem o campo em que se escreve.
+ */
+async function virtualKeyboard(page, t, { width }) {
+  await page.density(1, { width, height: 420 });
+  await site(page, "/en#contact");
+  await sleep(300);
+  for (const name of ["name", "email", "company", "message"]) {
+    await page.press("Tab");
+    await sleep(150);
+    t.equal(await page.evaluate(`document.activeElement.getAttribute("name")`), name, `Tab chega a ${name}`);
+    t.equal(await page.evaluate(covered(`#contact [name=${name}]`)), null, `${name}: nada o cobre com 420 px de altura`);
+  }
+  await page.click("nav summary");
+  await page.waitFor(`${$("nav details")}.open`, "o menu da base", 3000);
+  const panel = await page.evaluate(`(() => { const r = ${$("nav details > div")}.getBoundingClientRect(); return [Math.round(r.top), Math.round(r.bottom)] })()`);
+  t.ok(panel[0] >= 0 && panel[1] <= 420, "o menu aberto cabe na altura que sobra", panel.join(" a "));
+  await page.press("Escape");
+  t.equal(await page.evaluate(`[${$("nav details")}.open, document.activeElement.tagName]`), [false, "SUMMARY"], "e fecha com Esc");
+  t.equal(page.errors, [], "nenhum erro no console");
+}
+
 /* ── temas ──────────────────────────────────────────────────────────────── */
 
 async function look(page, t, { theme, motion }) {
@@ -390,6 +416,7 @@ export function homeCases({ width }) {
     { name: "home:assistente", run: assistant },
     { name: "home:endereços antigos", run: oldAddresses },
     { name: "home:experiência e destinos", run: (page, t) => experienceAndDestinations(page, t, { width }) },
+    ...(width < RAIL ? [{ name: "home:teclado virtual", run: (page, t) => virtualKeyboard(page, t, { width }) }] : []),
     ...THEMES.map((theme) => ({ name: `home:${theme}`, run: (page, t) => look(page, t, { theme }) })),
   ];
 }

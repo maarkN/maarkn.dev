@@ -118,7 +118,19 @@ export function ContactForm({
   const [before, after] = labels.failed.body.split("{email}");
 
   return (
-    <form ref={form} className={styles.contactForm} aria-label={labels.form} noValidate onSubmit={submit}>
+    <form
+      ref={form}
+      className={styles.contactForm}
+      aria-label={labels.form}
+      noValidate
+      onSubmit={submit}
+      onFocus={(event) => {
+        // The browser brings a field it focuses into view only when none of it
+        // shows; on a phone with the keyboard open, its start may be behind the
+        // menu at the base. `nearest` keeps the margins of site.css.
+        if (event.target.matches("input, textarea")) event.target.scrollIntoView({ block: "nearest" });
+      }}
+    >
       <div className={styles.fieldRow}>
         <HoloField
           label={labels.name}
