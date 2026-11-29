@@ -24,7 +24,7 @@
 
 ## 5. Aposentar
 
-- [ ] 5.1 Reescrever as regras A9 a A13 do `AGENTS.md` do backoffice e remover o que não é mais usado; verificar pela leitura e por `pnpm exec knip`
+- [x] 5.1 Reescrever as regras A9 a A13 do `AGENTS.md` do backoffice e remover o que não é mais usado; verificar pela leitura e pelo knip (`pnpm dlx knip@5`, rodado por Marco em 2026-11-29: contra `feat/rebranding`, nenhum arquivo, dependência ou tipo sem uso novo; o único export novo é `DropdownMenuGroup`, mantido como os demais da biblioteca shadcn)
 - [x] 5.2 `scripts/a11y-admin-axe.mjs` (com teclado, movimento e 390 px) sem violação nos três temas
 
 ## 6. Fechamento
