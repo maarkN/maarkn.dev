@@ -231,19 +231,34 @@ export async function insertEvent(
   return result.data;
 }
 
+/** What a new stage or round rewrites on a compromisso: its text, and nothing else. */
+export type EventTextWrite = Pick<EventWrite, "summary" | "description">;
+
+/**
+ * Rewrites a compromisso. A full write also brings back one that was deleted
+ * in Google, unless `restore` is false. A write of the text alone touches
+ * nothing else: the time Google holds stays, and a deleted compromisso stays
+ * deleted (it comes back `cancelled`).
+ */
 export async function patchEvent(
   access: CalendarAccess,
   calendar: WritableCalendar,
   eventId: string,
-  write: EventWrite,
+  write: EventWrite | EventTextWrite,
+  options: { restore?: boolean } = {},
 ): Promise<GoogleEvent> {
+  const full = "start" in write;
+  const restore = options.restore ?? full;
   const result = await googleRequest({
     ...base(access),
     method: "PATCH",
     url: `${GOOGLE_CALENDAR_API}/calendars/${enc(calendar.id)}/events/${enc(eventId)}`,
     query: { sendUpdates: "none" },
-    // `status` brings back a compromisso that was deleted in Google.
-    json: { ...eventBody(write), status: "confirmed" },
+    json: {
+      ...(full ? eventBody(write) : { summary: write.summary, description: write.description }),
+      // `status` brings back a compromisso that was deleted in Google.
+      ...(restore ? { status: "confirmed" } : {}),
+    },
     schema: eventSchema,
   });
   if (result.notModified) throw new Error("unreachable");

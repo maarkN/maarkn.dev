@@ -315,6 +315,22 @@ describe("Entrevistas, the calendar the app created", () => {
     expect(inDeleted().filter((request) => request.method !== "GET")).toHaveLength(0);
   });
 
+  it("deleted with compromissos in it: a completed interview gets no new compromisso from [ tentar de novo ]", async () => {
+    const { replacement } = await replacedWithThisOneInside();
+    await setDate(at("2026-12-05T17:00:00Z"), "completed");
+    expect(await markCalendarStale(interviewId)).toMatchObject({ action: "update", tool: null });
+
+    const retried = await retryInterviewCalendar(interviewId);
+
+    expect(retried).toMatchObject({ ok: true, message: expect.stringContaining("nada a enviar") });
+    expect(google.writes()).toHaveLength(0);
+    // Only the compromisso of the other interview is in the new one.
+    expect(google.eventsOf(replacement).filter((event) => event.status !== "cancelled")).toHaveLength(1);
+    expect(link()).toMatchObject({ eventId: null, pending: null, pendingError: null, attempts: 0 });
+    expect(interview()).toMatchObject({ status: "completed", scheduledAt: at("2026-12-05T17:00:00Z") });
+    expect(await markCalendarStale(interviewId)).toBeNull();
+  });
+
   it("deleted with compromissos in it, the dossier read first: marking it again reaches the new one", async () => {
     const { replacement } = await replacedWithThisOneInside("before");
     await setDate(at("2026-12-05T17:00:00Z"));
@@ -480,6 +496,47 @@ describe("an interview completed with something pending in Google", () => {
     expect(interview()).toMatchObject({ status: "completed" });
   });
 
+  it("emptied from Google's trash: [ tentar de novo ] makes no new compromisso", async () => {
+    await setDate(at("2026-12-04T17:00:00Z"));
+    await syncInterviewCalendar(interviewId);
+    await setDate(at("2026-12-05T17:00:00Z"));
+    await markCalendarStale(interviewId);
+    await setDate(at("2026-12-05T17:00:00Z"), "completed");
+    expect(await markCalendarStale(interviewId)).toMatchObject({ action: "update", tool: null });
+    google.fail("eventPatch", 404, { error: { code: 404, errors: [{ reason: "notFound" }] } }, 1);
+    google.clearRequests();
+
+    const retried = await retryInterviewCalendar(interviewId);
+
+    expect(retried).toMatchObject({ ok: true, message: expect.stringContaining("nada a enviar") });
+    expect(google.writes().filter((request) => request.method === "POST")).toHaveLength(0);
+    expect(google.eventsOf(ENTREVISTAS)).toHaveLength(1);
+    expect(link()).toMatchObject({ eventId: null, pending: null, pendingError: null });
+    expect(interview()).toMatchObject({ status: "completed", scheduledAt: at("2026-12-05T17:00:00Z") });
+  });
+
+  it("deleted in Google before [ tentar de novo ]: the compromisso stays in the trash, and the link forgets it", async () => {
+    await setDate(at("2026-12-04T17:00:00Z"));
+    await syncInterviewCalendar(interviewId);
+    const eventId = link()!.eventId as string;
+    await setDate(at("2026-12-05T17:00:00Z"));
+    await markCalendarStale(interviewId);
+    await setDate(at("2026-12-05T17:00:00Z"), "completed");
+    await markCalendarStale(interviewId);
+    google.deleteEvent(ENTREVISTAS, eventId);
+    google.clearRequests();
+
+    const retried = await retryInterviewCalendar(interviewId);
+
+    expect(retried).toMatchObject({ ok: true, message: expect.stringContaining("nada a enviar") });
+    const patch = google.writes().find((request) => request.method === "PATCH")!;
+    expect(patch.body).not.toHaveProperty("status");
+    expect(google.writes().filter((request) => request.method === "POST")).toHaveLength(0);
+    expect(google.eventsOf(ENTREVISTAS).find((row) => row.id === eventId)).toMatchObject({ status: "cancelled" });
+    expect(link()).toMatchObject({ eventId: null, pending: null });
+    expect(interview()).toMatchObject({ status: "completed", scheduledAt: at("2026-12-05T17:00:00Z") });
+  });
+
   it("completed at the time of its compromisso: a removal left pending no longer applies, and the compromisso stays", async () => {
     await setDate(at("2026-12-04T17:00:00Z"));
     await syncInterviewCalendar(interviewId);
@@ -571,6 +628,117 @@ describe("the next read follows the compromisso", () => {
     await reconcileApplication(appId);
     expect(interview()).toMatchObject({ status: "completed", scheduledAt: at("2026-12-03T17:00:00Z") });
     expect(history().some((row) => row.type === "interview_unscheduled")).toBe(false);
+  });
+
+  /**
+   * `upsert_interview` gave the interview a new stage: only the text of its
+   * compromisso is owed, never its time, so the read still follows what
+   * Marco does on the phone, and sending the text never undoes it.
+   */
+  async function newStage() {
+    await db.interview.update({ where: { id: interviewId }, data: { kind: "final" } });
+    expect(await markCalendarStale(interviewId, { time: false, text: true })).toMatchObject({ action: "update" });
+  }
+  const eventOf = (eventId: string) => google.eventsOf(ENTREVISTAS).find((row) => row.id === eventId)!;
+  const textPatch = () => {
+    const patch = google.writes().find((request) => request.method === "PATCH")!;
+    expect(patch.body).toMatchObject({ summary: "Entrevista: Acme (Final, rodada 2)" });
+    expect(String(patch.body!.description)).toContain("Etapa: Final, rodada 2");
+    expect(patch.body).not.toHaveProperty("start");
+    expect(patch.body).not.toHaveProperty("end");
+    expect(patch.body).not.toHaveProperty("status");
+  };
+
+  it("moved on the phone with a new stage pending: the read follows it, and [ tentar de novo ] sends only the text", async () => {
+    const eventId = await marked();
+    await newStage();
+    google.moveEvent(ENTREVISTAS, eventId, "2026-12-05T13:00:00-03:00", "2026-12-05T14:00:00-03:00");
+
+    expect(await reconcileApplication(appId)).toMatchObject({ status: "ok", changes: [{ change: "moved" }] });
+    expect(interview()).toMatchObject({ status: "scheduled", scheduledAt: at("2026-12-05T16:00:00Z") });
+    expect(history().at(-1)).toMatchObject({ type: "interview_rescheduled" });
+    // The new text is still owed.
+    expect(link()).toMatchObject({ pending: "update", eventStart: at("2026-12-05T16:00:00Z") });
+
+    google.clearRequests();
+    expect(await retryInterviewCalendar(interviewId)).toMatchObject({ ok: true });
+    textPatch();
+    expect(eventOf(eventId)).toMatchObject({
+      summary: "Entrevista: Acme (Final, rodada 2)",
+      start: { dateTime: "2026-12-05T13:00:00-03:00" },
+    });
+    expect(link()).toMatchObject({ pending: null, eventStart: at("2026-12-05T16:00:00Z") });
+    expect(await reconcileApplication(appId)).toMatchObject({ status: "ok", changes: [{ change: "unchanged" }] });
+    expect(interview().scheduledAt).toEqual(at("2026-12-05T16:00:00Z"));
+  });
+
+  it("moved on the phone after the last read, with a new stage pending: [ tentar de novo ] leaves it there, and the next read follows it", async () => {
+    const eventId = await marked();
+    await newStage();
+    google.moveEvent(ENTREVISTAS, eventId, "2026-12-05T13:00:00-03:00", "2026-12-05T14:00:00-03:00");
+    google.clearRequests();
+
+    expect(await retryInterviewCalendar(interviewId)).toMatchObject({ ok: true });
+
+    textPatch();
+    expect(eventOf(eventId)).toMatchObject({
+      summary: "Entrevista: Acme (Final, rodada 2)",
+      start: { dateTime: "2026-12-05T13:00:00-03:00" },
+    });
+    expect(link()).toMatchObject({ pending: null });
+    expect(await reconcileApplication(appId)).toMatchObject({ status: "ok", changes: [{ change: "moved" }] });
+    expect(interview()).toMatchObject({ status: "scheduled", scheduledAt: at("2026-12-05T16:00:00Z") });
+    expect(history().filter((row) => row.type === "interview_rescheduled")).toHaveLength(1);
+    // In line: nothing more to send, and the compromisso stays where Marco put it.
+    const writes = google.writes().length;
+    expect(await syncInterviewCalendar(interviewId)).toMatchObject({ status: "synced", action: "unchanged" });
+    expect(google.writes()).toHaveLength(writes);
+    expect(eventOf(eventId)).toMatchObject({ start: { dateTime: "2026-12-05T13:00:00-03:00" } });
+  });
+
+  it("deleted on the phone with a new stage pending: the interview goes back to planned, and the pending goes", async () => {
+    const eventId = await marked();
+    await newStage();
+    google.deleteEvent(ENTREVISTAS, eventId);
+
+    expect(await reconcileApplication(appId)).toMatchObject({ status: "ok", changes: [{ change: "gone" }] });
+
+    expect(interview()).toMatchObject({ status: "planned", scheduledAt: null, notesMd: "Perguntaram de filas." });
+    expect(history().at(-1)).toMatchObject({ type: "interview_unscheduled" });
+    expect(link()).toMatchObject({ pending: null, pendingError: null, goneAt: expect.any(Date) });
+  });
+
+  it("deleted on the phone after the last read, with a new stage pending: [ tentar de novo ] does not bring it back", async () => {
+    const eventId = await marked();
+    await newStage();
+    google.deleteEvent(ENTREVISTAS, eventId);
+    google.clearRequests();
+
+    const retried = await retryInterviewCalendar(interviewId);
+
+    expect(retried).toMatchObject({ ok: true, message: expect.stringContaining("apagado no Google") });
+    expect(google.writes().filter((request) => request.method === "POST")).toHaveLength(0);
+    expect(eventOf(eventId)).toMatchObject({ status: "cancelled" });
+    expect(link()).toMatchObject({ pending: null });
+    expect(await reconcileApplication(appId)).toMatchObject({ status: "ok", changes: [{ change: "gone" }] });
+    expect(interview()).toMatchObject({ status: "planned", scheduledAt: null });
+  });
+
+  it("emptied from Google's trash, with a new stage pending: [ tentar de novo ] makes no new one, and the next read sends the interview back to planned", async () => {
+    await marked();
+    await newStage();
+    google.fail("eventPatch", 410, { error: { code: 410, errors: [{ reason: "deleted" }] } }, 1);
+    google.fail("eventGet", 404, { error: { code: 404, errors: [{ reason: "notFound" }] } }, 1);
+    google.clearRequests();
+
+    const retried = await retryInterviewCalendar(interviewId);
+
+    expect(retried).toMatchObject({ ok: true, message: expect.stringContaining("apagado no Google") });
+    expect(google.writes().filter((request) => request.method === "POST")).toHaveLength(0);
+    expect(google.eventsOf(ENTREVISTAS)).toHaveLength(1);
+    expect(link()).toMatchObject({ pending: null });
+    expect(await reconcileApplication(appId)).toMatchObject({ status: "ok", changes: [{ change: "gone" }] });
+    expect(interview()).toMatchObject({ status: "planned", scheduledAt: null });
   });
 
   it("a pending change made here is not overwritten by the read", async () => {
