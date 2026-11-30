@@ -54,6 +54,10 @@ Publicar MUST exigir a identificação da revisão e MUST recusar se o rascunho,
 - **WHEN** o projeto publicado foi editado depois de o rascunho ser mostrado
 - **THEN** a publicação é recusada e a comparação é refeita
 
+#### Scenario: A mesma proposta depois de desfazer
+- **WHEN** Marco desfaz uma publicação, ou volta à mão o texto que ela publicou, e um agente propõe de novo o mesmo conteúdo
+- **THEN** o rascunho novo tem outra revisão, e a revisão mostrada antes não o publica
+
 ### Requirement: Permissão própria para publicar
 Publicar por agente MUST exigir uma permissão separada da de propor, desligada por padrão em toda chave.
 
@@ -62,7 +66,7 @@ Publicar por agente MUST exigir uma permissão separada da de propor, desligada 
 - **THEN** é recusada e a tentativa fica na auditoria
 
 ### Requirement: Desfazer
-A última publicação de um projeto SHALL poder ser desfeita no backoffice, restaurando o conteúdo anterior.
+A última publicação de um projeto SHALL poder ser desfeita no backoffice, restaurando o conteúdo anterior, e o desfazer MUST NOT perder sem aviso uma edição feita depois dela nem apagar o que o projeto ganhou depois.
 
 #### Scenario: Desfazer
 - **WHEN** Marco desfaz uma publicação
@@ -71,3 +75,19 @@ A última publicação de um projeto SHALL poder ser desfeita no backoffice, res
 #### Scenario: Nada a desfazer
 - **WHEN** o projeto não tem publicação por rascunho
 - **THEN** a opção não é oferecida
+
+#### Scenario: Campo editado depois da publicação
+- **WHEN** um campo que a publicação mudou foi editado depois dela
+- **THEN** a confirmação diz o campo e que essa edição se perde, e só depois de confirmar o campo volta ao que era antes da publicação
+
+#### Scenario: Campo editado depois de a confirmação ser mostrada
+- **WHEN** um campo que a publicação mudou é editado depois de a confirmação ser mostrada
+- **THEN** o desfazer é recusado dizendo o campo, e nada muda
+
+#### Scenario: Desfazer a criação de um projeto
+- **WHEN** Marco desfaz a publicação que criou o projeto
+- **THEN** a confirmação pede o nome do projeto digitado, como uma exclusão, e o projeto sai do site
+
+#### Scenario: Projeto criado que ganhou algo depois
+- **WHEN** a publicação criou o projeto e ele depois ganhou imagens, capa, posição de caso de sucesso ou ligação com projeto de carreira
+- **THEN** o desfazer não é oferecido e é recusado, nada muda, e a tela indica excluir o projeto pela lista

@@ -10,11 +10,11 @@ Ver proposal.md e o ADR 0005. O servidor MCP já tem escopo por tool, limite, au
 
 ## Decisions
 
-- **Revisão = hash do conteúdo proposto mais o hash do projeto publicado.** Um número de versão não detectaria edição feita no backoffice entre a revisão e a publicação.
+- **Revisão = hash do rascunho (o id e o conteúdo proposto) mais o hash do projeto publicado.** Um número de versão não detectaria edição feita no backoffice entre a revisão e a publicação. O id entra porque o conteúdo volta: desfazer restaura as colunas de antes, e a mesma proposta de novo daria a revisão antiga, que publicaria sem nada ser mostrado. Um rascunho publicado fica fechado, então a proposta repetida é outro rascunho, com outra revisão.
 - **O rascunho guarda o conteúdo completo proposto**, e a comparação é calculada na leitura, para nunca mostrar diferença contra um estado antigo.
 - **Escopo separado, sem herança**, em vez de confirmação por texto. Confirmação digitada o próprio agente consegue escrever; posse da chave, não.
 - **Estado anterior guardado na publicação**, o bastante para desfazer uma vez. Histórico completo fica para quando houver necessidade.
-- **Desfazer não perde nada calado.** Um campo que a publicação mudou e que foi editado depois dela perderia essa edição: a tela diz quais são e os manda junto, e um editado depois de a tela ser desenhada é recusado. Desfazer a criação de um projeto que depois ganhou imagens, capa, posição de caso ou ligação com projeto de carreira é recusado, porque apagaria tudo isso; o caminho é excluir o projeto pela lista.
+- **Desfazer não perde nada calado.** Um campo que a publicação mudou e que foi editado depois dela perderia essa edição: a tela diz quais são e os manda junto, e um editado depois de a tela ser desenhada é recusado. Desfazer a criação de um projeto exclui o projeto, então a confirmação é a de uma exclusão: o nome digitado e o eco do comando. Desfazer a criação de um projeto que depois ganhou imagens, capa, posição de caso ou ligação com projeto de carreira é recusado, porque apagaria tudo isso; o caminho é excluir o projeto pela lista.
 - **O desfazer mora na página de edição do projeto** do backoffice atual, até a tela de revisão da `rebrand-11-admin-screens` assumi-lo: a publicação entra na `main` com esta change, e o desfazer não pode esperar o cutover.
 
 ## Risks / Trade-offs
