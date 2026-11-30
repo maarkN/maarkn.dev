@@ -315,6 +315,11 @@ phase `http_request_cache_settings`) decides what it may store:
 | Edge TTL | use the origin's cache headers; bypass when it sends none (`bypass_by_default`) |
 | Browser TTL | respect the origin |
 
+Read it with `cf rulesets entrypoint get http_request_cache_settings --zone maarkn.dev`.
+The `cf` commands in this section find the zone by its name only when the token sees a
+single account: otherwise set `CLOUDFLARE_ACCOUNT_ID`, or pass the zone id that
+`cf zones list` shows.
+
 The rule stores whatever the origin allows, and Next allows a lot: a year for static
 pages (`s-maxage=31536000`), and the revalidated ones (the home, the blog) are served
 stale while they revalidate. Cached that way, the HTML of a page outlives the deploy that
@@ -341,8 +346,8 @@ the stale pages back; so does a Cache Response Rule with `set_cache_control`. Ch
 rule only together with this section.
 
 **Once, after the first deploy that sends the header.** What the CDN already holds stays
-there until it expires, up to a year. Purge the zone once and check
-(`CLOUDFLARE_ACCOUNT_ID` is needed when the token sees more than one account):
+there until it expires, up to a year. Purge the zone once (`--dry-run` shows the request
+first) and check:
 ```bash
 cf cache purge --zone maarkn.dev --body '{"purge_everything":true}'
 curl -sI https://maarkn.dev/en/links | grep -iE '^(cf-cache-status|age):'   # BYPASS, no age
