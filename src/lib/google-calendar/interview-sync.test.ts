@@ -424,6 +424,75 @@ describe("a date given outside the calendar tools", () => {
     expect(await markCalendarStale(interviewId)).toBeNull();
     expect(link()).toBeUndefined();
   });
+});
+
+/**
+ * A completed interview keeps the compromisso it has in Google, at the time it
+ * happened, and gets none when it has none. Both calendar tools refuse a
+ * completed interview, so only [ tentar de novo ] sends what is left.
+ */
+describe("an interview completed with something pending in Google", () => {
+  const dossierLink = async () => {
+    const dossier = await getApplicationDossier(appId);
+    return dossier.status === "ok" ? dossier.application.interviews[0]!.calendarLink : undefined;
+  };
+
+  it("never created: the pending to create goes, and [ tentar de novo ] says there is nothing to send", async () => {
+    await setDate(at("2026-12-03T17:00:00Z"));
+    expect(await markCalendarStale(interviewId)).toMatchObject({ action: "create" });
+    // Completed by a path that did not look at the link: the retry clears it.
+    await setDate(at("2026-12-03T17:00:00Z"), "completed");
+
+    const retried = await retryInterviewCalendar(interviewId);
+
+    expect(retried).toMatchObject({ ok: true, message: expect.stringContaining("nada a enviar") });
+    expect(retried.message).not.toContain("em dia");
+    expect(link()).toMatchObject({ pending: null, pendingError: null, eventId: null });
+    expect(await dossierLink()).toMatchObject({ pending: null });
+    expect(google.writes()).toHaveLength(0);
+  });
+
+  it("never created: marking it stale on completion drops the pending to create", async () => {
+    await setDate(at("2026-12-03T17:00:00Z"));
+    await markCalendarStale(interviewId);
+    await setDate(at("2026-12-03T17:00:00Z"), "completed");
+    expect(await markCalendarStale(interviewId)).toBeNull();
+    expect(link()).toMatchObject({ pending: null, pendingError: null });
+  });
+
+  it("moved before it happened: [ tentar de novo ] moves the compromisso to when it happened", async () => {
+    await setDate(at("2026-12-04T17:00:00Z"));
+    await syncInterviewCalendar(interviewId);
+    const eventId = link()!.eventId;
+    await setDate(at("2026-12-05T17:00:00Z"));
+    expect(await markCalendarStale(interviewId)).toMatchObject({ action: "update" });
+    await setDate(at("2026-12-05T17:00:00Z"), "completed");
+    const pending = await markCalendarStale(interviewId);
+    expect(pending).toMatchObject({ action: "update", tool: null });
+    expect(String(pending!.message)).not.toContain("schedule_interview");
+
+    expect(await retryInterviewCalendar(interviewId)).toMatchObject({ ok: true, message: "Compromisso em dia no Google." });
+
+    expect(link()).toMatchObject({ pending: null, eventId, eventStart: at("2026-12-05T17:00:00Z") });
+    const event = google.eventsOf(ENTREVISTAS).find((row) => row.id === eventId)!;
+    expect(event).toMatchObject({ status: "confirmed", start: { dateTime: "2026-12-05T17:00:00.000Z" } });
+    expect(google.eventsOf(ENTREVISTAS)).toHaveLength(1);
+    expect(interview()).toMatchObject({ status: "completed" });
+  });
+
+  it("completed at the time of its compromisso: a removal left pending no longer applies, and the compromisso stays", async () => {
+    await setDate(at("2026-12-04T17:00:00Z"));
+    await syncInterviewCalendar(interviewId);
+    await setDate(null);
+    expect(await markCalendarStale(interviewId)).toMatchObject({ action: "delete" });
+    await setDate(at("2026-12-04T17:00:00Z"), "completed");
+
+    expect(await markCalendarStale(interviewId)).toBeNull();
+
+    expect(link()).toMatchObject({ pending: null, eventId: expect.any(String) });
+    expect(google.writes().filter((request) => request.method === "DELETE")).toHaveLength(0);
+    expect(google.eventsOf(ENTREVISTAS).filter((event) => event.status !== "cancelled")).toHaveLength(1);
+  });
 
   it("[ tentar de novo ] without the backoffice session sends to the login and touches nothing", async () => {
     await setDate(at("2026-12-03T17:00:00Z"));

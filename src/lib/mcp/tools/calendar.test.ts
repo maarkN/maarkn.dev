@@ -537,6 +537,111 @@ describe("a date given or taken outside the calendar tools", () => {
     });
   });
 
+  it("a completed interview whose compromisso was never created: the pending to create goes, and nothing names schedule_interview", async () => {
+    const marked = await ok("upsert_interview", args, VAULT);
+    expect((marked.entrevista as Json).compromissoPendente).toMatchObject({ falta: "criar" });
+
+    const done = await ok("upsert_interview", { folderName: args.folderName, sourceKey: args.sourceKey, status: "completed" }, VAULT);
+
+    expect(interview()).toMatchObject({ status: "completed" });
+    expect((done.entrevista as Json).compromissoPendente).toBeUndefined();
+    expect(db.rows.interviewCalendarLink()[0]).toMatchObject({ pending: null, pendingError: null, eventId: null });
+    expect(google.writes()).toHaveLength(0);
+    const week = await ok("list_calendar", { semana: "2026-12-04" }, READER);
+    expect(week.entrevistasConhecidas).toEqual([expect.objectContaining({ status: "completed", pendenciaNoGoogle: null })]);
+  });
+
+  it("a completed interview whose compromisso is at another time: the update stays pending, sent only from the dossier", async () => {
+    await ok("upsert_interview", args, VAULT);
+    await ok("schedule_interview", { sourceKey: args.sourceKey, scheduledAt: args.scheduledAt }, WRITER);
+    const moved = await ok("upsert_interview", { ...args, scheduledAt: "2026-12-05T10:00:00-03:00" }, VAULT);
+    expect((moved.entrevista as Json).compromissoPendente).toMatchObject({ falta: "atualizar" });
+    const writes = google.writes().length;
+
+    const done = await ok("upsert_interview", { folderName: args.folderName, sourceKey: args.sourceKey, status: "completed" }, VAULT);
+
+    expect(google.writes()).toHaveLength(writes);
+    const pending = (done.entrevista as Json).compromissoPendente as Json;
+    expect(pending).toMatchObject({ falta: "atualizar", comoResolver: expect.stringContaining("tentar de novo") });
+    // Both calendar tools refuse a completed interview: the answer sends the agent to neither.
+    expect(JSON.stringify(pending)).not.toContain("schedule_interview");
+    expect(String(db.rows.interviewCalendarLink()[0]!.pendingError)).not.toContain("schedule_interview");
+    const week = await ok("list_calendar", { semana: "2026-12-05" }, READER);
+    const known = (week.entrevistasConhecidas as Json[])[0]!;
+    expect(known.pendenciaNoGoogle).toMatchObject({ falta: "atualizar" });
+    expect(JSON.stringify(known.pendenciaNoGoogle)).not.toContain("schedule_interview");
+  });
+
+  it("a completed interview at the time of its compromisso: a removal left pending no longer applies, and the compromisso stays", async () => {
+    await ok("upsert_interview", args, VAULT);
+    await ok("schedule_interview", { sourceKey: args.sourceKey, scheduledAt: args.scheduledAt }, WRITER);
+    await ok("upsert_interview", { folderName: args.folderName, sourceKey: args.sourceKey, scheduledAt: null }, VAULT);
+    expect(db.rows.interviewCalendarLink()[0]).toMatchObject({ pending: "delete" });
+
+    const done = await ok("upsert_interview", { ...args, status: "completed" }, VAULT);
+
+    expect((done.entrevista as Json).compromissoPendente).toBeUndefined();
+    expect(db.rows.interviewCalendarLink()[0]).toMatchObject({ pending: null, eventId: expect.any(String) });
+    expect(google.eventsOf(ENTREVISTAS).filter((event) => event.status !== "cancelled")).toHaveLength(1);
+  });
+
+  it("a date given back to the time of the compromisso drops the removal left pending: it never sends the agent to unschedule_interview", async () => {
+    await ok("upsert_interview", args, VAULT);
+    await ok("schedule_interview", { sourceKey: args.sourceKey, scheduledAt: args.scheduledAt }, WRITER);
+    await ok("upsert_interview", { folderName: args.folderName, sourceKey: args.sourceKey, scheduledAt: null }, VAULT);
+
+    const back = await ok("upsert_interview", args, VAULT);
+
+    expect(interview()).toMatchObject({ status: "scheduled" });
+    expect((back.entrevista as Json).compromissoPendente).toBeUndefined();
+    expect(db.rows.interviewCalendarLink()[0]).toMatchObject({ pending: null, eventId: expect.any(String) });
+  });
+
+  it("upsert_interview changing the stage of an interview with a compromisso leaves the new text pending, and schedule_interview sends it", async () => {
+    await ok("upsert_interview", args, VAULT);
+    await ok("schedule_interview", { sourceKey: args.sourceKey, scheduledAt: args.scheduledAt }, WRITER);
+    expect(google.eventsOf(ENTREVISTAS)[0]).toMatchObject({ summary: "Entrevista: Acme (Técnica)" });
+    const writes = google.writes().length;
+
+    const renamed = await ok("upsert_interview", { folderName: args.folderName, sourceKey: args.sourceKey, kind: "final", round: 2 }, VAULT);
+
+    expect(google.writes()).toHaveLength(writes);
+    expect((renamed.entrevista as Json).compromissoPendente).toMatchObject({
+      falta: "atualizar",
+      comoResolver: expect.stringContaining("'schedule_interview'"),
+    });
+    const sent = await ok("schedule_interview", { sourceKey: args.sourceKey, scheduledAt: args.scheduledAt }, WRITER);
+    expect(sent.compromisso).toMatchObject({ status: "atualizado" });
+    expect(google.eventsOf(ENTREVISTAS)).toHaveLength(1);
+    expect(google.eventsOf(ENTREVISTAS)[0]).toMatchObject({ summary: "Entrevista: Acme (Final, rodada 2)" });
+    expect(String(google.eventsOf(ENTREVISTAS)[0]!.description)).toContain("Etapa: Final, rodada 2");
+  });
+
+  it("a new stage still pending when the interview is completed at the same time: the update stays, sent only from the dossier", async () => {
+    await ok("upsert_interview", args, VAULT);
+    await ok("schedule_interview", { sourceKey: args.sourceKey, scheduledAt: args.scheduledAt }, WRITER);
+    await ok("upsert_interview", { folderName: args.folderName, sourceKey: args.sourceKey, kind: "final" }, VAULT);
+    expect(String(db.rows.interviewCalendarLink()[0]!.pendingError)).toContain("schedule_interview");
+
+    const done = await ok("upsert_interview", { folderName: args.folderName, sourceKey: args.sourceKey, status: "completed" }, VAULT);
+
+    const pending = (done.entrevista as Json).compromissoPendente as Json;
+    expect(pending).toMatchObject({ falta: "atualizar", comoResolver: expect.stringContaining("tentar de novo") });
+    expect(JSON.stringify(pending)).not.toContain("schedule_interview");
+    expect(db.rows.interviewCalendarLink()[0]).toMatchObject({ pending: "update" });
+    expect(String(db.rows.interviewCalendarLink()[0]!.pendingError)).not.toContain("schedule_interview");
+  });
+
+  it("a stage changed on an interview without a compromisso leaves no pending", async () => {
+    await db.interview.update({
+      where: { id: interview().id },
+      data: { status: "scheduled", scheduledAt: new Date("2026-12-04T13:00:00Z") },
+    });
+    const renamed = await ok("upsert_interview", { folderName: args.folderName, sourceKey: args.sourceKey, kind: "final" }, VAULT);
+    expect((renamed.entrevista as Json).compromissoPendente).toBeUndefined();
+    expect(db.rows.interviewCalendarLink()).toHaveLength(0);
+  });
+
   it("without a connection, a date leaves no link and no pending", async () => {
     vi.stubEnv("GOOGLE_CALENDAR_CLIENT_ID", "");
     const marked = await ok("upsert_interview", args, VAULT);
@@ -562,6 +667,26 @@ describe("a date given or taken outside the calendar tools", () => {
     ]);
     // A removal: the note names the one tool that sends it.
     expect(String((reverted.ajustes as Json[])[0]!.nota)).not.toContain("'schedule_interview'");
+  });
+
+  it("revert_sync_run giving the stage back leaves the text of the compromisso pending, and says so", async () => {
+    await ok("upsert_interview", args, VAULT);
+    await ok("schedule_interview", { sourceKey: args.sourceKey, scheduledAt: args.scheduledAt }, WRITER);
+    const syncRunId = (await ok("open_sync_run", { resume: false }, SYNC)).syncRunId as string;
+    await ok("upsert_interview", { folderName: args.folderName, sourceKey: args.sourceKey, kind: "final", syncRunId }, SYNC);
+    await ok("schedule_interview", { sourceKey: args.sourceKey, scheduledAt: args.scheduledAt }, WRITER);
+    expect(google.eventsOf(ENTREVISTAS)[0]).toMatchObject({ summary: "Entrevista: Acme (Final)" });
+    await ok("close_sync_run", { syncRunId, status: "ok" }, SYNC);
+    const writes = google.writes().length;
+
+    const reverted = await ok("revert_sync_run", { syncRunId, confirm: "reverter" }, SYNC);
+
+    expect(interview()).toMatchObject({ kind: "technical", status: "scheduled" });
+    expect(google.writes()).toHaveLength(writes);
+    expect(db.rows.interviewCalendarLink()[0]).toMatchObject({ pending: "update" });
+    expect(reverted.ajustes).toEqual([
+      expect.objectContaining({ entityType: "Interview", nota: expect.stringContaining("falta atualizar") }),
+    ]);
   });
 
   it("revert_sync_run deleting an interview that has a compromisso says the compromisso stays in Google", async () => {

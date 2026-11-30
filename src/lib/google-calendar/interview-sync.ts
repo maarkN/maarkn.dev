@@ -117,7 +117,10 @@ async function eventInput(interview: InterviewRow, appOrigin: string) {
   });
 }
 
-/** What Google should hold for this interview. A completed one keeps whatever it has. */
+/**
+ * What Google should hold for this interview. A completed one keeps the
+ * compromisso it has, at the time it happened, and gets none when it has none.
+ */
 function wanted(interview: InterviewRow): "event" | "none" | "keep" {
   if (interview.status === "scheduled" && interview.scheduledAt) return "event";
   if (interview.status === "completed") return "keep";
@@ -126,6 +129,26 @@ function wanted(interview: InterviewRow): "event" | "none" | "keep" {
 
 const same = (a: Date | null | undefined, b: Date | null | undefined) =>
   (a?.getTime() ?? null) === (b?.getTime() ?? null);
+
+/** A compromisso the link knows is in Google: written, and not deleted there. */
+const liveEvent = (link: InterviewCalendarLink | null): link is InterviewCalendarLink & { eventId: string } =>
+  Boolean(link?.eventId) && !link?.goneAt;
+
+/** The compromisso sits at the time of the interview (which has a date). */
+function atInterviewTime(link: InterviewCalendarLink, interview: InterviewRow): boolean {
+  if (!interview.scheduledAt) return false;
+  const end = new Date(interview.scheduledAt.getTime() + (interview.durationMin ?? 60) * 60_000);
+  return same(link.eventStart, interview.scheduledAt) && same(link.eventEnd, end);
+}
+
+const NO_PENDING = { pending: null, pendingError: null, pendingSince: null, attempts: 0 } as const;
+
+async function clearPending(link: InterviewCalendarLink | null): Promise<void> {
+  if (link?.pending) await db.interviewCalendarLink.update({ where: { id: link.id }, data: NO_PENDING });
+}
+
+/** A completed interview with no compromisso in Google: there is nothing to keep, and it gets none. */
+const NOTHING_TO_KEEP = "Entrevista realizada sem compromisso no Google: nada a enviar.";
 
 /** Message for a failure, ready for the screen and the agent. Never Google's body. */
 function failureMessage(err: unknown): { message: string; retryable: boolean } {
@@ -261,24 +284,24 @@ export async function syncInterviewCalendar(
   let link = await loadLink(interviewId);
   const want = wanted(interview);
 
-  if (want === "keep") return { status: "synced", action: "unchanged", eventId: link?.eventId ?? null };
+  if (want === "keep" && !liveEvent(link)) {
+    // Completed without a compromisso in Google: a pending to create it (left
+    // by the vault sync before the interview happened) no longer applies.
+    await clearPending(link);
+    return { status: "none", message: NOTHING_TO_KEEP };
+  }
 
   let action: CalendarPendingAction;
   if (want === "none") {
     if (!link?.eventId) {
-      if (link?.pending) {
-        await db.interviewCalendarLink.update({
-          where: { id: link.id },
-          data: { pending: null, pendingError: null, pendingSince: null, attempts: 0 },
-        });
-      }
+      await clearPending(link);
       return { status: "none" };
     }
     if (link.goneAt) {
       // Already deleted in Google: only the link forgets it.
       await db.interviewCalendarLink.update({
         where: { id: link.id },
-        data: { eventId: null, etag: null, eventStart: null, eventEnd: null, goneAt: null, pending: null, pendingError: null, pendingSince: null, attempts: 0 },
+        data: { eventId: null, etag: null, eventStart: null, eventEnd: null, goneAt: null, ...NO_PENDING },
       });
       return { status: "synced", action: "deleted", eventId: null };
     }
@@ -286,9 +309,10 @@ export async function syncInterviewCalendar(
   } else if (!link?.eventId) {
     action = "create";
   } else {
-    const minutes = interview.durationMin ?? 60;
-    const end = new Date(interview.scheduledAt!.getTime() + minutes * 60_000);
-    if (!link.pending && !link.goneAt && same(link.eventStart, interview.scheduledAt) && same(link.eventEnd, end)) {
+    // Scheduled, or completed with its compromisso: Google holds it at the
+    // time of the interview, with its current text. A pending (a move or a
+    // new stage the vault sync left) is sent even when the times agree.
+    if (!link.pending && !link.goneAt && atInterviewTime(link, interview)) {
       return { status: "synced", action: "unchanged", eventId: link.eventId };
     }
     action = "update";
@@ -382,12 +406,17 @@ export const PENDING_VERB = { create: "criar", update: "atualizar", delete: "rem
   string
 >;
 
+export type SendingTool = "schedule_interview" | "unschedule_interview";
+
 /**
  * The tool of a key with `calendar:write` that sends this pending, besides
  * [ tentar de novo ] in the dossier: `schedule_interview` creates or moves the
- * compromisso, and only `unschedule_interview` removes it.
+ * compromisso, and only `unschedule_interview` removes it. None for a
+ * completed interview: both tools refuse it, so only the dossier sends what
+ * its compromisso is missing.
  */
-export function sendingTool(action: CalendarPendingAction): "schedule_interview" | "unschedule_interview" {
+export function sendingTool(action: CalendarPendingAction, status: InterviewStatus): SendingTool | null {
+  if (status === "completed") return null;
   return action === "delete" ? "unschedule_interview" : "schedule_interview";
 }
 
@@ -396,72 +425,107 @@ export function sendingTool(action: CalendarPendingAction): "schedule_interview"
  * and what sends it. Without a connection nothing can be sent until there is
  * one again, so the message says to connect first.
  */
-function staleMessage(action: CalendarPendingAction, connected: boolean): string {
-  return connected
-    ? `A entrevista mudou fora da agenda: tente de novo (ou chame ${sendingTool(action)}) para levar a mudança ao Google.`
-    : "A entrevista mudou fora da agenda com o Google Calendar desconectado: conecte a conta em Configurações e tente de novo para levar a mudança ao Google.";
+function staleMessage(tool: SendingTool | null, connected: boolean): string {
+  if (!connected) {
+    return "A entrevista mudou fora da agenda com o Google Calendar desconectado: conecte a conta em Configurações e tente de novo para levar a mudança ao Google.";
+  }
+  return tool
+    ? `A entrevista mudou fora da agenda: tente de novo (ou chame ${tool}) para levar a mudança ao Google.`
+    : "A entrevista realizada mudou fora da agenda: tente de novo, aqui no dossiê, para levar a mudança ao compromisso no Google.";
 }
 
+/** A pending as the vault sync reads it: also the tool that sends it, if any. */
+export type StalePending = CalendarPending & { tool: SendingTool | null };
+
 /**
- * The date of an interview changed outside the calendar tools
- * (`upsert_interview`, `revert_sync_run`), whose keys do not have
- * `calendar:write`: they never write to Google. The link records what Google
- * is missing (create, move or remove the compromisso), visible in the dossier
- * and the week and repeatable, and [ tentar de novo ] or the tool that does it
- * (`sendingTool`) sends it. A date given to an interview without a
- * compromisso while Google is not connected leaves nothing: there is nothing
- * to send until it is. One that already has a compromisso (Google was
- * disconnected after it was written) keeps what Google is missing, so the
- * compromisso is brought in line once Google is connected again: without the
- * pending, a removed date would leave it there for good.
+ * An interview changed outside the calendar tools (`upsert_interview`,
+ * `revert_sync_run`), whose keys do not have `calendar:write`: they never
+ * write to Google. The link records what Google is missing (create, move or
+ * remove the compromisso, or rewrite its text), visible in the dossier and the
+ * week and repeatable, and [ tentar de novo ] or the tool that does it
+ * (`sendingTool`) sends it.
+ *
+ * - `time`: the date, duration or situation changed (or the interview was
+ *   born with a date). A date given to an interview without a compromisso
+ *   while Google is not connected leaves nothing: there is nothing to send
+ *   until it is. One that already has a compromisso (Google was disconnected
+ *   after it was written) keeps what Google is missing, so the compromisso is
+ *   brought in line once Google is connected again: without the pending, a
+ *   removed date would leave it there for good.
+ * - `text`: the stage or the round changed. Only a compromisso that exists
+ *   has text to bring up to date.
+ *
+ * A completed interview keeps the compromisso it has, moved to when it
+ * happened, and gets none when it has none: a pending to create or remove no
+ * longer applies to it.
  */
-export async function markCalendarStale(interviewId: string): Promise<CalendarPending | null> {
+export async function markCalendarStale(
+  interviewId: string,
+  changed: { time: boolean; text: boolean } = { time: true, text: false },
+): Promise<StalePending | null> {
   const [link, interview] = await Promise.all([loadLink(interviewId), loadInterview(interviewId)]);
   if (!interview) return null;
   const want = wanted(interview);
-  if (want === "keep") return pendingOf(link);
+  const view = (row: InterviewCalendarLink | null): StalePending | null => {
+    const pending = pendingOf(row);
+    return pending && { ...pending, tool: sendingTool(pending.action, interview.status) };
+  };
+  const mark = async (action: CalendarPendingAction, target: InterviewCalendarLink) => {
+    const state = await readConnection();
+    const updated = await db.interviewCalendarLink.update({
+      where: { id: target.id },
+      data: {
+        pending: action,
+        pendingSince: target.pendingSince ?? new Date(),
+        pendingError: staleMessage(sendingTool(action, interview.status), state.status === "connected"),
+      },
+    });
+    return view(updated);
+  };
+
+  if (!changed.time) {
+    // Only the text changed: only a compromisso that is there has any to rewrite.
+    if (!changed.text || want === "none" || !liveEvent(link)) return view(link);
+    return mark("update", link);
+  }
+
+  if (want === "keep" && !liveEvent(link)) {
+    // Completed with nothing in Google: it gets no compromisso now.
+    await clearPending(link);
+    return null;
+  }
 
   if (!link?.eventId) {
     if (want === "none") {
       // Nothing in Google to remove: a pending create no longer applies.
-      if (link?.pending) {
-        await db.interviewCalendarLink.update({
-          where: { id: link.id },
-          data: { pending: null, pendingError: null, pendingSince: null, attempts: 0 },
-        });
-      }
+      await clearPending(link);
       return null;
     }
     const state = await readConnection();
-    if (state.status !== "connected" && state.status !== "reconnect") return pendingOf(link);
+    if (state.status !== "connected" && state.status !== "reconnect") return view(link);
     const marked = await markPending(
       interviewId,
       link,
       "create",
       state.status === "connected" ? state.interviewsCalendarId : null,
-      staleMessage("create", state.status === "connected"),
+      staleMessage(sendingTool("create", interview.status), state.status === "connected"),
     );
-    return pendingOf(marked);
+    return view(marked);
   }
 
-  const minutes = interview.durationMin ?? 60;
-  const inLine =
-    want === "event" &&
-    !link.goneAt &&
-    same(link.eventStart, interview.scheduledAt) &&
-    same(link.eventEnd, new Date(interview.scheduledAt!.getTime() + minutes * 60_000));
-  if (inLine) return pendingOf(link);
-  const action: CalendarPendingAction = want === "none" ? "delete" : "update";
-  const state = await readConnection();
-  const updated = await db.interviewCalendarLink.update({
-    where: { id: link.id },
-    data: {
-      pending: action,
-      pendingSince: link.pendingSince ?? new Date(),
-      pendingError: staleMessage(action, state.status === "connected"),
-    },
-  });
-  return pendingOf(updated);
+  if (want === "none") return mark("delete", link);
+  if (link.goneAt || !atInterviewTime(link, interview) || changed.text) return mark("update", link);
+
+  // In line: Google holds the compromisso at the time of the interview.
+  if (link.pending === "update") {
+    // Still owed (a stage changed before, or a send that failed): kept, with
+    // the message of who can send it now.
+    return want === "keep" ? mark("update", link) : view(link);
+  }
+  // A removal left pending no longer applies: the date is back where the
+  // compromisso is (scheduled again, or completed at that time).
+  await clearPending(link);
+  return null;
 }
 
 /**

@@ -9,7 +9,7 @@ import {
   CLOSURE_REASON_STAGES,
 } from "@/lib/applications";
 import { db } from "@/lib/db";
-import { markCalendarStale, PENDING_VERB, sendingTool } from "@/lib/google-calendar/interview-sync";
+import { markCalendarStale, PENDING_VERB } from "@/lib/google-calendar/interview-sync";
 import { resolveInterviewState } from "@/lib/interviews";
 import {
   defineMcpTool,
@@ -496,16 +496,22 @@ async function planRestore(
 }
 
 /**
- * O compromisso de uma entrevista cuja data a reversao mudou. Esta chave nao
- * tem `calendar:write` e nao escreve no Google (ADR 0004): o vinculo registra
- * o que falta la, visivel no dossie, e a nota diz como enviar.
+ * O compromisso de uma entrevista cuja data (ou etapa) a reversao mudou. Esta
+ * chave nao tem `calendar:write` e nao escreve no Google (ADR 0004): o vinculo
+ * registra o que falta la, visivel no dossie, e a nota diz como enviar. Numa
+ * entrevista realizada, que as tools de agenda recusam, so o dossie envia.
  */
-async function calendarAfterRevert(interviewId: string): Promise<string | null> {
+async function calendarAfterRevert(
+  interviewId: string,
+  changed: { time: boolean; text: boolean },
+): Promise<string | null> {
   try {
-    const pending = await markCalendarStale(interviewId);
-    return pending
-      ? `O compromisso desta entrevista no calendario 'Entrevistas' ficou pendente (falta ${PENDING_VERB[pending.action]}): use [ tentar de novo ] no dossie, ou '${sendingTool(pending.action)}' com uma chave que tenha calendar:write.`
-      : null;
+    const pending = await markCalendarStale(interviewId, changed);
+    if (!pending) return null;
+    const how = pending.tool
+      ? `use [ tentar de novo ] no dossie, ou '${pending.tool}' com uma chave que tenha calendar:write.`
+      : "use [ tentar de novo ] no dossie (a entrevista esta realizada, e as tools de agenda nao mexem nela).";
+    return `O compromisso desta entrevista no calendario 'Entrevistas' ficou pendente (falta ${PENDING_VERB[pending.action]}): ${how}`;
   } catch (err) {
     console.error("[mcp] revert_sync_run: calendar link not marked", safeErrorMessage(err));
     return null;
@@ -528,8 +534,9 @@ async function hasLiveCompromisso(interviewId: string): Promise<boolean> {
 const ORPHAN_COMPROMISSO =
   "O compromisso desta entrevista continua no calendario 'Entrevistas' do Google: esta chave nao escreve na agenda. Apague-o la se nao for mais preciso.";
 
-/** Os campos de uma entrevista que decidem o compromisso dela. */
+/** Os campos de uma entrevista que decidem o horario do compromisso dela, e os do texto dele. */
 const CALENDAR_FIELDS = ["status", "scheduledAt", "durationMin"];
+const CALENDAR_TEXT_FIELDS = ["kind", "round"];
 
 /**
  * Mensagem de uma falha da reversao. Um CHECK recusado diz qual e por que,
@@ -553,7 +560,7 @@ export const revertSyncRun = defineMcpTool({
     "Exige confirm='reverter' para nao ser disparado por engano. So funciona em rodadas ja fechadas (ok/failed) — feche antes com close_sync_run. " +
     "Visibilidade nunca e revertida (promover para publico e decisao humana na UI). " +
     "As regras do dossie valem aqui tambem: voltar a um estagio aberto remove o motivo de encerramento gravado depois da rodada (e registra qual na linha do tempo), e a situacao de uma entrevista acompanha a data restaurada. O que a regra nao deixa voltar aparece em 'falhas', com o motivo; o que ela mudou alem do valor anterior, em 'ajustes'. " +
-    "Esta tool nao escreve no Google Calendar: o compromisso de uma entrevista cuja data voltou ou saiu fica pendente no dossie, e o de uma entrevista apagada continua no Google; os dois casos aparecem em 'ajustes'. " +
+    "Esta tool nao escreve no Google Calendar: o compromisso de uma entrevista cuja data (ou etapa) voltou ou saiu fica pendente no dossie, e o de uma entrevista apagada continua no Google; os dois casos aparecem em 'ajustes'. " +
     "Os registros de SyncState escritos pela rodada sao apagados, para que a proxima chamada de check_sync_state peca os arquivos de novo.",
   scopes: ["sync:write"],
   inputSchema: {
@@ -665,8 +672,12 @@ export const revertSyncRun = defineMcpTool({
               await update;
             }
           }
-          if (fact.entityType === "Interview" && CALENDAR_FIELDS.some((field) => field in plan.data)) {
-            const nota = await calendarAfterRevert(fact.entityId);
+          if (fact.entityType === "Interview") {
+            const changed = {
+              time: CALENDAR_FIELDS.some((field) => field in plan.data),
+              text: CALENDAR_TEXT_FIELDS.some((field) => field in plan.data),
+            };
+            const nota = changed.time || changed.text ? await calendarAfterRevert(fact.entityId, changed) : null;
             if (nota) plan.ajustes.push(nota);
           }
           for (const nota of plan.ajustes) {
