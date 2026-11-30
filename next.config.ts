@@ -137,7 +137,8 @@ export const securityHeaders: { key: string; value: string }[] = [
 ];
 
 /**
- * Keeps every response out of Cloudflare's cache except the content-hashed files.
+ * Keeps every response out of Cloudflare's cache except the content-hashed files
+ * and the optimized images.
  * The zone's cache rule stores whatever the origin allows, and Next allows a year
  * for static pages (`s-maxage=31536000`) and serves revalidated ones stale. After
  * a deploy that HTML, and the `?_rsc=` navigation data, still points at the
@@ -145,9 +146,10 @@ export const securityHeaders: { key: string; value: string }[] = [
  *
  * `Cloudflare-CDN-Cache-Control` is read by Cloudflare only and never forwarded,
  * and it wins over `Cache-Control` there, so the browser keeps what Next sends.
- * `/_next/static` and `/_next/image` are excluded on purpose: their names change
- * with their content, and without the exclusion every visit would fetch every
- * script from the origin. See DEPLOY.md, "CDN cache"; `src/lib/cdn-cache.test.ts`
+ * `/_next/static` is excluded because its names change with their content: without
+ * the exclusion every visit would fetch every script from the origin.
+ * `/_next/image` is excluded because an optimized image points at no script and
+ * expires in 4 h (`minimumCacheTTL`). See DEPLOY.md, "CDN cache"; `src/lib/cdn-cache.test.ts`
  * checks it through `headers()`, as `next start` applies it.
  */
 const cdnCacheRule = {
