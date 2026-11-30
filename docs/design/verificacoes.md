@@ -126,11 +126,11 @@ O que `scripts/e2e-site.mjs` precisa cobrir ao fim do rebranding. Cada change `r
 
 **Projetos** (`rebrand-05-projects`, em `scripts/e2e-projects.mjs`)
 
-88. A lista mostra a contagem por situação, os destaques, as categorias com a quantidade (inclui "Meus") e a busca. Categoria e busca ficam no endereço, sem tirar a página do lugar nem o foco do campo; a busca acha pelo nome e pela tecnologia, sem acento e em maiúsculas; sem resultado, a lista diz isso e oferece limpar os filtros.
-89. Os destaques passam sozinhos, param na pausa até serem retomados, são escolhidos pelo teclado e, com movimento reduzido, não passam sozinhos e nada anima. A escolha do visitante é lida uma vez, passando ou não; o que passa sozinho não é lido.
-90. Sem JavaScript, a categoria e a busca funcionam pelos links e pelo formulário, o primeiro destaque aparece com o link, e escolher, pausar e copiar o link, que não responderiam, não aparecem.
-91. Cada projeto, nos dois idiomas: um único `h1`, o caminho de volta, resumo, o que é, função, entregas, perguntas rápidas e ficha técnica, nenhum campo vazio, a metadata com o resumo e só o texto em outro idioma marcado com `lang`. Sem imagens, a projeção do ícone e nenhuma galeria.
-92. Da lista, o detalhe abre no topo com o foco no título e o caminho à vista; o caminho leva à categoria. Copiar o link confirma; com a cópia bloqueada, o endereço fica selecionado para copiar à mão.
-93. Um endereço que não é projeto responde 404, diz isso e oferece a lista.
-94. axe sem violação, todo texto a 4.5:1 contra os pixels de trás e nenhuma rolagem horizontal, na lista, na lista vazia e no detalhe, nos três temas, em 390 e 1.440 px.
-95. Com `--projects-db` (galeria de `scripts/e2e-projects-fixtures.mjs`): a imagem escolhida abre ampliada, inteira e dentro da tela; as setas percorrem as outras nos dois sentidos e dão a volta; `Esc` fecha e devolve o foco; a tela do topo abre a primeira. É a verificação 18.
+91. A lista mostra a contagem por situação, os destaques, as categorias com a quantidade (inclui "Meus") e a busca. Categoria e busca ficam no endereço, sem tirar a página do lugar nem o foco do campo; a busca acha pelo nome e pela tecnologia, sem acento e em maiúsculas; sem resultado, a lista diz isso e oferece limpar os filtros.
+92. Os destaques passam sozinhos, param na pausa até serem retomados, são escolhidos pelo teclado e, com movimento reduzido, não passam sozinhos e nada anima. A escolha do visitante é lida uma vez, passando ou não; o que passa sozinho não é lido.
+93. Sem JavaScript, a categoria e a busca funcionam pelos links e pelo formulário, o primeiro destaque aparece com o link, e escolher, pausar e copiar o link, que não responderiam, não aparecem.
+94. Cada projeto, nos dois idiomas: um único `h1`, o caminho de volta, resumo, o que é, função, entregas, perguntas rápidas e ficha técnica, nenhum campo vazio, a metadata com o resumo e só o texto em outro idioma marcado com `lang`. Sem imagens, a projeção do ícone e nenhuma galeria.
+95. Da lista, o detalhe abre no topo com o foco no título e o caminho à vista; o caminho leva à categoria. Copiar o link confirma; com a cópia bloqueada, o endereço fica selecionado para copiar à mão.
+96. Um endereço que não é projeto responde 404, diz isso e oferece a lista.
+97. axe sem violação, todo texto a 4.5:1 contra os pixels de trás e nenhuma rolagem horizontal, na lista, na lista vazia e no detalhe, nos três temas, em 390 e 1.440 px.
+98. Com `--projects-db` (galeria de `scripts/e2e-projects-fixtures.mjs`): a imagem escolhida abre ampliada, inteira e dentro da tela; as setas percorrem as outras nos dois sentidos e dão a volta; `Esc` fecha e devolve o foco; a tela do topo abre a primeira. É a verificação 18.
