@@ -31,6 +31,7 @@ const FORMS = [
   ["projects", "knot"],
   ["contact", "at"],
 ];
+const SECTIONS = ["about", "experience", "cases", "solve", "process", "tech", "projects", "contact"];
 const RAIL = 1180;
 const BUDGET_KB = 60;
 
@@ -137,6 +138,11 @@ async function tags(page, t, { width }) {
   const shown = (id) => page.evaluate(`${tag(id)}.checkVisibility({ visibilityProperty: true })`);
 
   t.equal(await page.evaluate(`document.querySelectorAll("[data-tag-slot][data-tag=here]").length`), 0, "na abertura nenhuma tag está numa seção");
+  const LEADS = `${$("[data-stage-lines]")}.hasAttribute("data-leads-on")`;
+  if (width >= RAIL) {
+    await page.waitFor(LEADS, "as linhas dos números", 3000).catch(() => {});
+    t.ok(await page.evaluate(LEADS), "na abertura, uma linha leva da lente a cada número");
+  }
   t.equal(await shown("about"), false, "e a de Sobre mim ainda não aparece");
 
   /* O foco fica onde está o tempo todo. */
@@ -184,6 +190,14 @@ async function tags(page, t, { width }) {
   await page.scroll({ to: "bottom" });
   await sleep(1500);
   t.equal(await page.evaluate(`document.querySelectorAll("nav li[data-section][data-found]").length >= 8`), true, "no fim, a última tag foi para o trilho, que fica completo");
+
+  /* Com tudo descoberto, nenhuma seção tem a tag nela: as linhas dos números
+     continuam sendo da abertura, e não saem da forma de outra seção. */
+  for (const section of ["experience", "solve", "contact"]) {
+    await station(page, section, -0.15);
+    await sleep(600);
+    t.equal(await page.evaluate(LEADS), false, `de volta, chegando a ${section}, nenhuma linha sai da forma para os números da abertura`);
+  }
   t.equal(page.errors, [], "nenhum erro no console");
 }
 
@@ -300,6 +314,10 @@ async function contrast(page, t, { theme }) {
     ["o que resolvo", "solve", 0.2],
     ["passando para o processo", "process", -0.3],
     ["contato", "contact", 0],
+    /* Pouco antes de cada seção, quando a forma já vem e cruza o texto que
+       sai e o que entra: sem as zonas de leitura, é aqui que o contraste cai. */
+    ...SECTIONS.map((section) => [`chegando a ${section}`, section, -0.15]),
+    ["chegando a solve, mais cedo", "solve", -0.3],
   ];
   for (const [label, section, at] of places) {
     await station(page, section, at);

@@ -233,8 +233,11 @@ export function run(root: HTMLElement, { moving, projection }: { moving: boolean
       svg.dataset.ringOn = "";
     } else delete svg.dataset.ringOn;
 
-    // The opening's three figures, led from the lens.
-    const lens = opening ? (drawn && !here ? drawn : boxOf(opening)) : null;
+    // The opening's three figures, led from the lens: from the projection
+    // while the opening is being read, from the lens's place otherwise. Not
+    // from `!here`: with every section found no tag is in its section, and
+    // the lines would leave the form of another section, across its text.
+    const lens = opening ? (drawn && railNow().current === null ? drawn : boxOf(opening)) : null;
     const beside = lens && figures.length && figures.every((figure) => boxOf(figure).x > lens.x + lens.width * 0.9);
     if (lens && beside && onScreen(lens)) {
       const c = { x: lens.x + lens.width / 2, y: lens.y + lens.height / 2, r: lens.width * 0.4 };
