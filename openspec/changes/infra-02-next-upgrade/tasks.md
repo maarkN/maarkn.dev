@@ -1,6 +1,6 @@
 ## 1. Pré-condições
 
-- [ ] 1.1 Reproduzir na 16.2.4, nos dois idiomas, com o caso de ponta a ponta novo; ele falha
+- [x] 1.1 Reproduzir na 16.2.4, nos dois idiomas, com o caso de ponta a ponta novo; ele falha
 - [ ] 1.2 Rodar o mesmo caso nas versões 16 estáveis mais novas, em uma cópia; registrar no PR a primeira que passa. Se nenhuma passar, parar aqui e levar a decisão a Marco
 - [ ] 1.3 Ler o guia de atualização em `node_modules/next/dist/docs/` da versão escolhida; listar no PR o que afeta o projeto
 
