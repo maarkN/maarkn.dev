@@ -108,6 +108,22 @@ describe.skipIf(!SERVER)("the calendar tables on a real Postgres", () => {
     expect((await claim()).count).toBe(0);
   });
 
+  it("deleting the application takes its interviews and their links; what stays in Google is counted first", async () => {
+    const { liveCompromissosOf } = await import("@/lib/google-calendar/interview-sync");
+    await db.application.create({ data: { id: "a", folderName: "acme--eng" } });
+    const live = await db.interview.create({ data: { applicationId: "a", kind: "technical", status: "scheduled", scheduledAt: new Date("2026-12-02T17:00:00Z") } });
+    const gone = await db.interview.create({ data: { applicationId: "a", kind: "final" } });
+    const waiting = await db.interview.create({ data: { applicationId: "a", kind: "culture", status: "scheduled", scheduledAt: new Date("2026-12-03T17:00:00Z") } });
+    await db.interviewCalendarLink.create({ data: { interviewId: live.id, calendarId: "c_entrevistas", eventId: "e1" } });
+    await db.interviewCalendarLink.create({ data: { interviewId: gone.id, calendarId: "c_entrevistas", eventId: "e2", goneAt: new Date() } });
+    await db.interviewCalendarLink.create({ data: { interviewId: waiting.id, pending: "create" } });
+
+    expect(await liveCompromissosOf("a")).toBe(1);
+    await db.application.delete({ where: { id: "a" } });
+    expect(await db.interview.count()).toBe(0);
+    expect(await db.interviewCalendarLink.count()).toBe(0);
+  });
+
   it("deleting an interview takes its link, and the link never takes the interview", async () => {
     await db.application.create({ data: { id: "a", folderName: "acme--eng" } });
     const row = await db.interview.create({ data: { applicationId: "a", kind: "technical" } });

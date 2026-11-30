@@ -42,8 +42,10 @@ import {
  *   arguments tries again.
  *
  * Nothing here deletes a record. `unschedule_interview` takes the date away
- * from the interview (it goes back to planned, with its notes) and removes its
- * compromisso from "Entrevistas", which Google keeps in its trash.
+ * from the interview (it goes back to planned, with its notes; a cancelled one
+ * keeps its date) and removes its compromisso from "Entrevistas", which Google
+ * keeps in its trash. It is also what sends a removal `upsert_interview` left
+ * pending: `schedule_interview` only creates or moves a compromisso.
  */
 
 const iso = (date: Date | null) => (date ? date.toISOString() : null);
@@ -320,6 +322,7 @@ export const unscheduleInterview = defineMcpTool({
   title: "Desmarcar uma entrevista",
   description:
     "Tira a data de uma entrevista marcada, pela CHAVE NATURAL 'sourceKey': ela volta a prevista, com as anotacoes preservadas, e NUNCA e excluida. O compromisso dela sai do calendario 'Entrevistas' (o Google o guarda na lixeira), sem avisar ninguem. " +
+    "E tambem a tool que envia a remocao que 'upsert_interview' deixou pendente ('falta: remover'): numa entrevista ja prevista, ou cancelada, so o compromisso sai, e a entrevista fica como esta (a cancelada guarda a data). " +
     "Se o Google falhar, a entrevista fica desmarcada e a resposta traz a pendencia; chamar de novo tenta outra vez. Entrevista realizada nao se desmarca.",
   scopes: ["calendar:write"],
   inputSchema: { sourceKey: sourceKeyField },
@@ -333,12 +336,18 @@ export const unscheduleInterview = defineMcpTool({
         "invalid_arguments",
       );
     }
-    const state = resolveInterviewState(interview, { scheduledAt: null });
+    // A cancelled interview keeps its date, which says when it would have
+    // been: only its compromisso leaves "Entrevistas" (a removal the vault
+    // sync left pending, for one cancelled through `upsert_interview`).
+    const state =
+      interview.status === "cancelled"
+        ? ({ ok: true, status: interview.status, scheduledAt: interview.scheduledAt } as const)
+        : resolveInterviewState(interview, { scheduledAt: null });
     if (!state.ok) throw new McpToolError(state.message, "invalid_arguments");
     const facts = { status: state.status, scheduledAt: state.scheduledAt };
 
     let outcome = { id: interview.id, criado: false, alterado: false, camposAlterados: [] as string[] };
-    if (interview.scheduledAt !== null || interview.status !== state.status) {
+    if (interview.scheduledAt?.getTime() !== state.scheduledAt?.getTime() || interview.status !== state.status) {
       await db.interview.update({
         where: { id: interview.id },
         data: { ...facts, lastMcpTool: ctx.tool, lastApiKeyId: ctx.apiKeyId },
@@ -363,7 +372,7 @@ export const unscheduleInterview = defineMcpTool({
 
     const calendar = await syncInterviewCalendar(interview.id, { timeoutMs: 5_000, retries: 1 });
     return jsonResult({
-      entrevista: { ...outcome, sourceKey, status: state.status, scheduledAt: null },
+      entrevista: { ...outcome, sourceKey, status: state.status, scheduledAt: iso(state.scheduledAt) },
       compromisso: calendarView(calendar),
       contexto: { auditId: ctx.auditId },
     });

@@ -26,6 +26,7 @@ vi.mock("next/navigation", () => ({
 const { syncInterviewCalendar, reconcileApplication, markCalendarStale } = await import("@/lib/google-calendar/interview-sync");
 const { getApplicationDossier } = await import("@/app/admin/applications/[id]/dossier");
 const { retryInterviewCalendar } = await import("@/app/admin/applications/[id]/actions");
+const { deleteApplication } = await import("@/app/_actions/applications");
 const { configure, connect, ORIGIN } = await import("@/lib/google-calendar/test/harness");
 const { disconnect, forgetAccessToken } = await import("@/lib/google-calendar/session");
 const { settingsCalendars } = await import("@/lib/google-calendar/agenda");
@@ -330,6 +331,22 @@ describe("Entrevistas, the calendar the app created", () => {
     expect(link()).toMatchObject({ calendarId: replacement, pending: null, eventStart: at("2026-12-05T17:00:00Z") });
   });
 
+  it("deleted in Google, with Configurações shown before the next read: the interview still goes back to planned", async () => {
+    await setDate(at("2026-12-03T17:00:00Z"));
+    await syncInterviewCalendar(interviewId);
+    google.calendars.delete(ENTREVISTAS);
+    google.clearRequests();
+    // Showing the settings forgets the "Entrevistas" that is not in the account any more.
+    expect(await settingsCalendars()).toMatchObject({ ok: true, interviewsCalendarId: null });
+    expect(connection().interviewsCalendarId).toBeNull();
+
+    expect(await reconcileApplication(appId)).toMatchObject({ status: "ok", changes: [{ interviewId, change: "gone" }] });
+    expect(interview()).toMatchObject({ status: "planned", scheduledAt: null, notesMd: "Perguntaram de filas." });
+    const dossier = await getApplicationDossier(appId);
+    expect(dossier.status === "ok" && dossier.application.interviews[0]!.status).toBe("planned");
+    expect(google.writes()).toHaveLength(0);
+  });
+
   it("disconnecting and connecting again finds the same one through its compromissos, and creates none", async () => {
     await setDate(at("2026-12-03T17:00:00Z"));
     await syncInterviewCalendar(interviewId);
@@ -340,6 +357,35 @@ describe("Entrevistas, the calendar the app created", () => {
     expect(await connect(google, configure())).toBe("connected");
     expect(connection().interviewsCalendarId).toBe(ENTREVISTAS);
     expect(createdCalendars()).toHaveLength(0);
+  });
+});
+
+describe("deleting the application in the backoffice", () => {
+  it("takes the interviews, writes nothing to Google, and says the compromisso stays in Entrevistas", async () => {
+    await setDate(at("2026-12-03T17:00:00Z"));
+    await syncInterviewCalendar(interviewId);
+    const writes = google.writes().length;
+
+    const result = await deleteApplication(appId);
+
+    expect(result).toMatchObject({ ok: true, message: expect.stringContaining("continua no calendário “Entrevistas” do Google") });
+    expect(google.writes()).toHaveLength(writes);
+    expect(google.eventsOf(ENTREVISTAS).filter((event) => event.status !== "cancelled")).toHaveLength(1);
+  });
+
+  it("without a compromisso, the message is the usual one", async () => {
+    await setDate(at("2026-12-03T17:00:00Z"));
+    await markCalendarStale(interviewId);
+    const result = await deleteApplication(appId);
+    expect(result.ok && result.message).not.toContain("Entrevistas");
+  });
+
+  it("a compromisso already deleted in Google is not counted", async () => {
+    await setDate(at("2026-12-03T17:00:00Z"));
+    await syncInterviewCalendar(interviewId);
+    await db.interviewCalendarLink.update({ where: { interviewId }, data: { goneAt: new Date() } });
+    const result = await deleteApplication(appId);
+    expect(result.ok && result.message).not.toContain("Entrevistas");
   });
 });
 

@@ -9,7 +9,7 @@ import {
   CLOSURE_REASON_STAGES,
 } from "@/lib/applications";
 import { db } from "@/lib/db";
-import { markCalendarStale } from "@/lib/google-calendar/interview-sync";
+import { markCalendarStale, PENDING_VERB, sendingTool } from "@/lib/google-calendar/interview-sync";
 import { resolveInterviewState } from "@/lib/interviews";
 import {
   defineMcpTool,
@@ -495,8 +495,6 @@ async function planRestore(
   return plan;
 }
 
-const PENDING_VERB = { create: "criar", update: "atualizar", delete: "remover" } as const;
-
 /**
  * O compromisso de uma entrevista cuja data a reversao mudou. Esta chave nao
  * tem `calendar:write` e nao escreve no Google (ADR 0004): o vinculo registra
@@ -506,7 +504,7 @@ async function calendarAfterRevert(interviewId: string): Promise<string | null> 
   try {
     const pending = await markCalendarStale(interviewId);
     return pending
-      ? `O compromisso desta entrevista no calendario 'Entrevistas' ficou pendente (falta ${PENDING_VERB[pending.action]}): use [ tentar de novo ] no dossie, ou 'schedule_interview'/'unschedule_interview' com uma chave que tenha calendar:write.`
+      ? `O compromisso desta entrevista no calendario 'Entrevistas' ficou pendente (falta ${PENDING_VERB[pending.action]}): use [ tentar de novo ] no dossie, ou '${sendingTool(pending.action)}' com uma chave que tenha calendar:write.`
       : null;
   } catch (err) {
     console.error("[mcp] revert_sync_run: calendar link not marked", safeErrorMessage(err));

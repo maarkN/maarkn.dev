@@ -376,14 +376,44 @@ export function pendingOf(link: Pick<InterviewCalendarLink, "pending" | "pending
   return { action: link.pending, message: link.pendingError, since: link.pendingSince, attempts: link.attempts };
 }
 
+/** The word for what Google is missing, as the dossier and the agents read it. */
+export const PENDING_VERB = { create: "criar", update: "atualizar", delete: "remover" } as const satisfies Record<
+  CalendarPendingAction,
+  string
+>;
+
+/**
+ * The tool of a key with `calendar:write` that sends this pending, besides
+ * [ tentar de novo ] in the dossier: `schedule_interview` creates or moves the
+ * compromisso, and only `unschedule_interview` removes it.
+ */
+export function sendingTool(action: CalendarPendingAction): "schedule_interview" | "unschedule_interview" {
+  return action === "delete" ? "unschedule_interview" : "schedule_interview";
+}
+
+/**
+ * Why the link is pending after a change made outside the calendar tools,
+ * and what sends it. Without a connection nothing can be sent until there is
+ * one again, so the message says to connect first.
+ */
+function staleMessage(action: CalendarPendingAction, connected: boolean): string {
+  return connected
+    ? `A entrevista mudou fora da agenda: tente de novo (ou chame ${sendingTool(action)}) para levar a mudança ao Google.`
+    : "A entrevista mudou fora da agenda com o Google Calendar desconectado: conecte a conta em Configurações e tente de novo para levar a mudança ao Google.";
+}
+
 /**
  * The date of an interview changed outside the calendar tools
  * (`upsert_interview`, `revert_sync_run`), whose keys do not have
  * `calendar:write`: they never write to Google. The link records what Google
  * is missing (create, move or remove the compromisso), visible in the dossier
- * and the week and repeatable, and the next `schedule_interview` or
- * [ tentar de novo ] sends it. A date given while Google is not connected
- * leaves nothing: there is nothing to send until it is.
+ * and the week and repeatable, and [ tentar de novo ] or the tool that does it
+ * (`sendingTool`) sends it. A date given to an interview without a
+ * compromisso while Google is not connected leaves nothing: there is nothing
+ * to send until it is. One that already has a compromisso (Google was
+ * disconnected after it was written) keeps what Google is missing, so the
+ * compromisso is brought in line once Google is connected again: without the
+ * pending, a removed date would leave it there for good.
  */
 export async function markCalendarStale(interviewId: string): Promise<CalendarPending | null> {
   const [link, interview] = await Promise.all([loadLink(interviewId), loadInterview(interviewId)]);
@@ -409,7 +439,7 @@ export async function markCalendarStale(interviewId: string): Promise<CalendarPe
       link,
       "create",
       state.status === "connected" ? state.interviewsCalendarId : null,
-      STALE_MESSAGE,
+      staleMessage("create", state.status === "connected"),
     );
     return pendingOf(marked);
   }
@@ -422,19 +452,29 @@ export async function markCalendarStale(interviewId: string): Promise<CalendarPe
     same(link.eventEnd, new Date(interview.scheduledAt!.getTime() + minutes * 60_000));
   if (inLine) return pendingOf(link);
   const action: CalendarPendingAction = want === "none" ? "delete" : "update";
+  const state = await readConnection();
   const updated = await db.interviewCalendarLink.update({
     where: { id: link.id },
     data: {
       pending: action,
       pendingSince: link.pendingSince ?? new Date(),
-      pendingError: STALE_MESSAGE,
+      pendingError: staleMessage(action, state.status === "connected"),
     },
   });
   return pendingOf(updated);
 }
 
-export const STALE_MESSAGE =
-  "A entrevista mudou fora da agenda: tente de novo (ou chame schedule_interview) para levar a mudança ao Google.";
+/**
+ * How many interviews of this application still have their compromisso in
+ * "Entrevistas". Deleting the application in the backoffice takes its
+ * interviews and their links with it (cascade) and does not write to Google,
+ * so these stay there, and the deletion says how many.
+ */
+export async function liveCompromissosOf(applicationId: string): Promise<number> {
+  const interviews = await db.interview.findMany({ where: { applicationId }, select: { id: true } });
+  const links = await Promise.all(interviews.map((row) => loadLink(row.id)));
+  return links.filter((link) => link?.eventId && !link.goneAt).length;
+}
 
 // ---------------------------------------------------------------------------
 // reconciliation
@@ -575,7 +615,11 @@ export async function reconcileInterviews(
   const state = await readConnection();
   if (state.status === "reconnect") return { status: "unavailable", message: state.message, retryable: false };
   if (state.status !== "connected") return { status: "not_connected" };
-  if (interviewIds.length === 0 || !state.interviewsCalendarId) return { status: "ok", changes: [] };
+  // Each link is read in the calendar it was written in, not in the one the
+  // connection keeps: an "Entrevistas" deleted in Google leaves the connection
+  // without one (Configurações forgets it), and its compromissos still have to
+  // be found gone.
+  if (interviewIds.length === 0) return { status: "ok", changes: [] };
 
   const links = (
     await Promise.all(interviewIds.map((id) => loadLink(id)))

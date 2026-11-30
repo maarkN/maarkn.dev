@@ -43,6 +43,7 @@ vi.mock("@/lib/mcp/rate-limit", () => ({ consumeToolCallBudget: async () => ({ o
 const { buildMcpServer } = await import("@/lib/mcp/server");
 const { summarizeForAudit } = await import("@/lib/mcp/redact");
 const { configure, connect } = await import("@/lib/google-calendar/test/harness");
+const { disconnect } = await import("@/lib/google-calendar/session");
 
 /** Every scope a key could have before this change. */
 const BEFORE = [
@@ -409,7 +410,10 @@ describe("schedule_interview and unschedule_interview", () => {
       ["applications:write"],
     );
     expect(google.writes()).toHaveLength(writes);
-    expect((moved.entrevista as Json).compromissoPendente).toBeTruthy();
+    expect((moved.entrevista as Json).compromissoPendente).toMatchObject({
+      falta: "atualizar",
+      comoResolver: expect.stringContaining("'schedule_interview' com este sourceKey e a mesma scheduledAt"),
+    });
     expect(db.rows.interviewCalendarLink()[0]).toMatchObject({ pending: "update" });
     // The calendar key brings it in line.
     const sent = await ok("schedule_interview", { sourceKey: "acme#interview#1", scheduledAt: "2026-12-04T10:00:00-03:00" }, WRITER);
@@ -434,7 +438,11 @@ describe("a date given or taken outside the calendar tools", () => {
 
     expect(interview()).toMatchObject({ status: "scheduled" });
     expect(google.writes()).toHaveLength(0);
-    expect((marked.entrevista as Json).compromissoPendente).toMatchObject({ motivo: expect.stringContaining("fora da agenda") });
+    expect((marked.entrevista as Json).compromissoPendente).toMatchObject({
+      falta: "criar",
+      motivo: expect.stringContaining("fora da agenda"),
+      comoResolver: expect.stringContaining("'schedule_interview'"),
+    });
     expect(db.rows.interviewCalendarLink()).toEqual([
       expect.objectContaining({ interviewId: interview().id, pending: "create", eventId: null, calendarId: ENTREVISTAS }),
     ]);
@@ -472,6 +480,63 @@ describe("a date given or taken outside the calendar tools", () => {
     expect(db.rows.interviewCalendarLink()[0]).toMatchObject({ pending: "delete", eventId: expect.any(String) });
   });
 
+  it("a removal left pending names unschedule_interview, which sends it and leaves the interview as it is", async () => {
+    await ok("upsert_interview", args, VAULT);
+    await ok("schedule_interview", { sourceKey: args.sourceKey, scheduledAt: args.scheduledAt }, WRITER);
+    const unset = await ok("upsert_interview", { folderName: args.folderName, sourceKey: args.sourceKey, scheduledAt: null }, VAULT);
+
+    const pending = (unset.entrevista as Json).compromissoPendente as Json;
+    expect(pending).toMatchObject({ falta: "remover", comoResolver: expect.stringContaining("'unschedule_interview'") });
+    // schedule_interview cannot remove a compromisso: the answer never sends the agent there.
+    expect(String(pending.motivo)).not.toMatch(/(?<!un)schedule_interview/);
+    expect(String(pending.comoResolver)).not.toMatch(/(?<!un)schedule_interview/);
+    // The dossier and the week read the same message.
+    expect(String(db.rows.interviewCalendarLink()[0]!.pendingError)).toContain("unschedule_interview");
+
+    const sent = await ok("unschedule_interview", { sourceKey: args.sourceKey }, WRITER);
+    expect(sent.compromisso).toMatchObject({ status: "removido" });
+    expect(sent.entrevista).toMatchObject({ alterado: false, status: "planned", scheduledAt: null });
+    expect(interview()).toMatchObject({ status: "planned", scheduledAt: null, notesMd: "Notas." });
+    expect(google.eventsOf(ENTREVISTAS).every((event) => event.status === "cancelled")).toBe(true);
+    expect(db.rows.interviewCalendarLink()[0]).toMatchObject({ pending: null, eventId: null });
+  });
+
+  it("a cancelled interview: the removal goes through unschedule_interview, and the interview keeps its date", async () => {
+    await ok("upsert_interview", args, VAULT);
+    await ok("schedule_interview", { sourceKey: args.sourceKey, scheduledAt: args.scheduledAt }, WRITER);
+    const cancelled = await ok("upsert_interview", { folderName: args.folderName, sourceKey: args.sourceKey, status: "cancelled" }, VAULT);
+    expect((cancelled.entrevista as Json).compromissoPendente).toMatchObject({
+      falta: "remover",
+      comoResolver: expect.stringContaining("'unschedule_interview'"),
+    });
+    const date = interview().scheduledAt;
+    expect(date).toBeInstanceOf(Date);
+
+    const sent = await ok("unschedule_interview", { sourceKey: args.sourceKey }, WRITER);
+    expect(sent.compromisso).toMatchObject({ status: "removido" });
+    expect(sent.entrevista).toMatchObject({ alterado: false, status: "cancelled", scheduledAt: (date as Date).toISOString() });
+    expect(interview()).toMatchObject({ status: "cancelled", scheduledAt: date });
+    expect(db.rows.applicationEvent().filter((row) => row.type === "interview_unscheduled")).toHaveLength(0);
+    expect(google.eventsOf(ENTREVISTAS).every((event) => event.status === "cancelled")).toBe(true);
+  });
+
+  it("Google disconnected after the compromisso was written: the change stays pending, and the answer says to connect first", async () => {
+    await ok("upsert_interview", args, VAULT);
+    await ok("schedule_interview", { sourceKey: args.sourceKey, scheduledAt: args.scheduledAt }, WRITER);
+    await disconnect();
+    expect(db.rows.googleCalendarConnection()).toHaveLength(0);
+    const writes = google.writes().length;
+
+    const moved = await ok("upsert_interview", { ...args, scheduledAt: "2026-12-05T10:00:00-03:00" }, VAULT);
+
+    expect(google.writes()).toHaveLength(writes);
+    expect(db.rows.interviewCalendarLink()[0]).toMatchObject({ pending: "update", eventId: expect.any(String) });
+    expect((moved.entrevista as Json).compromissoPendente).toMatchObject({
+      falta: "atualizar",
+      motivo: expect.stringContaining("conecte a conta em Configurações"),
+    });
+  });
+
   it("without a connection, a date leaves no link and no pending", async () => {
     vi.stubEnv("GOOGLE_CALENDAR_CLIENT_ID", "");
     const marked = await ok("upsert_interview", args, VAULT);
@@ -493,8 +558,10 @@ describe("a date given or taken outside the calendar tools", () => {
     expect(google.writes()).toHaveLength(writes);
     expect(db.rows.interviewCalendarLink()[0]).toMatchObject({ pending: "delete", eventId: expect.any(String) });
     expect(reverted.ajustes).toEqual([
-      expect.objectContaining({ entityType: "Interview", nota: expect.stringContaining("Entrevistas") }),
+      expect.objectContaining({ entityType: "Interview", nota: expect.stringContaining("'unschedule_interview'") }),
     ]);
+    // A removal: the note names the one tool that sends it.
+    expect(String((reverted.ajustes as Json[])[0]!.nota)).not.toContain("'schedule_interview'");
   });
 
   it("revert_sync_run deleting an interview that has a compromisso says the compromisso stays in Google", async () => {
