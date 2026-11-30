@@ -185,13 +185,25 @@ describe("the assistant's panel", () => {
 
 describe("the button", () => {
   it("downloads the panel only when it opens", async () => {
+    const loaded = vi.fn();
+    vi.doMock("./assistant-panel", async (original) => {
+      loaded();
+      return original();
+    });
     const { AssistantButton } = await import("./assistant-button");
     act(() => root.render(<AssistantButton locale="en" labels={LABELS} />));
-    expect(container.querySelector("dialog")).toBeNull();
-    act(() => $<HTMLButtonElement>("button[aria-haspopup=dialog]").click());
-    await act(async () => void (await import("./assistant-panel")));
     await settle();
-    expect(isOpen()).toBe(true);
+    await settle();
+    expect(loaded).not.toHaveBeenCalled();
+    expect(container.querySelector("dialog")).toBeNull();
+
+    act(() => $<HTMLButtonElement>("button[aria-haspopup=dialog]").click());
+    await vi.waitFor(async () => {
+      await settle();
+      expect(isOpen()).toBe(true);
+    });
+    expect(loaded).toHaveBeenCalledOnce();
+    vi.doUnmock("./assistant-panel");
   });
 
   it("opens with ?ask in the address, and takes it out", async () => {

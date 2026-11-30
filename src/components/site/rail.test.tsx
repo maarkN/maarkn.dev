@@ -131,6 +131,14 @@ describe("the menu at the base", () => {
     expect($("details [aria-current='location']").textContent).toBe("Experience");
   });
 
+  it("shows a section that is not found yet when the focus lands on it", () => {
+    menu();
+    act(() => void ($("details") as HTMLDetailsElement).setAttribute("open", ""));
+    act(() => $<HTMLAnchorElement>("details a[href='/en#tech']").focus());
+    expect($$("details li[data-found] a").map((a) => a.textContent)).toEqual(["Technologies"]);
+    expect($$("summary [data-found]")).toHaveLength(1);
+  });
+
   it("shows all the sections at once", () => {
     menu();
     act(() => $("details button").click());
