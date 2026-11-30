@@ -24,6 +24,7 @@ Carreira, notas e links ainda têm aparência de terminal, e falta uma página p
 - `terminal-page-chrome`: aposentada.
 - `terminal-navigation`: sai o retorno por comando das páginas internas, e o cenário da volta à carreira troca o `cd ..` por um link.
 - `terminal-accessibility`: sai a parte das páginas internas.
+- `theme-palette`: a barra que troca o idioma é a da Versão CLI, que as páginas internas não têm mais.
 
 ## Impact
 

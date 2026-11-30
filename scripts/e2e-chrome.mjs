@@ -206,9 +206,11 @@ async function rebuilt(page, t) {
   t.equal(await page.evaluate(address), "/en/terminal", "cd ~ fica no início da Versão CLI");
   await run("cd blog");
   await arrive(page, "/en/blog");
-  await page.click("a[href='/en/terminal?cmd=writing']");
-  await arrive(page, "/en/terminal?cmd=writing");
-  t.ok(true, "cd .. da lista volta à Versão CLI com o comando dela");
+  t.ok(await page.evaluate(`!!document.querySelector("main h1") && !document.querySelector("main a[href^='/en/terminal']")`), "cd blog abre as notas, sem o retorno por comando");
+  /* As páginas não voltam mais por comando: a Versão CLI é aberta pelo topo. */
+  await page.click("header a[href='/en/terminal']");
+  await arrive(page, "/en/terminal");
+  t.ok(true, "o topo volta à Versão CLI");
   t.equal(page.errors, [], "nenhum erro no console");
 }
 
@@ -424,7 +426,7 @@ async function keyboard(page, t, width) {
     stops.map(({ name }) => name),
     [
       "maarkn.dev, home",
-      ...(width >= PAGES_IN_TOP ? ["Career", "Projects", "Notes"] : []),
+      ...(width >= PAGES_IN_TOP ? ["Career", "Projects", "1-min summary", "Notes"] : []),
       "Search",
       "PT: switch to Portuguese",
       ...(width >= 980 ? ["Soft dark", "Soft light", "Dracula"] : ["Theme: Soft dark. Switch to Soft light"]),
@@ -856,18 +858,22 @@ async function careerAnchors(page, t) {
  * De uma lista um pouco rolada a um item dela, com a roda e o ponteiro. O router
  * só rola quando o começo da página nova está fora da tela, e atrás do topo
  * ainda é dentro: entre uns 70 e 200 px, ele não rolaria.
+ *
+ * Da carreira uma experiência abre em janela, sobre a lista (scripts/e2e-pages.mjs):
+ * a página de uma experiência é alcançada pelas últimas experiências do resumo,
+ * que só estão perto do topo a partir de 980 px.
  */
-async function opensAtTop(page, t) {
-  const item = (list) => `(() => {
-    for (const a of document.querySelectorAll('main a[href^="${list}/"]')) {
+async function opensAtTop(page, t, width) {
+  const item = (prefix) => `(() => {
+    for (const a of document.querySelectorAll('main a[href^="${prefix}/"]')) {
       const r = a.getClientRects()[0];
       const x = r.left + r.width / 2, y = r.top + r.height / 2;
       if (y > 0 && y < innerHeight && a.contains(document.elementFromPoint(x, y))) return { x, y, href: a.getAttribute("href") };
     }
   })()`;
-  for (const [list, offsets] of [
+  for (const [list, offsets, prefix = list] of [
     ["/en/projects", [60, 100, 140, 180, 240, 400]],
-    ["/en/career", [100, 140, 180]],
+    ...(width >= 980 ? [["/en/summary", [100, 140, 180], "/en/career"]] : []),
     ["/en/blog", [100, 140]],
     ["/pt-BR/projects", [140]],
   ]) {
@@ -876,7 +882,7 @@ async function opensAtTop(page, t) {
       await site(page, list);
       const { top: left } = await page.scroll({ to: offset });
       t.ok(Math.abs(left - offset) <= 1, `${label}: a lista rolada`, `${left}px`);
-      const point = await page.evaluate(item(list));
+      const point = await page.evaluate(item(prefix));
       if (!point) {
         t.ok(false, `${label}: um item à vista`);
         continue;
@@ -1073,7 +1079,7 @@ export function chromeCases({ width, height }) {
     { name: "passagem:foco no título", run: (page, t) => focusTitle(page, t, width) },
     { name: "passagem:âncora", run: anchor },
     { name: "passagem:âncora da carreira", run: careerAnchors },
-    { name: "passagem:abre no topo", run: opensAtTop },
+    { name: "passagem:abre no topo", run: (page, t) => opensAtTop(page, t, width) },
     { name: "passagem:link para onde já se está", run: (page, t) => linksHere(page, t, width) },
     { name: "passagem:carga", run: plainLoad },
     { name: "passagem:sem transições", run: (page, t) => withoutTransitions(page, t, width) },
