@@ -50,6 +50,7 @@ Built on `docs/design/fundamentos.md` and `docs/design/moldura.md`. Every elemen
 - Theme: `useSiteTheme` / `setSiteTheme` (`src/components/site-theme.tsx`). The inline boot script (`src/lib/theme-boot.ts`) is the only one; add to it, never a second.
 - Colours come from the tokens. `--ink-3`, `--beam`, `--beam-2` and `--bad` are for large bold text, icons and edges on `--bg-3`, so a `BeamLink` or a `HoloField` goes on the other surfaces. Text inside a hologram is `--ink` (or `--ink-2` in cards and windows); `BeamLink` and `HoloField` already switch to it there.
 - Cards go on `--bg` or `--bg-2`, and the tag of a section on `--bg`. A new colour in `holo.module.css` enters `WRITTEN` (`src/lib/theme-audit.ts`) with the places it is read over.
+- `HoloTabs` renders only the chosen panel and keeps the choice to itself. The home's process (`process-steps.tsx`) and technologies (`tech-explorer.tsx`) are the exceptions: they put `role="tab"` on `HoloButton`s by hand, because every panel must be in the HTML, read one after the other without JavaScript, and the process also chooses on its own (`use-auto-advance.ts`). Any other set of tabs uses `HoloTabs`, and a new exception enters this line.
 - Primitives carry no visible string: names such as `closeLabel` come from the dictionaries through props.
 - `/[lang]/holo` shows every primitive and state. It exists in `pnpm dev` and in `HOLO_REFERENCE=1 pnpm build` (`*.dev.tsx`), never in production. A new state or primitive goes there, and `node scripts/e2e-site.mjs --holo` covers it.
 
