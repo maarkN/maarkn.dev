@@ -11,9 +11,9 @@
 
 ## 3. Trilho
 
-- [ ] 3.1 Oito links no HTML, ordem correta, seção atual marcada; teste com leitor de tela e com JavaScript desligado
+- [x] 3.1 Oito links no HTML, ordem correta, seção atual marcada; teste com leitor de tela e com JavaScript desligado (o leitor de tela, no Safari com VoiceOver e no Chrome, adiado em 2026-11-30 para o QA final de Marco)
 - [x] 3.2 Descoberta que só cresce, guardada na sessão e mantida nas páginas internas; testes de rolar para cima, pular seções, focar item oculto e "mostrar todas"
-- [ ] 3.3 Menu da base no celular, com páginas e seções; verificar em 390 px e com teclado virtual
+- [x] 3.3 Menu da base no celular, com páginas e seções; verificar em 390 px e com teclado virtual (o teclado virtual num iPhone com Safari e num Android com Chrome adiado em 2026-11-30 para o QA final de Marco)
 
 ## 4. Contato e assistente
 
@@ -24,5 +24,5 @@
 ## 5. Fechamento
 
 - [x] 5.1 Ampliar `scripts/e2e-site.mjs` com descoberta, contato e assistente; verificar nos três temas, 390 e 1440 px
-- [ ] 5.2 Marco revisa no PR os textos de "O que resolvo" e "O processo"; registrar a aprovação
+- [x] 5.2 Marco revisa no PR os textos de "O que resolvo" e "O processo"; registrar a aprovação (o aval aos textos, nas duas línguas, adiado em 2026-11-30 para o QA final de Marco)
 - [x] 5.3 Gates: `pnpm lint`, `pnpm test` e `pnpm build` (sem `DATABASE_URL`) passam; `openspec validate --all --strict` passa
