@@ -848,42 +848,27 @@
       "seeWriting": "· veja `writing`"
     },
     "pages": {
-      "back": "cd ..",
-      "footer": "links",
       "career": {
-        "title": "Carreira",
-        "sub": "Seis anos construindo software, função por função. Abra qualquer posição pra ver o caso completo.",
         "header": "experience.log · mais recente primeiro",
-        "readCase": "ler caso completo ↗",
-        "labels": {
-          "period": "período",
-          "company": "empresa",
-          "role": "cargo",
-          "tech": "tech"
-        },
-        "current": "atual"
+        "readCase": "ler caso completo ↗"
       },
       "writing": {
-        "header": "writing.md · notas de campo, mais recente primeiro",
-        "count": "{count} posts"
+        "header": "writing.md · notas de campo, mais recente primeiro"
       },
       "links": {
-        "header": "links.sh",
         "labels": {
           "email": "email",
           "linkedin": "linkedin",
           "github": "github",
           "whatsapp": "whatsapp",
           "cv": "cv",
-          "instagram": "instagram",
           "status": "status"
         }
       }
     },
     "a11y": {
       "skipToPrompt": "pular para a linha de comando",
-      "outputOf": "saída de {cmd}",
-      "breadcrumb": "caminho"
+      "outputOf": "saída de {cmd}"
     }
   },
   "site": {
@@ -894,6 +879,7 @@
       "home": "Início",
       "career": "Carreira",
       "projects": "Projetos",
+      "summary": "Resumo em 1 min",
       "blog": "Notas",
       "links": "Links"
     },
@@ -974,6 +960,13 @@
             "portfólio",
             "trabalhos",
             "produtos"
+          ],
+          "summary": [
+            "resumo",
+            "visão geral",
+            "recrutador",
+            "um minuto",
+            "de relance"
           ],
           "blog": [
             "blog",
@@ -1092,7 +1085,8 @@
     "opening": {
       "title": "Do briefing vago ao produto no ar.",
       "available": "aberto a vagas sênior, remoto ou com mudança",
-      "numbers": "Em números"
+      "numbers": "Em números",
+      "summary": "Resumo em 1 minuto"
     },
     "home": {
       "about": {
@@ -1342,6 +1336,100 @@
         "body": "O que chegou está acima. Tente de novo, ou escreva para {email}."
       },
       "retry": "Tentar de novo"
+    },
+    "career": {
+      "title": "Carreira",
+      "lead": "Seis anos construindo software, função por função. Escolha uma para ler o caso inteiro.",
+      "timeline": "Linha do tempo, de {from} a {to}",
+      "bar": "{company}, {role}, {period}",
+      "list": "Todas as funções, da mais recente",
+      "now": "hoje",
+      "trail": "Caminho",
+      "stack": "Stack",
+      "window": {
+        "close": "Fechar",
+        "newer": "Função mais recente",
+        "older": "Função mais antiga",
+        "newest": "Não há função mais recente",
+        "oldest": "Não há função mais antiga"
+      },
+      "notFound": {
+        "title": "Esta função não está aqui",
+        "text": "O endereço não corresponde a nenhuma função. Todas estão na carreira.",
+        "list": "Ver a carreira"
+      }
+    },
+    "summary": {
+      "title": "Resumo em 1 minuto",
+      "lead": "Para quem tria currículos: o que eu faço, o que procuro e por onde passei, em uma página.",
+      "facts": "De relance",
+      "labels": {
+        "role": "Cargo",
+        "seniority": "Senioridade",
+        "now": "Hoje",
+        "seeking": "Procura",
+        "format": "Formato",
+        "place": "Local e fuso",
+        "languages": "Idiomas",
+        "stack": "Stack",
+        "ai": "IA"
+      },
+      "values": {
+        "seniority": "Sênior e liderança técnica, {years} anos",
+        "now": "Tech Lead na Imobitech, com consultoria própria em paralelo",
+        "seeking": "Vagas sênior de backend, fullstack, Tech Lead e IA/LLM",
+        "unavailable": "Não estou procurando vaga agora",
+        "format": "Remoto de qualquer lugar, ou com mudança: {countries}",
+        "stack": ["Go", "TypeScript", "Node.js", "NestJS", "React", "Next.js", "Flutter", "PostgreSQL", "Kafka", "Docker"],
+        "ai": "RAG, agentes no WhatsApp e pipelines de extração com avaliação; construo com agentes de código (Claude Code, Codex)"
+      },
+      "deliveries": {
+        "title": "Cinco entregas",
+        "items": [
+          "Reescrevi em Go o backend do CRM da Imobitech em menos de dois meses, sem quebrar o front-end em produção.",
+          "Troquei o Twilio por um VoIP próprio com custo por serviço cerca de 60% menor (Nectar CRM).",
+          "Coloquei no ar um SaaS de dermatologia com IA como único engenheiro (Dermagenix).",
+          "Estruturei 11.744 medicamentos e 6.780 bulas da ANVISA, com ingestão diária (Bula Digital).",
+          "Faço mentoria de quatro desenvolvedores e defino os padrões de arquitetura do time atual."
+        ]
+      },
+      "experiences": "Últimas experiências",
+      "allExperiences": "Carreira completa",
+      "cases": "Casos de sucesso",
+      "contacts": "Contatos",
+      "actions": {
+        "label": "Levar o resumo",
+        "copy": "Copiar em texto",
+        "copied": "Resumo copiado em texto simples.",
+        "copyFailed": "O navegador não deixou copiar o resumo. Ele está selecionado abaixo: copie à mão.",
+        "field": "O resumo em texto",
+        "dismiss": "Fechar aviso",
+        "cv": "Baixar CV",
+        "email": "Mande email",
+        "print": "Imprimir"
+      }
+    },
+    "notes": {
+      "count": {
+        "one": "1 nota",
+        "many": "{count} notas"
+      },
+      "topics": "Assuntos",
+      "language": {
+        "en": "Em inglês",
+        "pt-BR": "Em português"
+      },
+      "trail": "Caminho",
+      "back": "Todas as notas",
+      "notFound": {
+        "title": "Esta nota não está aqui",
+        "text": "O endereço não corresponde a nenhuma nota. Todas estão na lista.",
+        "list": "Ver todas as notas"
+      }
+    },
+    "channels": {
+      "label": "Canais",
+      "newTab": "(abre em nova aba)"
     }
   },
   "admin": {

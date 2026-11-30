@@ -202,7 +202,7 @@ async function railRoom(page, t, { width }) {
   await page.evaluate(`[...document.querySelectorAll(${JSON.stringify(`${railOf(width)} button`)})].find((b) => b.textContent === "Show all").click()`);
   await sleep(150);
   const blog = await page.evaluate(`fetch("/en/blog").then((r) => r.text()).then((html) => html.match(/href="(\\/en\\/blog\\/[^"#?]+)"/)?.[1] ?? null)`);
-  const paths = ["/en", "/en/projects", "/en/projects/remote-harness", "/en/career", "/en/career/nectar-crm", "/en/blog", blog, "/en/links", "/pt-BR/projects"].filter(Boolean);
+  const paths = ["/en", "/en/projects", "/en/projects/remote-harness", "/en/career", "/en/career/nectar-crm", "/en/summary", "/en/blog", blog, "/en/links", "/pt-BR/projects"].filter(Boolean);
   for (const path of paths) {
     await page.open(path);
     await ready(page);

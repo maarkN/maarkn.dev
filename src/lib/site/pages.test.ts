@@ -9,6 +9,12 @@ describe("the site's map", () => {
     expect(PAGES).toEqual(expect.arrayContaining([...TOP_PAGES]));
   });
 
+  it("lists the 1-minute summary in the top, after the projects (docs/design/site.md)", () => {
+    expect(TOP_PAGES).toEqual(["career", "projects", "summary", "blog"]);
+    expect(pageHref("pt-BR", "summary")).toBe("/pt-BR/summary");
+    expect(currentPage("/en/summary")).toEqual({ page: "summary", exact: true });
+  });
+
   it("knows which page the visitor is on, and when they are inside it", () => {
     expect(currentPage("/en")).toEqual({ page: "home", exact: true });
     expect(currentPage("/pt-BR/projects")).toEqual({ page: "projects", exact: true });

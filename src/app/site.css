@@ -255,6 +255,14 @@
   }
 }
 
+/* On paper there is only the page: the top, the rail, the menu at the base, the
+   foot and the assistant are furniture of the screen. */
+@media print {
+  .site-root.site-island {
+    display: none !important;
+  }
+}
+
 /* ── theme change ─────────────────────────────────────────────────────────
    `setSiteTheme` already skips the View Transition under reduced motion; this
    is the floor for any other transition that starts while it is on. */

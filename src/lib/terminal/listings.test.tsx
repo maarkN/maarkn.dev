@@ -12,10 +12,8 @@ const ITEMS = ["acme", "globex"].map((slug) => ({
 const OPTIONS = { lang: "en", readCase: "read full case" };
 
 describe("experienceLines", () => {
-  it("gives each entry the anchor of /career#<slug>, and the terminal none", () => {
-    const ids = (html: string) => [...html.matchAll(/ id="([^"]+)"/g)].map(([, id]) => id);
-    expect(ids(renderToStaticMarkup(<>{experienceLines(ITEMS, OPTIONS)}</>))).toEqual(["acme", "globex"]);
-    expect(ids(renderToStaticMarkup(<>{experienceLines(ITEMS, { ...OPTIONS, anchors: false })}</>))).toEqual([]);
+  it("gives no entry an anchor: /career#<slug> is the career's own list", () => {
+    expect(renderToStaticMarkup(<>{experienceLines(ITEMS, OPTIONS)}</>)).not.toMatch(/ id="/);
   });
 
   it("leaves where a scroll to it stops to the page, which knows what is over it", () => {

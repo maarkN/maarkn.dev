@@ -10,7 +10,7 @@ export const PROMPT_USER = `${site.nick}@dev`;
 export const PROMPT_INPUT_ID = "cmd";
 
 /** `maarkn@dev:~$ ` — used by the prompt and by echoed command lines. */
-export function Ps1() {
+function Ps1() {
   return (
     <span className={s.ps1}>
       <span className={s.u}>{PROMPT_USER}</span>:<span className={s.h}>~</span>${" "}

@@ -89,6 +89,10 @@ Levar um rascunho revisado por Marco para o site público.
 Uma tecnologia ou prática que Marco domina.
 _Avoid_: Skill (sozinho)
 
+**Ícone de tecnologia** (`TechName`, `TECH_LOGOS`):
+O logo de uma tecnologia, numa cor só (a do texto), antes do nome dela, no site e no backoffice. Decoração: nunca aparece sem o nome. Prática (DDD, SOLID) não tem.
+_Avoid_: Badge, selo, ícone (sozinho, perto de um projeto: é o do projeto)
+
 **Destaque** (`featured`):
 Um dos projetos que abrem a lista de projetos e passam sozinhos: os marcados como destaque, os casos de sucesso primeiro.
 _Avoid_: Carrossel, caso de sucesso
@@ -130,6 +134,22 @@ _Avoid_: País-alvo
 **Projeto pessoal**:
 Um projeto com código aberto em repositório público, mostrado em "Projetos pessoais" da home e no filtro "Meus" da lista de projetos.
 _Avoid_: Side project
+
+**Experiência** (`TimelineEntry`):
+Uma função de Marco numa empresa, com o seu período: na linha do tempo e na lista da carreira, numa janela e na sua página.
+_Avoid_: Emprego, posição, job
+
+**Linha do tempo**:
+O desenho da carreira em barras, uma por experiência, com as que aconteceram ao mesmo tempo uma sobre a outra.
+_Avoid_: Timeline, gráfico
+
+**Resumo em 1 minuto** (`summary`):
+A página para quem tria currículos: fatos, entregas, últimas experiências e casos de sucesso, que se copia em texto simples e se imprime numa folha.
+_Avoid_: Currículo, CV (é o PDF), one-pager
+
+**Nota** (`Post`):
+Um texto publicado no Ghost e lido em `/blog`. Quando o Ghost não responde, aparecem as notas de reserva, guardadas no repositório.
+_Avoid_: Post, artigo, blog (sozinho)
 
 **Assistente**:
 A IA que responde sobre o trabalho de Marco a partir do CV e dos projetos: no site, num painel ao lado da página; na Versão CLI, pelo comando `ask`.

@@ -31,17 +31,16 @@ Uma aplicação [Next.js 16](https://nextjs.org) em TypeScript, estilizada com t
 
 Toda página tem o mesmo topo (marca, páginas, busca, idioma, tema, Versão CLI, contato), o mesmo rodapé e, em tela estreita, um menu na base. A busca (`⌘K` / `Ctrl+K`) acha páginas, projetos, experiências e tecnologias sem ligar para acento, troca tema e idioma, e manda à assistente o que não encontra.
 
-As rotas internas ainda vestem o chrome do terminal dentro disso (barra de status com o caminho, breadcrumb `maarkn@dev:~$ cat projects/<slug>.md`, coluna de 82ch, link `cd ..` de volta).
-
 | Rota | O que é |
 |---|---|
 | `/[lang]` | A home: por enquanto, a abertura |
 | `/[lang]/terminal` | A Versão CLI |
 | `/[lang]/projects` | Todos os projetos públicos no formato do comando `projects`, filtrados por `?cat=` |
 | `/[lang]/projects/[slug]` | Detalhe do projeto: tabela de metadados, descrição, papel, funcionalidades, galeria |
-| `/[lang]/career` · `/career/[slug]` | A saída de `experience` com âncoras, e o caso completo de cada posição |
-| `/[lang]/blog` · `/blog/[slug]` | Posts do Ghost CMS (ISR, 5 min) em prosa monoespaçada |
-| `/[lang]/links` | `cat links.sh`: email, LinkedIn, GitHub, WhatsApp, CV, Instagram, disponibilidade |
+| `/[lang]/career` · `/career/[slug]` | Cada experiência numa linha do tempo e numa lista com âncora pelo slug; uma abre em janela com endereço próprio, que aberto direto é a página dela |
+| `/[lang]/summary` | O Resumo em 1 minuto, para quem tria currículos: copia em texto simples e imprime numa folha |
+| `/[lang]/blog` · `/blog/[slug]` | Notas do Ghost CMS (ISR, 5 min), com as notas guardadas no repositório quando ele não responde |
+| `/[lang]/links` | E-mail, LinkedIn, GitHub, WhatsApp, CV, Instagram e disponibilidade, sem foto |
 | `/[lang]/chat` | Redirect permanente para `/[lang]?cmd=ask`, e dali para a Versão CLI |
 
 ### Admin
@@ -265,7 +264,7 @@ knowledge/                          # CV + dossiês de projeto para a assistente
 
 ## Licença
 
-O código-fonte é distribuído sob a licença MIT. O texto pessoal, o CV e a base de conhecimento são © Marco Filho — por favor, não reutilize sem permissão. Fontes: Cascadia Code, DaddyTimeMono, Hubot Sans e Mona Sans (OFL 1.1), licenças ao lado dos arquivos em `src/app/fonts/`.
+O código-fonte é distribuído sob a licença MIT. O texto pessoal, o CV e a base de conhecimento são © Marco Filho — por favor, não reutilize sem permissão. Fontes: Cascadia Code, DaddyTimeMono, Hubot Sans e Mona Sans (OFL 1.1), licenças ao lado dos arquivos em `src/app/fonts/`. Logos de tecnologia: do [LogoForge](https://github.com/terravidhal/logoforge), desenhados pelo [Simple Icons](https://github.com/simple-icons/simple-icons) e pelo [gilbarbara/logos](https://github.com/gilbarbara/logos) (CC0 1.0); a origem e a licença de cada arquivo estão em `src/components/tech/logos/sources.json`. As marcas são dos seus donos e só identificam a tecnologia, sem indicar endosso.
 
 ---
 

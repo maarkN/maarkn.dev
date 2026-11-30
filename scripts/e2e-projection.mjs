@@ -1,6 +1,6 @@
 /**
  * Casos da projeção em scripts/e2e-site.mjs (rebrand-04-projection,
- * docs/design/verificacoes.md 1 a 12, 32, 33 e 99 a 107): quando ela carrega,
+ * docs/design/verificacoes.md 1 a 12, 32, 33 e 111 a 119): quando ela carrega,
  * a forma de cada seção, a tag, a linha-guia e o voo, as alternativas
  * estáticas, a perda do contexto, a aba oculta, o contraste com ela passando,
  * o toque, os quadros por segundo e o orçamento de JavaScript da home.

@@ -848,42 +848,27 @@
       "seeWriting": "· see `writing`"
     },
     "pages": {
-      "back": "cd ..",
-      "footer": "links",
       "career": {
-        "title": "Career",
-        "sub": "Six years of building software, role by role. Open any position for the full case.",
         "header": "experience.log · newest first",
-        "readCase": "read full case ↗",
-        "labels": {
-          "period": "period",
-          "company": "company",
-          "role": "role",
-          "tech": "tech"
-        },
-        "current": "current"
+        "readCase": "read full case ↗"
       },
       "writing": {
-        "header": "writing.md · field notes, newest first",
-        "count": "{count} posts"
+        "header": "writing.md · field notes, newest first"
       },
       "links": {
-        "header": "links.sh",
         "labels": {
           "email": "email",
           "linkedin": "linkedin",
           "github": "github",
           "whatsapp": "whatsapp",
           "cv": "cv",
-          "instagram": "instagram",
           "status": "status"
         }
       }
     },
     "a11y": {
       "skipToPrompt": "skip to command line",
-      "outputOf": "output of {cmd}",
-      "breadcrumb": "breadcrumb"
+      "outputOf": "output of {cmd}"
     }
   },
   "site": {
@@ -894,6 +879,7 @@
       "home": "Home",
       "career": "Career",
       "projects": "Projects",
+      "summary": "1-min summary",
       "blog": "Notes",
       "links": "Links"
     },
@@ -974,6 +960,13 @@
             "portfolio",
             "work",
             "products"
+          ],
+          "summary": [
+            "summary",
+            "overview",
+            "recruiter",
+            "one minute",
+            "at a glance"
           ],
           "blog": [
             "blog",
@@ -1093,7 +1086,8 @@
     "opening": {
       "title": "From a rough brief to a live product.",
       "available": "open to senior roles, remote or with relocation",
-      "numbers": "In numbers"
+      "numbers": "In numbers",
+      "summary": "Summary in 1 minute"
     },
     "home": {
       "about": {
@@ -1343,6 +1337,100 @@
         "body": "What arrived is above. Try again, or write to {email}."
       },
       "retry": "Try again"
+    },
+    "career": {
+      "title": "Career",
+      "lead": "Six years of building software, role by role. Choose one to read the whole case.",
+      "timeline": "Timeline, {from} to {to}",
+      "bar": "{company}, {role}, {period}",
+      "list": "Every role, newest first",
+      "now": "now",
+      "trail": "Path",
+      "stack": "Stack",
+      "window": {
+        "close": "Close",
+        "newer": "Newer role",
+        "older": "Older role",
+        "newest": "No newer role",
+        "oldest": "No older role"
+      },
+      "notFound": {
+        "title": "This role is not here",
+        "text": "The address does not match any role. Every one of them is in the career.",
+        "list": "See the career"
+      }
+    },
+    "summary": {
+      "title": "Summary in 1 minute",
+      "lead": "For whoever screens résumés: what I do, what I am looking for and where I have been, on one page.",
+      "facts": "At a glance",
+      "labels": {
+        "role": "Role",
+        "seniority": "Seniority",
+        "now": "Today",
+        "seeking": "Looking for",
+        "format": "Format",
+        "place": "Location and time zone",
+        "languages": "Languages",
+        "stack": "Stack",
+        "ai": "AI"
+      },
+      "values": {
+        "seniority": "Senior and technical lead, {years} years",
+        "now": "Tech Lead at Imobitech, with my own consultancy alongside",
+        "seeking": "Senior backend, fullstack, Tech Lead and AI/LLM roles",
+        "unavailable": "Not looking for a new role right now",
+        "format": "Remote from anywhere, or relocating to {countries}",
+        "stack": ["Go", "TypeScript", "Node.js", "NestJS", "React", "Next.js", "Flutter", "PostgreSQL", "Kafka", "Docker"],
+        "ai": "RAG, WhatsApp agents and extraction pipelines with evaluation; I build with AI coding agents (Claude Code, Codex)"
+      },
+      "deliveries": {
+        "title": "Five deliveries",
+        "items": [
+          "Rewrote Imobitech's CRM backend in Go in under two months, without breaking the front end in production.",
+          "Replaced Twilio with an in-house VoIP at about 60% lower cost per service (Nectar CRM).",
+          "Shipped an AI dermatology SaaS as the only engineer (Dermagenix).",
+          "Structured 11,744 drugs and 6,780 leaflets from ANVISA, with daily ingestion (Bula Digital).",
+          "Mentor four developers and set the architecture standards of my current team."
+        ]
+      },
+      "experiences": "Latest roles",
+      "allExperiences": "Full career",
+      "cases": "Success cases",
+      "contacts": "Contacts",
+      "actions": {
+        "label": "Take the summary",
+        "copy": "Copy as text",
+        "copied": "Summary copied as plain text.",
+        "copyFailed": "The browser did not let the summary be copied. It is selected below: copy it by hand.",
+        "field": "The summary as text",
+        "dismiss": "Close notice",
+        "cv": "Download CV",
+        "email": "Email me",
+        "print": "Print"
+      }
+    },
+    "notes": {
+      "count": {
+        "one": "1 note",
+        "many": "{count} notes"
+      },
+      "topics": "Topics",
+      "language": {
+        "en": "In English",
+        "pt-BR": "In Portuguese"
+      },
+      "trail": "Path",
+      "back": "Every note",
+      "notFound": {
+        "title": "This note is not here",
+        "text": "The address does not match any note. Every one of them is on the list.",
+        "list": "See every note"
+      }
+    },
+    "channels": {
+      "label": "Channels",
+      "newTab": "(opens in a new tab)"
     }
   },
   "admin": {

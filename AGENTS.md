@@ -24,7 +24,7 @@ These files describe what exists today. The task that invalidates a written rule
 - Behavior changes go through OpenSpec: `/openspec-propose`, `/openspec-apply-change`, `/openspec-archive-change`. Artifacts are in Brazilian Portuguese; structural headings and SHALL/MUST stay in English. `openspec validate --all --strict` passes before a commit.
 - A push to `main` deploys to production. Work on a branch. The rebranding (`rebrand-*` changes) lands on `feat/rebranding` and reaches `main` once, in `rebrand-12-cutover`; every other change goes to `main`.
 - `deploy.yml` runs on a self-hosted runner and stays free of `pull_request` triggers; `self-hosted` appears in no other workflow.
-- Gates: `pnpm lint` (ESLint, dictionary parity, admin utility and colour guards, theme contrast), `pnpm test`, `pnpm build`. Run the build without `DATABASE_URL`, as CI does.
+- Gates: `pnpm lint` (ESLint, dictionary parity, admin utility and colour guards, theme contrast, technology logos), `pnpm test`, `pnpm build`. Run the build without `DATABASE_URL`, as CI does.
 
 ## Site UI
 
@@ -53,17 +53,19 @@ Built on `docs/design/fundamentos.md` and `docs/design/moldura.md`. Every elemen
 - `HoloTabs` renders only the chosen panel and keeps the choice to itself. The home's process (`process-steps.tsx`) and technologies (`tech-explorer.tsx`) are the exceptions: they put `role="tab"` on `HoloButton`s by hand, because every panel must be in the HTML, read one after the other without JavaScript, and the process also chooses on its own (`use-auto-advance.ts`). Any other set of tabs uses `HoloTabs`, and a new exception enters this line.
 - Primitives carry no visible string: names such as `closeLabel` come from the dictionaries through props.
 - The projects pages (`src/app/[lang]/(site)/projects`, `src/components/site/projects/`) read `?cat=` and `?q=` on the server; what they decide (filter, search, highlights, similar projects, quick answers) is `src/lib/site/projects.ts`, pure. A project's icon is `PROJECT_ICONS` (`project-icon.tsx`), by slug; one without an icon shows its monogram.
+- A technology's name, on the site or in the backoffice, goes through `TechName` or `TechList` (`src/components/tech/`): its logo, from one sprite, in the colour of the text, before the name. The names a logo answers to are `TECH_LOGOS` (`src/lib/tech/logos.ts`); a new logo comes in by `scripts/tech-logos.ts add`, from LogoForge, CC0 or public domain only.
 - `/[lang]/holo` shows every primitive and state. It exists in `pnpm dev` and in `HOLO_REFERENCE=1 pnpm build` (`*.dev.tsx`), never in production. A new state or primitive goes there, and `node scripts/e2e-site.mjs --holo` covers it.
 
 ### Chrome
 
 `src/app/[lang]/(site)/layout.tsx` gives every page of the site its top, rail, foot, assistant and menu at the base (`src/components/site/`); the CLI version is in `(terminal)`, outside it.
 
-- A page of the site is a `<main id="content" tabIndex={-1} className="site-root">` with one `<h1 tabIndex={-1}>`, which takes the focus after a navigation (`page-passage.tsx`). The pages under `(site)/(pages)` still wear the CLI version's look: a change that redesigns one takes it out of that group.
+- A page of the site is a `<main id="content" tabIndex={-1} className="site-root">` with one `<h1 tabIndex={-1}>`, which takes the focus after a navigation (`page-passage.tsx`). The frame, title, path back and not-found the career, summary, notes and links share are `page.module.css` and `not-found.tsx`; the projects have their own.
+- A window with an address of its own (an experience over the career) is client state plus `history.pushState`, never a route of its own: its address opened directly is the page. It tells `page-passage.tsx` through `route-window.ts` that opening, moving and closing it is not a passage to another page.
 - The chrome is dressed by itself, as `site-root site-island`: only a `.site-root` that is not an island changes the colours of the document around it.
 - A page or a section enters `src/lib/site/pages.ts` with the screen that makes it exist. Top, menu, foot and search list what is there. What else finds it in the search is in the dictionaries, under `site.search.terms`.
-- Links: to a page of the site through `pageLink` and to a section through `SectionLink` (they answer when the visitor is already there, which the router does not; the home restores its own scroll), to the CLI version through `CliLink`, to the other language as a document load (`LanguageLink`). A client navigation between languages replaces `<html>` and loses the CLI version's palette and font.
-- What sticks under the top, or stops a scroll there, uses `--site-top`; what stays above the menu at the base, `--site-base`. From 1180 px the rail is fixed on the left, over the page: every page leaves `--site-rail` of room before its content, the inner pages and the foot included.
+- Links: to a page of the site through `pageLink` (`PageLink` when framed) and to a section through `SectionLink` (they answer when the visitor is already there, which the router does not; the home restores its own scroll), to the CLI version through `CliLink`, to the other language as a document load (`LanguageLink`). A client navigation between languages replaces `<html>` and loses the CLI version's palette and font.
+- What sticks under the top, or stops a scroll there, uses `--site-top`; what stays above the menu at the base, `--site-base`. From 1180 px the rail is fixed on the left, over the page: every page leaves `--site-rail` of room before its content, the foot included.
 
 ### Projection
 

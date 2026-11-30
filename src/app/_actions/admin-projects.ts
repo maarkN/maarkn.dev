@@ -198,6 +198,8 @@ function revalidateProjects() {
   revalidatePath("/admin");
   for (const lang of locales) {
     revalidatePath(`/${lang}`);
+    // The 1-minute summary shows the success cases too.
+    revalidatePath(`/${lang}/summary`);
     revalidatePath(terminalHref(lang));
   }
   revalidatePath("/sitemap.xml");

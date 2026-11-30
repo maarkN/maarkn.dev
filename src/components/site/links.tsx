@@ -33,6 +33,15 @@ export const pageLink = (locale: string, page: PageKey) => ({
 /** What makes a link one to a section of the home, from anywhere. */
 export const sectionLink = (locale: string, section: SectionKey) => linkTo(sectionHref(locale, section));
 
+/** To a page of the site, framed. */
+export function PageLink({
+  locale,
+  page,
+  ...props
+}: Omit<ComponentProps<typeof HoloLink>, "href"> & { locale: string; page: PageKey }) {
+  return <HoloLink {...props} {...pageLink(locale, page)} />;
+}
+
 /** To a section of the home. */
 export function SectionLink({
   locale,

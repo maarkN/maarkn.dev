@@ -1,6 +1,7 @@
 import { ArrowUpRight, CodeXml } from "lucide-react";
 import { BeamLink, HoloAnchor } from "@/components/holo/link";
 import { SectionLink } from "@/components/site/links";
+import { TechList } from "@/components/tech/tech-name";
 import type { Dictionary } from "@/i18n/config";
 import { fill } from "@/lib/admin/text";
 import { langAttr, type Localized } from "@/lib/project-text";
@@ -218,11 +219,7 @@ export function ProjectAside({
             <div>
               <dt>{d.facts.stack}</dt>
               <dd>
-                <ul className={styles.stack}>
-                  {project.stack.map((tech) => (
-                    <li key={tech}>{tech}</li>
-                  ))}
-                </ul>
+                <TechList names={project.stack} className={styles.stack} />
               </dd>
             </div>
           )}

@@ -27,6 +27,11 @@ export function arrivedThroughHistory(pathname: string): boolean {
   return traversed === pathname;
 }
 
+/** The route the document showed last, before the one being arrived at. */
+export function lastRoute(): string | null {
+  return last;
+}
+
 export function rememberRoute(pathname: string): void {
   last = pathname;
   traversed = null;

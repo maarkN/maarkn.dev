@@ -189,6 +189,12 @@ describe("the home, as the server sends it", () => {
   });
 
   for (const locale of ["en", "pt-BR"] as const) {
+    it(`leads to the 1-minute summary beside the contact and the CV, in ${locale}`, () => {
+      const links = [...html(<Opening locale={locale} dict={DICTS[locale]} available />).querySelectorAll("section a")];
+      expect(links.map((a) => a.getAttribute("href"))).toEqual([`/${locale}#contact`, `/${locale}/summary`, site.cvPath]);
+      expect(links[1].textContent).toBe(DICTS[locale].site.opening.summary);
+    });
+
     it(`says he is available only when he is, in ${locale}`, () => {
       const t = DICTS[locale].site.opening;
       for (const available of [true, false]) {
