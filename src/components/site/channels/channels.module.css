@@ -65,10 +65,11 @@ main.links {
   overflow-wrap: anywhere;
 }
 
-/* On a phone the address goes under the name, and the button grows with it. */
+/* On a phone the address goes under the name, and the button grows with it,
+   clear of the inner line of the frame and its halo. */
 @media (max-width: 559.98px) {
   .channel {
-    padding-block: 8px;
+    padding-block: 13px;
   }
   .channel > span:last-child {
     flex-direction: column;

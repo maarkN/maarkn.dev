@@ -358,7 +358,7 @@ async function top(page, t, { theme, width, height }) {
     await sleep(150);
     t.equal(
       await page.evaluate(`[...document.querySelectorAll("nav details a")].map((a) => a.getAttribute("href"))`),
-      ["/en", "/en/career", "/en/projects", "/en/blog", "/en/links", ...SECTIONS.map((section) => `/en#${section}`)],
+      ["/en", "/en/career", "/en/projects", "/en/summary", "/en/blog", "/en/links", ...SECTIONS.map((section) => `/en#${section}`)],
       `${theme}: o menu lista páginas e seções`,
     );
     t.equal(await page.evaluate(`[...document.querySelectorAll("nav details a[aria-current]")].map((a) => a.textContent)`), ["Projects"], `${theme}: a página atual marcada`);
