@@ -10,7 +10,7 @@
 
 ## 3. Produção
 
-- [ ] 3.1 Depois do deploy, com autorização de Marco, limpar o cache da zona uma vez (`cf cache purge`); conferir que o HTML vem sem `cf-cache-status: HIT` e que um arquivo de `/_next/static` vem `HIT` no segundo pedido; registrar no PR
+- [x] 3.1 Depois do deploy, com autorização de Marco, limpar o cache da zona uma vez (`cf cache purge`); conferir que o HTML vem sem `cf-cache-status: HIT` e que um arquivo de `/_next/static` vem `HIT` no segundo pedido; registrar no PR (limpeza às 07:52:46Z de 2026-11-30, logo depois do deploy do merge do #26: `/en/links`, `/en`, `/pt-BR`, `/pt-BR/links` e `/en/career` em `BYPASS`; o segundo pedido de um script de `/_next/static` em `HIT`; os 12 scripts de `/en` respondem 200)
 - [ ] 3.2 No deploy seguinte, conferir que `/en/links` e `/en` já vêm do build novo, sem limpeza; registrar no PR
 - [x] 3.3 Com Marco, ler o Always Online da zona (`cf zones settings get always_online --zone maarkn.dev`, só leitura, ou Caching > Configuration no painel) e conferir que está desligado: ligado, ele mostra uma cópia arquivada quando a origem cai, e o cenário "Origem fora do ar" deixa de valer; registrar no PR o valor lido (lido pela CLI `cf` em 2026-11-30: `off`)
 

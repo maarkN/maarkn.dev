@@ -54,7 +54,8 @@ const pages = [
   "/api/mcp",
 ];
 
-const hashedFiles = [
+// Content-hashed files, and optimized images (no script inside, 4 h TTL): DEPLOY.md, "CDN cache".
+const keptInCdn = [
   "/_next/static/chunks/0a1b2c3d4e5f.js",
   "/_next/static/css/0a1b2c3d4e5f.css",
   "/_next/static/media/cascadia.0a1b2c3d.woff2",
@@ -67,12 +68,12 @@ describe("CDN cache", () => {
     expect((await headersFor(pathname)).get(CDN_HEADER)).toBe("no-store");
   });
 
-  it.each(hashedFiles)("lets Cloudflare keep %s", async (pathname) => {
+  it.each(keptInCdn)("lets Cloudflare keep %s", async (pathname) => {
     expect((await headersFor(pathname)).has(CDN_HEADER)).toBe(false);
   });
 
   it("leaves the browser's Cache-Control to Next", async () => {
-    for (const pathname of [...pages, ...hashedFiles]) {
+    for (const pathname of [...pages, ...keptInCdn]) {
       expect((await headersFor(pathname)).has("cache-control")).toBe(false);
     }
   });
@@ -80,15 +81,15 @@ describe("CDN cache", () => {
   it("does not use the header every CDN reads, nor Surrogate-Control", async () => {
     // `CDN-Cache-Control` reaches the browser through Cloudflare and any other CDN;
     // `Surrogate-Control` makes Cloudflare ignore Cache-Control altogether.
-    for (const pathname of [...pages, ...hashedFiles]) {
+    for (const pathname of [...pages, ...keptInCdn]) {
       const sent = await headersFor(pathname);
       expect(sent.has("cdn-cache-control")).toBe(false);
       expect(sent.has("surrogate-control")).toBe(false);
     }
   });
 
-  it("keeps the security headers on the hashed files too", async () => {
-    for (const pathname of hashedFiles) {
+  it("keeps the security headers on what Cloudflare keeps too", async () => {
+    for (const pathname of keptInCdn) {
       expect((await headersFor(pathname)).get("x-content-type-options")).toBe("nosniff");
     }
   });

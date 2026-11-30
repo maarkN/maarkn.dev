@@ -333,9 +333,15 @@ So the app sends `Cloudflare-CDN-Cache-Control: no-store` on every response exce
 - Cloudflare reads that header ahead of `Cache-Control` and never forwards it, so the
   browser still gets Next's `Cache-Control`. Pages and `?_rsc=` navigation data always come
   from the origin, which serves the prerendered HTML from its own cache.
-- `/_next/static` and `/_next/image` keep `public, max-age=31536000, immutable` and stay
-  in the CDN: their names change with their content. Without that exclusion every visit
-  would fetch every script from the droplet.
+- `/_next/static` keeps `public, max-age=31536000, immutable` and stays in the CDN: its
+  names change with their content. Without that exclusion every visit would fetch every
+  script from the droplet.
+- `/_next/image` stays in the CDN for another reason: an optimized image is not HTML and
+  points at no script, and Next sends it with `max-age=14400, must-revalidate`
+  (`minimumCacheTTL`, 4 h). Its address is keyed by `url`, `w` and `q`, not by the file's
+  content, so a file in `public/` that a deploy changes can show its old optimized copy
+  for up to 4 h. Today the public site optimizes only uploaded screenshots, whose names
+  are UUIDs and never change in place.
 - With nothing stored, an origin that is down shows Cloudflare's error page, never an old
   copy. Always Online would show an archived one: leave it off, and read it with
   `cf zones settings get always_online --zone maarkn.dev` (`value` must be `off`).
