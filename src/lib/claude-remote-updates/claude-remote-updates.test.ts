@@ -100,7 +100,7 @@ describe("auth", () => {
     expect(authorized(new Headers(auth))).toBe(true);
     expect(authorized(new Headers({ authorization: "Bearer nope" }))).toBe(false);
     expect(authorized(new Headers())).toBe(false);
-    expect(authorized(new Headers(auth), null, {})).toBe(false);
+    expect(authorized(new Headers(auth), null, { NODE_ENV: "test" })).toBe(false);
     expect(authorized(new Headers(devAuth), "development")).toBe(true);
     expect(authorized(new Headers(devAuth), "production")).toBe(false);
     expect(authorized(new Headers(devAuth))).toBe(true);
