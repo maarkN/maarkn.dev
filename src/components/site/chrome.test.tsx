@@ -240,6 +240,17 @@ describe("a link to where the visitor already is", () => {
     expect(window.location.hash).toBe("#contact");
   });
 
+  it("gives the focus to another section of the page, and leaves its address and scroll to the router", () => {
+    at("/en");
+    render(<Page />);
+    $("header button").focus();
+    expect(click($('header a[href="/en#contact"]'))).toBe(false);
+    expect(document.activeElement).toBe($("#contact"));
+    expect(answered()).toEqual([]);
+    expect(Element.prototype.scrollIntoView).not.toHaveBeenCalled();
+    expect(window.location.hash).toBe("");
+  });
+
   it("does not animate under reduced motion", () => {
     vi.stubGlobal("matchMedia", () => ({ matches: true, addEventListener() {}, removeEventListener() {} }));
     at("/en/projects");
