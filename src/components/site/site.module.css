@@ -258,6 +258,14 @@ a.skip {
     opacity: 0;
     pointer-events: none;
   }
+  /* A tag on its way here from its section (src/components/site/stage): the
+     item waits for it, then blinks once it lands, and stays. */
+  .rail li[data-landing] > a:not(:focus-visible) {
+    opacity: 0;
+  }
+  .rail li[data-landed] > a {
+    animation: landed 480ms steps(1, end);
+  }
   .railFoot {
     display: flex;
     align-items: center;
@@ -361,6 +369,9 @@ a.skip {
   }
   .baseProgress span[data-found] {
     background: var(--beam);
+  }
+  .baseProgress span[data-landed] {
+    animation: landed 480ms steps(1, end);
   }
   .whenOpen,
   details[open] .whenClosed {
@@ -615,5 +626,21 @@ footer.footer {
     flex-direction: column;
     align-items: flex-start;
     gap: 4px;
+  }
+}
+
+/* A tag that reached the rail blinks twice, and stays (docs/design/projecao.md). */
+@keyframes landed {
+  0%, 50% {
+    opacity: 1;
+  }
+  25%, 75% {
+    opacity: .25;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rail li[data-landed] > a,
+  .baseProgress span[data-landed] {
+    animation: none;
   }
 }

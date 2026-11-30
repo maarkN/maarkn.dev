@@ -53,6 +53,7 @@
 /* ── the opening ─────────────────────────────────────────────────────────── */
 
 .opening {
+  position: relative;
   display: grid;
   grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
   align-items: center;
@@ -135,10 +136,24 @@
   font-weight: 640;
   line-height: 1.2;
 }
+/* Wide enough, the figures stand beside the lens, one under the other, each led
+   from it by a line (src/components/site/stage). */
+@media (min-width: 1180px) {
+  .openingVisual {
+    grid-template-columns: minmax(0, 1fr) 9.5rem;
+    align-items: center;
+  }
+  .numbers {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    gap: 40px;
+  }
+}
 
 /* ── a section ───────────────────────────────────────────────────────────── */
 
 .section {
+  position: relative;
   display: grid;
   grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
   align-items: start;
@@ -173,6 +188,7 @@
   justify-self: end;
 }
 .projection {
+  position: relative;
   width: 100%;
   max-width: 380px;
 }
@@ -194,6 +210,112 @@
 }
 .shape path:nth-child(even) {
   stroke: var(--beam-2);
+}
+
+/* With the projection on, it draws the form; the still image steps aside and
+   leaves only what is drawn over the globe: its places, routes and home. */
+.shape > path {
+  transition: opacity 700ms var(--ease-in);
+}
+.home[data-projection="live"] .shape > path {
+  opacity: 0;
+}
+/* Goiânia is in the particles; a destination shows its place and route when chosen. */
+.shape > .home,
+.place circle {
+  transition: opacity 700ms var(--ease-in);
+}
+.home[data-projection="live"] .shape > .home,
+.home[data-projection="live"] .place:not([data-active]) circle {
+  opacity: 0;
+}
+
+/* ── the tag of a section (docs/design/projecao.md) ───────────────────────────
+   With JavaScript, a tag shows in its section while the section is being read
+   and not found yet (`data-tag="here"`, from home-tracker.tsx); otherwise it is
+   in the rail. Hidden, it still names its section. Without JavaScript all show. */
+@media (scripting: enabled) {
+  .tagSlot:not([data-tag="here"]) > a {
+    visibility: hidden;
+  }
+}
+
+/* Assembling, after the guide line: the strokes of the frame one after the
+   other, then the fill; the text decodes over it (src/components/site/stage). */
+.tagSlot[data-assembling] > a svg path {
+  stroke-dasharray: 1 1;
+  animation: draw 420ms var(--ease-in) 300ms both;
+}
+.tagSlot[data-assembling] > a svg path:nth-child(n + 5) {
+  animation-delay: 440ms;
+}
+.tagSlot[data-assembling] > a > span[aria-hidden] > span {
+  animation: appear 320ms var(--ease-in) 520ms both;
+}
+.tagSlot [data-decode] {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  white-space: pre;
+  pointer-events: none;
+}
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tagSlot[data-assembling] > a svg path,
+  .tagSlot[data-assembling] > a > span[aria-hidden] > span {
+    animation: none;
+    stroke-dasharray: none;
+  }
+}
+
+/* ── shards of the HUD at the corners of the form ────────────────────────── */
+
+.shard {
+  position: absolute;
+  pointer-events: none;
+  opacity: .5;
+}
+.bars {
+  top: 1%;
+  right: 0;
+  width: 72px;
+  height: 7px;
+  border-block: 1px solid var(--beam);
+}
+.slash {
+  bottom: 3%;
+  left: 0;
+  width: 22px;
+  height: 18px;
+  background:
+    linear-gradient(118deg, transparent 44%, var(--ink-3) 45% 53%, transparent 54%) 0 0 / 11px 18px no-repeat,
+    linear-gradient(118deg, transparent 44%, var(--ink-3) 45% 53%, transparent 54%) 11px 0 / 11px 18px no-repeat;
+}
+.right .bars {
+  right: auto;
+  left: 0;
+}
+.right .slash {
+  left: auto;
+  right: 0;
+}
+@media (max-width: 979.98px) {
+  .shard {
+    display: none;
+  }
 }
 
 .text {
