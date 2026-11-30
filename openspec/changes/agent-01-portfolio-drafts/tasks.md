@@ -1,6 +1,6 @@
 ## 1. Pré-condições
 
-- [ ] 1.1 Confirmar que `portfolio-01-content-in-db` está em produção e que o banco é a fonte do texto (editar um resumo e ver no site)
+- [x] 1.1 Confirmar que `portfolio-01-content-in-db` está em produção e que o banco é a fonte do texto (editar um resumo e ver no site). Em produção desde 2026-11-26 (PR #16, deploy de `2fa0f03` com sucesso, 40 de 40 páginas iguais às de antes); num banco local, o resumo de um projeto do seed editado no backoffice aparece no detalhe e some quando volta ao anterior (editar um resumo no backoffice de produção e ver no site adiado em 2026-11-30 para o QA final de Marco)
 
 ## 2. Rascunho
 
