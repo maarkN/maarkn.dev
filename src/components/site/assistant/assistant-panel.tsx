@@ -35,6 +35,9 @@ type Trouble = { kind: "limit"; retryAt: number } | { kind: "unavailable" } | { 
 /** Repaints of a streaming answer, at most this often. */
 const REPAINT_MS = 32;
 
+/** The longest wait `setTimeout` keeps; a longer one would fire at once. */
+const MAX_TIMER_MS = 2 ** 31 - 1;
+
 /**
  * The assistant, in a window at the side: suggested questions, the answer as
  * it arrives, a way to stop it, and what to do when it cannot answer (the
@@ -52,10 +55,17 @@ export function AssistantPanel({ open, onClose, locale, labels, stream = streamC
   const input = useRef<HTMLTextAreaElement>(null);
   const body = useRef<HTMLDivElement>(null);
   const busy = turns.at(-1)?.role === "assistant" && (turns.at(-1) as { state: string }).state === "streaming";
+  const limited = trouble?.kind === "limit";
 
   const ask = async (question: string, before: Turn[] = turns) => {
     const text = question.trim();
     if (!text || controller.current) return;
+    // At the limit nothing is sent, by the button, by Enter or from the
+    // search, until the time it gave: the question waits in the field.
+    if (limited) {
+      setDraft(question);
+      return;
+    }
     const history: ChatTurn[] = [
       ...before.flatMap((turn): ChatTurn[] =>
         turn.role === "user"
@@ -115,6 +125,14 @@ export function AssistantPanel({ open, onClose, locale, labels, stream = streamC
     const scroller = scrollerOf(body.current);
     scroller?.scrollTo({ top: scroller.scrollHeight });
   }, [turns, trouble]);
+
+  // The limit lasts until the time it gave, and then goes with its notice.
+  useEffect(() => {
+    if (trouble?.kind !== "limit") return;
+    const wait = Math.min(Math.max(0, trouble.retryAt - Date.now()), MAX_TIMER_MS);
+    const timer = setTimeout(() => setTrouble((now) => (now === trouble ? null : now)), wait);
+    return () => clearTimeout(timer);
+  }, [trouble]);
 
   // Stopped when the page goes away, so nothing is left writing to it.
   useEffect(() => () => controller.current?.abort(), []);
@@ -239,7 +257,7 @@ export function AssistantPanel({ open, onClose, locale, labels, stream = streamC
                 {labels.stop}
               </HoloButton>
             ) : (
-              <HoloButton type="submit" size="md" variant="primary" aria-disabled={!draft.trim() || trouble?.kind === "limit" || undefined}>
+              <HoloButton type="submit" size="md" variant="primary" aria-disabled={!draft.trim() || limited || undefined}>
                 <Send aria-hidden="true" />
                 {labels.send}
               </HoloButton>

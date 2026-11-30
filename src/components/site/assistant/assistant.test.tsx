@@ -17,6 +17,15 @@ const $$ = (selector: string) => [...container.querySelectorAll<HTMLElement>(sel
 const settle = () => act(() => new Promise((resolve) => setTimeout(resolve, 0)));
 const isOpen = () => container.querySelector("dialog")?.open ?? false;
 
+/** Types in the panel's field, as React hears it. */
+function write(text: string) {
+  const field = $<HTMLTextAreaElement>("textarea");
+  act(() => {
+    Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value")!.set!.call(field, text);
+    field.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+}
+
 /** A stream the test drives: tokens, then an end. */
 function fakeStream() {
   const calls: StreamChatOptions[] = [];
@@ -104,7 +113,8 @@ describe("the assistant's panel", () => {
   it("says when the limit was reached, when to come back, and where to write", async () => {
     const { fake } = await panel();
     act(() => $$("ul[aria-label='Suggested questions'] button")[0]!.click());
-    const retryAt = new Date("2026-11-29T15:30:00").getTime();
+    // An hour ahead: the notice lasts until then.
+    const retryAt = Date.now() + 3_600_000;
     await fake.end({
       status: "error",
       text: "",
@@ -114,6 +124,31 @@ describe("the assistant's panel", () => {
     expect(notice.textContent).toContain(LABELS.limit.title);
     expect(notice.textContent).toContain(new Intl.DateTimeFormat("en", { hour: "2-digit", minute: "2-digit" }).format(retryAt));
     expect(notice.querySelector("a")?.getAttribute("href")).toBe("mailto:contact@maarkn.dev");
+  });
+
+  it("sends nothing at the limit, by the button or by Enter, until the time it gave", async () => {
+    const { fake } = await panel();
+    act(() => $$("ul[aria-label='Suggested questions'] button")[0]!.click());
+    await fake.end({
+      status: "error",
+      text: "",
+      error: new ChatError("rate_limited", "rate limited", { status: 429, rateLimit: { retryAt: Date.now() + 80 } }),
+    });
+    write("One more question");
+    const send = $$("form button").find((b) => b.textContent === LABELS.send)!;
+    expect(send.getAttribute("aria-disabled")).toBe("true");
+    act(() => send.click());
+    act(() => void $("textarea").dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true })));
+    expect(fake.calls).toHaveLength(1);
+    expect($("textarea").value).toBe("One more question");
+
+    // The time passes: the notice goes, and the question can be sent.
+    await act(() => new Promise((resolve) => setTimeout(resolve, 120)));
+    expect(container.querySelector("[data-tone=warn]")).toBeNull();
+    expect(send.getAttribute("aria-disabled")).toBeNull();
+    act(() => void $("textarea").dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true })));
+    expect(fake.calls).toHaveLength(2);
+    expect(fake.calls[1]!.messages.at(-1)).toEqual({ role: "user", content: "One more question" });
   });
 
   it("keeps what arrived when the answer breaks, and tries the same question again", async () => {
