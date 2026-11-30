@@ -458,6 +458,20 @@ describe("a date given or taken outside the calendar tools", () => {
     expect(google.writes()).toHaveLength(0);
   });
 
+  it("upsert_interview taking the date away leaves the removal of the compromisso pending, and writes nothing", async () => {
+    await ok("upsert_interview", args, VAULT);
+    await ok("schedule_interview", { sourceKey: args.sourceKey, scheduledAt: args.scheduledAt }, WRITER);
+    expect(google.eventsOf(ENTREVISTAS)).toHaveLength(1);
+    const writes = google.writes().length;
+
+    const unset = await ok("upsert_interview", { folderName: args.folderName, sourceKey: args.sourceKey, scheduledAt: null }, VAULT);
+
+    expect(interview()).toMatchObject({ status: "planned", scheduledAt: null });
+    expect(google.writes()).toHaveLength(writes);
+    expect((unset.entrevista as Json).compromissoPendente).toMatchObject({ motivo: expect.stringContaining("fora da agenda") });
+    expect(db.rows.interviewCalendarLink()[0]).toMatchObject({ pending: "delete", eventId: expect.any(String) });
+  });
+
   it("without a connection, a date leaves no link and no pending", async () => {
     vi.stubEnv("GOOGLE_CALENDAR_CLIENT_ID", "");
     const marked = await ok("upsert_interview", args, VAULT);
