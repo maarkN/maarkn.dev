@@ -41,8 +41,7 @@ export function bezier(x1: number, y1: number, x2: number, y2: number): (t: numb
   };
 }
 
-/** The two curves of docs/design/fundamentos.md: entering, and there and back. */
-export const easeIn = bezier(0.2, 0.8, 0.2, 1);
+/** The there-and-back curve of docs/design/fundamentos.md. */
 export const easeInOut = bezier(0.65, 0, 0.35, 1);
 
 /** How much of a gap closes in `dt` seconds when it halves every so often. */
@@ -85,7 +84,7 @@ export function target(stations: readonly Station[], line: number, span: number,
   };
 }
 
-export const mixRect = (a: Rect, b: Rect, t: number): Rect => ({
+const mixRect = (a: Rect, b: Rect, t: number): Rect => ({
   x: lerp(a.x, b.x, t),
   y: lerp(a.y, b.y, t),
   width: lerp(a.width, b.width, t),

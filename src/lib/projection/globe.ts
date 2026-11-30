@@ -8,7 +8,7 @@
  * viewer.
  */
 
-export const GLOBE_CENTER = 200;
+const GLOBE_CENTER = 200;
 export const GLOBE_RADIUS = 168;
 const VIEW = { lat: 18, lon: -32 };
 

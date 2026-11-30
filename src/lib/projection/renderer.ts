@@ -47,7 +47,7 @@ export type Renderer = {
   destroy(): void;
 };
 
-export const MAX_ZONES = 6;
+const MAX_ZONES = 6;
 /** Where an unused reading zone goes: far from anything that is drawn. */
 const NOWHERE = -1e5;
 
