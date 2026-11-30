@@ -264,7 +264,7 @@ knowledge/                          # CV + project dossiers for the assistant (g
 
 ## License
 
-Source code is released under the MIT License. The personal copy, the CV and the knowledge base are © Marco Filho — please do not reuse them without permission. Fonts: Cascadia Code, DaddyTimeMono, Hubot Sans and Mona Sans (OFL 1.1), licenses next to the files in `src/app/fonts/`.
+Source code is released under the MIT License. The personal copy, the CV and the knowledge base are © Marco Filho — please do not reuse them without permission. Fonts: Cascadia Code, DaddyTimeMono, Hubot Sans and Mona Sans (OFL 1.1), licenses next to the files in `src/app/fonts/`. Technology logos: from [LogoForge](https://github.com/terravidhal/logoforge), drawn by [Simple Icons](https://github.com/simple-icons/simple-icons) and [gilbarbara/logos](https://github.com/gilbarbara/logos) (CC0 1.0); the origin and licence of each file are in `src/components/tech/logos/sources.json`. The marks belong to their owners and only name the technology; no endorsement is implied.
 
 ---
 

@@ -67,6 +67,19 @@ describe("the career", () => {
     expect(nectar?.querySelector("a")?.getAttribute("href")).toBe("/en/career/nectar-crm");
   });
 
+  it("names each technology of an experience once, with its logo where it has one", async () => {
+    const doc = await render(CareerPage as Page, { lang: "en" });
+    const stack = [...doc.getElementById("nectar-crm")!.querySelectorAll("ul[class*=stack] > li")];
+    expect(stack.map(text)).toEqual(["NestJS", "Asterisk", "MongoDB", "RabbitMQ", "OpenAI Whisper"]);
+    expect(stack.map((li) => li.querySelector("svg[aria-hidden=true]")?.getAttribute("data-tech-logo") ?? null)).toEqual([
+      "nestjs",
+      null,
+      "mongodb",
+      "rabbitmq",
+      "openai",
+    ]);
+  });
+
   it("draws a bar per experience, named by company, role and period, without depending on the drawing", async () => {
     const doc = await render(CareerPage as Page, { lang: "pt-BR" });
     const timelineList = doc.querySelector("[data-timeline] ol[aria-label]");
@@ -96,6 +109,8 @@ describe("the career", () => {
       expect(body).toContain(line);
     }
     for (const heading of Object.values(en.career.chrome)) expect(all(doc, "h2").map(text)).toContain(heading);
+    expect(all(doc, "article ul[class*=stack] > li").map(text)).toEqual(timeline.find((entry) => entry.slug === "nectar-crm")!.tech);
+    expect(doc.querySelectorAll("article ul[class*=stack] svg[aria-hidden=true][data-tech-logo]")).toHaveLength(4);
     expect(doc.querySelector("nav a[href='/en/career']")).not.toBeNull();
     expect(all(doc, "article > p a").map((a) => a.getAttribute("href"))).toEqual([
       "/en/career/self-employed-freelance",
@@ -114,6 +129,9 @@ describe("the 1-minute summary", () => {
     expect(all(doc, "h1").map(text)).toEqual([ptBR.site.summary.title]);
     expect(all(doc, "dl > div dt").map(text)).toEqual(Object.values(ptBR.site.summary.labels));
     expect(text(doc.querySelector("[data-fact=seeking] dd"))).toBe(ptBR.site.summary.values.seeking);
+    const stack = all(doc, "[data-fact=stack] dd li");
+    expect(stack.map(text)).toEqual(ptBR.site.summary.values.stack);
+    expect(stack.every((li) => li.querySelector("svg[aria-hidden=true][data-tech-logo]"))).toBe(true);
     expect(all(doc, "section[aria-labelledby=summary-deliveries] li").map(text)).toEqual(ptBR.site.summary.deliveries.items);
     expect(all(doc, "section[aria-labelledby=summary-experiences] li a").map((a) => a.getAttribute("href"))).toEqual(
       timeline.slice(0, 3).map((entry) => `/pt-BR/career/${entry.slug}`),

@@ -8,7 +8,8 @@ import { DESTINATION_KEYS } from "./home";
  * (the dictionaries, `timeline`, the success cases and `site`).
  */
 
-type Fact = { key: string; label: string; value: string };
+/** `items`: the value as a list of technologies, which the page shows with their logos. */
+type Fact = { key: string; label: string; value: string; items?: readonly string[] };
 
 /** "Canada, Ireland, Germany, Spain and Netherlands", as the language writes a list. */
 function listOf(names: string[], locale: string): string {
@@ -32,10 +33,12 @@ export function summaryFacts(dict: Dictionary, locale: string, available: boolea
     ["format", fill(t.values.format, { countries: listOf(countries, locale) })],
     ["place", about.facts.baseValue],
     ["languages", about.facts.languagesValue],
-    ["stack", t.values.stack],
+    ["stack", listOf(t.values.stack, locale)],
     ["ai", t.values.ai],
   ];
-  return facts.map(([key, value]) => ({ key, label: t.labels[key], value }));
+  return facts.map(([key, value]) =>
+    key === "stack" ? { key, label: t.labels[key], value, items: t.values.stack } : { key, label: t.labels[key], value },
+  );
 }
 
 type SummaryText = {

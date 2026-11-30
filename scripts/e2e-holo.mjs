@@ -912,6 +912,10 @@ const readInks = (scope) => `(() => {
   for (const el of root.querySelectorAll("svg.lucide")) {
     add(el, "ícone em " + (el.parentElement.textContent || el.parentElement.parentElement.getAttribute("aria-label")), getComputedStyle(el).color, [el.getBoundingClientRect()], 3);
   }
+  /* O logo de uma tecnologia é desenhado na cor do texto ao lado (rebrand-07-tech-icons). */
+  for (const el of root.querySelectorAll("svg[data-tech-logo]")) {
+    add(el, "logo de " + el.parentElement.textContent, getComputedStyle(el).fill, [el.getBoundingClientRect()], 3);
+  }
   for (const el of root.querySelectorAll('[role="switch"] [data-holo] > span:last-child')) {
     add(el, "chave " + el.closest("button").textContent, getComputedStyle(el).borderTopColor, [el.getBoundingClientRect()], 3);
   }
@@ -923,7 +927,7 @@ const HIDE = `
   * { -webkit-text-fill-color: transparent !important; text-shadow: none !important; caret-color: transparent !important }
   a:not([data-holo]) { background-image: none !important; outline-color: transparent !important }
   textarea { resize: none !important }
-  svg.lucide, [role="switch"] [data-holo] > span:last-child { visibility: hidden !important }
+  svg.lucide, svg[data-tech-logo], [role="switch"] [data-holo] > span:last-child { visibility: hidden !important }
 `;
 
 /**

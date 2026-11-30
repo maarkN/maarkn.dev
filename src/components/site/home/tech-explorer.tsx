@@ -3,6 +3,7 @@
 import { useId, useRef, useState, type KeyboardEvent } from "react";
 import { HoloButton } from "@/components/holo/button";
 import { BeamLink } from "@/components/holo/link";
+import { TechName } from "@/components/tech/tech-name";
 import styles from "./home.module.css";
 
 export type TechRef = { name: string; href: string };
@@ -87,7 +88,7 @@ export function TechExplorer({
                   aria-controls={`${base}-detail`}
                   onClick={() => setTool(i)}
                 >
-                  <span>{item.name}</span>
+                  <TechName name={item.name} />
                   {item.years && <span className={styles.years}>{item.years}</span>}
                 </HoloButton>
               </li>
@@ -99,7 +100,9 @@ export function TechExplorer({
       <div id={`${base}-detail`} className={styles.toolDetail} aria-live="polite">
         {chosen && (
           <>
-            <h3>{chosen.name}</h3>
+            <h3>
+              <TechName name={chosen.name} />
+            </h3>
             {chosen.projects.length === 0 && chosen.companies.length === 0 ? (
               <p>{labels.daily}</p>
             ) : (

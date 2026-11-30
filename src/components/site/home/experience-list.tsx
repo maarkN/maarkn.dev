@@ -3,6 +3,7 @@
 import { useRef, useState, type ComponentType, type MouseEvent } from "react";
 import { HoloCard } from "@/components/holo/card";
 import { plainClick } from "@/components/site/links";
+import { TechList } from "@/components/tech/tech-name";
 import type { ExperienceItem, ExperienceLabels } from "./experience-types";
 import type { ExperienceWindowProps } from "./experience-window";
 import styles from "./home.module.css";
@@ -55,11 +56,7 @@ export function ExperienceList({ items, labels }: { items: ExperienceItem[]; lab
                   <span>{item.figure.label}</span>
                 </p>
               )}
-              <ul className={styles.stack}>
-                {item.tech.map((name) => (
-                  <li key={name}>{name}</li>
-                ))}
-              </ul>
+              <TechList names={item.tech} className={styles.stack} />
               <p className={styles.more} aria-hidden="true">
                 {labels.details}
               </p>

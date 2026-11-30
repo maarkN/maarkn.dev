@@ -64,6 +64,14 @@
   margin: 0;
   font-size: 1.0625rem;
 }
+.stack {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
 
 /* ── beside them ─────────────────────────────────────────────────────────── */
 
@@ -225,6 +233,9 @@
   }
   .when {
     font-size: 8pt;
+  }
+  .stack {
+    gap: 1px 10px;
   }
   .who > [aria-hidden] {
     display: none;

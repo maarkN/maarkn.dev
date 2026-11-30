@@ -145,3 +145,10 @@ O que `scripts/e2e-site.mjs` precisa cobrir ao fim do rebranding. Cada change `r
 96. Um endereço que não é projeto responde 404, diz isso e oferece a lista.
 97. axe sem violação, todo texto a 4.5:1 contra os pixels de trás e nenhuma rolagem horizontal, na lista, na lista vazia e no detalhe, nos três temas, em 390 e 1.440 px.
 98. Com `--projects-db` (galeria de `scripts/e2e-projects-fixtures.mjs`): a imagem escolhida abre ampliada, inteira e dentro da tela; as setas percorrem as outras nos dois sentidos e dão a volta; `Esc` fecha e devolve o foco; a tela do topo abre a primeira. É a verificação 18.
+
+**Ícones de tecnologia** (`rebrand-07-tech-icons`, em `scripts/e2e-tech.mjs`)
+
+107. Onde uma tecnologia aparece (na home, as tecnologias, as experiências e os projetos pessoais; a lista e o detalhe de projeto; a carreira, uma experiência e a janela dela; o resumo), a que tem logo o mostra antes do nome, desenhado, no meio da primeira linha do nome; a que não tem mostra só o nome, alinhado aos outros da fileira. O logo fica fora da árvore de acessibilidade e não diz nada: cada nome é lido uma vez.
+108. O logo tem a cor do texto ao lado e atinge 3:1 contra os pixels atrás dele, nos três temas, na página e na janela.
+109. Nenhuma prática tem logo, nem SOLID; "PostgreSQL + pgvector" mostra o logo do PostgreSQL com o nome inteiro.
+110. Nada é pedido a outra origem; os logos vêm de um sprite do próprio site, com hash no nome e cache imutável, e aparecem também sem JavaScript.

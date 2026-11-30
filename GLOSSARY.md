@@ -89,6 +89,10 @@ Levar um rascunho revisado por Marco para o site público.
 Uma tecnologia ou prática que Marco domina.
 _Avoid_: Skill (sozinho)
 
+**Ícone de tecnologia** (`TechName`, `TECH_LOGOS`):
+O logo de uma tecnologia, numa cor só (a do texto), antes do nome dela, no site e no backoffice. Decoração: nunca aparece sem o nome. Prática (DDD, SOLID) não tem.
+_Avoid_: Badge, selo, ícone (sozinho, perto de um projeto: é o do projeto)
+
 **Destaque** (`featured`):
 Um dos projetos que abrem a lista de projetos e passam sozinhos: os marcados como destaque, os casos de sucesso primeiro.
 _Avoid_: Carrossel, caso de sucesso
