@@ -23,9 +23,12 @@
   min-width: 880px;
   padding-top: 30px;
 }
+/* The mark of each year stays above the bars: a line through them would pass
+   behind their names, which the fill of a hologram lets through. */
 .years {
   position: absolute;
-  inset: 0;
+  inset: 0 0 auto;
+  height: 26px;
   display: grid;
   grid-template-columns: repeat(var(--years), minmax(0, 1fr));
   margin: 0;
