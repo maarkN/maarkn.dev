@@ -304,6 +304,67 @@ The `deploy` job targets a GitHub **Environment** named `production` — create 
 under repo → Settings → Environments. Leave it unprotected for auto-deploy, or add
 *required reviewers* later if you want a manual approval gate before each release.
 
+## 9. CDN cache (Cloudflare)
+The zone is proxied by Cloudflare, and one cache rule (Caching > Cache Rules,
+phase `http_request_cache_settings`) decides what it may store:
+
+| Setting | Value |
+|---|---|
+| Matches | `maarkn.dev`, except paths starting with `/admin`, `/api`, `/uploads`, `/cdn-cgi` and requests with an `authjs` cookie |
+| Cache eligibility | eligible |
+| Edge TTL | use the origin's cache headers; bypass when it sends none (`bypass_by_default`) |
+| Browser TTL | respect the origin |
+
+Read it with `cf rulesets entrypoint get http_request_cache_settings --zone maarkn.dev`.
+The `cf` commands in this section find the zone by its name only when the token sees a
+single account: otherwise set `CLOUDFLARE_ACCOUNT_ID`, or pass the zone id that
+`cf zones list` shows.
+
+The rule stores whatever the origin allows, and Next allows a lot: a year for static
+pages (`s-maxage=31536000`), and the revalidated ones (the home, the blog) are served
+stale while they revalidate. Cached that way, the HTML of a page outlives the deploy that
+produced it and keeps pointing at the previous build's scripts, which 404 once they leave
+the cache: `/en` did not hydrate for about an hour on 2026-11-26, and `/en/links` was
+served ten days old on 2026-11-29.
+
+So the app sends `Cloudflare-CDN-Cache-Control: no-store` on every response except
+`/_next/static` and `/_next/image` (`cdnCacheRule` in `next.config.ts`, guarded by
+`src/lib/cdn-cache.test.ts`):
+- Cloudflare reads that header ahead of `Cache-Control` and never forwards it, so the
+  browser still gets Next's `Cache-Control`. Pages and `?_rsc=` navigation data always come
+  from the origin, which serves the prerendered HTML from its own cache.
+- `/_next/static` keeps `public, max-age=31536000, immutable` and stays in the CDN: its
+  names change with their content. Without that exclusion every visit would fetch every
+  script from the droplet.
+- `/_next/image` stays in the CDN for another reason: an optimized image is not HTML and
+  points at no script, and Next sends it with `max-age=14400, must-revalidate`
+  (`minimumCacheTTL`, 4 h). Its address is keyed by `url`, `w` and `q`, not by the file's
+  content, so a file in `public/` that a deploy changes can show its old optimized copy
+  for up to 4 h. Today the public site optimizes only uploaded screenshots, whose names
+  are UUIDs and never change in place.
+- With nothing stored, an origin that is down shows Cloudflare's error page, never an old
+  copy. Always Online would show an archived one: leave it off, and read it with
+  `cf zones settings get always_online --zone maarkn.dev` (`value` must be `off`).
+
+The header only works while the rule respects the origin. **An Edge TTL override
+("ignore cache-control header and use this TTL") in that rule wins over it** and brings
+the stale pages back; so does a Cache Response Rule with `set_cache_control`. Change the
+rule only together with this section.
+
+**Once, after the first deploy that sends the header.** What the CDN already holds stays
+there until it expires, up to a year. Purge the zone once (`--dry-run` shows the request
+first) and check:
+```bash
+cf cache purge --zone maarkn.dev --body '{"purge_everything":true}'
+curl -sI https://maarkn.dev/en/links | grep -iE '^(cf-cache-status|age):'   # BYPASS, no age
+js=$(curl -s https://maarkn.dev/en/links | grep -oE '/_next/static/[^"]+\.js' | head -1)
+curl -sI "https://maarkn.dev$js" >/dev/null
+curl -sI "https://maarkn.dev$js" | grep -i '^cf-cache-status:'               # HIT
+```
+`Cloudflare-CDN-Cache-Control` never reaches the browser, so the first `curl` does not
+show it; the proof is `cf-cache-status`, which is never `HIT` on a page. No purge is
+needed on later deploys.
+
 ## Persistence & backups
 - **Uploaded images** → `maarkn-uploads` volume (`/data/uploads` in the app).
 - **Database** → `maarkn-pg-data` volume. Back both up (`docker run --rm -v ...`).
