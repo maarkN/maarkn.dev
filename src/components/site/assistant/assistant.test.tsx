@@ -140,7 +140,7 @@ describe("the assistant's panel", () => {
     act(() => send.click());
     act(() => void $("textarea").dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true })));
     expect(fake.calls).toHaveLength(1);
-    expect($("textarea").value).toBe("One more question");
+    expect($<HTMLTextAreaElement>("textarea").value).toBe("One more question");
 
     // The time passes: the notice goes, and the question can be sent.
     await act(() => new Promise((resolve) => setTimeout(resolve, 120)));
