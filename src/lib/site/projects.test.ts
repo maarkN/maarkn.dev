@@ -139,6 +139,20 @@ describe("the highlights", () => {
     ]);
   });
 
+  it("show 5 when more are featured: the success cases in the order of the home, then the list's", () => {
+    const list = [
+      project("a", { featured: true }),
+      project("b", { featured: true, successCase: { position: 2 } }),
+      project("c"),
+      project("d", { featured: true }),
+      project("e", { featured: true, successCase: { position: 1 } }),
+      project("f", { featured: true }),
+      project("g", { featured: true }),
+      project("h", { featured: true }),
+    ];
+    expect(slugs(highlights(list))).toEqual(["e", "b", "a", "d", "f"]);
+  });
+
   it("never include a project that is not featured, and may be fewer", () => {
     const list = [project("a"), project("b", { featured: true }), project("c", { featured: true, successCase: { position: 1 } })];
     expect(slugs(highlights(list))).toEqual(["c", "b"]);
