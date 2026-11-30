@@ -225,6 +225,96 @@ describe("Entrevistas, the calendar the app created", () => {
     expect(createdCalendars()).toHaveLength(0);
   });
 
+  /**
+   * This interview has its compromisso in "Entrevistas", the calendar is
+   * deleted in Google as a whole, and another interview is marked: the app
+   * creates another "Entrevistas" and keeps it. The link of this one still
+   * names the deleted calendar.
+   */
+  async function replacedWithThisOneInside(read: "before" | "never" = "never") {
+    await setDate(at("2026-12-03T17:00:00Z"));
+    await syncInterviewCalendar(interviewId);
+    google.calendars.delete(ENTREVISTAS);
+    if (read === "before") {
+      // The dossier opened before the other is marked: the compromisso went with the calendar.
+      expect(await reconcileApplication(appId)).toMatchObject({ status: "ok", changes: [{ interviewId, change: "gone" }] });
+      expect(interview()).toMatchObject({ status: "planned", scheduledAt: null });
+    }
+    const other = await db.interview.create({
+      data: { applicationId: appId, kind: "final", round: null, sourceKey: "acme#interview#2" },
+    });
+    await db.interview.update({ where: { id: other.id }, data: { scheduledAt: at("2026-12-04T17:00:00Z"), status: "scheduled" } });
+    expect(await syncInterviewCalendar(other.id)).toMatchObject({ status: "synced", action: "created" });
+    const replacement = String(connection().interviewsCalendarId);
+    expect(replacement).not.toBe(ENTREVISTAS);
+    expect(link()!.calendarId).toBe(ENTREVISTAS);
+    google.clearRequests();
+    return { replacement, otherId: other.id };
+  }
+  const inDeleted = () => google.requests.filter((request) => decodeURIComponent(request.url.pathname).includes(ENTREVISTAS));
+
+  it("deleted with compromissos in it: moving one of them once another exists creates it in the new one", async () => {
+    const { replacement } = await replacedWithThisOneInside();
+    await setDate(at("2026-12-05T17:00:00Z"));
+    expect(await syncInterviewCalendar(interviewId)).toMatchObject({ status: "synced", action: "created" });
+    expect(link()).toMatchObject({ calendarId: replacement, pending: null, pendingError: null, attempts: 0, eventStart: at("2026-12-05T17:00:00Z") });
+    expect(google.eventsOf(replacement).filter((event) => event.status !== "cancelled")).toHaveLength(2);
+    // One create in the new one: nothing asked of the deleted calendar or of its compromisso.
+    expect(google.writes().map((request) => [request.method, decodeURIComponent(request.url.pathname)])).toEqual([
+      ["POST", `/calendar/v3/calendars/${replacement}/events`],
+    ]);
+    expect(createdCalendars()).toHaveLength(0);
+    // In line: a second try writes nothing.
+    const writes = google.writes().length;
+    expect(await syncInterviewCalendar(interviewId)).toMatchObject({ status: "synced", action: "unchanged" });
+    expect(google.writes()).toHaveLength(writes);
+  });
+
+  it("deleted with compromissos in it: unmarking one of them only forgets the link", async () => {
+    await replacedWithThisOneInside();
+    await setDate(null);
+    expect(await syncInterviewCalendar(interviewId)).toMatchObject({ status: "synced", action: "deleted" });
+    expect(link()).toMatchObject({ eventId: null, pending: null, pendingError: null, attempts: 0 });
+    expect(google.writes()).toHaveLength(0);
+    expect(interview()).toMatchObject({ status: "planned", notesMd: "Perguntaram de filas." });
+  });
+
+  it("deleted with compromissos in it: the next read sends the interview back to planned, and marking it again reaches the new one", async () => {
+    const { replacement, otherId } = await replacedWithThisOneInside();
+    const read = await reconcileApplication(appId);
+    expect(read).toMatchObject({ status: "ok" });
+    expect(read.status === "ok" && read.changes).toEqual(
+      expect.arrayContaining([
+        { interviewId, change: "gone" },
+        { interviewId: otherId, change: "unchanged" },
+      ]),
+    );
+    expect(interview()).toMatchObject({ status: "planned", scheduledAt: null, notesMd: "Perguntaram de filas." });
+    expect(history().at(-1)).toMatchObject({ type: "interview_unscheduled" });
+    expect(google.writes()).toHaveLength(0);
+
+    await setDate(at("2026-12-05T17:00:00Z"));
+    expect(await syncInterviewCalendar(interviewId)).toMatchObject({ status: "synced", action: "created" });
+    expect(link()).toMatchObject({ calendarId: replacement, goneAt: null, pending: null });
+    expect(inDeleted().filter((request) => request.method !== "GET")).toHaveLength(0);
+  });
+
+  it("deleted with compromissos in it, the dossier read first: marking it again reaches the new one", async () => {
+    const { replacement } = await replacedWithThisOneInside("before");
+    await setDate(at("2026-12-05T17:00:00Z"));
+    expect(await syncInterviewCalendar(interviewId)).toMatchObject({ status: "synced", action: "created" });
+    expect(link()).toMatchObject({ calendarId: replacement, goneAt: null, pending: null });
+    expect(await syncInterviewCalendar(interviewId)).toMatchObject({ status: "synced", action: "unchanged" });
+  });
+
+  it("deleted with compromissos in it: a date changed outside the calendar tools is sent by [ tentar de novo ] to the new one", async () => {
+    const { replacement } = await replacedWithThisOneInside();
+    await setDate(at("2026-12-05T17:00:00Z"));
+    expect(await markCalendarStale(interviewId)).toMatchObject({ action: "update" });
+    expect(await retryInterviewCalendar(interviewId)).toMatchObject({ ok: true });
+    expect(link()).toMatchObject({ calendarId: replacement, pending: null, eventStart: at("2026-12-05T17:00:00Z") });
+  });
+
   it("disconnecting and connecting again finds the same one through its compromissos, and creates none", async () => {
     await setDate(at("2026-12-03T17:00:00Z"));
     await syncInterviewCalendar(interviewId);

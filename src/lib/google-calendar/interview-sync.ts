@@ -320,8 +320,14 @@ export async function syncInterviewCalendar(
   try {
     return await withCalendar(async (session) => {
       const calendar = await interviewsCalendar(session);
+      // A compromisso written in an "Entrevistas" the connection no longer
+      // keeps went with that calendar: the connection only leaves one that is
+      // not in the account any more (`ensureInterviewsCalendar`), and the app
+      // writes only in the current one. Moving it creates the compromisso
+      // there; removing it only forgets the link.
+      const elsewhere = (current.calendarId ?? calendar.id) !== calendar.id;
       if (action === "delete") {
-        await deleteEvent(session.access, asWritableCalendar(current.calendarId ?? calendar.id, calendar.id), current.eventId!);
+        if (!elsewhere) await deleteEvent(session.access, calendar, current.eventId!);
         await db.interviewCalendarLink.update({
           where: { id: current.id },
           data: { eventId: null, etag: null, eventStart: null, eventEnd: null, goneAt: null, pending: null, pendingError: null, pendingSince: null, attempts: 0 },
@@ -333,9 +339,9 @@ export async function syncInterviewCalendar(
       const write = { ...text, privateProperties: { [INTERVIEW_PROPERTY]: interview.id } };
       const target = { calendar, replaced: false };
       let event: GoogleEvent | null = null;
-      if (action === "update") {
+      if (action === "update" && !elsewhere) {
         try {
-          event = await patchEvent(session.access, asWritableCalendar(current.calendarId ?? calendar.id, calendar.id), current.eventId!, write);
+          event = await patchEvent(session.access, calendar, current.eventId!, write);
         } catch (err) {
           // Gone for good (emptied from Google's trash): a new one replaces it.
           if (!(err instanceof GoogleApiError) || (err.reason !== "not_found" && err.reason !== "gone")) throw err;
@@ -463,18 +469,24 @@ async function history(
 
 const when = (date: Date | null) => formatDateTime(date);
 
+/**
+ * One link against its own compromisso, read in the calendar it was written
+ * in: the current "Entrevistas", or one the app created before. A compromisso
+ * whose "Entrevistas" was deleted in Google is gone with it, and the
+ * interview goes back to planned like any other.
+ */
 async function reconcileOne(
   access: CalendarAccess,
-  interviewsCalendarId: string,
   interview: InterviewRow,
   link: InterviewCalendarLink,
   stamp: WriteStamp | undefined,
 ): Promise<ReconcileChange> {
-  if (!link.eventId || link.pending || link.calendarId !== interviewsCalendarId) return "skipped";
+  const calendarId = link.calendarId;
+  if (!link.eventId || !calendarId || link.pending) return "skipped";
   const watching = interview.status === "scheduled" || (interview.status === "planned" && link.goneAt !== null);
   if (!watching) return "skipped";
 
-  const lookup = await getEvent(access, interviewsCalendarId, link.eventId, link.goneAt ? null : link.etag);
+  const lookup = await getEvent(access, calendarId, link.eventId, link.goneAt ? null : link.etag);
 
   if (lookup.found === false && lookup.reason === "not_modified") {
     if (interview.status === "scheduled" && link.eventStart && !same(interview.scheduledAt, link.eventStart)) {
@@ -507,7 +519,7 @@ async function reconcileOne(
     return "gone";
   }
 
-  const item = normalizeEvent(lookup.event, { id: interviewsCalendarId, name: "", isInterviews: true }, DEFAULT_TIME_ZONE);
+  const item = normalizeEvent(lookup.event, { id: calendarId, name: "", isInterviews: true }, DEFAULT_TIME_ZONE);
   if (!item || item.allDay) return "skipped";
   const minutes = Math.max(5, Math.round((item.end.getTime() - item.start.getTime()) / 60_000));
   const linkData = { etag: lookup.event.etag ?? null, eventStart: item.start, eventEnd: item.end, goneAt: null };
@@ -564,7 +576,6 @@ export async function reconcileInterviews(
   if (state.status === "reconnect") return { status: "unavailable", message: state.message, retryable: false };
   if (state.status !== "connected") return { status: "not_connected" };
   if (interviewIds.length === 0 || !state.interviewsCalendarId) return { status: "ok", changes: [] };
-  const calendarId = state.interviewsCalendarId;
 
   const links = (
     await Promise.all(interviewIds.map((id) => loadLink(id)))
@@ -581,7 +592,7 @@ export async function reconcileInterviews(
           const interview = await loadInterview(link.interviewId);
           if (!interview) return { interviewId: link.interviewId, change: "skipped" as const };
           try {
-            return { interviewId: interview.id, change: await reconcileOne(session.access, calendarId, interview, link, stamp) };
+            return { interviewId: interview.id, change: await reconcileOne(session.access, interview, link, stamp) };
           } catch (err) {
             // Google failing fails the read (and a 401 gets its retry in
             // `withCalendar`); a database failure on one interview skips it.
