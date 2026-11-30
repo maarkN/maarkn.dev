@@ -16,7 +16,7 @@ export default async function OpengraphImage({
   const l: Locale = hasLocale(lang) ? lang : defaultLocale;
   const dict = await getDictionary(l);
   const entry = timelineBySlug(slug);
-  const labels = dict.terminal.pages.career;
+  const labels = dict.site.career;
 
   if (!entry) {
     return terminalOgImage({
@@ -24,7 +24,7 @@ export default async function OpengraphImage({
       path: "~/career",
       command: `cat career/${slug}.log`,
       title: labels.title,
-      subtitle: labels.sub,
+      subtitle: labels.lead,
     });
   }
 
@@ -40,6 +40,6 @@ export default async function OpengraphImage({
     title: `${role} — ${entry.company}`,
     subtitle: detail?.tagline,
     lines: [entry.period, entry.tech.join(" · ")],
-    status: entry.current ? labels.current : undefined,
+    status: entry.current ? dict.site.home.experience.now : undefined,
   });
 }

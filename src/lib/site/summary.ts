@@ -8,7 +8,7 @@ import { DESTINATION_KEYS } from "./home";
  * (the dictionaries, `timeline`, the success cases and `site`).
  */
 
-export type Fact = { key: string; label: string; value: string };
+type Fact = { key: string; label: string; value: string };
 
 /** "Canada, Ireland, Germany, Spain and Netherlands", as the language writes a list. */
 function listOf(names: string[], locale: string): string {
@@ -38,7 +38,7 @@ export function summaryFacts(dict: Dictionary, locale: string, available: boolea
   return facts.map(([key, value]) => ({ key, label: t.labels[key], value }));
 }
 
-export type SummaryText = {
+type SummaryText = {
   name: string;
   role: string;
   /** The summary's own address, so whoever reads the text can open it. */

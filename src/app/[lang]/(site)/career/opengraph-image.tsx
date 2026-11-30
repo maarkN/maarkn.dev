@@ -10,13 +10,13 @@ export default async function OpengraphImage({ params }: { params: Promise<{ lan
   const { lang } = await params;
   const l: Locale = hasLocale(lang) ? lang : defaultLocale;
   const dict = await getDictionary(l);
-  const labels = dict.terminal.pages.career;
+  const labels = dict.site.career;
 
   return terminalOgImage({
     locale: l,
     path: "~/career",
     command: "ls career/",
     title: labels.title,
-    subtitle: labels.sub,
+    subtitle: labels.lead,
   });
 }

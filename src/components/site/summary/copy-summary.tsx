@@ -7,7 +7,7 @@ import { HoloField } from "@/components/holo/field";
 import { HoloNotice } from "@/components/holo/notice";
 import styles from "./summary.module.css";
 
-export type CopySummaryLabels = {
+type CopySummaryLabels = {
   copy: string;
   copied: string;
   copyFailed: string;

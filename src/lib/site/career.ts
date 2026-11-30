@@ -10,7 +10,7 @@ import type { TimelineEntry } from "@/lib/timeline";
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 /** Months since year 0: "Apr 2026" is 2026 × 12 + 3. */
-export const monthIndex = (date: Date) => date.getUTCFullYear() * 12 + date.getUTCMonth();
+const monthIndex = (date: Date) => date.getUTCFullYear() * 12 + date.getUTCMonth();
 
 /** "Apr 2026", as `timeline` writes it, in months since year 0; null when it cannot be read. */
 export function parseMonth(text: string): number | null {

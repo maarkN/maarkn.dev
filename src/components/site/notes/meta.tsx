@@ -3,7 +3,7 @@ import type { Post } from "@/lib/ghost";
 import styles from "./notes.module.css";
 
 /** "12 April 2026", in the language of the page; an unreadable date as it came. */
-export function noteDate(iso: string, locale: string): string {
+function noteDate(iso: string, locale: string): string {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return iso.slice(0, 10);
   return new Intl.DateTimeFormat(locale, { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" }).format(date);

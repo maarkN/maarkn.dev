@@ -848,42 +848,27 @@
       "seeWriting": "· see `writing`"
     },
     "pages": {
-      "back": "cd ..",
-      "footer": "links",
       "career": {
-        "title": "Career",
-        "sub": "Six years of building software, role by role. Open any position for the full case.",
         "header": "experience.log · newest first",
-        "readCase": "read full case ↗",
-        "labels": {
-          "period": "period",
-          "company": "company",
-          "role": "role",
-          "tech": "tech"
-        },
-        "current": "current"
+        "readCase": "read full case ↗"
       },
       "writing": {
-        "header": "writing.md · field notes, newest first",
-        "count": "{count} posts"
+        "header": "writing.md · field notes, newest first"
       },
       "links": {
-        "header": "links.sh",
         "labels": {
           "email": "email",
           "linkedin": "linkedin",
           "github": "github",
           "whatsapp": "whatsapp",
           "cv": "cv",
-          "instagram": "instagram",
           "status": "status"
         }
       }
     },
     "a11y": {
       "skipToPrompt": "skip to command line",
-      "outputOf": "output of {cmd}",
-      "breadcrumb": "breadcrumb"
+      "outputOf": "output of {cmd}"
     }
   },
   "site": {

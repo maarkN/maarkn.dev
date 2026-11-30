@@ -848,42 +848,27 @@
       "seeWriting": "· veja `writing`"
     },
     "pages": {
-      "back": "cd ..",
-      "footer": "links",
       "career": {
-        "title": "Carreira",
-        "sub": "Seis anos construindo software, função por função. Abra qualquer posição pra ver o caso completo.",
         "header": "experience.log · mais recente primeiro",
-        "readCase": "ler caso completo ↗",
-        "labels": {
-          "period": "período",
-          "company": "empresa",
-          "role": "cargo",
-          "tech": "tech"
-        },
-        "current": "atual"
+        "readCase": "ler caso completo ↗"
       },
       "writing": {
-        "header": "writing.md · notas de campo, mais recente primeiro",
-        "count": "{count} posts"
+        "header": "writing.md · notas de campo, mais recente primeiro"
       },
       "links": {
-        "header": "links.sh",
         "labels": {
           "email": "email",
           "linkedin": "linkedin",
           "github": "github",
           "whatsapp": "whatsapp",
           "cv": "cv",
-          "instagram": "instagram",
           "status": "status"
         }
       }
     },
     "a11y": {
       "skipToPrompt": "pular para a linha de comando",
-      "outputOf": "saída de {cmd}",
-      "breadcrumb": "caminho"
+      "outputOf": "saída de {cmd}"
     }
   },
   "site": {

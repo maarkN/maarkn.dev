@@ -67,12 +67,11 @@ export type TerminalLabels = {
     /** The one sentence screen readers get for the whole boot (`role="status"`). */
     status: string;
   };
-  /** Screen-reader-only labels (skip links, output regions, breadcrumb). */
+  /** Screen-reader-only labels (skip links, output regions). */
   a11y: {
     skipToPrompt: string;
     /** `output of {cmd}` — accessible name of each command's output block. */
     outputOf: string;
-    breadcrumb: string;
   };
   help: {
     heading: string;
