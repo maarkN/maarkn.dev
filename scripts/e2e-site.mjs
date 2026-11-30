@@ -19,6 +19,9 @@
  *                                         # scripts/e2e-projects-fixtures.mjs
  *                                         # deu imagens a um projeto
  *   … --only career-anchor                # a âncora do documento não gruda na página
+ *   … --only career:                      # a carreira: linha do tempo, lista e janela
+ *   … --only summary:                     # o resumo: leitura, cópia, impressão
+ *   … --only notes: / links: / pages:     # as notas, os links, e todas nos três temas
  *   … --only cmd-deeplink                 # `cd ~` depois de carregar `?cmd=`
  *   … --only home:                        # a home: seções, trilho, contato, assistente
  *   … --holo                              # só a referência do holograma, que
@@ -50,6 +53,7 @@ import { chromeCases } from "./e2e-chrome.mjs";
 import { cliLookCases } from "./e2e-cli-look.mjs";
 import { holoCases } from "./e2e-holo.mjs";
 import { homeCases } from "./e2e-home.mjs";
+import { pageCases } from "./e2e-pages.mjs";
 import { projectCases } from "./e2e-projects.mjs";
 import { themeCases } from "./e2e-theme.mjs";
 
@@ -155,7 +159,9 @@ async function walkTerminal(page, t, locale) {
  * O endereço pedido é o endereço aberto (terminal-navigation). O roteador
  * guarda a rota carregada com a URL do documento, âncora incluída: no Next
  * 16.2.4, depois de uma carga direta de `/career#nectar-crm`, o `cd ..` de um
- * caso voltava a `/career#nectar-crm`, rolado até a experiência.
+ * caso voltava a `/career#nectar-crm`, rolado até a experiência. O `cd ..`
+ * saiu com o chrome de terminal (`rebrand-06-career-and-pages`); o mesmo
+ * caminho é ir a outra página e voltar à carreira por um link.
  *
  * `by` diz como o visitante segue os links: `mouse`, ou `teclado` (Tab e Enter).
  */
@@ -166,7 +172,7 @@ const HERE = `location.pathname + location.search + location.hash`;
 
 /**
  * A âncora está à vista, logo abaixo do que cobre o topo (o `scroll-margin-top`
- * dela: o topo do site e a barra da página), ou a página não rola até ela.
+ * dela: o topo do site), ou a página não rola até ela.
  */
 const AT_ANCHOR = `(() => {
   const el = document.getElementById(${JSON.stringify(ANCHOR)});
@@ -208,7 +214,7 @@ async function follow(page, selector, by) {
   await linkReady(page, selector);
   if (by === "mouse") return page.click(selector);
   const focused = `document.activeElement === document.querySelector(${JSON.stringify(selector)})`;
-  for (let i = 0; i < 80; i++) {
+  for (let i = 0; i < 200; i++) {
     if (await page.evaluate(focused)) {
       await scrollStopped(page);
       return page.press("Enter");
@@ -228,45 +234,42 @@ async function arrivedAt(page, path, ready) {
   await scrollStopped(page);
 }
 
-/**
- * Carrega `/career#nectar-crm` e vai ao caso, como `by` manda. Devolve o que
- * os dois cenários seguintes precisam: a lista e o seu `cd ..`, de volta.
- */
-async function openCaseFromAnchor(page, t, { locale, by, motion }) {
+/** Carrega `/career#nectar-crm`, como quem segue um link de fora. */
+async function openAnchor(page, t, { locale, motion }) {
   const list = `/${locale}/career`;
-  const item = `${list}/${ANCHOR}`;
-  const back = `footer a[href="${list}"]`;
-
   await page.prefer({ motion });
-  /* Âncora pedida: quem segue um link de fora carrega o documento nela. */
   await page.open(`${list}#${ANCHOR}`);
   const landed = await page.waitFor(AT_ANCHOR, "a experiência à vista", 5000).then(() => true, () => false);
   t.ok(landed, `${list}#${ANCHOR} abre na experiência`);
-
   await page.evaluate(`window.__sameDocument = true`);
-  await follow(page, `main a[href="${item}"]`, by);
-  await arrivedAt(page, item, `!!document.querySelector(${JSON.stringify(back)})`);
-  return { list, back, listed: `!!document.getElementById(${JSON.stringify(ANCHOR)})` };
+  return { list, listed: `!!document.getElementById(${JSON.stringify(ANCHOR)})` };
 }
 
-/** Volta à carreira: a âncora do documento não vai junto com o `cd ..`. */
+/** Volta à carreira: a âncora do documento não vai junto com o link de volta. */
 async function anchorStaysBehind(page, t, options) {
-  const { list, back, listed } = await openCaseFromAnchor(page, t, options);
-  await follow(page, back, options.by);
+  const { list, listed } = await openAnchor(page, t, options);
+  const projects = `/${options.locale}/projects`;
+  await follow(page, `footer a[href="${projects}"]`, options.by);
+  await arrivedAt(page, projects, `!!document.querySelector("main h1")`);
+  await follow(page, `footer a[href="${list}"]`, options.by);
   await arrivedAt(page, list, listed);
-  t.ok(await page.evaluate(`window.__sameDocument === true`), "o caso e o cd .. foram do roteador, sem recarregar");
-  t.equal(await page.evaluate(HERE), list, `cd .. abre ${list}, sem âncora`);
+  t.ok(await page.evaluate(`window.__sameDocument === true`), "as duas páginas foram do roteador, sem recarregar");
+  t.equal(await page.evaluate(HERE), list, `o link abre ${list}, sem âncora`);
   t.equal(await page.evaluate(`Math.round(document.scrollingElement.scrollTop)`), 0, "e no topo");
   t.equal(page.errors, [], "nenhum erro no console");
 }
 
 /** Voltar do navegador: a âncora de onde se saiu volta com ele. */
 async function anchorComesBack(page, t, options) {
-  const { list, listed } = await openCaseFromAnchor(page, t, options);
+  const { list, listed } = await openAnchor(page, t, options);
+  const item = `${list}/${ANCHOR}`;
+  await follow(page, `main ol[class*=list] a[href="${item}"]`, options.by);
+  await arrivedAt(page, item, `!!document.querySelector("dialog[open]")`);
   await page.back();
-  await arrivedAt(page, list, listed);
+  await arrivedAt(page, list, `${listed} && !document.querySelector("dialog[open]")`);
   t.ok(await page.evaluate(`window.__sameDocument === true`), "o botão voltar ficou no mesmo documento");
-  t.equal(await page.evaluate(HERE), `${list}#${ANCHOR}`, `voltar do caso devolve ${list}#${ANCHOR}`);
+  t.equal(await page.evaluate(HERE), `${list}#${ANCHOR}`, `voltar da experiência devolve ${list}#${ANCHOR}`);
+  t.ok(await page.evaluate(AT_ANCHOR), "com a experiência à vista");
   t.equal(page.errors, [], "nenhum erro no console");
 }
 
@@ -309,6 +312,7 @@ const CASES = HOLO
         run: (page, t) => walkTerminal(page, t, locale),
       })),
       ...projectCases({ width: WIDTH, db: PROJECTS_DB }),
+      ...pageCases({ width: WIDTH }),
       ...["en", "pt-BR"].flatMap((locale) =>
         ["mouse", "teclado"].flatMap((by) =>
           [
@@ -316,7 +320,7 @@ const CASES = HOLO
             { motion: "reduce", label: " · movimento reduzido" },
           ].flatMap(({ motion, label }) => [
             {
-              name: `career-anchor:cd .. ${by} ${locale}${label}`,
+              name: `career-anchor:link ${by} ${locale}${label}`,
               run: (page, t) => anchorStaysBehind(page, t, { locale, by, motion }),
             },
             {
