@@ -4,7 +4,7 @@ No Next 16.2.4, quem abre uma página com âncora volta para essa âncora em qua
 
 ## What Changes
 
-- Atualizar o Next e o `eslint-config-next` para a primeira versão 16 estável em que o defeito não se reproduz.
+- Atualizar o Next e o `eslint-config-next` para a primeira versão 16 estável em que o defeito não se reproduz e que traz as correções de segurança publicadas que alcançam o projeto: a 16.4.5 (a escolha está em design.md).
 - Caso de ponta a ponta que segura o comportamento.
 
 **Fora do escopo:** adotar recursos novos da versão; mudar de versão principal; remendar a dependência. Se nenhuma versão 16 estável corrigir, a change para e volta para decisão.
