@@ -61,8 +61,8 @@ Trocar de idioma MUST manter a paleta e a fonte ativas, na tela e no armazenamen
 - **THEN** a tela em português continua em `classic` e `daddytime`, e recarregar mantém os dois
 
 #### Scenario: Controle da barra
-- **WHEN** o visitante usa `classic` em uma página interna e troca o idioma pela barra, em 390 px ou 1440 px
-- **THEN** a página continua em `classic`
+- **WHEN** o visitante usa `classic` na Versão CLI e troca o idioma pela barra dela, em 390 px ou 1440 px
+- **THEN** a Versão CLI continua em `classic`
 
 #### Scenario: Voltar do navegador
 - **WHEN** o visitante troca de idioma e usa o botão voltar

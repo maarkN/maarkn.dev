@@ -50,29 +50,11 @@ Ao navegar para uma página do site e retornar à Versão CLI na mesma sessão, 
 - **WHEN** o visitante executa `cd nada`
 - **THEN** a saída é `cd: nada: no such directory`
 
-### Requirement: Retorno das páginas internas
-O link `cd ..` das páginas internas SHALL levar à home com o comando de contexto (`?cmd=projects`, `?cmd=experience`, `?cmd=writing`) quando a página não tiver listagem própria.
-
-#### Scenario: Voltar de um post
-- **WHEN** o visitante ativa `cd ..` em `/en/blog/<slug>`
-- **THEN** navega para `/en/blog`
-
-### Requirement: Comando de contexto impresso uma vez
-O comando de contexto MUST NOT ser impresso uma segunda vez quando a tela reconstruída já o contém, seja porque a sessão já chegou à home por esse mesmo `?cmd`, seja porque a saída reconstruída já termina com ele. Em ambos os casos o `?cmd` conta como consumido: voltar depois a essa mesma URL pelo botão do navegador reconstrói a tela sem reimprimir o comando.
-
-#### Scenario: Voltar para uma listagem já impressa
-- **WHEN** o visitante executou `projects`, abriu `/en/projects` e ativa `cd ..`
-- **THEN** chega a `/en?cmd=projects` com a listagem impressa uma única vez
-
-#### Scenario: Voltar pelo navegador a uma listagem já impressa
-- **WHEN** o visitante executou `projects`, `cd projects`, ativou `cd ..` (chegando a `/en?cmd=projects` com a listagem impressa uma única vez), executa `whoami`, `open 1` e usa o botão voltar do navegador
-- **THEN** a tela mostra `projects` e `whoami`, nessa ordem, com a listagem impressa uma única vez
-
 ### Requirement: Endereço pedido é o endereço aberto
 Um link ou comando que leva a uma página sem âncora MUST abri-la sem âncora e no topo, mesmo que o documento tenha sido carregado nessa página com uma. Vale nos dois idiomas, em 390 e 1440 px, pelo mouse e pelo teclado, com e sem movimento reduzido.
 
 #### Scenario: Volta à carreira
-- **WHEN** o visitante abre `/en/career#nectar-crm`, vai a um caso e executa `cd ..`
+- **WHEN** o visitante abre `/en/career#nectar-crm`, vai a outra página e volta à carreira por um link
 - **THEN** o endereço é `/en/career` e a página abre no topo
 
 #### Scenario: Âncora pedida
@@ -80,5 +62,5 @@ Um link ou comando que leva a uma página sem âncora MUST abri-la sem âncora e
 - **THEN** a página abre nessa experiência
 
 #### Scenario: Voltar do navegador
-- **WHEN** o visitante abre `/en/career#nectar-crm`, vai a um caso e usa o botão voltar
-- **THEN** volta a `/en/career#nectar-crm`
+- **WHEN** o visitante abre `/en/career#nectar-crm`, abre uma experiência e usa o botão voltar
+- **THEN** volta a `/en/career#nectar-crm`, com a experiência à vista
