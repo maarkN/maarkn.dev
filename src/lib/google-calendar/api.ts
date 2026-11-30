@@ -50,6 +50,11 @@ function base(access: CalendarAccess): Pick<RequestOptions<unknown>, "accessToke
   };
 }
 
+/**
+ * Every calendar of the account, the hidden ones too (`showHidden`): one
+ * hidden from the list in Google Calendar still exists with its compromissos,
+ * and an "Entrevistas" left out would look deleted and be made again.
+ */
 export async function listCalendars(access: CalendarAccess): Promise<CalendarListEntry[]> {
   const out: CalendarListEntry[] = [];
   let pageToken: string | undefined;
@@ -57,7 +62,7 @@ export async function listCalendars(access: CalendarAccess): Promise<CalendarLis
     const result = await googleRequest({
       ...base(access),
       url: `${GOOGLE_CALENDAR_API}/users/me/calendarList`,
-      query: { maxResults: 250, pageToken },
+      query: { maxResults: 250, showHidden: true, pageToken },
       schema: calendarListSchema,
     });
     if (result.notModified) break;

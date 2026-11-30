@@ -24,7 +24,15 @@ export type RecordedRequest = {
   form: URLSearchParams | null;
 };
 
-export type FakeCalendar = { id: string; summary: string; accessRole: string; primary?: boolean; timeZone?: string };
+export type FakeCalendar = {
+  id: string;
+  summary: string;
+  accessRole: string;
+  primary?: boolean;
+  timeZone?: string;
+  /** "Ocultar da lista" in Google Calendar: left out of the list unless `showHidden=true`. */
+  hidden?: boolean;
+};
 
 export type FakeEvent = Json & { id: string; etag: string; status: string };
 
@@ -217,7 +225,9 @@ export function createFakeGoogle(
         }
         return json(200, {
           kind: "calendar#calendarList",
-          items: [...calendars.values()].map((entry) => ({ kind: "calendar#calendarListEntry", ...entry })),
+          items: [...calendars.values()]
+            .filter((entry) => !entry.hidden || url.searchParams.get("showHidden") === "true")
+            .map((entry) => ({ kind: "calendar#calendarListEntry", ...entry })),
         });
       case "calendarInsert": {
         if (!granted("calendar", "calendar.calendars", "calendar.app.created")) return insufficientScope();
@@ -317,6 +327,11 @@ export function createFakeGoogle(
     },
     eventsOf(calendarId: string) {
       return [...calendarEvents(calendarId).values()];
+    },
+    /** What Marco does with "Ocultar da lista" in Google Calendar: the calendar and its compromissos stay. */
+    hideCalendar(calendarId: string) {
+      const calendar = calendars.get(calendarId)!;
+      calendars.set(calendarId, { ...calendar, hidden: true });
     },
     /** The account removed the app at myaccount.google.com. */
     revokeFromGoogle() {

@@ -28,6 +28,7 @@ const { getApplicationDossier } = await import("@/app/admin/applications/[id]/do
 const { retryInterviewCalendar } = await import("@/app/admin/applications/[id]/actions");
 const { configure, connect, ORIGIN } = await import("@/lib/google-calendar/test/harness");
 const { disconnect, forgetAccessToken } = await import("@/lib/google-calendar/session");
+const { settingsCalendars } = await import("@/lib/google-calendar/agenda");
 
 const ENTREVISTAS = "c_entrevistas@group.calendar.google.com";
 
@@ -215,6 +216,20 @@ describe("Entrevistas, the calendar the app created", () => {
     expect(google.eventsOf(replacement)).toHaveLength(1);
     expect(google.eventsOf("c_by_hand")).toHaveLength(0);
     expect(google.eventsOf("marco@example.com")).toHaveLength(0);
+  });
+
+  it("hidden from the list in Google: marking still writes in it, and no second one is made", async () => {
+    await setDate(at("2026-12-03T17:00:00Z"));
+    await syncInterviewCalendar(interviewId);
+    google.hideCalendar(ENTREVISTAS);
+    // Settings shown in between: they look for it in the list of the account.
+    expect(await settingsCalendars()).toMatchObject({ ok: true, interviewsCalendarId: ENTREVISTAS });
+    await setDate(at("2026-12-05T17:00:00Z"));
+    expect(await syncInterviewCalendar(interviewId)).toMatchObject({ status: "synced", action: "updated" });
+    expect(connection().interviewsCalendarId).toBe(ENTREVISTAS);
+    expect(link()).toMatchObject({ calendarId: ENTREVISTAS, pending: null });
+    expect(createdCalendars()).toHaveLength(0);
+    expect(google.eventsOf(ENTREVISTAS)).toHaveLength(1);
   });
 
   it("there in the account, a not-found stays the failure: no second calendar", async () => {

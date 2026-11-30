@@ -128,6 +128,17 @@ describe("the week", () => {
     expect(db.rows.googleCalendarConnection()[0]!.interviewsCalendarId).toBe(replacement);
   });
 
+  it("Entrevistas hidden from the list in Google: still the app's, and nothing is created again", async () => {
+    google.hideCalendar(ENTREVISTAS);
+    google.clearRequests();
+    for (const create of [false, true]) {
+      const shown = await settingsCalendars({ create });
+      expect(shown).toMatchObject({ ok: true, interviewsCalendarId: ENTREVISTAS, interviewsStatus: "found", interviewsMessage: null });
+    }
+    expect(db.rows.googleCalendarConnection()[0]!.interviewsCalendarId).toBe(ENTREVISTAS);
+    expect(google.writes()).toHaveLength(0);
+  });
+
   it("is read live: a compromisso moved on the phone shows at its new time on the next read", async () => {
     await saveSelectedCalendars([PRIMARY]);
     const before = await readAgendaWeek({ anchor: "2026-12-02" });
