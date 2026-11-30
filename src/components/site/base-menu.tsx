@@ -78,7 +78,7 @@ export function BaseMenu({ locale, labels }: { locale: string; labels: SiteLabel
             <span className={styles.baseHere}>{where}</span>
             <span className={styles.baseProgress} aria-hidden="true">
               {SECTIONS.map((section) => (
-                <span key={section} data-found={isFound(found, section) ? "" : undefined} />
+                <span key={section} data-section={section} data-found={isFound(found, section) ? "" : undefined} />
               ))}
             </span>
           </span>
@@ -95,7 +95,7 @@ export function BaseMenu({ locale, labels }: { locale: string; labels: SiteLabel
           </ul>
           <ul ref={sections} aria-label={labels.rail.label}>
             {SECTIONS.map((section) => (
-              <li key={section} data-found={isFound(found, section) ? "" : undefined}>
+              <li key={section} data-section={section} data-found={isFound(found, section) ? "" : undefined}>
                 <HoloLink
                   {...sectionLink(locale, section)}
                   size="sm"

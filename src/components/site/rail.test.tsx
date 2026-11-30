@@ -55,12 +55,22 @@ describe("the rail", () => {
     expect(html.querySelector("nav")?.getAttribute("aria-label")).toBe("Sections of the home");
   });
 
-  it("finds what the visitor reached, and everything before it", () => {
+  it("finds what the visitor left behind, and everything before it", () => {
     rail();
     expect(found()).toEqual([]);
+    act(() => readSection("about"));
+    expect(found()).toEqual([]);
     act(() => readSection("cases"));
-    expect(found()).toEqual(NAMES.slice(0, 3));
+    expect(found()).toEqual(NAMES.slice(0, 2));
+    // Being read and not found: the tag is in its section, and the item is marked, still a link.
     expect($("[aria-current='location']").textContent).toBe("Success cases");
+  });
+
+  it("marks a section already found as the current one when the visitor goes back to it", () => {
+    rail();
+    act(() => readSection("solve"));
+    act(() => readSection("experience"));
+    expect($("li[data-found] [aria-current='location']").textContent).toBe("Experience");
   });
 
   it("does not lose a section when the visitor scrolls back up", () => {
@@ -68,13 +78,15 @@ describe("the rail", () => {
     act(() => readSection("solve"));
     act(() => readSection("about"));
     act(() => readSection(null));
-    expect(found()).toEqual(NAMES.slice(0, 4));
+    expect(found()).toEqual(NAMES.slice(0, 3));
     expect($$("[aria-current]")).toHaveLength(0);
   });
 
-  it("brings in the sections skipped on the way to the last one", () => {
+  it("brings in the sections skipped on the way to the last one, and the last at the end of the page", () => {
     rail();
     act(() => readSection("contact"));
+    expect(found()).toEqual(NAMES.slice(0, 7));
+    act(() => readSection("contact", true));
     expect(found()).toEqual(NAMES);
     expect($$("nav button")).toHaveLength(0);
   });
@@ -96,7 +108,7 @@ describe("the rail", () => {
 
   it("keeps what was found on the inner pages, for the session of the tab", () => {
     rail();
-    act(() => readSection("experience"));
+    act(() => readSection("cases"));
     act(() => root.unmount());
 
     resetRail(); // another document of the same tab
@@ -124,8 +136,8 @@ describe("the menu at the base", () => {
     expect($("summary").textContent).toContain("Home");
     act(() => readSection("experience"));
     expect($("summary").textContent).toContain("Experience");
-    expect($$("summary [data-found]")).toHaveLength(2);
-    expect($$("details li[data-found] a").map((a) => a.textContent)).toEqual(["About me", "Experience"]);
+    expect($$("summary [data-found]")).toHaveLength(1);
+    expect($$("details li[data-found] a").map((a) => a.textContent)).toEqual(["About me"]);
     // Not found yet is still a link, for the keyboard and for a screen reader.
     expect($$("details a[href^='/en#']")).toHaveLength(8);
     expect($("details [aria-current='location']").textContent).toBe("Experience");

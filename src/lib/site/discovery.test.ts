@@ -15,9 +15,15 @@ describe("finding the sections of the home", () => {
   });
 
   it("brings in every section before the one reached, so a jump leaves nothing behind", () => {
-    expect(reach(NONE, "about")).toEqual(["about"]);
-    expect(reach(NONE, "contact")).toEqual(all());
-    expect(reach(["about"], "solve")).toEqual(["about", "experience", "cases", "solve"]);
+    expect(reach(NONE, "about")).toEqual([]);
+    expect(reach(NONE, "experience")).toEqual(["about"]);
+    expect(reach(NONE, "contact")).toEqual(all().slice(0, 7));
+    expect(reach(["about"], "solve")).toEqual(["about", "experience", "cases"]);
+  });
+
+  it("leaves the section being read out: its tag is still in the section", () => {
+    expect(reach(NONE, "cases")).not.toContain("cases");
+    expect(reach(["tech"], "cases")).toEqual(["about", "experience", "tech"]);
   });
 
   it("only grows: going back up takes nothing out", () => {
@@ -34,7 +40,7 @@ describe("finding the sections of the home", () => {
 
   it("lasts in the storage of the tab, and ignores what is not a section", () => {
     const storage = memory();
-    store(storage, reach(NONE, "cases"));
+    store(storage, reach(NONE, "solve"));
     expect(load(storage)).toEqual(["about", "experience", "cases"]);
     expect(parse('["contact","nope",3,"about","about"]')).toEqual(["about", "contact"]);
     expect(parse("{")).toEqual(NONE);
