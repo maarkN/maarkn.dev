@@ -1,6 +1,6 @@
 ## 1. Pré-condições
 
-- [ ] 1.1 Ler a regra de cache da zona (`cf rulesets entrypoint get … http_request_cache_settings`, só leitura) e o guia `self-hosting` em `node_modules/next/dist/docs`; reproduzir em produção uma página com `cf-cache-status: HIT` e `age` maior que o tempo desde o último deploy; registrar no PR
+- [x] 1.1 Ler a regra de cache da zona (`cf rulesets entrypoint get … http_request_cache_settings`, só leitura) e o guia `self-hosting` em `node_modules/next/dist/docs`; reproduzir em produção uma página com `cf-cache-status: HIT` e `age` maior que o tempo desde o último deploy; registrar no PR (o `age` maior que o tempo desde o deploy foi visto em 29/11, antes da limpeza da zona: `/en/links` com dez dias de cache, e o último deploy tinha sido em 26/11; depois da limpeza ele não se repete até o próximo deploy, e em 30/11 as páginas vinham `HIT` com `s-maxage=31536000` e `age: 74555`, guardadas logo depois da limpeza)
 
 ## 2. Cabeçalho
 
@@ -12,7 +12,7 @@
 
 - [ ] 3.1 Depois do deploy, com autorização de Marco, limpar o cache da zona uma vez (`cf cache purge`); conferir que o HTML vem sem `cf-cache-status: HIT` e que um arquivo de `/_next/static` vem `HIT` no segundo pedido; registrar no PR
 - [ ] 3.2 No deploy seguinte, conferir que `/en/links` e `/en` já vêm do build novo, sem limpeza; registrar no PR
-- [ ] 3.3 Com Marco, ler o Always Online da zona (`cf zones settings get always_online --zone maarkn.dev`, só leitura, ou Caching > Configuration no painel) e conferir que está desligado: ligado, ele mostra uma cópia arquivada quando a origem cai, e o cenário "Origem fora do ar" deixa de valer; registrar no PR o valor lido
+- [x] 3.3 Com Marco, ler o Always Online da zona (`cf zones settings get always_online --zone maarkn.dev`, só leitura, ou Caching > Configuration no painel) e conferir que está desligado: ligado, ele mostra uma cópia arquivada quando a origem cai, e o cenário "Origem fora do ar" deixa de valer; registrar no PR o valor lido (lido pela CLI `cf` em 2026-11-30: `off`)
 
 ## 4. Fechamento
 
