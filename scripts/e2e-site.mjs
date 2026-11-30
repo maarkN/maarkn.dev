@@ -16,6 +16,7 @@
  *   … --only career-anchor                # a âncora do documento não gruda na página
  *   … --only cmd-deeplink                 # `cd ~` depois de carregar `?cmd=`
  *   … --only home:                        # a home: seções, trilho, contato, assistente
+ *   … --only projeção:                    # a projeção: formas, tags, voo, alternativas, orçamento
  *   … --holo                              # só a referência do holograma, que
  *                                         # não vai para produção: precisa de
  *                                         # HOLO_REFERENCE=1 pnpm build
@@ -45,6 +46,7 @@ import { chromeCases } from "./e2e-chrome.mjs";
 import { cliLookCases } from "./e2e-cli-look.mjs";
 import { holoCases } from "./e2e-holo.mjs";
 import { homeCases } from "./e2e-home.mjs";
+import { projectionCases } from "./e2e-projection.mjs";
 import { themeCases } from "./e2e-theme.mjs";
 
 const CHROME =
@@ -377,6 +379,7 @@ const CASES = HOLO
       ...themeCases,
       ...chromeCases({ width: WIDTH, height: HEIGHT }),
       ...homeCases({ width: WIDTH }),
+      ...projectionCases({ width: WIDTH, height: HEIGHT }),
       ...cliLookCases,
     ];
 
