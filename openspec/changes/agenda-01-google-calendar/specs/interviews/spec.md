@@ -27,11 +27,15 @@ Marcar uma entrevista com o Google conectado SHALL criar um compromisso ligado a
 
 #### Scenario: Etapa mudada pela sincronização
 - **WHEN** o Google está conectado e `upsert_interview` muda a etapa ou a rodada de uma entrevista que tem compromisso
-- **THEN** nada é escrito no Google, e atualizar o texto do compromisso vira pendência, até "tentar de novo" ou `schedule_interview` enviá-la; uma entrevista sem compromisso não ganha pendência por isso
+- **THEN** nada é escrito no Google, e atualizar o texto do compromisso vira pendência, até "tentar de novo" ou `schedule_interview` enviá-la; o envio leva só o texto, e o horário em que o compromisso está no Google fica; uma entrevista sem compromisso não ganha pendência por isso
 
 #### Scenario: Entrevista realizada pela sincronização
 - **WHEN** `upsert_interview` dá como realizada uma entrevista com pendência no Google
 - **THEN** nada é escrito no Google; sem compromisso, a pendência de criar some e a entrevista não ganha compromisso; com o compromisso no horário dela, a pendência de remover some e o compromisso fica; com o compromisso em outro horário, a pendência é atualizar, e a resposta, o dossiê e `list_calendar` indicam só "tentar de novo", que move o compromisso para o horário em que a entrevista aconteceu
+
+#### Scenario: Compromisso da realizada fora do Google
+- **WHEN** uma entrevista realizada tem a pendência de atualizar e o compromisso dela não está mais no Google (apagado lá, esvaziado da lixeira ou levado com um "Entrevistas" apagado), e "tentar de novo" é usado
+- **THEN** nenhum compromisso é criado nem tirado da lixeira, a pendência some e a entrevista não muda
 
 #### Scenario: Data vinda da sincronização sem Google
 - **WHEN** o Google não está conectado e `upsert_interview` dá data a uma entrevista que não tem compromisso
@@ -47,6 +51,10 @@ Uma entrevista ligada a um compromisso SHALL acompanhar, na próxima leitura, o 
 #### Scenario: Remarcada no celular
 - **WHEN** o compromisso muda para outro dia e o dossiê é aberto
 - **THEN** a entrevista mostra o novo dia, e o histórico registra a remarcação
+
+#### Scenario: Remarcada no celular com a etapa pendente
+- **WHEN** atualizar o texto do compromisso está pendente e o compromisso é remarcado ou apagado no Google
+- **THEN** na próxima leitura a entrevista mostra o novo dia, ou volta a prevista, como sem a pendência; "tentar de novo" leva só o texto e não devolve o compromisso ao horário antigo nem o tira da lixeira
 
 #### Scenario: Apagada no Google
 - **WHEN** o compromisso é apagado e o dossiê é aberto
