@@ -16,6 +16,7 @@ Ver proposal.md, `docs/design/site.md` e `docs/design/projecao.md`. As fontes de
 - **A assistente reusa o cliente de chat existente**, carregado ao abrir.
 - **O trilho fica sobre a página, e toda página abre espaço para ele.** Ele é fixo à esquerda a partir de 1180 px e transparente; `--site-rail` (`src/app/site.css`) é a margem que a home, as páginas internas e o rodapé deixam. Sem ela, as páginas internas tinham o texto embaixo das tags.
 - **Abas à mão no processo e nas tecnologias.** `HoloTabs` só põe no HTML o painel escolhido e guarda a escolha para si; aqui todo painel precisa estar no HTML, lido um depois do outro sem JavaScript, e o processo escolhe sozinho. As duas montam `role="tab"` sobre `HoloButton`; a exceção está no `AGENTS.md` da raiz.
+- **O limite da assistente dura até a hora que a rota deu** (proposta, a revisar no QA final de Marco). Enquanto dura, nada é enviado, nem pelo botão, nem pelo Enter, nem pela pergunta vinda da busca, que espera no campo; na hora, o aviso some e a pergunta pode ir. A alternativa, manter o aviso até um novo envio, deixaria o botão parecendo desligado sem estar.
 
 ## Risks / Trade-offs
 
