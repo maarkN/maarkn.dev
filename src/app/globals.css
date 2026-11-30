@@ -230,6 +230,10 @@ html {
   background: var(--bg);
   color-scheme: dark;
 }
+/* Both root layouts put `data-scroll-behavior="smooth"` on <html>, so the
+   router turns this off while it scrolls a new page to the top: without it,
+   the jump to the top starts animating and the router, seeing the page still
+   off screen, scrolls the page segment into view instead, under the bar. */
 @media (prefers-reduced-motion: no-preference) {
   html {
     scroll-behavior: smooth;

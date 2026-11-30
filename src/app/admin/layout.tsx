@@ -34,7 +34,12 @@ export default async function AdminRootLayout({ children }: { children: React.Re
   ]);
 
   return (
-    <html lang={locale} suppressHydrationWarning className={caskaydia.variable}>
+    <html
+      lang={locale}
+      data-scroll-behavior="smooth"
+      suppressHydrationWarning
+      className={caskaydia.variable}
+    >
       <body className={`site-root admin-root ${siteFontVars} min-h-dvh antialiased`}>
         {/* A plain <script>, not next/script: the parser runs it before it paints
             anything (see src/app/[lang]/layout.tsx). */}
