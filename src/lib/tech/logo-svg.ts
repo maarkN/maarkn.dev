@@ -25,7 +25,7 @@ const ALLOWED: Record<string, Record<string, RegExp>> = {
   path: { d: PATH_DATA, "fill-rule": RULE, "clip-rule": RULE },
 };
 
-export type Tag = { name: string; attrs: [string, string][]; close: boolean; selfClosing: boolean };
+type Tag = { name: string; attrs: [string, string][]; close: boolean; selfClosing: boolean };
 
 /** `<name a="1" b="2">`, `</name>` or `<name/>`; anything else in a tag is a problem. */
 const TAG = /^<(\/)?([a-zA-Z][a-zA-Z0-9:-]*)((?:\s+[a-zA-Z_:][a-zA-Z0-9_:.-]*="[^"<>&]*")*)\s*(\/)?>/;
