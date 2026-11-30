@@ -17,6 +17,6 @@
 
 ## 4. Fechamento
 
-- [ ] 4.1 Comparar o texto com o guardado em 1.1 (nada de conteúdo perdido) e auditar lista e detalhe com axe nos três temas (refeita por inteiro contra o texto do build de `6185172`. Detalhes: 758 de 758 trechos nas 38 páginas, dentro do próprio projeto; do texto antigo sobram só os rótulos da Versão CLI. Listas: o texto guardado se reconstrói exatamente com as 19 entradas, a ordem é a mesma e 191 de 209 campos por idioma estão no card do projeto; faltam os 18 slugs como texto, que ficam só no endereço. Metadata igual nas 40 páginas; axe sem violação nos três temas, em 390 e 1440 px. Falta Marco aprovar o slug fora da lista, decisão de design.md)
+- [x] 4.1 Comparar o texto com o guardado em 1.1 (nada de conteúdo perdido) e auditar lista e detalhe com axe nos três temas (refeita por inteiro contra o texto do build de `6185172`. Detalhes: 758 de 758 trechos nas 38 páginas, dentro do próprio projeto; do texto antigo sobram só os rótulos da Versão CLI. Listas: o texto guardado se reconstrói exatamente com as 19 entradas, a ordem é a mesma e 191 de 209 campos por idioma estão no card do projeto; faltam os 18 slugs como texto, que ficam só no endereço. Metadata igual nas 40 páginas; axe sem violação nos três temas, em 390 e 1440 px. o slug fora da lista foi aprovado por Marco em 2026-11-30, decisão de design.md)
 - [x] 4.2 Ampliar `scripts/e2e-site.mjs`; verificar em 390 e 1440 px
 - [x] 4.3 Gates: `pnpm lint`, `pnpm test` e `pnpm build` (sem `DATABASE_URL`) passam; `openspec validate --all --strict` passa

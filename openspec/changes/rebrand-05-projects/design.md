@@ -5,7 +5,7 @@ Ver proposal.md e `docs/design/site.md` (Projetos). A lista anterior era a saíd
 ## Decisions
 
 - **O card leva nome, resumo, ano, categoria, situação e tecnologias.** A busca acha por tecnologia (`site-projects`, "Busca por tecnologia"): sem as tecnologias no card, quem busca "flutter" vê três projetos sem ver por quê. O mesmo card aparece em projetos parecidos, que se medem por tecnologia em comum.
-- **O slug fica só no endereço. Decisão para Marco aprovar.** Na lista anterior, o slug era o texto do link, no lugar do nome. Agora o nome ocupa esse lugar, e o slug continua no `href` de cada card e no endereço do detalhe. Um identificador como `dermatology-ai-platform` é a linguagem de terminal que esta change tira, e o protótipo não o mostra. Alternativa: o slug em fonte de rótulo, ao lado do ano. Até a aprovação, a tarefa 4.1 fica aberta.
+- **O slug fica só no endereço. Aprovado por Marco em 2026-11-30.** Na lista anterior, o slug era o texto do link, no lugar do nome. Agora o nome ocupa esse lugar, e o slug continua no `href` de cada card e no endereço do detalhe. Um identificador como `dermatology-ai-platform` é a linguagem de terminal que esta change tira, e o protótipo não o mostra. Alternativa: o slug em fonte de rótulo, ao lado do ano.
 - **A cabeça da lista vira contagem e categorias.** `projects.db · 19 projects · some stay behind an NDA` passa a ser a contagem por situação (19 projetos; No ar 3, Interno 4, Sob NDA 2, Arquivado 10), que diz o mesmo com números. `filter: …` passa a ser as categorias com quantidade, pelos nomes de `projects.categories`; categoria sem projeto não aparece, e `?cat=client` continua respondendo. O índice `[n]` sai; a ordem dos projetos não muda.
 
 ## Risks / Trade-offs
