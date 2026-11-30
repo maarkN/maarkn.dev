@@ -27,7 +27,7 @@ const { syncInterviewCalendar, reconcileApplication, markCalendarStale } = await
 const { getApplicationDossier } = await import("@/app/admin/applications/[id]/dossier");
 const { retryInterviewCalendar } = await import("@/app/admin/applications/[id]/actions");
 const { configure, connect, ORIGIN } = await import("@/lib/google-calendar/test/harness");
-const { disconnect } = await import("@/lib/google-calendar/session");
+const { disconnect, forgetAccessToken } = await import("@/lib/google-calendar/session");
 
 const ENTREVISTAS = "c_entrevistas@group.calendar.google.com";
 
@@ -452,6 +452,32 @@ describe("the next read follows the compromisso", () => {
     await reconcileApplication(appId);
     expect(interview().scheduledAt).toEqual(at("2026-12-10T17:00:00Z"));
   });
+
+  it("the dossier waits one short try, also for a new access token", async () => {
+    await marked();
+    forgetAccessToken();
+    let tokenCalls = 0;
+    vi.stubGlobal("fetch", (input: string, init?: RequestInit) => {
+      if (String(input).startsWith("https://oauth2.googleapis.com/token")) {
+        tokenCalls += 1;
+        return new Promise<Response>((_resolve, reject) => {
+          init?.signal?.addEventListener("abort", () => reject(new Error("aborted")));
+        });
+      }
+      return google.fetch(input, init);
+    });
+    // Every request says how long it may take; the test makes the wait short.
+    const asked: number[] = [];
+    const timeout = AbortSignal.timeout.bind(AbortSignal);
+    vi.spyOn(AbortSignal, "timeout").mockImplementation((ms: number) => {
+      asked.push(ms);
+      return timeout(Math.min(ms, 20));
+    });
+    expect(await reconcileApplication(appId)).toMatchObject({ status: "unavailable", retryable: true });
+    expect(tokenCalls).toBe(1);
+    expect(asked).toEqual([2_500]);
+    expect(interview().scheduledAt).toEqual(at("2026-12-03T17:00:00Z"));
+  }, 30_000);
 
   it("Google down: the interviews stay as they are and the read says why", async () => {
     await marked();

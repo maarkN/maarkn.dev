@@ -165,6 +165,8 @@ export async function openSession(options: SessionOptions = {}): Promise<Calenda
       clientSecret: config.clientSecret,
       refreshToken,
       fetch: options.fetch,
+      timeoutMs: options.timeoutMs,
+      retries: options.retries,
     });
     cachedAccess = { sealed: row.refreshTokenCipher, token: token.access_token, expiresAt: now + token.expires_in * 1000 };
     return access(token.access_token);

@@ -145,8 +145,12 @@ export async function exchangeCode(
   return result.data;
 }
 
+/**
+ * A new access token. `timeoutMs` and `retries` are those of the call that
+ * needs it: a page that waits one short try waits one short try here too.
+ */
 export async function refreshAccessToken(
-  args: ClientCredentials & { refreshToken: string },
+  args: ClientCredentials & { refreshToken: string; timeoutMs?: number; retries?: number },
 ): Promise<TokenResponse> {
   const result = await googleRequest({
     method: "POST",
@@ -159,6 +163,8 @@ export async function refreshAccessToken(
     },
     schema: tokenResponseSchema,
     fetch: args.fetch,
+    timeoutMs: args.timeoutMs,
+    retries: args.retries,
   });
   if (result.notModified) throw new Error("unreachable");
   return result.data;

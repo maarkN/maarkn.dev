@@ -14,7 +14,7 @@ vi.mock("@/lib/db", () => ({
   db: new Proxy({}, { get: (_target, model) => held.db[model as string] }),
 }));
 
-const { disconnect, readConnection, openSession, CalendarNotReady, RECONNECT_SCOPES } = await import(
+const { disconnect, readConnection, openSession, forgetAccessToken, CalendarNotReady, RECONNECT_SCOPES } = await import(
   "@/lib/google-calendar/session"
 );
 const { readAgendaWeek } = await import("@/lib/google-calendar/agenda");
@@ -119,4 +119,25 @@ describe("a connection granted with the scopes of before", () => {
     // Nothing was asked of Google, and the row stays for the screen to explain.
     expect(db.rows.googleCalendarConnection()).toHaveLength(1);
   });
+});
+
+describe("the time limit of the caller", () => {
+  it("also holds for getting a new access token", async () => {
+    forgetAccessToken();
+    let tokenCalls = 0;
+    // The token endpoint never answers; only the time limit ends the call.
+    vi.stubGlobal("fetch", (input: string, init?: RequestInit) => {
+      if (String(input).startsWith("https://oauth2.googleapis.com/token")) {
+        tokenCalls += 1;
+        return new Promise<Response>((_resolve, reject) => {
+          init?.signal?.addEventListener("abort", () => reject(new Error("aborted")));
+        });
+      }
+      return google.fetch(input, init);
+    });
+    const started = Date.now();
+    await expect(openSession({ timeoutMs: 50, retries: 0 })).rejects.toMatchObject({ reason: "unavailable" });
+    expect(tokenCalls).toBe(1);
+    expect(Date.now() - started).toBeLessThan(1_000);
+  }, 30_000);
 });
