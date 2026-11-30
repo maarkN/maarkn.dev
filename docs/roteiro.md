@@ -22,6 +22,7 @@ Independentes das demais; entram quando aprovadas. Depois de cada merge, trazer 
 |---|---|
 | `cli-01-language-keeps-look` | infra-01 |
 | `infra-02-next-upgrade` | infra-01 |
+| `infra-03-cdn-html-cache` | infra-01; vem antes da infra-02 |
 
 ## Trilha B: `feat/rebranding`
 

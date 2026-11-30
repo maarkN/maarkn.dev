@@ -22,7 +22,7 @@ Ver proposal.md e o ADR 0004. O site é self-hosted, com uma única pessoa usuá
 
 ## Risks / Trade-offs
 
-- [Público Internal só aceita contas da organização maarkn.dev] → É a conta que conecta. Um fork sem Google Workspace usa External publicado em produção e vê o aviso de app não verificado (DEPLOY.md §9).
+- [Público Internal só aceita contas da organização maarkn.dev] → É a conta que conecta. Um fork sem Google Workspace usa External publicado em produção e vê o aviso de app não verificado (DEPLOY.md §10).
 - [Dois calendários chamados "Entrevistas", se Marco tiver feito um à mão] → Só o do app recebe escrita; o outro pode ser apagado ou renomeado no Google.
 - [Google recusar escrita no "Entrevistas" reencontrado depois de reconectar] → A pendência mostra a recusa; apagar esse calendário no Google e `[ procurar de novo ]` cria outro.
 - [Cota ou lentidão do Google] → Tempo limite curto, leitura só da semana pedida, mensagem com "tentar de novo". O tempo limite de quem chama vale também para renovar o token de acesso: o dossiê faz uma tentativa de 2,5 s por chamada.
