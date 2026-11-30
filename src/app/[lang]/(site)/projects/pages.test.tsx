@@ -158,7 +158,7 @@ describe("the list, on the server", () => {
   });
 
   it("shows on each card what the project is made with, so a search by technology shows why it matched", async () => {
-    for (const lang of ["en", "pt-BR"]) {
+    for (const lang of ["en", "pt-BR"] as const) {
       const doc = await list(lang);
       for (const project of await getAllProjects(lang)) {
         const card = doc.querySelector(`ul[class*=grid] a[href="/${lang}/projects/${project.slug}"]`)?.closest("article");
