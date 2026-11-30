@@ -18,6 +18,7 @@ Ver proposal.md e o ADR 0004. O site é self-hosted, com uma única pessoa usuá
 - **Token cifrado com chave do ambiente**, separada do `AUTH_SECRET`, para poder ser trocada sozinha. Trocar a chave exige reconectar.
 - **Conciliação na leitura**, com a marca de versão do compromisso para não reescrever à toa.
 - **Pendência em vez de transação:** marcar grava primeiro e tenta o Google depois; a falha vira pendência visível. Uma transação distribuída com o Google não existe.
+- **Data vinda de `upsert_interview` vira pendência, não compromisso** (decisão de Marco, 2026-11-30). Com o Google conectado, uma data nova ou mudada que chega pela sincronização (`upsert_interview`, escopo `applications:write`) não escreve no Google: vira pendência no vínculo, que `schedule_interview` ou `[ tentar de novo ]` envia. A chave da sincronização continua sem escrever na agenda. O requisito "Compromisso da entrevista" do spec delta `interviews` ganha esse cenário.
 
 ## Risks / Trade-offs
 
