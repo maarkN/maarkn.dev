@@ -66,7 +66,7 @@ Publicar por agente MUST exigir uma permissão separada da de propor, desligada 
 - **THEN** é recusada e a tentativa fica na auditoria
 
 ### Requirement: Desfazer
-A última publicação de um projeto SHALL poder ser desfeita no backoffice, restaurando o conteúdo anterior. O desfazer MUST NOT perder sem aviso uma edição feita depois dela nem apagar o que o projeto ganhou depois: MUST ser recusado, sem mudar nada, quando um campo editado depois dela não foi nomeado na confirmação, ou quando ela criou o projeto e ele ganhou algo depois.
+A última publicação de um projeto SHALL poder ser desfeita no backoffice, restaurando o conteúdo anterior. O desfazer MUST ser recusado, sem mudar nada, quando outra publicação veio depois da que a confirmação mostrou, quando um campo editado depois dela não foi nomeado na confirmação, ou quando ela criou o projeto e ele ganhou algo depois. Depois de uma recusa, a tela MUST mostrar o estado de agora antes de outra confirmação.
 
 #### Scenario: Desfazer
 - **WHEN** Marco desfaz uma publicação
@@ -82,7 +82,11 @@ A última publicação de um projeto SHALL poder ser desfeita no backoffice, res
 
 #### Scenario: Recusa por campo editado que a confirmação não nomeou
 - **WHEN** um campo que a publicação mudou foi editado depois dela e a confirmação não o nomeou, por exemplo porque a edição veio depois de a confirmação ser mostrada
-- **THEN** o desfazer é recusado dizendo o campo, nada muda e a edição continua no site
+- **THEN** o desfazer é recusado dizendo o campo, nada muda e a edição continua no site, e a confirmação passa a nomear o campo, de modo que confirmar de novo desfaz sem recarregar a página
+
+#### Scenario: Outra publicação depois de a confirmação ser mostrada
+- **WHEN** o projeto recebe outra publicação depois de a confirmação do desfazer ser mostrada, e Marco confirma
+- **THEN** o desfazer é recusado, nenhuma das duas publicações é desfeita e a tela passa a mostrar a publicação nova, que só se desfaz com uma confirmação que a mostre
 
 #### Scenario: Desfazer a criação de um projeto
 - **WHEN** Marco desfaz a publicação que criou o projeto
