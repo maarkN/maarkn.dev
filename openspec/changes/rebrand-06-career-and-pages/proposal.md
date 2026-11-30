@@ -22,7 +22,7 @@ Carreira, notas e links ainda têm aparência de terminal, e falta uma página p
 ### Modified Capabilities
 - `site-home`: a abertura ganha o caminho para o resumo.
 - `terminal-page-chrome`: aposentada.
-- `terminal-navigation`: sai o retorno por comando das páginas internas.
+- `terminal-navigation`: sai o retorno por comando das páginas internas, e o cenário da volta à carreira troca o `cd ..` por um link.
 - `terminal-accessibility`: sai a parte das páginas internas.
 
 ## Impact

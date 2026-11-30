@@ -131,6 +131,22 @@ _Avoid_: País-alvo
 Um projeto com código aberto em repositório público, mostrado em "Projetos pessoais" da home e no filtro "Meus" da lista de projetos.
 _Avoid_: Side project
 
+**Experiência** (`TimelineEntry`):
+Uma função de Marco numa empresa, com o seu período: na linha do tempo e na lista da carreira, numa janela e na sua página.
+_Avoid_: Emprego, posição, job
+
+**Linha do tempo**:
+O desenho da carreira em barras, uma por experiência, com as que aconteceram ao mesmo tempo uma sobre a outra.
+_Avoid_: Timeline, gráfico
+
+**Resumo em 1 minuto** (`summary`):
+A página para quem tria currículos: fatos, entregas, últimas experiências e casos de sucesso, que se copia em texto simples e se imprime numa folha.
+_Avoid_: Currículo, CV (é o PDF), one-pager
+
+**Nota** (`Post`):
+Um texto publicado no Ghost e lido em `/blog`. Quando o Ghost não responde, aparecem as notas de reserva, guardadas no repositório.
+_Avoid_: Post, artigo, blog (sozinho)
+
 **Assistente**:
 A IA que responde sobre o trabalho de Marco a partir do CV e dos projetos: no site, num painel ao lado da página; na Versão CLI, pelo comando `ask`.
 _Avoid_: Chat, chatbot, bot

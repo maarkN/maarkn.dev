@@ -65,7 +65,7 @@ O que `scripts/e2e-site.mjs` precisa cobrir ao fim do rebranding. Cada change `r
 57. O idioma leva à página equivalente, com o filtro, vale na próxima visita e não altera a paleta nem a fonte da Versão CLI.
 58. Ao trocar de página o foco vai ao título, ou à seção pedida, com uma transição por troca; uma carga não anima; sem suporte a transições tudo funciona. Um link abre a página no topo, com o título à vista, por pouco que a anterior estivesse rolada; voltar e avançar pelo navegador trazem cada uma onde estava; um link para onde já se está leva ao topo dela, ou à seção, outra vez.
 59. Voltar à home restaura a rolagem pelo navegador, pela marca, pelo menu da base e pela Versão CLI.
-66. `/career#<slug>` para com a experiência à vista, abaixo do topo e da barra da página, na carga e ao trocar de âncora.
+66. `/career#<slug>` para com a experiência à vista, abaixo do topo, na carga e ao trocar de âncora.
 
 **Versão CLI**
 
@@ -106,7 +106,7 @@ O que `scripts/e2e-site.mjs` precisa cobrir ao fim do rebranding. Cada change `r
 87. `/[lang]/chat` abre a home com a assistente; `/#about`, `/#projects` e `/#contact` abrem a home na seção.
 88. A experiência abre em janela sem sair da home; um destino, pelo teclado ou pelo ponteiro, traça a rota.
 89. Com 420 px de altura (o navegador que encolhe a janela quando o teclado abre), nada cobre o campo do formulário que tem o foco, e o menu da base aberto cabe. O teclado de um aparelho, que por padrão só encolhe a parte visível, não se emula: confere-se no iPhone e no Android.
-90. A partir de 1180 px, com as oito tags à vista e a página rolada até o fim, o trilho não cobre o conteúdo de nenhuma página do site: a home, os projetos e um projeto, a carreira e uma experiência, o blog e um texto, os links, e os projetos também em português.
+90. A partir de 1180 px, com as oito tags à vista e a página rolada até o fim, o trilho não cobre o conteúdo de nenhuma página do site: a home, os projetos e um projeto, a carreira e uma experiência, o resumo, o blog e um texto, os links, e os projetos também em português.
 
 **Referência do holograma** (`--holo`, com `HOLO_REFERENCE=1 pnpm build`)
 
@@ -123,6 +123,17 @@ O que `scripts/e2e-site.mjs` precisa cobrir ao fim do rebranding. Cada change `r
 47. Todo holograma responde ao ponteiro, inclusive o campo com erro, e o primário selecionado se distingue do repouso.
 48. Todo texto atinge 4.5:1 e todo ícone 3:1 contra os pixels que estão atrás, na página, no card com a luz e na janela, nos três temas.
 79. A janela que é a página tem nome, moldura e nada que a feche; o campo que o formulário inteiro recusou tem o traço de erro e nenhuma mensagem sua.
+
+**Carreira, resumo, notas e links** (`rebrand-06-career-and-pages`, em `scripts/e2e-pages.mjs`)
+
+99. A carreira mostra cada experiência na linha do tempo, com empresa, cargo e período no nome da barra, e na lista, da mais recente à mais antiga, com a âncora `#<slug>`; duas no mesmo período ficam uma sobre a outra; apontar uma acende a outra; a página não rola na horizontal. A janela abre com o endereço da experiência sem tirar a lista do lugar (13), as setas e os botões trocam de experiência e param, desligados, na mais antiga (14), `Esc` fecha e devolve o foco a quem abriu, pelo mouse e pelo teclado (15), voltar fecha com a lista no mesmo lugar, avançar reabre, recarregar mostra a página com o mesmo conteúdo, e um endereço que não é experiência responde 404. Sem JavaScript, cada experiência é o link da sua página.
+100. No desktop, `/[lang]/summary` mostra cargo, o que Marco procura e o CV sem rolar, com os nove fatos, cinco entregas, as três últimas experiências e os casos.
+101. Copiar o resumo avisa e leva texto simples, no idioma da página, com os contatos; com a cópia bloqueada, avisa e deixa o texto inteiro selecionado.
+102. O resumo impresso cabe numa folha A4, sem o topo nem os botões, em tinta preta, nos dois idiomas.
+103. Sem JavaScript, a abertura da home mostra o caminho para o resumo e ele leva ao resumo no idioma da página.
+104. As notas vêm da mais recente à mais antiga, com data, tempo de leitura e assuntos; a nota em outro idioma é marcada com `lang` e a lista avisa; a leitura marca o idioma do texto, o código é alcançável pelo teclado e um bloco largo rola sozinho, sem rolar a página. Uma nota que não existe responde 404 e oferece a lista.
+105. Os links mostram os seis canais, cada um com 44 px de alvo, e a disponibilidade, sem fotografia, sem rolagem horizontal em 390 px.
+106. axe sem violação, todo texto a 4.5:1 contra os pixels de trás e nenhuma rolagem horizontal na carreira, numa experiência, no resumo, nas notas, numa nota, nos links e na janela, nos três temas, em 390 e 1.440 px.
 
 **Projetos** (`rebrand-05-projects`, em `scripts/e2e-projects.mjs`)
 
