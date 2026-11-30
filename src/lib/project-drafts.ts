@@ -186,7 +186,7 @@ function view(slug: string, project: ProjectRow | null, draft: DraftRow | null):
     projectId: project?.id ?? null,
     live,
     draft: summary(draft),
-    revision: revisionOf(draftHash(slug, content), liveHash(slug, live)),
+    revision: revisionOf(draft.id, draftHash(slug, content), liveHash(slug, live)),
     comparison: compareDraft(live, content),
   };
 }

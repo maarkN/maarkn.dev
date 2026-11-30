@@ -175,7 +175,8 @@ model ProjectDraft {
   /// computed when it is read, never stored, so it is never against an old
   /// state of the project.
   content     Json
-  /// sha256 of the slug and of `content`, canonical. Half of the revision.
+  /// sha256 of the slug and of `content`, canonical: a proposal that changes
+  /// nothing keeps it. The revision hashes it with the draft's id.
   contentHash String
   status      ProjectDraftStatus @default(open)
   /// Who proposed it first and who changed it last: "mcp:<key> (<prefix>)" or

@@ -571,6 +571,57 @@ describe.skipIf(!SERVER)("project drafts on a real Postgres", () => {
         await expect(drafts.undoLastPublication(demo.id, MARCO)).rejects.toMatchObject({ code: "nothing_to_undo" });
       });
 
+      describe("a revision shown before it does not publish the same proposal again", () => {
+        // Undoing restores the very columns the revision was computed on, and
+        // the same proposal makes the same content: only which draft it is
+        // tells the two apart.
+        type Shown = { revision: string; draft: { id: string } };
+
+        /** The same proposal again is another draft, and the old revision does not publish it. */
+        async function refusedThenShown(slug: string, shown: Shown, again: () => Promise<Shown>) {
+          const next = await again();
+          expect(next.draft.id).not.toBe(shown.draft.id);
+          expect(next.revision).not.toBe(shown.revision);
+          await expect(drafts.publishProjectDraft({ slug, revision: shown.revision }, AGENT)).rejects.toMatchObject({
+            code: "draft_changed",
+          });
+          return next;
+        }
+
+        it("after Marco undid the publication", async () => {
+          const shown = await propose(tagline("resumo desfeito"));
+          await drafts.publishProjectDraft({ slug: "demo", revision: shown.revision }, AGENT);
+          await drafts.undoLastPublication((await project()).id, MARCO);
+
+          const next = await refusedThenShown("demo", shown, () => propose(tagline("resumo desfeito")));
+          expect(await project()).toMatchObject({ taglinePt: "Um resumo" });
+          expect(await db.projectPublication.findMany()).toEqual([expect.objectContaining({ undoneBy: MARCO.label })]);
+
+          // The revision of the new draft, once shown, publishes it.
+          await drafts.publishProjectDraft({ slug: "demo", revision: next.revision }, AGENT);
+          expect(await project()).toMatchObject({ taglinePt: "resumo desfeito" });
+        });
+
+        it("after Marco put the text back by hand", async () => {
+          const shown = await propose(tagline("resumo do agente"));
+          await drafts.publishProjectDraft({ slug: "demo", revision: shown.revision }, AGENT);
+          await db.project.update({ where: { slug: "demo" }, data: { taglinePt: "Um resumo" } });
+
+          await refusedThenShown("demo", shown, () => propose(tagline("resumo do agente")));
+          expect(await project()).toMatchObject({ taglinePt: "Um resumo" });
+        });
+
+        it("after the creation of a new project was undone", async () => {
+          const fresh = { name: "Fresh", year: "2026", category: "ai", monogram: "FR", accentFrom: "#000000", accentTo: "#ffffff", stack: ["Go"] };
+          const shown = await propose(fresh, "fresh", true);
+          const { projectId } = await drafts.publishProjectDraft({ slug: "fresh", revision: shown.revision }, AGENT);
+          await drafts.undoLastPublication(projectId, MARCO);
+
+          await refusedThenShown("fresh", shown, () => propose(fresh, "fresh", true));
+          expect(await db.project.findUnique({ where: { slug: "fresh" } })).toBeNull();
+        });
+      });
+
       it("requires a session", async () => {
         auth.mockResolvedValueOnce(null as never);
         const { undoProjectPublication } = await import("@/app/_actions/project-drafts");
@@ -687,6 +738,33 @@ describe.skipIf(!SERVER)("project drafts on a real Postgres", () => {
         const audits = await db.mcpAuditLog.findMany({ where: { tool: "publish_project_draft" } });
         expect(audits.map((row) => row.reason)).toEqual(["revision_conflict", "revision_conflict"]);
         expect(JSON.stringify(audits)).not.toContain(SECRET_TEXT);
+      });
+
+      it("a revision shown before Marco undid the publication publishes nothing, for the same proposal", async () => {
+        const proposed = await call("daily", "upsert_project_draft", { slug: "demo", taglinePt: "RESUMO-DESFEITO" });
+        const published = await call("publish", "publish_project_draft", {
+          slug: "demo",
+          revisao: proposed.json.revisao,
+        });
+        expect(published.isError, published.text).toBe(false);
+        const { undoProjectPublication } = await import("@/app/_actions/project-drafts");
+        expect(await undoProjectPublication((await project()).id)).toMatchObject({ ok: true });
+
+        const again = await call("daily", "upsert_project_draft", { slug: "demo", taglinePt: "RESUMO-DESFEITO" });
+        expect(again.isError, again.text).toBe(false);
+        expect(again.json.revisao).not.toBe(proposed.json.revisao);
+        const replayed = await call("publish", "publish_project_draft", {
+          slug: "demo",
+          revisao: proposed.json.revisao,
+        });
+        expect(replayed.isError).toBe(true);
+        expect(replayed.text).toContain("O rascunho mudou depois desta revisão");
+        expect(await project()).toMatchObject({ taglinePt: "Um resumo" });
+        const audits = await db.mcpAuditLog.findMany({
+          where: { tool: "publish_project_draft" },
+          orderBy: { createdAt: "asc" },
+        });
+        expect(audits.map((row) => row.reason)).toEqual([null, "revision_conflict"]);
       });
 
       it("refuses a link that is not http or https, saying which field", async () => {

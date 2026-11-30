@@ -633,7 +633,10 @@ const sha256 = (text: string): string => createHash("sha256").update(text).diges
 /** Half of a revision: 128 bits of a sha256. */
 const HALF = 32;
 
-/** The draft's half of the revision: its slug and its content. */
+/**
+ * The hash of what a draft proposes: its slug and its content. Kept with the
+ * draft (`contentHash`), it tells a proposal that changes nothing.
+ */
 export function draftHash(slug: string, draft: DraftContent): string {
   return sha256(canonicalJson({ v: 1, kind: "draft", slug, content: draft }));
 }
@@ -644,13 +647,20 @@ export function liveHash(slug: string, live: ProjectContent | null): string {
 }
 
 /**
- * The revision of a draft: the hash of the proposed content and the hash of
- * the project on the site, side by side (design of agent-01). A version number
- * would not notice an edit made in the backoffice between showing and
- * publishing; this does, and tells which side moved.
+ * The revision of a draft: the hash of the draft and of what it proposes, and
+ * the hash of the project on the site, side by side (design of agent-01). A
+ * version number would not notice an edit made in the backoffice between
+ * showing and publishing; this does, and tells which side moved.
+ *
+ * The draft's id is in its half because content alone comes back. Undoing a
+ * publication puts back the very columns the revision was computed on, and the
+ * same proposal makes the same content; a published draft is closed for good,
+ * so the proposal made again is another draft, and the revision shown for the
+ * first one does not publish it.
  */
-export function revisionOf(draftContentHash: string, projectHash: string): string {
-  return `${draftContentHash.slice(0, HALF)}.${projectHash.slice(0, HALF)}`;
+export function revisionOf(draftId: string, draftContentHash: string, projectHash: string): string {
+  const draftHalf = sha256(canonicalJson({ v: 1, kind: "revision", draft: draftId, content: draftContentHash }));
+  return `${draftHalf.slice(0, HALF)}.${projectHash.slice(0, HALF)}`;
 }
 
 const REVISION_RE = /^([0-9a-f]{32})\.([0-9a-f]{32})$/;

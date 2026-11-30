@@ -74,7 +74,7 @@ _Avoid_: Draft, versão
 Levar um rascunho revisado por Marco para o site público.
 
 **Revisão** (`revision`):
-O identificador do que foi mostrado de um rascunho: o conteúdo proposto e o projeto no ar naquele momento. Publicar exige a revisão, que muda quando qualquer um dos dois muda.
+O identificador do que foi mostrado de um rascunho: qual rascunho, o conteúdo proposto e o projeto no ar naquele momento. Publicar exige a revisão, que muda quando qualquer um deles muda; a mesma proposta feita de novo depois de uma publicação é outro rascunho, com outra revisão.
 _Avoid_: Versão
 
 **Publicação** (`ProjectPublication`):

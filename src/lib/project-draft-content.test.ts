@@ -222,23 +222,31 @@ describe("what a draft cannot be published with", () => {
 
 describe("the revision", () => {
   const draft = propose({ taglinePt: "resumo novo" });
-  const current = revisionOf(draftHash("demo", draft), liveHash("demo", LIVE));
+  const current = revisionOf("draft_1", draftHash("demo", draft), liveHash("demo", LIVE));
 
-  it("is the same for the same content, whatever the order of the keys", () => {
+  it("is the same for the same draft and content, whatever the order of the keys", () => {
     const reordered = { text: { "pt-BR": { tagline: "resumo novo" } } } as DraftContent;
-    expect(revisionOf(draftHash("demo", reordered), liveHash("demo", LIVE))).toBe(current);
+    expect(revisionOf("draft_1", draftHash("demo", reordered), liveHash("demo", LIVE))).toBe(current);
     expect(current).toMatch(/^[0-9a-f]{32}\.[0-9a-f]{32}$/);
     expect(canonicalJson({ b: 1, a: [{ d: 2, c: undefined }] })).toBe('{"a":[{"d":2}],"b":1}');
   });
 
   it("tells that the draft changed after it was shown", () => {
-    const changed = revisionOf(draftHash("demo", propose({ taglinePt: "outro" })), liveHash("demo", LIVE));
+    const changed = revisionOf("draft_1", draftHash("demo", propose({ taglinePt: "outro" })), liveHash("demo", LIVE));
     expect(revisionConflict(current, changed)).toEqual({ draftChanged: true, projectChanged: false });
+  });
+
+  it("of another draft with the same content is another one", () => {
+    // A published draft is closed for good: the same proposal after the
+    // publication was undone is another draft, and the revision shown for the
+    // first one must not publish it.
+    const again = revisionOf("draft_2", draftHash("demo", draft), liveHash("demo", LIVE));
+    expect(revisionConflict(current, again)).toEqual({ draftChanged: true, projectChanged: false });
   });
 
   it("tells that the project changed in the backoffice after it was shown", () => {
     const edited = contentFromColumns({ ...ROW, name: "Renamed" });
-    const changed = revisionOf(draftHash("demo", draft), liveHash("demo", edited));
+    const changed = revisionOf("draft_1", draftHash("demo", draft), liveHash("demo", edited));
     expect(revisionConflict(current, changed)).toEqual({ draftChanged: false, projectChanged: true });
   });
 
