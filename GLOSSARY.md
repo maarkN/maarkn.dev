@@ -128,7 +128,7 @@ Um país para onde Marco se mudaria a trabalho, mostrado em "Sobre mim" com a ro
 _Avoid_: País-alvo
 
 **Projeto pessoal**:
-Um projeto com código aberto em repositório público, mostrado em "Projetos pessoais".
+Um projeto com código aberto em repositório público, mostrado em "Projetos pessoais" da home e no filtro "Meus" da lista de projetos.
 _Avoid_: Side project
 
 **Assistente**:

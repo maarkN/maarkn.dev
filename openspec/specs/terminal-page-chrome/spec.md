@@ -20,20 +20,6 @@ Cada página interna SHALL oferecer um link de retorno estilizado como comando (
 - **WHEN** o visitante ativa `cd ..` em uma página de projeto
 - **THEN** navega para a listagem de projetos
 
-### Requirement: Listagem de projetos
-`/{lang}/projects` SHALL listar todos os projetos públicos no mesmo formato do comando `projects` (índice, slug, ano, categoria, status, descrição, stack), com um filtro por categoria em linha (`filter: all · ai · web · backend · mobile · client`) controlado pelo parâmetro `?cat=`.
-
-#### Scenario: Filtro por URL
-- **WHEN** o visitante abre `/en/projects?cat=ai`
-- **THEN** apenas projetos da categoria `ai` são listados e o filtro `ai` aparece ativo
-
-### Requirement: Detalhe de projeto
-`/{lang}/projects/{slug}` SHALL exibir nome, tabela de metadados (ano, categoria, status, stack, links), descrição, papel, funcionalidades e, quando houver, galeria como imagens simples com legenda. Links externos (`open live ↗`, `view repo ↗`) SHALL abrir em nova aba; projetos privados MUST indicar `private repo` sem link.
-
-#### Scenario: Projeto privado
-- **WHEN** o projeto tem `sourceVisibility = private`
-- **THEN** a página mostra `private repo` no lugar do link de repositório
-
 ### Requirement: Carreira
 `/{lang}/career` SHALL exibir a mesma listagem do comando `experience` com âncoras por posição; `/{lang}/career/{slug}` SHALL exibir período, empresa, cargo, tecnologias e o texto completo da posição.
 
