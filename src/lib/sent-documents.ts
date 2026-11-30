@@ -31,7 +31,7 @@ export const SENT_DOCUMENT_MAX_BASE64_CHARS = Math.ceil(SENT_DOCUMENT_MAX_BYTES 
 
 /**
  * Teto de documentos enviados por candidatura, currículo e carta somados.
- * Proposto em 2026-11-29 e à espera da revisão de Marco (design.md). Um
+ * Proposto em 2026-11-29 e aprovado por Marco em 2026-11-30 (design.md). Um
  * documento enviado não se apaga, então nada além do rate limit do MCP
  * limitaria o que um agente anexa; e, pelo mesmo motivo, uma vaga ocupada não
  * volta, então o teto fica bem acima do uso real (dois a quatro numa

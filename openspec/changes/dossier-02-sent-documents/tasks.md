@@ -28,4 +28,4 @@
 - [x] 6.1 Limite de 3 MB (3 MiB) em constante, CHECK, mensagens e documentação; teto do corpo do MCP só o necessário para um PDF de 3 MB em base64 com o envelope; teste no limite pela rota (exatamente 3 MiB entra, um byte a mais é recusado citando 3 MB)
 - [x] 6.2 Candidatura com documento enviado: `deleteApplication` e o diálogo dizem que ela não pode ser excluída e por quê; `revert_sync_run` recusa a rodada que a criou, sem desfazer nada nem marcá-la como revertida; testes no banco de mentira e no Postgres
 - [x] 6.3 `DEPLOY.md` com o caminho de volta a um dump que funciona, executado numa base própria
-- [x] 6.4 Teto de 10 documentos enviados por candidatura, na gravação e no banco, com teste de concorrência; número à espera da revisão de Marco
+- [x] 6.4 Teto de 10 documentos enviados por candidatura, na gravação e no banco, com teste de concorrência; número aprovado por Marco em 2026-11-30
