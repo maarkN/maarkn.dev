@@ -4,15 +4,15 @@
 
 ## 2. Lista
 
-- [x] 2.1 Lista no servidor com categoria e busca pela URL, aplicadas também sem JavaScript; testes de filtro, busca sem acento, por tecnologia e vazio
-- [x] 2.2 Destaques com pausa, teclado e sem avanço sob movimento reduzido; teste
-- [x] 2.3 Ícone por projeto, com queda para o monograma; verificar os 19 nos três temas
+- [x] 2.1 Lista no servidor com categoria e busca pela URL, aplicadas também sem JavaScript; testes de filtro, busca sem acento, por tecnologia e vazio (a confirmação de que "Meus" é código aberto em repositório público adiada em 2026-11-30 para o QA final de Marco)
+- [x] 2.2 Destaques com pausa, teclado e sem avanço sob movimento reduzido; teste (a confirmação de quais projetos são destaques e a escuta da escolha no VoiceOver do iPhone e num Android adiadas em 2026-11-30 para o QA final de Marco)
+- [x] 2.3 Ícone por projeto, com queda para o monograma; verificar os 19 nos três temas (a aprovação do ícone de cada projeto adiada em 2026-11-30 para o QA final de Marco)
 
 ## 3. Detalhe
 
-- [x] 3.1 Estrutura completa a partir do repositório, no idioma pedido; testes de projeto aberto, privado, sem link, sem galeria e inexistente (404)
+- [x] 3.1 Estrutura completa a partir do repositório, no idioma pedido; testes de projeto aberto, privado, sem link, sem galeria e inexistente (404) (a revisão dos textos novos de `projects.list` e `projects.detail` e o aviso de copiar o link no VoiceOver do iPhone e num Android adiados em 2026-11-30 para o QA final de Marco)
 - [x] 3.2 Perguntas rápidas derivadas dos dados, para cada situação; testes
-- [x] 3.3 Galeria com ampliação, setas, legenda e texto alternativo; teste de teclado
+- [x] 3.3 Galeria com ampliação, setas, legenda e texto alternativo; teste de teclado (a galeria no VoiceOver do iPhone e num Android adiada em 2026-11-30 para o QA final de Marco)
 - [x] 3.4 Projetos parecidos por categoria e tecnologia; teste de ordem estável e de projeto sem parecidos
 
 ## 4. Fechamento
