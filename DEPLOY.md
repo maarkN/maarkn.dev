@@ -333,8 +333,11 @@ So "only Entrevistas" holds at Google too: with these scopes Google refuses a wr
 calendar the app did not create, and the server refuses it before asking. **Do not create
 "Entrevistas" by hand**: a calendar made by hand (or shared by another account) is not
 writable with these scopes, and the backoffice ignores it even with that name. The
-backoffice finds its own again by the id it keeps; if it was deleted in Google, it creates
-another (when connecting, on `[ procurar de novo ]`, or when an interview is marked).
+backoffice finds its own again by the id it keeps, also when it is hidden from the list in
+Google Calendar; if it was deleted in Google, it creates another (when connecting, on
+`[ procurar de novo ]`, or when an interview is marked). The compromissos of the deleted one
+went with it: their interviews go back to planned on the next read, and one marked again
+gets its compromisso in the new "Entrevistas".
 
 **Return addresses** (must match the client exactly, scheme, port and path included):
 - production: `https://maarkn.dev/api/admin/google-calendar/callback`
