@@ -13,7 +13,7 @@
 - [x] 3.1 Publicar exige a revisão vista e que o projeto no ar não tenha mudado desde então, e a revisão mostrada antes de um desfazer não publica a mesma proposta feita de novo; testes dos dois conflitos e do desfazer
 - [x] 3.2 Guardar o estado anterior e desfazer a última publicação; teste de publicar, desfazer e conferir a igualdade
 - [x] 3.3 Revalidar lista, detalhe, home e sitemap nos dois idiomas; teste
-- [x] 3.4 Oferecer o desfazer na página de edição do projeto, só quando há publicação a desfazer, dizendo os campos editados depois dela, pedindo o nome digitado quando desfazer exclui o projeto criado e sem apagar o que ele ganhou depois; testes da página, do controle e no banco (a leitura dos cenários de Desfazer no spec delta adiada em 2026-11-30 para o QA final de Marco)
+- [x] 3.4 Oferecer o desfazer na página de edição do projeto, só quando há publicação a desfazer, dizendo os campos editados depois dela, pedindo o nome digitado quando desfazer exclui o projeto criado e sem apagar o que ele ganhou depois; testes da página, do controle e no banco. As duas recusas (campo editado que a confirmação não nomeou; criação de projeto que ganhou algo depois) aprovadas por Marco em 2026-11-30 e escritas como cenários do requisito "Desfazer"
 
 ## 4. MCP
 

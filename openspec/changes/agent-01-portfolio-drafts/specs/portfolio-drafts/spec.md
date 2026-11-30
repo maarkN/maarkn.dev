@@ -66,7 +66,7 @@ Publicar por agente MUST exigir uma permissão separada da de propor, desligada 
 - **THEN** é recusada e a tentativa fica na auditoria
 
 ### Requirement: Desfazer
-A última publicação de um projeto SHALL poder ser desfeita no backoffice, restaurando o conteúdo anterior, e o desfazer MUST NOT perder sem aviso uma edição feita depois dela nem apagar o que o projeto ganhou depois.
+A última publicação de um projeto SHALL poder ser desfeita no backoffice, restaurando o conteúdo anterior. O desfazer MUST NOT perder sem aviso uma edição feita depois dela nem apagar o que o projeto ganhou depois: MUST ser recusado, sem mudar nada, quando um campo editado depois dela não foi nomeado na confirmação, ou quando ela criou o projeto e ele ganhou algo depois.
 
 #### Scenario: Desfazer
 - **WHEN** Marco desfaz uma publicação
@@ -80,14 +80,14 @@ A última publicação de um projeto SHALL poder ser desfeita no backoffice, res
 - **WHEN** um campo que a publicação mudou foi editado depois dela
 - **THEN** a confirmação diz o campo e que essa edição se perde, e só depois de confirmar o campo volta ao que era antes da publicação
 
-#### Scenario: Campo editado depois de a confirmação ser mostrada
-- **WHEN** um campo que a publicação mudou é editado depois de a confirmação ser mostrada
-- **THEN** o desfazer é recusado dizendo o campo, e nada muda
+#### Scenario: Recusa por campo editado que a confirmação não nomeou
+- **WHEN** um campo que a publicação mudou foi editado depois dela e a confirmação não o nomeou, por exemplo porque a edição veio depois de a confirmação ser mostrada
+- **THEN** o desfazer é recusado dizendo o campo, nada muda e a edição continua no site
 
 #### Scenario: Desfazer a criação de um projeto
 - **WHEN** Marco desfaz a publicação que criou o projeto
 - **THEN** a confirmação pede o nome do projeto digitado, como uma exclusão, e o projeto sai do site
 
-#### Scenario: Projeto criado que ganhou algo depois
+#### Scenario: Recusa por projeto criado que ganhou algo depois
 - **WHEN** a publicação criou o projeto e ele depois ganhou imagens, capa, posição de caso de sucesso ou ligação com projeto de carreira
-- **THEN** o desfazer não é oferecido e é recusado, nada muda, e a tela indica excluir o projeto pela lista
+- **THEN** o desfazer não é oferecido e, pedido mesmo assim, é recusado dizendo o que o projeto ganhou; nada muda, e a tela indica excluir o projeto pela lista
