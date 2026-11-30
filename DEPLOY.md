@@ -444,7 +444,9 @@ account of the maarkn.dev organization that can edit the project:
    e-mail sent. `list_calendar` with `calendar:read` shows personal compromissos only as
    "ocupado". The vault sync (`upsert_interview`) never writes to Google: an interview that
    gets its date there shows "falta criar o compromisso" in the dossier, and
-   `[ tentar de novo ]` sends it.
+   `[ tentar de novo ]` sends it. One whose date the sync takes away shows "falta remover
+   o compromisso": `[ tentar de novo ]`, or `unschedule_interview` with a `calendar:write`
+   key, removes it (`schedule_interview` only creates or moves one).
 
 **Calendars of a Gmail account** show in the list (and so in the week) once they are shared
 with the `@maarkn.dev` account: in Google Calendar of the Gmail account, *Settings → the
@@ -459,6 +461,10 @@ and the backoffice creates another: the empty one can be deleted in Google). A g
 removed at [myaccount.google.com/permissions](https://myaccount.google.com/permissions)
 makes the backoffice ask to connect again; the interviews stay. A connection granted with
 other scopes (the ones asked before `calendar.app.created`) also asks to connect again.
+A date the vault sync changes while Google is disconnected, on an interview that already
+has a compromisso, stays pending in the dossier: connect again, then `[ tentar de novo ]`.
+Deleting an application in the backoffice does not touch Google: its compromissos stay in
+"Entrevistas", and the message of the deletion says how many, to delete there by hand.
 To turn the integration off, remove the variables and restart.
 
 **In a fork without Google Workspace**, *Internal* is not offered: choose *External*, then
