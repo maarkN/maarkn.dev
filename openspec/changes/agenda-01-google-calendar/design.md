@@ -18,7 +18,19 @@ Ver proposal.md e o ADR 0004. O site é self-hosted, com uma única pessoa usuá
 - **Token cifrado com chave do ambiente**, separada do `AUTH_SECRET`, para poder ser trocada sozinha. Trocar a chave exige reconectar.
 - **Conciliação na leitura**, com a marca de versão do compromisso para não reescrever à toa.
 - **Pendência em vez de transação:** marcar grava primeiro e tenta o Google depois; a falha vira pendência visível. Uma transação distribuída com o Google não existe.
-- **Data vinda de `upsert_interview` vira pendência, não compromisso** (decisão de Marco, 2026-11-30). Com o Google conectado, uma data nova ou mudada que chega pela sincronização (`upsert_interview`, escopo `applications:write`) não escreve no Google: vira pendência no vínculo, que `schedule_interview` ou `[ tentar de novo ]` envia. A chave da sincronização continua sem escrever na agenda. O requisito "Compromisso da entrevista" do spec delta `interviews` ganha esse cenário.
+- **Data vinda de `upsert_interview` vira pendência, não compromisso** (decisão de Marco, 2026-11-30). Com o Google conectado, uma data dada, mudada ou tirada pela sincronização (`upsert_interview`, escopo `applications:write`) não escreve no Google: o que falta lá (criar, atualizar ou remover o compromisso) vira pendência no vínculo, que `schedule_interview` ou `[ tentar de novo ]` envia. Sem o Google conectado, nenhuma pendência. A chave da sincronização continua sem escrever na agenda. O requisito "Compromisso da entrevista" do spec delta `interviews` diz isso nos cenários "Data vinda da sincronização" e "Data vinda da sincronização sem Google".
+
+### Propostas, a revisar no QA final de Marco
+
+Decisões de implementação sem aprovação de Marco. Todas são reversíveis e nenhuma perde dado; cada uma que ele recusar vira uma rodada nova.
+
+- **`list_calendar` concilia antes de responder** (proposta, a revisar no QA final de Marco). Como o dossiê, segue o compromisso que mudou no Google, então não é só leitura: `readOnlyHint: false`, `destructiveHint: false`, `idempotentHint: true`, e o que ela grava leva `lastMcpTool`/`lastApiKeyId`. A auditoria guarda só contagens, nenhum horário da semana. Fica no balde de leitura do limite de chamadas, que vem do escopo (`calendar:read`).
+- **Configurações só lê** (proposta, a revisar no QA final de Marco). A tela nunca cria "Entrevistas" ao renderizar; criam conectar, `[ procurar de novo ]` e marcar uma entrevista quando o calendário guardado sumiu da conta.
+- **`calendar:read` e `calendar:write` são opt-in** (proposta, a revisar no QA final de Marco). Nenhuma migração os dá a uma chave existente, e o atalho "[ só leitura ]" da tela de chaves os deixa de fora (`MCP_READ_PRESET`).
+- **`unschedule_interview` tira a data e remove o compromisso** (proposta, a revisar no QA final de Marco). O Google o guarda na lixeira; nenhum registro do banco é apagado, e a tool tem `destructiveHint: true` para o cliente pedir confirmação.
+- **Entrevista apagada por `revert_sync_run`** (proposta, a revisar no QA final de Marco). Se a rodada criou a entrevista e ela ganhou compromisso depois, a reversão apaga a entrevista (e o vínculo, em cascata), o compromisso fica em "Entrevistas", e `ajustes` diz isso.
+- **O que um agente vê de um compromisso pessoal** (proposta, a revisar no QA final de Marco): `{ tipo: "ocupado", inicio, fim, diaInteiro }`, sem título, descrição, local, participantes nem nome do calendário. O texto dos compromissos de "Entrevistas" vem cercado como não confiável.
+- **"Entrevistas" apagado inteiro no Google** (proposta, a revisar no QA final de Marco). As entrevistas que tinham compromisso nele voltam a previstas na próxima leitura, com o horário antigo no histórico, e precisam ser remarcadas; o mesmo se a conexão passar para outra conta Google. Alternativa, se Marco preferir: manter a data e deixar a pendência de criar no "Entrevistas" novo.
 
 ## Risks / Trade-offs
 
