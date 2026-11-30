@@ -24,7 +24,7 @@ These files describe what exists today. The task that invalidates a written rule
 - Behavior changes go through OpenSpec: `/openspec-propose`, `/openspec-apply-change`, `/openspec-archive-change`. Artifacts are in Brazilian Portuguese; structural headings and SHALL/MUST stay in English. `openspec validate --all --strict` passes before a commit.
 - A push to `main` deploys to production. Work on a branch. The rebranding (`rebrand-*` changes) lands on `feat/rebranding` and reaches `main` once, in `rebrand-12-cutover`; every other change goes to `main`.
 - `deploy.yml` runs on a self-hosted runner and stays free of `pull_request` triggers; `self-hosted` appears in no other workflow.
-- Gates: `pnpm lint` (ESLint, dictionary parity, admin utility and colour guards, theme contrast), `pnpm test`, `pnpm build`. Run the build without `DATABASE_URL`, as CI does.
+- Gates: `pnpm lint` (ESLint, dictionary parity, admin utility and colour guards, theme contrast, technology logos), `pnpm test`, `pnpm build`. Run the build without `DATABASE_URL`, as CI does.
 
 ## Site UI
 
@@ -53,6 +53,7 @@ Built on `docs/design/fundamentos.md` and `docs/design/moldura.md`. Every elemen
 - `HoloTabs` renders only the chosen panel and keeps the choice to itself. The home's process (`process-steps.tsx`) and technologies (`tech-explorer.tsx`) are the exceptions: they put `role="tab"` on `HoloButton`s by hand, because every panel must be in the HTML, read one after the other without JavaScript, and the process also chooses on its own (`use-auto-advance.ts`). Any other set of tabs uses `HoloTabs`, and a new exception enters this line.
 - Primitives carry no visible string: names such as `closeLabel` come from the dictionaries through props.
 - The projects pages (`src/app/[lang]/(site)/projects`, `src/components/site/projects/`) read `?cat=` and `?q=` on the server; what they decide (filter, search, highlights, similar projects, quick answers) is `src/lib/site/projects.ts`, pure. A project's icon is `PROJECT_ICONS` (`project-icon.tsx`), by slug; one without an icon shows its monogram.
+- A technology's name, on the site or in the backoffice, goes through `TechName` or `TechList` (`src/components/tech/`): its logo, from one sprite, in the colour of the text, before the name. The names a logo answers to are `TECH_LOGOS` (`src/lib/tech/logos.ts`); a new logo comes in by `scripts/tech-logos.ts add`, from LogoForge, CC0 or public domain only.
 - `/[lang]/holo` shows every primitive and state. It exists in `pnpm dev` and in `HOLO_REFERENCE=1 pnpm build` (`*.dev.tsx`), never in production. A new state or primitive goes there, and `node scripts/e2e-site.mjs --holo` covers it.
 
 ### Chrome

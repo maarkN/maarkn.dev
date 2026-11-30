@@ -264,7 +264,7 @@ knowledge/                          # CV + dossiês de projeto para a assistente
 
 ## Licença
 
-O código-fonte é distribuído sob a licença MIT. O texto pessoal, o CV e a base de conhecimento são © Marco Filho — por favor, não reutilize sem permissão. Fontes: Cascadia Code, DaddyTimeMono, Hubot Sans e Mona Sans (OFL 1.1), licenças ao lado dos arquivos em `src/app/fonts/`.
+O código-fonte é distribuído sob a licença MIT. O texto pessoal, o CV e a base de conhecimento são © Marco Filho — por favor, não reutilize sem permissão. Fontes: Cascadia Code, DaddyTimeMono, Hubot Sans e Mona Sans (OFL 1.1), licenças ao lado dos arquivos em `src/app/fonts/`. Logos de tecnologia: do [LogoForge](https://github.com/terravidhal/logoforge), desenhados pelo [Simple Icons](https://github.com/simple-icons/simple-icons) e pelo [gilbarbara/logos](https://github.com/gilbarbara/logos) (CC0 1.0); a origem e a licença de cada arquivo estão em `src/components/tech/logos/sources.json`. As marcas são dos seus donos e só identificam a tecnologia, sem indicar endosso.
 
 ---
 
