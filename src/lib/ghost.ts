@@ -4,6 +4,8 @@ type Tag = { name: string; slug: string };
 
 export type Post = {
   slug: string;
+  /** The language it is written in (`postLanguage`). */
+  lang: PostLanguage;
   title: string;
   excerpt: string;
   html: string;
@@ -15,6 +17,23 @@ export type Post = {
   /** Optional Ghost feature image url. */
   featureImage?: string;
 };
+
+export type PostLanguage = "en" | "pt-BR";
+
+/**
+ * The language of a post. Ghost has no field for it: an internal tag does it,
+ * `#pt-BR` (slug `hash-pt-br`) or `#en` (`hash-en`), as Ghost names the tags
+ * that are not shown. Without one, English, the language every note has been
+ * written in so far.
+ */
+export function postLanguage(tags: readonly { slug?: string | null }[]): PostLanguage {
+  const slugs = new Set(tags.map((tag) => tag.slug?.toLowerCase()));
+  if (slugs.has("hash-pt-br")) return "pt-BR";
+  return "en";
+}
+
+/** Internal tags (`#…`) mark a post for the site; they are not its topics. */
+const isTopic = (tag: { name: string }) => !tag.name.startsWith("#");
 
 const GHOST_URL = process.env.GHOST_URL?.replace(/\/$/, "");
 const GHOST_KEY = process.env.GHOST_CONTENT_API_KEY;
@@ -65,19 +84,19 @@ function gradientFor(slug: string): { from: string; to: string; monogram: string
 }
 
 function adapt(p: GhostPost): Post {
+  const tags =
+    p.tags
+      ?.filter((t): t is { name: string; slug: string } => Boolean(t?.name && t?.slug))
+      .map((t) => ({ name: t.name, slug: t.slug })) ?? [];
   return {
     slug: p.slug,
+    lang: postLanguage(tags),
     title: p.title,
     html: p.html ?? "",
     excerpt: (p.custom_excerpt ?? p.excerpt ?? "").trim(),
     readingTime: typeof p.reading_time === "number" ? p.reading_time : 0,
     publishedAt: p.published_at ?? new Date().toISOString(),
-    tags:
-      p.tags
-        ?.filter((t): t is { name: string; slug: string } =>
-          Boolean(t?.name && t?.slug)
-        )
-        .map((t) => ({ name: t.name, slug: t.slug })) ?? [],
+    tags: tags.filter(isTopic),
     cover: gradientFor(p.slug),
     featureImage: p.feature_image ?? undefined,
   };
@@ -131,6 +150,7 @@ export async function getPostBySlug(slug: string): Promise<Post | null> {
 const MOCK_POSTS: Post[] = [
   {
     slug: "from-faq-trees-to-rag",
+    lang: "en",
     title: "From FAQ trees to RAG: what changed in my chatbots",
     excerpt:
       "I used to build chatbots as decision trees. Then a vector store and a few well-named files made everything I'd written feel like 1998. A field note on what works.",
@@ -158,6 +178,7 @@ const MOCK_POSTS: Post[] = [
   },
   {
     slug: "shipping-with-three-themes",
+    lang: "en",
     title: "Shipping a portfolio with three themes and zero design system library",
     excerpt:
       "Tailwind v4, CSS variables, and three carefully picked palettes. Why I skipped shadcn for this one and built primitives by hand.",
@@ -186,6 +207,7 @@ const MOCK_POSTS: Post[] = [
   },
   {
     slug: "voip-from-scratch",
+    lang: "en",
     title: "What I learned building a VoIP product from scratch",
     excerpt:
       "Real-time provisioning, transcription, multitenancy and the audio knob nobody told me about. Eleven months of lessons from leading the architecture of Nectar's VoIP.",
@@ -207,6 +229,7 @@ const MOCK_POSTS: Post[] = [
   },
   {
     slug: "pragmatic-over-perfect",
+    lang: "en",
     title: "Pragmatic over perfect",
     excerpt:
       "A short essay on why I ship the simplest thing that solves the problem, then iterate when reality pushes back — and why this is harder than it sounds.",
@@ -223,6 +246,7 @@ const MOCK_POSTS: Post[] = [
   },
   {
     slug: "when-to-leave-the-monolith",
+    lang: "en",
     title: "When to actually leave the monolith",
     excerpt:
       "I've migrated a few services to microservices. Most of those migrations didn't have to happen. Here's the litmus test I now use before recommending the split.",

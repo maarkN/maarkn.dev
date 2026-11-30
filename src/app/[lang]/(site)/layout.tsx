@@ -21,10 +21,9 @@ import "../../site.css";
  * them, so none of it is rebuilt on the way from one page to another: the
  * rail keeps what was found, the assistant its conversation.
  *
- * The chrome is dressed by itself (`site-island`): the pages under `(pages)`
- * still wear the CLI version's look, until their own changes redesign them. A
- * page that is already the site's (the home, `projects`) is wrapped in
- * `.site-root`.
+ * The chrome is dressed by itself (`site-island`), and every page is wrapped
+ * in `.site-root`: the home, the projects, the career, the summary, the notes
+ * and the links.
  */
 export default async function SiteLayout({ children, params }: LayoutProps<"/[lang]">) {
   const { lang } = await params;

@@ -410,32 +410,11 @@
   text-align: right;
 }
 
-.windowBody {
-  display: grid;
-  gap: 12px;
-}
-.windowBody h3 {
-  margin-top: 10px;
-  font-size: 1.125rem;
-}
-.windowBody ul {
-  display: grid;
-  gap: 8px;
-  margin: 0;
-  padding-left: 1.2em;
-  color: var(--ink-2);
-}
-.windowBody > p:not(.role, .period) {
-  color: var(--ink-2);
-}
-.windowLead {
-  font-size: 1.0625rem;
-}
 .windowLinks {
   display: flex;
   flex-wrap: wrap;
   gap: 12px 28px;
-  margin-top: 12px;
+  margin-top: 26px;
 }
 
 /* ── success cases ───────────────────────────────────────────────────────── */

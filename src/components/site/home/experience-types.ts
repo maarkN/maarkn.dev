@@ -28,4 +28,5 @@ export type ExperienceLabels = {
   responsibilities: string;
   achievements: string;
   outcome: string;
+  stack: string;
 };
