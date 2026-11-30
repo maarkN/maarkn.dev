@@ -6,6 +6,7 @@ import { experienceItem } from "@/components/site/career/items";
 import pageStyles from "@/components/site/page.module.css";
 import { CopySummary } from "@/components/site/summary/copy-summary";
 import styles from "@/components/site/summary/summary.module.css";
+import { TechList } from "@/components/tech/tech-name";
 import { getDictionary, hasLocale } from "@/i18n/config";
 import { langAttr } from "@/lib/project-text";
 import { getSuccessCases } from "@/lib/projects-repo";
@@ -120,7 +121,7 @@ export default async function SummaryPage({ params }: PageProps<"/[lang]/summary
             {facts.map((fact) => (
               <div key={fact.key} data-fact={fact.key}>
                 <dt>{fact.label}</dt>
-                <dd>{fact.value}</dd>
+                <dd>{fact.items ? <TechList names={fact.items} className={styles.stack} /> : fact.value}</dd>
               </div>
             ))}
           </dl>

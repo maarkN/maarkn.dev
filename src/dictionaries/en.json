@@ -1381,7 +1381,7 @@
         "seeking": "Senior backend, fullstack, Tech Lead and AI/LLM roles",
         "unavailable": "Not looking for a new role right now",
         "format": "Remote from anywhere, or relocating to {countries}",
-        "stack": "Go, TypeScript and Node.js (NestJS), React and Next.js, Flutter, PostgreSQL, Kafka, Docker",
+        "stack": ["Go", "TypeScript", "Node.js", "NestJS", "React", "Next.js", "Flutter", "PostgreSQL", "Kafka", "Docker"],
         "ai": "RAG, WhatsApp agents and extraction pipelines with evaluation; I build with AI coding agents (Claude Code, Codex)"
       },
       "deliveries": {

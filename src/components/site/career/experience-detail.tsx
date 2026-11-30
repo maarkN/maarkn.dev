@@ -1,5 +1,6 @@
 import type { ExperienceItem } from "@/components/site/home/experience-types";
 import pageStyles from "@/components/site/page.module.css";
+import { TechList } from "@/components/tech/tech-name";
 import styles from "./career.module.css";
 
 export type DetailLabels = {
@@ -76,11 +77,7 @@ export function ExperienceDetail({
       {item.tech.length > 0 && (
         <section>
           <Heading>{labels.stack}</Heading>
-          <ul className={styles.stack}>
-            {item.tech.map((name) => (
-              <li key={name}>{name}</li>
-            ))}
-          </ul>
+          <TechList names={item.tech} className={styles.stack} />
         </section>
       )}
     </div>

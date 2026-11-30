@@ -1,4 +1,5 @@
 import { HoloCard } from "@/components/holo/card";
+import { TechList } from "@/components/tech/tech-name";
 import type { Dictionary } from "@/i18n/config";
 import { langAttr } from "@/lib/project-text";
 import type { RepoProject } from "@/lib/projects-repo";
@@ -40,7 +41,7 @@ export function ProjectCard({
       <p className={styles.cardMeta}>
         {[project.year, labels.categories[project.category], labels.statuses[project.status]].join(" · ")}
       </p>
-      {project.stack.length > 0 && <p className={styles.cardStack}>{project.stack.join(" · ")}</p>}
+      {project.stack.length > 0 && <TechList names={project.stack} className={styles.cardStack} />}
     </HoloCard>
   );
 }

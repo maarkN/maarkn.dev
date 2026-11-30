@@ -163,7 +163,14 @@ describe("the list, on the server", () => {
       for (const project of await getAllProjects(lang)) {
         const card = doc.querySelector(`ul[class*=grid] a[href="/${lang}/projects/${project.slug}"]`)?.closest("article");
         expect(project.stack.length).toBeGreaterThan(0);
-        expect(text(card)).toContain(project.stack.join(" · "));
+        const stack = [...(card?.querySelectorAll("ul[class*=cardStack] > li") ?? [])];
+        expect(stack.map(text)).toEqual(project.stack);
+        /* Each technology with a logo has it, hidden from assistive technology. */
+        for (const item of stack) {
+          const logo = item.querySelector("svg");
+          if (logo) expect(logo.getAttribute("aria-hidden")).toBe("true");
+        }
+        expect(stack.some((item) => item.querySelector("svg[data-tech-logo]"))).toBe(true);
       }
     }
     const found = [...(await list("pt-BR", { q: "flutter" })).querySelectorAll("ul[class*=grid] article")];

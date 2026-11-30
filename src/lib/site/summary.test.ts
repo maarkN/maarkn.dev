@@ -32,6 +32,19 @@ describe("the facts of the summary", () => {
     expect(english.format).toBe("Remote from anywhere, or relocating to Canada, Ireland, Germany, Spain, and Netherlands");
   });
 
+  it("give the stack as technologies, for their logos, and as the sentence of the language for the text", () => {
+    const stack = (dict: Dictionary, locale: string) => summaryFacts(dict, locale, true).find((fact) => fact.key === "stack");
+    expect(stack(PT, "pt-BR")).toEqual({
+      key: "stack",
+      label: "Stack",
+      value: "Go, TypeScript, Node.js, NestJS, React, Next.js, Flutter, PostgreSQL, Kafka e Docker",
+      items: ptBR.site.summary.values.stack,
+    });
+    expect(stack(EN, "en")?.value).toBe("Go, TypeScript, Node.js, NestJS, React, Next.js, Flutter, PostgreSQL, Kafka, and Docker");
+    expect(en.site.summary.values.stack).toEqual(ptBR.site.summary.values.stack);
+    expect(summaryFacts(PT, "pt-BR", true).filter((fact) => fact.items)).toHaveLength(1);
+  });
+
   it("say Marco is not looking, in place of what he looks for, when he is unavailable", () => {
     const seeking = (available: boolean) =>
       summaryFacts(PT, "pt-BR", available).find((fact) => fact.key === "seeking")?.value;

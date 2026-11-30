@@ -7,6 +7,7 @@ import { experienceItem } from "@/components/site/career/items";
 import { CareerTimeline } from "@/components/site/career/timeline";
 import pageStyles from "@/components/site/page.module.css";
 import { getDictionary, hasLocale } from "@/i18n/config";
+import { TechList } from "@/components/tech/tech-name";
 import { timelineAxis } from "@/lib/site/career";
 import { routeAlternates } from "@/lib/seo";
 import { timeline } from "@/lib/timeline";
@@ -63,11 +64,7 @@ export default async function CareerPage({ params }: PageProps<"/[lang]/career">
                   {item.period}
                 </p>
                 <p className={styles.cardSummary}>{item.summary}</p>
-                <ul className={styles.stack}>
-                  {item.tech.map((name) => (
-                    <li key={name}>{name}</li>
-                  ))}
-                </ul>
+                <TechList names={item.tech} className={styles.stack} />
               </HoloCard>
             </li>
           ))}

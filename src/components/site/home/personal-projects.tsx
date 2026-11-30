@@ -3,6 +3,7 @@ import { clsx } from "clsx";
 import type { Dictionary } from "@/i18n/config";
 import { HoloCard } from "@/components/holo/card";
 import { BeamLink, HoloLink } from "@/components/holo/link";
+import { TechList } from "@/components/tech/tech-name";
 import { langAttr } from "@/lib/project-text";
 import type { RepoProject } from "@/lib/projects-repo";
 import { personalProjects } from "@/lib/site/home";
@@ -35,7 +36,7 @@ function ProjectCard({
           {project.tagline.value}
         </p>
       )}
-      <p className={styles.meta}>{project.stack.slice(0, 4).join(" · ")}</p>
+      {project.stack.length > 0 && <TechList names={project.stack.slice(0, 4)} className={styles.projectStack} />}
       <p className={styles.projectLinks}>
         {project.links?.demo && (
           <HoloLink size="sm" href={project.links.demo} {...external}>

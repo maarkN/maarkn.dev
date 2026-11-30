@@ -416,7 +416,12 @@ button.pick {
   font-size: .75rem;
 }
 .cardStack {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
   margin: 6px 0 0 70px;
+  padding: 0;
+  list-style: none;
   color: var(--ink-2);
   font-family: var(--type-label);
   font-size: .75rem;
