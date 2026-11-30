@@ -116,19 +116,23 @@ async function arrived(page, locale, path) {
  * pelo mesmo caminho, volta pelo navegador e recarrega.
  *   comando  — `theme classic`, `font daddytime`, `lang <outro>` na Versão CLI
  *   alternar — `theme`, `font` sem argumento, `lang <outro>` na Versão CLI
- *   barra    — os três botões da barra de /links, com o mouse
+ *   barra    — os três botões da barra da Versão CLI, com o mouse
  *   teclado  — os mesmos botões, com Tab e Enter
+ *
+ * A barra só existe na Versão CLI: as páginas do site deixaram a linguagem de
+ * terminal (`rebrand-06-career-and-pages`).
  */
 async function keepsLook(page, t, { from, by, motion, blocked = false }) {
   const to = other(from);
   const onTerminal = by === "comando" || by === "alternar";
-  const start = onTerminal ? `/${from}/terminal` : `/${from}/links`;
-  const target = onTerminal ? `/${to}/terminal` : `/${to}/links`;
+  const start = `/${from}/terminal`;
+  const target = `/${to}/terminal`;
 
   await page.prefer({ motion });
   await page.beforeLoad(blocked ? BLOCK_STORAGE : WATCH_WRITES);
   await page.open(start);
   await hydrated(page);
+  await page.waitFor(`!document.querySelector("[data-boot]")`, "o boot terminar");
 
   if (by === "comando") {
     await command(page, `theme ${CHOSEN.theme}`);
@@ -180,7 +184,7 @@ async function keepsLook(page, t, { from, by, motion, blocked = false }) {
   t.equal(page.errors, [], "nenhum erro no console");
 
   await page.reload();
-  if (onTerminal) await page.waitFor(`!document.querySelector("[data-boot]")`, "o boot terminar");
+  await page.waitFor(`!document.querySelector("[data-boot]")`, "o boot terminar");
   await sleep(300);
   if (blocked) {
     /* Sem armazenamento a escolha vive só na memória do documento. */

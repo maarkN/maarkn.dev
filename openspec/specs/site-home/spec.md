@@ -92,3 +92,14 @@ A seção SHALL ter formulário e canais diretos, com a mesma validação e o me
 #### Scenario: Falha no envio
 - **WHEN** o envio falha
 - **THEN** o texto digitado permanece e há opção de tentar de novo ou usar o e-mail
+
+### Requirement: Caminho para o resumo na abertura
+A abertura da home SHALL levar ao Resumo em 1 minuto, ao lado dos caminhos para contato e CV, em português e inglês.
+
+#### Scenario: Abrir o resumo
+- **WHEN** o visitante escolhe "Resumo em 1 minuto" na abertura
+- **THEN** chega ao resumo no idioma da página
+
+#### Scenario: Sem JavaScript
+- **WHEN** a home é aberta com JavaScript desligado
+- **THEN** o caminho para o resumo está visível e leva ao resumo

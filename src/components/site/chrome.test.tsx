@@ -81,6 +81,7 @@ describe("top", () => {
       "maarkn.dev, home",
       "Career",
       "Projects",
+      "1-min summary",
       "Notes",
       "Search",
       "PT: switch to Portuguese",
@@ -96,6 +97,7 @@ describe("top", () => {
       "/en",
       "/en/career",
       "/en/projects",
+      "/en/summary",
       "/en/blog",
       "/pt-BR",
       "/en/terminal",
@@ -122,7 +124,7 @@ describe("top", () => {
   it("is in the language of the page", () => {
     pathname = "/pt-BR/career";
     top("pt-BR");
-    expect($$("header nav a").map(nameOf)).toEqual(["Carreira", "Projetos", "Notas"]);
+    expect($$("header nav a").map(nameOf)).toEqual(["Carreira", "Projetos", "Resumo em 1 min", "Notas"]);
     expect($('a[hreflang="en"]').getAttribute("aria-label")).toBe("EN: mudar para inglês");
     expect($('a[hreflang="en"]').textContent).toBe("EN");
   });
@@ -295,6 +297,7 @@ describe("menu at the base", () => {
       "Início",
       "Carreira",
       "Projetos",
+      "Resumo em 1 min",
       "Notas",
       "Links",
       "Sobre mim",
@@ -357,7 +360,7 @@ describe("foot", () => {
   it("has the pages, the CLI version and the channels; #contact is the home's", () => {
     pathname = "/en/links";
     render(<SiteFooter locale="en" labels={LABELS.en} channels={en.links.links} />);
-    expect($$("footer nav a").map(nameOf)).toEqual(["Home", "Career", "Projects", "Notes", "Links", ">_CLI version"]);
+    expect($$("footer nav a").map(nameOf)).toEqual(["Home", "Career", "Projects", "1-min summary", "Notes", "Links", ">_CLI version"]);
     expect($('footer a[href="/en/terminal"]')).not.toBeNull();
     expect($$("footer [aria-current]").map(nameOf)).toEqual(["Links"]);
     expect(container.querySelector("#contact")).toBeNull();

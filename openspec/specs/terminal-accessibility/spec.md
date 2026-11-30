@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Garante que o terminal e as páginas internas sejam operáveis por teclado, compreensíveis por leitores de tela e legíveis (contraste, zoom, toque) conforme WCAG 2.1 AA.
+Garante que a Versão CLI seja operável por teclado, compreensível por leitores de tela e legível (contraste, zoom, toque) conforme WCAG 2.1 AA. A acessibilidade das páginas do site está em `site-chrome`, `hologram-ui` e nas capabilities de cada página.
 
 ## Requirements
 
@@ -58,10 +58,3 @@ Nomes de comandos e arquivos inseridos em texto pt-BR MUST ser marcados com o id
 #### Scenario: help em pt-BR
 - **WHEN** um leitor de tela lê a saída de `help` em `/pt-BR`
 - **THEN** `whoami` é lido como palavra em inglês
-
-### Requirement: Páginas internas
-Páginas internas MUST ter hierarquia de cabeçalhos correta, breadcrumb rotulado e imagens com texto alternativo.
-
-#### Scenario: Auditoria de post
-- **WHEN** `/en/blog/<slug>` é auditado com axe
-- **THEN** nenhuma violação é reportada

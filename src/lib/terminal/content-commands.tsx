@@ -136,7 +136,6 @@ export function createContentCommands(labels: TerminalLabels): Command[] {
       ...experienceLines(data.experience, {
         lang: locale,
         readCase: dict.pages.career.readCase,
-        anchors: false,
       }),
       <D>{rich(dict.experience.footer, { link: siteLink(locale, "career") })}</D>,
     ],

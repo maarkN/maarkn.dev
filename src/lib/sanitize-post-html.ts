@@ -29,7 +29,7 @@ import sanitizeHtml from "sanitize-html";
  * A allowlist e conservadora e deliberada: passa o que um post de blog precisa
  * (titulos, paragrafos, enfase, codigo, citacao, lista, tabela, imagem, link,
  * figura/legenda) e descarta o resto — inclusive `<iframe>`, `<video>` e
- * `<style>`, que o `.prose-term` estiliza mas que nenhum post usa hoje.
+ * `<style>`, que nenhum post usa hoje.
  * Reabrir `<iframe>` para embeds (YouTube etc.) e decisao do dono e exige
  * allowlist de host no `src`, nao so de esquema.
  *

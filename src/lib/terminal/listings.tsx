@@ -84,15 +84,15 @@ export type ExperienceItem = {
 
 /**
  * `period │ role · company` / summary / `read full case ↗`, newest first
- * as given. Each entry carries `id=<slug>` so `/career#<slug>` lands on it;
- * the terminal passes `anchors: false` since it may print the list twice.
+ * as given. No anchors: the terminal may print the list twice, and
+ * `/career#<slug>` lands on the career's own list.
  */
 export function experienceLines(
   items: ExperienceItem[],
-  { lang, readCase, anchors = true }: { lang: string; readCase: string; anchors?: boolean },
+  { lang, readCase }: { lang: string; readCase: string },
 ): ReactNode[] {
   return items.map((job) => (
-    <div key={job.slug} id={anchors ? job.slug : undefined}>
+    <div key={job.slug}>
       <Row width="w18" entry label={job.period}>
         <B>{job.role}</B> <D>· {job.company}</D>
         <br />

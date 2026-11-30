@@ -1,15 +1,15 @@
 import type { Dictionary } from "@/i18n/config";
 import { BeamLink } from "@/components/holo/link";
-import { SectionLink } from "@/components/site/links";
+import { PageLink, SectionLink } from "@/components/site/links";
 import { site } from "@/lib/site";
 import { Shape } from "./section";
 import styles from "./home.module.css";
 
 /**
  * The opening: who, whether he is available, what he does, three numbers, and
- * the ways to talk to him and to his CV. The page's one `h1`. The form beside
- * it is the lens, where the projection starts. `available` is
- * `site.available`, given by the page as the top's is.
+ * the ways to talk to him, to the 1-minute summary and to his CV. The page's
+ * one `h1`. The form beside it is the lens, where the projection starts.
+ * `available` is `site.available`, given by the page as the top's is.
  */
 export function Opening({ locale, dict, available }: { locale: string; dict: Dictionary; available: boolean }) {
   const t = dict.site.opening;
@@ -31,6 +31,9 @@ export function Opening({ locale, dict, available }: { locale: string; dict: Dic
           <SectionLink locale={locale} section="contact" size="lg" variant="primary">
             {dict.site.contact}
           </SectionLink>
+          <PageLink locale={locale} page="summary" size="lg">
+            {t.summary}
+          </PageLink>
           <BeamLink href={site.cvPath} prefetch={false} target="_blank" rel="noopener noreferrer">
             {dict.links.links.cv.label}
           </BeamLink>

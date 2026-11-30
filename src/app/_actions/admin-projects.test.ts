@@ -138,11 +138,19 @@ describe("saveProject — texto nos dois idiomas", () => {
     });
   });
 
-  it("revalida a Versão CLI e a home dos dois idiomas e o sitemap", async () => {
+  it("revalida a Versão CLI, a home e o resumo dos dois idiomas e o sitemap", async () => {
     await saveProject("p1", form());
     const paths = revalidatePath.mock.calls.map(([path]) => path);
     expect(paths).toEqual(
-      expect.arrayContaining(["/en/terminal", "/pt-BR/terminal", "/en", "/pt-BR", "/sitemap.xml"]),
+      expect.arrayContaining([
+        "/en/terminal",
+        "/pt-BR/terminal",
+        "/en",
+        "/pt-BR",
+        "/en/summary",
+        "/pt-BR/summary",
+        "/sitemap.xml",
+      ]),
     );
   });
 });

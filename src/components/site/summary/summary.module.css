@@ -1,0 +1,251 @@
+/* ════════════════════════════════════════════════
+   The 1-minute summary: the title with the CV, the copy and the email at hand,
+   the facts beside the deliveries, the latest roles, the cases and the
+   contacts. On paper it is one sheet, in ink on white, without the chrome
+   (site.css) and without what only answers on a screen.
+
+   The frame of the page and its lead are page.module.css.
+   ════════════════════════════════════════════════ */
+
+.head {
+  display: grid;
+  gap: 12px;
+  margin-bottom: 36px;
+}
+.head h1 {
+  margin: 0;
+  font-size: clamp(2rem, 4.2vw, 3rem);
+  letter-spacing: -.02em;
+}
+.who {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  margin: 0;
+  font-size: 1.125rem;
+}
+.who span:last-child {
+  color: var(--ink-2);
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 40px 64px;
+}
+
+/* ── the facts ───────────────────────────────────────────────────────────── */
+
+.facts {
+  margin: 0;
+}
+.facts div {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr);
+  gap: 16px;
+  padding: 16px 0;
+  border-top: 1px solid color-mix(in srgb, var(--ink-3) 40%, transparent);
+}
+.facts div:last-child {
+  border-bottom: 1px solid color-mix(in srgb, var(--ink-3) 40%, transparent);
+}
+.facts dt {
+  color: var(--ink-2);
+}
+.facts dd {
+  margin: 0;
+  font-size: 1.0625rem;
+}
+
+/* ── beside them ─────────────────────────────────────────────────────────── */
+
+.side {
+  display: grid;
+  gap: 40px;
+}
+.side h2 {
+  margin: 0 0 14px;
+  font-size: 1.5rem;
+}
+.points {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding-left: 1.2em;
+  list-style: square;
+}
+.points li::marker {
+  color: var(--beam);
+}
+.entries {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.entries li {
+  display: grid;
+  gap: 2px;
+  padding: 12px 0;
+  border-top: 1px solid color-mix(in srgb, var(--ink-3) 40%, transparent);
+}
+.entryHead {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 2px 16px;
+  font-size: 1.0625rem;
+}
+.when {
+  color: var(--ink-2);
+  font-family: var(--type-label);
+  font-size: .8125rem;
+}
+.entryText {
+  color: var(--ink-2);
+}
+.more {
+  margin: 14px 0 0;
+}
+.contacts {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.contacts li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px 16px;
+}
+.contacts li > span {
+  color: var(--ink-2);
+}
+
+/* ── copying ─────────────────────────────────────────────────────────────── */
+
+.toast {
+  position: fixed;
+  right: 16px;
+  bottom: calc(var(--site-base) + 16px);
+  z-index: 45;
+  display: grid;
+  gap: 10px;
+  width: min(480px, calc(100vw - 32px));
+  pointer-events: none;
+}
+.toast > * {
+  pointer-events: auto;
+}
+.toastField {
+  margin-top: 10px;
+}
+@media (scripting: none) {
+  .copy {
+    display: none;
+  }
+}
+
+/* ── narrow ──────────────────────────────────────────────────────────────── */
+
+@media (max-width: 979.98px) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 559.98px) {
+  .facts div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+  }
+  .actions > * {
+    flex: 1 1 100%;
+  }
+}
+
+/* ── paper: one sheet, ink on white ──────────────────────────────────────── */
+
+@page {
+  size: A4;
+  margin: 12mm 14mm;
+}
+@media print {
+  main.summary {
+    --ink: #000;
+    --ink-2: #333;
+    --ink-3: #777;
+    --beam: #000;
+    --ok: #000;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    background: none;
+    color: #000;
+    font-size: 9.5pt;
+    line-height: 1.38;
+  }
+  .head {
+    gap: 4px;
+    margin-bottom: 12px;
+  }
+  .head h1 {
+    font-size: 18pt;
+  }
+  .who {
+    font-size: 11pt;
+  }
+  .actions,
+  .toast,
+  .more {
+    display: none;
+  }
+  .columns {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 0 24px;
+  }
+  .facts div {
+    grid-template-columns: 30mm minmax(0, 1fr);
+    gap: 8px;
+    padding: 5px 0;
+  }
+  .facts dd,
+  .entryHead {
+    font-size: 9.5pt;
+  }
+  .when {
+    font-size: 8pt;
+  }
+  .who > [aria-hidden] {
+    display: none;
+  }
+  .side {
+    gap: 12px;
+  }
+  .side h2 {
+    margin-bottom: 4px;
+    font-size: 11pt;
+  }
+  .points {
+    gap: 3px;
+  }
+  .entries li {
+    padding: 4px 0;
+  }
+  /* On paper a link is its text: the address of a contact is written out. */
+  .summary a {
+    background: none;
+    padding: 0;
+    color: inherit;
+  }
+}
