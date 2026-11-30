@@ -99,18 +99,130 @@ async function lateLoad(page, t, { width }) {
   t.equal(page.errors, [], "nenhum erro no console");
 }
 
+/** Um GIF de 1 px, a resposta da imagem segurada. */
+const GIF = "R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
+const BUSY_MS = 1500;
+
+/**
+ * O `load` e a página ociosa, cada um de propósito. No `localhost` a página
+ * hidrata depois do `load`, e carregar já na hidratação passaria pelo caso
+ * acima; aqui uma imagem segurada atrasa o `load` até depois da hidratação.
+ * Solta a imagem, a página fica ocupada por 1,5 s, em tarefas seguidas: a
+ * projeção só começa a carregar depois disso.
+ */
+async function waits(page, t) {
+  const held = [];
+  const off = page.on("Fetch.requestPaused", ({ requestId }) => held.push(requestId));
+  await page.call("Fetch.enable", { patterns: [{ urlPattern: "*/__held.gif", requestStage: "Request" }] });
+  await page.beforeLoad(`
+    document.addEventListener("DOMContentLoaded", () => document.body.append(Object.assign(new Image(), { src: "/__held.gif", alt: "" })));
+    addEventListener("load", () => {
+      const until = performance.now() + ${BUSY_MS};
+      const busy = new MessageChannel();
+      busy.port1.onmessage = () => {
+        const started = performance.now();
+        while (performance.now() - started < 25);
+        if (performance.now() < until) busy.port2.postMessage(0);
+        else performance.mark("busy:end");
+      };
+      busy.port2.postMessage(0);
+    });`);
+  await page.prefer({ scheme: "dark" });
+  await page.open("/en", { until: "dom" });
+  await page.waitFor(`${STATE} === "waiting"`, "a página hidratada", 20000);
+  t.equal(await page.evaluate("document.readyState"), "interactive", "a página hidrata antes do load, com a imagem ainda chegando");
+  await sleep(1500);
+  const before = await page.evaluate(`({ ready: document.readyState, load: performance.getEntriesByName("projection:load").length, state: ${STATE} })`);
+  t.equal(before, { ready: "interactive", load: 0, state: "waiting" }, "hidratada e sem o load, a projeção não começa a carregar");
+
+  t.equal(held.length, 1, "a imagem foi segurada");
+  await page.call("Fetch.fulfillRequest", { requestId: held[0], responseCode: 200, responseHeaders: [{ name: "Content-Type", value: "image/gif" }], body: GIF });
+  await live(page);
+  const at = await page.evaluate(`({
+    load: performance.getEntriesByName("projection:load")[0]?.startTime ?? null,
+    loaded: performance.getEntriesByType("navigation")[0].loadEventEnd,
+    busy: performance.getEntriesByName("busy:end")[0]?.startTime ?? null,
+  })`);
+  t.ok(at.load !== null && at.load >= at.loaded, "solta a imagem, começa depois do load", JSON.stringify(at));
+  t.ok(at.busy !== null && at.load >= at.busy, `e espera a página ocupada ficar ociosa (${BUSY_MS} ms)`, JSON.stringify(at));
+  await page.call("Fetch.disable");
+  off();
+  t.equal(page.errors, [], "nenhum erro no console");
+}
+
 /* ── a forma de cada seção ──────────────────────────────────────────────── */
 
-async function forms(page, t) {
+/**
+ * Onde a forma está desenhada: o centro, na horizontal, dos pixels que o
+ * canvas acende, com todo o resto da página escondido. Também o meio da
+ * janela e o lado do lugar que a seção declara para a forma.
+ */
+async function drawn(page, section) {
+  await sleep(900);
+  await page.evaluate(`document.head.append(Object.assign(document.createElement("style"), { id: "only-canvas", textContent: "body * { visibility: hidden !important } [data-stage] canvas { visibility: visible !important }" }))`);
+  await sleep(150);
+  const png = await page.screenshot();
+  await page.evaluate(`document.getElementById("only-canvas").remove()`);
+  return page.evaluate(`(async () => {
+    const img = await createImageBitmap(await (await fetch("data:image/png;base64,${png.toString("base64")}")).blob());
+    const g = new OffscreenCanvas(img.width, img.height).getContext("2d", { willReadFrequently: true });
+    g.drawImage(img, 0, 0);
+    const { data } = g.getImageData(0, 0, img.width, img.height);
+    const count = new Map();
+    for (let i = 0; i < data.length; i += 4 * 97) {
+      const key = (data[i] << 16) | (data[i + 1] << 8) | data[i + 2];
+      count.set(key, (count.get(key) ?? 0) + 1);
+    }
+    const bg = [...count].sort((a, b) => b[1] - a[1])[0][0];
+    const [r, gr, b] = [bg >> 16, (bg >> 8) & 255, bg & 255];
+    /* Fora a faixa da barra de rolagem, que a captura desenha por cima. */
+    const edge = img.width - 16;
+    let sum = 0, lit = 0;
+    for (let i = 0; i < data.length; i += 4) {
+      const x = (i / 4) % img.width;
+      if (x < edge && Math.abs(data[i] - r) + Math.abs(data[i + 1] - gr) + Math.abs(data[i + 2] - b) > 60) {
+        sum += x;
+        lit++;
+      }
+    }
+    const slot = document.querySelector(${JSON.stringify(`[data-projection-slot="${section}"]`)}).getBoundingClientRect();
+    /* Menos de mil pixels acesos não é uma forma: é a forma fora da tela. */
+    return { x: lit >= 1000 ? Math.round(sum / lit) : null, lit, middle: innerWidth / 2, slot: [Math.round(slot.left), Math.round(slot.right)] };
+  })()`);
+}
+const sideOf = (x, middle) => (x < middle ? "left" : "right");
+
+async function forms(page, t, { width }) {
   await site(page, "/en");
   await live(page);
+  const sides = [];
   for (const [section, form] of FORMS) {
     const at = form === "grid" ? 0.5 : 0;
     t.equal(await formAt(page, section, at, form), form, `descendo, ${section}: ${form}`);
+    if (section === "about" || section === "experience" || section === "cases") sides.push([section, await drawn(page, section)]);
   }
+  /* Passar de seção: a forma vai para o lugar que a seção seguinte declara, do
+     outro lado a partir de 980 px; abaixo disso as seções têm uma coluna e o
+     lugar é o mesmo, no meio. */
+  for (const [section, at] of sides) {
+    const inside = at.x !== null && at.x >= at.slot[0] && at.x <= at.slot[1];
+    t.ok(inside, `descendo, ${section}: a forma está desenhada no lugar da seção`, JSON.stringify(at));
+  }
+  if (width >= 980) {
+    const [about, experience, cases] = sides.map(([, at]) => sideOf(at.x ?? at.middle, at.middle));
+    t.equal([about, experience, cases], ["right", "left", "right"], "de sobre mim para experiências e para os casos, a forma muda de lado");
+  }
+  const back = [];
   for (const [section, form] of [...FORMS].reverse()) {
     const at = form === "grid" ? 0.5 : 0;
     t.equal(await formAt(page, section, at, form), form, `subindo, ${section}: ${form}`);
+    if (section === "experience" || section === "about") back.push([section, await drawn(page, section)]);
+  }
+  for (const [section, at] of back) {
+    t.ok(at.x !== null && at.x >= at.slot[0] && at.x <= at.slot[1], `subindo, ${section}: a forma volta ao lugar da seção`, JSON.stringify(at));
+  }
+  if (width >= 980) {
+    t.equal(back.map(([, at]) => sideOf(at.x ?? at.middle, at.middle)), ["left", "right"], "subindo de experiências para sobre mim, a forma volta de lado");
   }
   /* Saltos pelo trilho (ou pelo menu da base): a forma da seção que se alcança. */
   for (const [section, form] of [["tech", "orbits"], ["about", "globe"], ["contact", "at"]]) {
@@ -189,7 +301,13 @@ async function tags(page, t, { width }) {
   t.equal(await page.evaluate(`document.activeElement.outerHTML.slice(0, 80)`), focused, "o foco não se moveu");
   await page.scroll({ to: "bottom" });
   await sleep(1500);
-  t.equal(await page.evaluate(`document.querySelectorAll("nav li[data-section][data-found]").length >= 8`), true, "no fim, a última tag foi para o trilho, que fica completo");
+  /* O trilho (`nav > ol`) e o menu da base (a lista e as marcas do botão)
+     estão no DOM em qualquer largura: cada um conta as oito, contato incluído. */
+  const complete = await page.evaluate(`(() => {
+    const found = (selector) => [...document.querySelectorAll(selector)].map((el) => el.dataset.section + (el.hasAttribute("data-found") ? "" : ":não"));
+    return { rail: found("nav > ol > li[data-section]"), menu: found("nav details ul > li[data-section]"), marks: found("summary [data-section]") };
+  })()`);
+  t.equal(complete, { rail: SECTIONS, menu: SECTIONS, marks: SECTIONS }, "no fim, a última tag foi para o trilho, que fica completo");
 
   /* Com tudo descoberto, nenhuma seção tem a tag nela: as linhas dos números
      continuam sendo da abertura, e não saem da forma de outra seção. */
@@ -392,7 +510,8 @@ async function budget(page, t) {
 export function projectionCases({ width, height }) {
   return [
     { name: "projeção:carga tardia", run: (page, t) => lateLoad(page, t, { width }) },
-    { name: "projeção:formas", run: forms },
+    { name: "projeção:espera o load e a página ociosa", run: waits },
+    { name: "projeção:formas", run: (page, t) => forms(page, t, { width }) },
     { name: "projeção:tag e linha-guia", run: (page, t) => tags(page, t, { width }) },
     { name: "projeção:movimento reduzido", run: reduced },
     { name: "projeção:sem WebGL", run: noWebgl },
