@@ -64,6 +64,15 @@ Built on `docs/design/fundamentos.md` and `docs/design/moldura.md`. Every elemen
 - Links: to a page of the site through `pageLink` and to a section through `SectionLink` (they answer when the visitor is already there, which the router does not; the home restores its own scroll), to the CLI version through `CliLink`, to the other language as a document load (`LanguageLink`). A client navigation between languages replaces `<html>` and loses the CLI version's palette and font.
 - What sticks under the top, or stops a scroll there, uses `--site-top`; what stays above the menu at the base, `--site-base`. From 1180 px the rail is fixed on the left, over the page: every page leaves `--site-rail` of room before its content, the inner pages and the foot included.
 
+### Projection
+
+The home's projection, guide line and tag flight (`docs/design/projecao.md`, ADR 0001): pure decisions in `src/lib/projection/` (forms, choreography, renderer), the page side in `src/components/site/stage/`.
+
+- A section declares where things go: `data-projection-slot` (its form, from `data-form` on the still image inside), `data-tag-slot` (its tag, shown while `data-tag="here"`) and `data-reading` (a reading zone: particles fade behind it). The stage only reads these; a new section declares them and gets the rest.
+- The still image (`src/lib/site/shapes.ts`) and the particles come from the same lines in `forms.ts`: a form changes there, once.
+- Everything the stage draws is `aria-hidden` and takes no pointer. It sits behind the sections, which are positioned: what would cross a text is a reading zone or stays out of the text's column.
+- The runtime and the engine are downloaded after `load`, with the page idle; reduced motion and data saving never download the engine. The home's own JavaScript, with it running, stays under 60 kB gzip (`node scripts/e2e-site.mjs --only projeção:orçamento`).
+
 ## Invariants
 
 - The build and every public page work without a database; each path that reads it checks `dbConfigured` and degrades.
