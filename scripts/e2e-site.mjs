@@ -22,6 +22,7 @@
  *   … --only career:                      # a carreira: linha do tempo, lista e janela
  *   … --only summary:                     # o resumo: leitura, cópia, impressão
  *   … --only notes: / links: / pages:     # as notas, os links, e todas nos três temas
+ *   … --only tech:                        # os logos de tecnologia, onde aparecem
  *   … --only cmd-deeplink                 # `cd ~` depois de carregar `?cmd=`
  *   … --only home:                        # a home: seções, trilho, contato, assistente
  *   … --holo                              # só a referência do holograma, que
@@ -55,6 +56,7 @@ import { holoCases } from "./e2e-holo.mjs";
 import { homeCases } from "./e2e-home.mjs";
 import { pageCases } from "./e2e-pages.mjs";
 import { projectCases } from "./e2e-projects.mjs";
+import { techCases } from "./e2e-tech.mjs";
 import { themeCases } from "./e2e-theme.mjs";
 
 const CHROME =
@@ -312,6 +314,7 @@ const CASES = HOLO
         run: (page, t) => walkTerminal(page, t, locale),
       })),
       ...projectCases({ width: WIDTH, db: PROJECTS_DB }),
+      ...techCases(),
       ...pageCases({ width: WIDTH }),
       ...["en", "pt-BR"].flatMap((locale) =>
         ["mouse", "teclado"].flatMap((by) =>
