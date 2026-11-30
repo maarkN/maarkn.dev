@@ -4,8 +4,8 @@
 
 ## 2. Lista
 
-- [x] 2.1 Lista no servidor com categoria e busca pela URL, aplicadas também sem JavaScript; testes de filtro, busca sem acento, por tecnologia e vazio (a confirmação de que "Meus" é código aberto em repositório público adiada em 2026-11-30 para o QA final de Marco)
-- [x] 2.2 Destaques com pausa, teclado e sem avanço sob movimento reduzido; teste (a confirmação de quais projetos são destaques e a escuta da escolha no VoiceOver do iPhone e num Android adiadas em 2026-11-30 para o QA final de Marco)
+- [x] 2.1 Lista no servidor com categoria e busca pela URL, aplicadas também sem JavaScript; testes de filtro, busca sem acento, por tecnologia e vazio ("Meus" como código aberto em repositório público aprovado por Marco em 2026-11-30, decisão de design.md, e escrito no requisito "Encontrar um projeto")
+- [x] 2.2 Destaques com pausa, teclado e sem avanço sob movimento reduzido; teste (os destaques como os marcados, casos de sucesso primeiro, até 5, aprovados por Marco em 2026-11-30, decisão de design.md, e escritos no requisito "Destaques"; a escuta da escolha no VoiceOver do iPhone e num Android adiada em 2026-11-30 para o QA final de Marco)
 - [x] 2.3 Ícone por projeto, com queda para o monograma; verificar os 19 nos três temas (a aprovação do ícone de cada projeto adiada em 2026-11-30 para o QA final de Marco)
 
 ## 3. Detalhe
