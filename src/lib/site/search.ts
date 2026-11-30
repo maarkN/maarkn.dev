@@ -103,8 +103,12 @@ export function rank<Item extends Searchable>(
 ): Item[] {
   const tokens = words(query);
   if (tokens.length === 0) return query.trim() === "" ? items.filter(suggested) : [];
+  // What is called exactly what was typed goes first: "projects" is the page
+  // Projects before the section Personal projects.
+  const whole = words(query).join(" ");
+  const named = (item: Item) => (words(item.title).join(" ") === whole ? 1 : 0);
   return items
-    .map((item, index) => ({ item, index, score: score(tokens, item) }))
+    .map((item, index) => ({ item, index, score: score(tokens, item) && score(tokens, item) + named(item) }))
     .filter((found) => found.score > 0)
     .sort((a, b) => b.score - a.score || a.index - b.index)
     .map(({ item }) => item);

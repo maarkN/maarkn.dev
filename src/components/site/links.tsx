@@ -30,13 +30,16 @@ export const pageLink = (locale: string, page: PageKey) => ({
   scroll: page !== "home",
 });
 
+/** What makes a link one to a section of the home, from anywhere. */
+export const sectionLink = (locale: string, section: SectionKey) => linkTo(sectionHref(locale, section));
+
 /** To a section of the home. */
 export function SectionLink({
   locale,
   section,
   ...props
 }: Omit<ComponentProps<typeof HoloLink>, "href"> & { locale: string; section: SectionKey }) {
-  return <HoloLink {...props} {...linkTo(sectionHref(locale, section))} />;
+  return <HoloLink {...props} {...sectionLink(locale, section)} />;
 }
 
 /** The CLI version. Not prefetched: it is a whole other experience to download. */

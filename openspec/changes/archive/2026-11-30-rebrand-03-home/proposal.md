@@ -10,7 +10,7 @@ A home é onde o recrutador decide se continua. Ela precisa contar quem é Marco
 - Assistente em painel lateral, pela rota e pelos limites que já existem.
 - **BREAKING** (URL): `/[lang]/chat` abre a home com a assistente; âncoras antigas levam às seções.
 
-**Fora do escopo:** projeção, linha-guia e voo da tag (`rebrand-04-projection`): aqui a forma é uma imagem estática e a tag entra direto no trilho.
+**Fora do escopo:** projeção, linha-guia e voo da tag (`rebrand-04-projection`): aqui a forma é uma imagem estática e a tag entra direto no trilho. O caminho para o Resumo em 1 minuto na abertura entra com a página, em `rebrand-06-career-and-pages`.
 
 ## Capabilities
 

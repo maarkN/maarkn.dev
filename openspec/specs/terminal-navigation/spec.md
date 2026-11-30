@@ -50,13 +50,6 @@ Ao navegar para uma página do site e retornar à Versão CLI na mesma sessão, 
 - **WHEN** o visitante executa `cd nada`
 - **THEN** a saída é `cd: nada: no such directory`
 
-### Requirement: Âncoras antigas
-`/#contact`, `/#projects` e `/#about` MUST ser convertidos, sem recarregar, nos comandos `contact`, `projects` e `whoami` respectivamente.
-
-#### Scenario: Link antigo
-- **WHEN** o visitante abre `/en#contact`
-- **THEN** a saída de `contact` é exibida
-
 ### Requirement: Retorno das páginas internas
 O link `cd ..` das páginas internas SHALL levar à home com o comando de contexto (`?cmd=projects`, `?cmd=experience`, `?cmd=writing`) quando a página não tiver listagem própria.
 

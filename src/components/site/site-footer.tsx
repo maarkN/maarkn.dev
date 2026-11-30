@@ -9,7 +9,7 @@ import { CliLink, pageLink } from "./links";
 import type { SiteLabels } from "./labels";
 import styles from "./site.module.css";
 
-/** The foot of every page: pages, CLI version and contact. `#contact` lands here. */
+/** The foot of every page: pages, CLI version and the channels. `#contact` is the home's section. */
 export function SiteFooter({
   locale,
   labels,
@@ -50,8 +50,8 @@ export function SiteFooter({
           </CliLink>
         </nav>
 
-        <section id="contact" tabIndex={-1} aria-labelledby="contact-title" className={styles.footerContact}>
-          <h2 id="contact-title">{labels.sections.contact}</h2>
+        <div className={styles.footerContact}>
+          <h2>{labels.sections.contact}</h2>
           <p>{labels.footer.contact}</p>
           <ul className={styles.footerLinks}>
             {contact.map(([channel, href]) => (
@@ -66,7 +66,7 @@ export function SiteFooter({
               </li>
             ))}
           </ul>
-        </section>
+        </div>
       </div>
     </footer>
   );

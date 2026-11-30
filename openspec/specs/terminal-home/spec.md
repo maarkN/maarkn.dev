@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Define o comportamento da página da Versão CLI: o que é entregue pelo servidor, o que acontece sem JavaScript, metadata da página e redirecionamentos de rotas antigas.
+Define o comportamento da página da Versão CLI: o que é entregue pelo servidor, o que acontece sem JavaScript, a metadata da página e o endereço próprio em que ela abre.
 
 ## Requirements
 
@@ -30,13 +30,6 @@ O título da home SHALL ser `Marco Filho — maarkn@dev` (com equivalente pt-BR)
 #### Scenario: Aba do navegador
 - **WHEN** a home é aberta
 - **THEN** a aba exibe o novo favicon e o título definido
-
-### Requirement: Rotas antigas de chat
-`/{lang}/chat` SHALL redirecionar para `/{lang}?cmd=ask`. O chat flutuante MUST NOT ser exibido em nenhuma rota.
-
-#### Scenario: Link antigo para o chat
-- **WHEN** o visitante abre `/en/chat`
-- **THEN** é redirecionado para a home com o comando `ask` pré-preenchido no prompt
 
 ### Requirement: Versão CLI em endereço próprio
 As rotas `/en/terminal` e `/pt-BR/terminal` SHALL exibir o terminal (boot, barra, menu, prompt) e um caminho de volta ao site. As rotas `/`, `/en` e `/pt-BR` MUST NOT exibir o terminal.

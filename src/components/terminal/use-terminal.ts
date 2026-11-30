@@ -15,7 +15,6 @@ import { abortError } from "@/lib/terminal/abort";
 import { resetConversation } from "@/lib/terminal/ask-command";
 import { complete } from "@/lib/terminal/complete";
 import { parseDeepLink } from "@/lib/terminal/deeplink";
-import { takeQuestion } from "@/lib/terminal/handoff";
 import { createHistory, readStoredHistory } from "@/lib/terminal/history";
 import { parse } from "@/lib/terminal/parse";
 import { createRegistry, TERMINAL_ALIASES } from "@/lib/terminal/registry";
@@ -416,17 +415,12 @@ export function useTerminal({
    * `?cmd=` as the URL carries it. Sanitised against the registry and run
    * after the screen was rebuilt — unless the rebuilt screen already ends
    * with these very lines (the link that brought the visitor here, or the
-   * `cd ..` of a listing they had already printed). `?cmd=ask` is only typed,
-   * unless the visitor sent a question along from the site's search.
+   * `cd ..` of a listing they had already printed). `?cmd=ask` is only typed.
    */
   const runDeepLink = useCallback(
     (raw: string) => {
       const link = parseDeepLink(raw, (name) => registry.resolve(name) !== undefined);
-      if (link.prefill !== undefined) {
-        const question = takeQuestion();
-        if (question) void ensureRestored().then(() => execute(link.prefill + question));
-        else setValue(link.prefill);
-      }
+      if (link.prefill !== undefined) setValue(link.prefill);
       if (link.run.length === 0) return;
 
       void (async () => {

@@ -1,10 +1,10 @@
-# Spec Delta
+# site-assistant Specification
 
 ## Purpose
 
 Define o painel em que o visitante conversa com a assistente sem sair da página.
 
-## ADDED Requirements
+## Requirements
 
 ### Requirement: Abrir a assistente
 A assistente SHALL abrir em um painel a partir de qualquer página do site, com perguntas sugeridas, sem tirar o visitante de onde está.
@@ -23,6 +23,10 @@ O painel SHALL informar quando o limite de mensagens foi atingido ou quando a as
 #### Scenario: Limite
 - **WHEN** o visitante atinge o limite
 - **THEN** vê quando pode voltar a perguntar e o e-mail de contato
+
+#### Scenario: Antes da hora
+- **WHEN** o visitante tenta enviar outra pergunta, pelo botão ou pelo Enter, antes da hora que o limite deu
+- **THEN** nada é enviado e a pergunta fica no campo; na hora, o aviso some e ela pode ir
 
 #### Scenario: Falha
 - **WHEN** a resposta falha no meio

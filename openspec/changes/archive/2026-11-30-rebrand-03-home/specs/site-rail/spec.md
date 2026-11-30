@@ -46,6 +46,13 @@ Cada item do trilho SHALL levar à sua seção, inclusive a partir de páginas i
 - **WHEN** o visitante está no detalhe de um projeto e escolhe "O processo"
 - **THEN** vai para a home, nessa seção
 
+### Requirement: Ao lado da página
+A partir da largura do trilho, toda página do site SHALL deixar espaço para ele à esquerda, e o trilho MUST NOT cobrir o conteúdo.
+
+#### Scenario: Página interna
+- **WHEN** o visitante abre a lista de projetos, um projeto, a carreira, o blog ou os links com 1180 px ou mais, e todas as seções estão no trilho
+- **THEN** nenhuma tag fica sobre o texto da página, do topo ao fim
+
 ### Requirement: Celular
 Abaixo da largura do trilho, as seções descobertas e as páginas SHALL ficar em um menu na base da tela, que mostra o progresso e a seção atual.
 
