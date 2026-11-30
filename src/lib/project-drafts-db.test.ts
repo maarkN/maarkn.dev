@@ -437,6 +437,9 @@ describe.skipIf(!SERVER)("project drafts on a real Postgres", () => {
         void _updatedAt;
         return rest;
       };
+      /** The publication the edit page shows now, as its control sends it. */
+      const shownId = async (projectId: string) => (await drafts.undoablePublication(projectId))!.id;
+      const SITE_PAGES = ["/pt-BR", "/en", "/pt-BR/projects", "/en/projects", "/sitemap.xml"];
 
       it("publish then undo leaves the project as it was, and the history says who did each", async () => {
         const before = await comparable();
@@ -450,9 +453,12 @@ describe.skipIf(!SERVER)("project drafts on a real Postgres", () => {
         expect(await comparable()).not.toEqual(before);
 
         const demo = await project();
-        expect(await drafts.undoablePublication(demo.id)).toMatchObject({ publishedBy: AGENT.label });
+        const offered = await drafts.undoablePublication(demo.id);
+        expect(offered).toMatchObject({ publishedBy: AGENT.label });
+        // What publishing revalidated says nothing about what undoing does.
+        mocks.revalidatePath.mockClear();
         const { undoProjectPublication } = await import("@/app/_actions/project-drafts");
-        expect(await undoProjectPublication(demo.id)).toMatchObject({ ok: true, data: { removed: false } });
+        expect(await undoProjectPublication(demo.id, offered!.id)).toMatchObject({ ok: true, data: { removed: false } });
 
         expect(await comparable()).toEqual(before);
         expect(await db.projectPublication.findFirstOrThrow()).toMatchObject({
@@ -462,16 +468,62 @@ describe.skipIf(!SERVER)("project drafts on a real Postgres", () => {
           undoneAt: expect.any(Date),
         });
         expect(await drafts.undoablePublication(demo.id)).toBeNull();
-        expect(mocks.revalidatePath).toHaveBeenCalledWith("/pt-BR/projects/demo");
+        // The home and the sitemap are cached for an hour: without this they
+        // keep showing what was undone.
+        expect(mocks.revalidatePath.mock.calls.map(([path]) => path)).toEqual(
+          expect.arrayContaining([...SITE_PAGES, "/pt-BR/projects/demo", "/en/projects/demo"]),
+        );
       });
 
       it("of a creation takes the project off the site", async () => {
         const fresh = { name: "Fresh", year: "2026", category: "ai", monogram: "FR", accentFrom: "#000000", accentTo: "#ffffff", stack: ["Go"] };
         const shown = await propose(fresh, "fresh", true);
-        const { projectId } = await drafts.publishProjectDraft({ slug: "fresh", revision: shown.revision }, AGENT);
-        expect(await drafts.undoLastPublication(projectId, MARCO)).toMatchObject({ removed: true });
+        const { projectId, publicationId } = await drafts.publishProjectDraft(
+          { slug: "fresh", revision: shown.revision },
+          AGENT,
+        );
+        mocks.revalidatePath.mockClear();
+        expect(await drafts.undoLastPublication(projectId, publicationId, MARCO)).toMatchObject({ removed: true });
         expect(await db.project.findUnique({ where: { slug: "fresh" } })).toBeNull();
         expect(await db.projectPublication.findFirstOrThrow()).toMatchObject({ projectId: null, slug: "fresh" });
+        // The listing, the home and the sitemap stop naming it, and its page goes.
+        expect(mocks.revalidatePath.mock.calls.map(([path]) => path)).toEqual(
+          expect.arrayContaining([...SITE_PAGES, "/pt-BR/projects/fresh", "/en/projects/fresh"]),
+        );
+      });
+
+      it("undoes only the publication the screen showed, not one published after it", async () => {
+        const first = await propose(tagline("resumo mostrado"));
+        await drafts.publishProjectDraft({ slug: "demo", revision: first.revision }, AGENT);
+        const demo = await project();
+        // The edit page is drawn, and its dialog shows this publication.
+        const shown = (await drafts.undoablePublication(demo.id))!;
+        expect(shown).toMatchObject({ created: false, fields: ["taglinePt"] });
+
+        // An agent publishes again while the dialog is open.
+        const second = await propose({ text: { "pt-BR": { role: "função do agente" } } });
+        const later = await drafts.publishProjectDraft({ slug: "demo", revision: second.revision }, AGENT);
+        mocks.revalidatePath.mockClear();
+
+        const { undoProjectPublication } = await import("@/app/_actions/project-drafts");
+        const stale = await undoProjectPublication(demo.id, shown.id, shown.editedAfter);
+        expect(stale).toMatchObject({ ok: false });
+        expect(stale.message).toContain("Nada foi desfeito");
+        await expect(drafts.undoLastPublication(demo.id, shown.id, MARCO)).rejects.toMatchObject({
+          code: "publication_changed",
+        });
+        // Nothing moved: both publications are on the site, and neither is undone.
+        expect(await project()).toMatchObject({ taglinePt: "resumo mostrado", rolePt: "função do agente" });
+        expect(await db.projectPublication.findMany({ where: { undoneAt: { not: null } } })).toEqual([]);
+        expect(mocks.revalidatePath).not.toHaveBeenCalled();
+
+        // The page drawn again shows the later one, and that one is undone.
+        expect(await drafts.undoablePublication(demo.id)).toMatchObject({ id: later.publicationId, fields: ["rolePt"] });
+        expect(await undoProjectPublication(demo.id, later.publicationId)).toMatchObject({ ok: true });
+        expect(await project()).toMatchObject({ taglinePt: "resumo mostrado", rolePt: "Uma função" });
+        expect(await db.projectPublication.findUniqueOrThrow({ where: { id: shown.id } })).toMatchObject({
+          undoneAt: null,
+        });
       });
 
       it("does not lose a field edited after the publication without being told so", async () => {
@@ -485,7 +537,8 @@ describe.skipIf(!SERVER)("project drafts on a real Postgres", () => {
           addedAfter: [],
         });
 
-        await expect(drafts.undoLastPublication(demo.id, MARCO)).rejects.toMatchObject({
+        const offered = await shownId(demo.id);
+        await expect(drafts.undoLastPublication(demo.id, offered, MARCO)).rejects.toMatchObject({
           code: "edited_after",
           issues: [expect.objectContaining({ campo: "taglinePt" })],
         });
@@ -495,22 +548,22 @@ describe.skipIf(!SERVER)("project drafts on a real Postgres", () => {
         // An edit saved after the confirmation was shown is refused too.
         await db.project.update({ where: { slug: "demo" }, data: { rolePt: "também corrigida" } });
         const { undoProjectPublication } = await import("@/app/_actions/project-drafts");
-        const stale = await undoProjectPublication(demo.id, ["taglinePt"]);
+        const stale = await undoProjectPublication(demo.id, offered, ["taglinePt"]);
         expect(stale).toMatchObject({ ok: false });
         expect(stale.message).toContain("rolePt");
         expect(await project()).toMatchObject({ taglinePt: "corrigido por Marco depois", rolePt: "também corrigida" });
 
         // Told, and confirmed: both go back to what they were before the publication.
-        expect(await undoProjectPublication(demo.id, ["taglinePt", "rolePt"])).toMatchObject({ ok: true });
+        expect(await undoProjectPublication(demo.id, offered, ["taglinePt", "rolePt"])).toMatchObject({ ok: true });
         expect(await project()).toMatchObject({ taglinePt: "Um resumo", rolePt: "Uma função" });
       });
 
       it("waits for a backoffice save in progress, and sees the edit it made", async () => {
         const shown = await propose(tagline("do agente"));
-        await drafts.publishProjectDraft({ slug: "demo", revision: shown.revision }, AGENT);
+        const { publicationId } = await drafts.publishProjectDraft({ slug: "demo", revision: shown.revision }, AGENT);
         const demo = await project();
         const result = await whileASaveIsOpen({ taglinePt: "corrigido por Marco" }, () =>
-          drafts.undoLastPublication(demo.id, MARCO),
+          drafts.undoLastPublication(demo.id, publicationId, MARCO),
         );
         expect(result).toMatchObject({ code: "edited_after" });
         expect(await project()).toMatchObject({ taglinePt: "corrigido por Marco" });
@@ -519,10 +572,13 @@ describe.skipIf(!SERVER)("project drafts on a real Postgres", () => {
       it("of a creation is refused while the project has what was added after it", async () => {
         const fresh = { name: "Fresh", year: "2026", category: "ai", monogram: "FR", accentFrom: "#000000", accentTo: "#ffffff", stack: ["Go"] };
         const shown = await propose(fresh, "fresh", true);
-        const { projectId } = await drafts.publishProjectDraft({ slug: "fresh", revision: shown.revision }, AGENT);
+        const { projectId, publicationId } = await drafts.publishProjectDraft(
+          { slug: "fresh", revision: shown.revision },
+          AGENT,
+        );
         const refused = async (addedAfter: string[]) => {
-          expect(await drafts.undoablePublication(projectId)).toMatchObject({ created: true, addedAfter });
-          const refusal = await drafts.undoLastPublication(projectId, MARCO).catch((err: unknown) => err);
+          expect(await drafts.undoablePublication(projectId)).toMatchObject({ created: true, fields: [], addedAfter });
+          const refusal = await drafts.undoLastPublication(projectId, publicationId, MARCO).catch((err: unknown) => err);
           expect(refusal).toMatchObject({ code: "added_after" });
           // The refusal says what the project gained, as the screen does.
           for (const gained of addedAfter) expect((refusal as Error).message).toContain(gained);
@@ -546,10 +602,12 @@ describe.skipIf(!SERVER)("project drafts on a real Postgres", () => {
         await db.project.update({ where: { id: projectId }, data: { casePosition: null } });
         // What is left is text edited after it: told, and confirmed, it goes.
         expect(await drafts.undoablePublication(projectId)).toMatchObject({ addedAfter: [] });
-        await expect(drafts.undoLastPublication(projectId, MARCO)).rejects.toMatchObject({ code: "edited_after" });
+        await expect(drafts.undoLastPublication(projectId, publicationId, MARCO)).rejects.toMatchObject({
+          code: "edited_after",
+        });
         const edited = (await drafts.undoablePublication(projectId))!.editedAfter;
         expect(edited).toEqual(expect.arrayContaining(["caseProblemPt", "caseResultEn"]));
-        expect(await drafts.undoLastPublication(projectId, MARCO, { overwrite: edited })).toMatchObject({
+        expect(await drafts.undoLastPublication(projectId, publicationId, MARCO, { overwrite: edited })).toMatchObject({
           removed: true,
         });
         expect(await db.project.findUnique({ where: { id: projectId } })).toBeNull();
@@ -559,7 +617,7 @@ describe.skipIf(!SERVER)("project drafts on a real Postgres", () => {
         const demo = await project();
         expect(await drafts.undoablePublication(demo.id)).toBeNull();
         const { undoProjectPublication } = await import("@/app/_actions/project-drafts");
-        expect(await undoProjectPublication(demo.id)).toMatchObject({ ok: false });
+        expect(await undoProjectPublication(demo.id, "none")).toMatchObject({ ok: false });
         expect(await comparable()).toMatchObject({ taglinePt: "Um resumo" });
       });
 
@@ -567,11 +625,15 @@ describe.skipIf(!SERVER)("project drafts on a real Postgres", () => {
         const first = await propose(tagline("um"));
         await drafts.publishProjectDraft({ slug: "demo", revision: first.revision }, AGENT);
         const second = await propose(tagline("dois"));
-        await drafts.publishProjectDraft({ slug: "demo", revision: second.revision }, AGENT);
+        const { publicationId } = await drafts.publishProjectDraft({ slug: "demo", revision: second.revision }, AGENT);
         const demo = await project();
-        await drafts.undoLastPublication(demo.id, MARCO);
+        await drafts.undoLastPublication(demo.id, publicationId, MARCO);
         expect(await project()).toMatchObject({ taglinePt: "um" });
-        await expect(drafts.undoLastPublication(demo.id, MARCO)).rejects.toMatchObject({ code: "nothing_to_undo" });
+        // A second tab, drawn before the undo, sends the same publication.
+        await expect(drafts.undoLastPublication(demo.id, publicationId, MARCO)).rejects.toMatchObject({
+          code: "nothing_to_undo",
+        });
+        expect(await project()).toMatchObject({ taglinePt: "um" });
       });
 
       describe("a revision shown before it does not publish the same proposal again", () => {
@@ -593,8 +655,8 @@ describe.skipIf(!SERVER)("project drafts on a real Postgres", () => {
 
         it("after Marco undid the publication", async () => {
           const shown = await propose(tagline("resumo desfeito"));
-          await drafts.publishProjectDraft({ slug: "demo", revision: shown.revision }, AGENT);
-          await drafts.undoLastPublication((await project()).id, MARCO);
+          const { publicationId } = await drafts.publishProjectDraft({ slug: "demo", revision: shown.revision }, AGENT);
+          await drafts.undoLastPublication((await project()).id, publicationId, MARCO);
 
           const next = await refusedThenShown("demo", shown, () => propose(tagline("resumo desfeito")));
           expect(await project()).toMatchObject({ taglinePt: "Um resumo" });
@@ -617,8 +679,11 @@ describe.skipIf(!SERVER)("project drafts on a real Postgres", () => {
         it("after the creation of a new project was undone", async () => {
           const fresh = { name: "Fresh", year: "2026", category: "ai", monogram: "FR", accentFrom: "#000000", accentTo: "#ffffff", stack: ["Go"] };
           const shown = await propose(fresh, "fresh", true);
-          const { projectId } = await drafts.publishProjectDraft({ slug: "fresh", revision: shown.revision }, AGENT);
-          await drafts.undoLastPublication(projectId, MARCO);
+          const { projectId, publicationId } = await drafts.publishProjectDraft(
+            { slug: "fresh", revision: shown.revision },
+            AGENT,
+          );
+          await drafts.undoLastPublication(projectId, publicationId, MARCO);
 
           await refusedThenShown("fresh", shown, () => propose(fresh, "fresh", true));
           expect(await db.project.findUnique({ where: { slug: "fresh" } })).toBeNull();
@@ -628,7 +693,7 @@ describe.skipIf(!SERVER)("project drafts on a real Postgres", () => {
       it("requires a session", async () => {
         auth.mockResolvedValueOnce(null as never);
         const { undoProjectPublication } = await import("@/app/_actions/project-drafts");
-        await expect(undoProjectPublication("any")).rejects.toThrow("redirect:/admin/login");
+        await expect(undoProjectPublication("any", "any")).rejects.toThrow("redirect:/admin/login");
       });
     });
 
@@ -751,7 +816,10 @@ describe.skipIf(!SERVER)("project drafts on a real Postgres", () => {
         });
         expect(published.isError, published.text).toBe(false);
         const { undoProjectPublication } = await import("@/app/_actions/project-drafts");
-        expect(await undoProjectPublication((await project()).id)).toMatchObject({ ok: true });
+        const demoId = (await project()).id;
+        expect(await undoProjectPublication(demoId, (await drafts.undoablePublication(demoId))!.id)).toMatchObject({
+          ok: true,
+        });
 
         const again = await call("daily", "upsert_project_draft", { slug: "demo", taglinePt: "RESUMO-DESFEITO" });
         expect(again.isError, again.text).toBe(false);

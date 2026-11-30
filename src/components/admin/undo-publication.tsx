@@ -6,14 +6,20 @@
  * (`@/lib/project-drafts`) says there is one: with nothing to undo there is
  * nothing here. The review screen of `rebrand-11-admin-screens` takes it over.
  *
- * The confirmation says what undoing costs. The fields edited after the
- * publication lose that edit, and they travel with the call, so an edit saved
- * after this screen was drawn is refused instead of lost. Undoing a
- * publication that created the project deletes it, so that confirmation is a
- * delete's (AGENTS.md §6, A11): the project's exact name typed, and the
- * command echoed. A publication that created the project, whose project then
- * gained images, a cover, a case position or a career link, is not offered:
- * removing the project would take them along.
+ * The confirmation says which publication it undoes and what undoing costs.
+ * The publication travels with the call, so one published after this screen
+ * was drawn is not undone in its place. The fields edited after the
+ * publication lose that edit, and they travel with the call too, so an edit
+ * saved after this screen was drawn is refused instead of lost. A refusal
+ * draws the page again: the dialog then names what changed, and a publication
+ * that is no longer the last one leaves with its card (the page keys the
+ * control by the publication).
+ *
+ * Undoing a publication that created the project deletes it, so that
+ * confirmation is a delete's (AGENTS.md §6, A11): the project's exact name
+ * typed, and the command echoed. A publication that created the project, whose
+ * project then gained images, a cover, a case position or a career link, is
+ * not offered: removing the project would take them along.
  */
 
 import { useRouter } from "next/navigation";
@@ -40,9 +46,13 @@ import { Label } from "@/components/ui/label";
 
 /** `PublicationSummary`, with the instant already written by `formatDateTime` (A5). */
 export type UndoablePublicationView = {
+  /** The publication shown, and the only one this control undoes. */
+  id: string;
   publishedBy: string;
   publishedAt: string;
   created: boolean;
+  /** The fields it changed; empty when it created the project. */
+  fields: string[];
   editedAfter: string[];
   addedAfter: string[];
 };
@@ -59,7 +69,7 @@ export function UndoPublication({
   const [open, setOpen] = useState(false);
   const [typed, setTyped] = useState("");
   const [isPending, startTransition] = useTransition();
-  const { created, editedAfter, addedAfter } = publication;
+  const { created, fields, editedAfter, addedAfter } = publication;
   const costly = created || editedAfter.length > 0;
   // Undoing a creation deletes the project: the brake of a delete (§6).
   const confirmed = !created || typed.trim() === project.name.trim();
@@ -67,9 +77,13 @@ export function UndoPublication({
 
   function undo() {
     startTransition(async () => {
-      const res = await undoProjectPublication(project.id, editedAfter);
+      const res = await undoProjectPublication(project.id, publication.id, editedAfter);
       if (!res.ok) {
         toast.error(res.message);
+        // A refusal means this screen is behind the database (an edit, another
+        // publication, an undo in another tab): draw it again, so the next
+        // confirmation is about what is there now.
+        router.refresh();
         return;
       }
       setOpen(false);
@@ -88,6 +102,7 @@ export function UndoPublication({
         <p>
           Publicada por {publication.publishedBy} em {publication.publishedAt}
           {created ? ", criando o projeto" : ""}.
+          {fields.length > 0 ? <> Mudou: {fields.join(", ")}.</> : null}
         </p>
         {addedAfter.length > 0 ? (
           <p className="text-muted-foreground">
@@ -112,6 +127,8 @@ export function UndoPublication({
               <AlertDialogHeader>
                 <AlertDialogTitle>Desfazer a publicação</AlertDialogTitle>
                 <AlertDialogDescription>
+                  A publicada por {publication.publishedBy} em {publication.publishedAt}
+                  {fields.length > 0 ? `, que mudou ${fields.join(", ")}` : ""}.{" "}
                   {created
                     ? "O projeto é excluído e sai do site, que volta a não tê-lo."
                     : "Os campos que a publicação mudou voltam ao que eram antes dela."}{" "}

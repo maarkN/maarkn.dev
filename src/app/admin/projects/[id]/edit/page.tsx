@@ -51,11 +51,16 @@ export default async function EditProjectPage({
         />
         {publication ? (
           <UndoPublication
+            // Another publication is another control: a dialog opened for the
+            // one before closes instead of undoing this one.
+            key={publication.id}
             project={{ id: project.id, name: project.name, slug: project.slug }}
             publication={{
+              id: publication.id,
               publishedBy: publication.publishedBy,
               publishedAt: formatDateTime(publication.publishedAt),
               created: publication.created,
+              fields: publication.fields,
               editedAfter: publication.editedAfter,
               addedAfter: publication.addedAfter,
             }}

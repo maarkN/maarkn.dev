@@ -84,8 +84,9 @@ const REASON: Record<ProjectDraftError["code"], "invalid_arguments" | "revision_
   draft_changed: "revision_conflict",
   project_changed: "revision_conflict",
   nothing_to_publish: "tool_error",
-  // Undoing is the backoffice's; no tool reaches these three.
+  // Undoing is the backoffice's; no tool reaches these four.
   nothing_to_undo: "tool_error",
+  publication_changed: "tool_error",
   edited_after: "tool_error",
   added_after: "tool_error",
 };

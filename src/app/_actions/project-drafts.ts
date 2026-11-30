@@ -23,12 +23,15 @@ async function requireAdmin() {
 }
 
 /**
+ * `publicationId` is the publication the screen showed
+ * (`PublicationSummary.id`): when another came after it, nothing is undone.
  * `overwrite` names the fields the screen said would lose an edit made after
  * the publication (`PublicationSummary.editedAfter`); one edited since the
  * screen was drawn is refused instead of lost.
  */
 export async function undoProjectPublication(
   projectId: string,
+  publicationId: string,
   overwrite: readonly string[] = [],
 ): Promise<ActionResult<{ slug: string; removed: boolean }>> {
   const session = await requireAdmin();
@@ -43,6 +46,7 @@ export async function undoProjectPublication(
       : [];
     const outcome = await undoLastPublication(
       projectId,
+      typeof publicationId === "string" ? publicationId : "",
       { label: `admin:${session.user?.email ?? "admin"}` },
       { overwrite: confirmed },
     );

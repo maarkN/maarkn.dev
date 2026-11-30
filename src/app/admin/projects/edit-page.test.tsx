@@ -83,16 +83,16 @@ async function page(): Promise<string> {
   return renderToStaticMarkup(element);
 }
 
-/** The props the page gives the undo control, found in the tree it returns. */
-async function undoProps(): Promise<Record<string, unknown> | null> {
+/** The undo control the page renders, found in the tree it returns. */
+async function undoElement(): Promise<{ key: string | null; props: Record<string, unknown> } | null> {
   const element = await EditProjectPage({ params: Promise.resolve({ id: "p1" }) } as never);
   const queue: unknown[] = [element];
   while (queue.length > 0) {
     const node = queue.shift();
     if (Array.isArray(node)) queue.push(...node);
     else if (node && typeof node === "object" && "props" in node) {
-      const { type, props } = node as { type: unknown; props: Record<string, unknown> };
-      if (type === UndoPublication) return props;
+      const { type, key, props } = node as { type: unknown; key: string | null; props: Record<string, unknown> };
+      if (type === UndoPublication) return { key, props };
       queue.push(props.children);
     }
   }
@@ -111,6 +111,7 @@ describe("the project's edit page", () => {
       publishedAt: new Date("2026-11-29T13:00:00Z"),
       publishedBy: "mcp:daily (mk_test_ab12cd34)",
       created: false,
+      fields: ["taglinePt"],
       editedAfter: ["taglinePt"],
       addedAfter: [],
     };
@@ -118,6 +119,7 @@ describe("the project's edit page", () => {
     expect(undoablePublication).toHaveBeenCalledWith("p1");
     expect(html).toContain("Última publicação por rascunho");
     expect(html).toContain("Publicada por mcp:daily (mk_test_ab12cd34) em");
+    expect(html).toContain("Mudou: taglinePt.");
     expect(html).toContain("[ desfazer publicação ]");
   });
 
@@ -127,12 +129,31 @@ describe("the project's edit page", () => {
       publishedAt: new Date("2026-11-29T13:00:00Z"),
       publishedBy: "mcp:daily (mk_test_ab12cd34)",
       created: true,
+      fields: [],
       editedAfter: [],
       addedAfter: [],
     };
-    expect(await undoProps()).toMatchObject({
+    expect((await undoElement())?.props).toMatchObject({
       project: { id: "p1", name: "Demo", slug: "demo" },
-      publication: { created: true, editedAfter: [], addedAfter: [] },
+      publication: { id: "pub1", created: true, editedAfter: [], addedAfter: [] },
+    });
+  });
+
+  it("gives the control the publication it shows, and keys it by that publication", async () => {
+    held.publication = {
+      id: "pub2",
+      publishedAt: new Date("2026-11-29T13:00:00Z"),
+      publishedBy: "mcp:publish (mk_test_ef56ab78)",
+      created: false,
+      fields: ["rolePt"],
+      editedAfter: [],
+      addedAfter: [],
+    };
+    // The undo sends this id back, and a later publication, once the page is
+    // drawn again, is another control: a dialog open for the one before closes.
+    expect(await undoElement()).toMatchObject({
+      key: "pub2",
+      props: { publication: { id: "pub2", fields: ["rolePt"] } },
     });
   });
 

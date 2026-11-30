@@ -5,6 +5,7 @@ import {
   CONTENT_COLUMNS,
   applyDraft,
   changedColumns,
+  columnKey,
   columnsFromContent,
   compareDraft,
   contentFromColumns,
@@ -64,6 +65,7 @@ export type DraftErrorCode =
   | "project_changed"
   | "nothing_to_publish"
   | "nothing_to_undo"
+  | "publication_changed"
   | "edited_after"
   | "added_after";
 
@@ -90,11 +92,18 @@ export type DraftSummary = {
 };
 
 export type PublicationSummary = {
+  /** What the backoffice sends back to undo it, and only it. */
   id: string;
   publishedAt: Date;
   publishedBy: string;
   /** It created the project: undoing it takes the project off the site. */
   created: boolean;
+  /**
+   * The fields it changed (`taglinePt`, `stack`), which tell it from another
+   * publication of the same author in the same minute. Empty when it created
+   * the project, which `created` already says.
+   */
+  fields: string[];
   /**
    * Fields it changed that were edited after it (`taglinePt`, `stack`).
    * Undoing puts them back as they were before and loses those edits, so the
@@ -491,10 +500,12 @@ export async function undoablePublication(projectId: string): Promise<Publicatio
   if (!last || last.undoneAt) return null;
   const project = await findProjectById(db, projectId);
   if (!project) return null;
+  const after = last.after as Partial<ContentColumns>;
   return {
     id: last.id,
     publishedAt: last.publishedAt,
     publishedBy: last.publishedBy,
+    fields: last.before === null ? [] : CONTENT_COLUMNS.filter((column) => column in after).map(columnKey),
     ...(await undoImpact(db, project, last)),
   };
 }
@@ -507,18 +518,23 @@ export type UndoOutcome = {
 };
 
 /**
- * Undoes the last publication of a project: the columns it changed go back to
- * what they were, or the project it created goes away. The publication stays,
- * with who undid it and when. Columns the publication did not change are left
- * as they are.
+ * Undoes the last publication of a project, the one the backoffice showed
+ * (`publicationId`, from `undoablePublication`): the columns it changed go
+ * back to what they were, or the project it created goes away. The publication
+ * stays, with who undid it and when. Columns the publication did not change are
+ * left as they are.
  *
- * Refused, with nothing undone, when a column it changed was edited after it
- * and is not in `overwrite` (the fields the backoffice showed would lose their
- * edit), and when the project it created gained images, a cover, a case
- * position or a career link, which the delete would take along.
+ * Refused, with nothing undone, when the publication shown is no longer the
+ * last one (another came after the screen was drawn, and undoing that one
+ * would take off the site something nobody was shown), when a column it
+ * changed was edited after it and is not in `overwrite` (the fields the
+ * backoffice showed would lose their edit), and when the project it created
+ * gained images, a cover, a case position or a career link, which the delete
+ * would take along.
  */
 export async function undoLastPublication(
   projectId: string,
+  publicationId: string,
   actor: DraftActor,
   options: { overwrite?: readonly string[] } = {},
 ): Promise<UndoOutcome> {
@@ -534,7 +550,16 @@ export async function undoLastPublication(
     // Read under the lock: this is the state that is checked and restored.
     const project = await findProjectById(tx, projectId);
     const last = project ? await lastPublication(tx, projectId) : null;
-    if (!project || !last || last.undoneAt) throw nothing();
+    if (!project || !last) throw nothing();
+    // Only the publication the screen showed: one published since was never
+    // shown in the confirmation, as a revision is bound to what was shown.
+    if (last.id !== publicationId) {
+      throw new ProjectDraftError(
+        "publication_changed",
+        "Houve outra publicação deste projeto depois que a tela foi desenhada, e só a última se desfaz. Nada foi desfeito: veja a publicação nova antes de desfazer.",
+      );
+    }
+    if (last.undoneAt) throw nothing();
 
     const impact = await undoImpact(tx, project, last);
     if (impact.addedAfter.length > 0) {
