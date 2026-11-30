@@ -108,18 +108,6 @@ O que `scripts/e2e-site.mjs` precisa cobrir ao fim do rebranding. Cada change `r
 89. Com 420 px de altura (o navegador que encolhe a janela quando o teclado abre), nada cobre o campo do formulário que tem o foco, e o menu da base aberto cabe. O teclado de um aparelho, que por padrão só encolhe a parte visível, não se emula: confere-se no iPhone e no Android.
 90. A partir de 1180 px, com as oito tags à vista e a página rolada até o fim, o trilho não cobre o conteúdo de nenhuma página do site: a home, os projetos e um projeto, a carreira e uma experiência, o blog e um texto, os links, e os projetos também em português.
 
-**Projeção** (`rebrand-04-projection`, em `scripts/e2e-projection.mjs`; também cobre as verificações 1 a 12 e 33, em 1440 e em 390 px)
-
-99. A projeção só começa a carregar depois do `load` e do maior texto pintado; em rede lenta, o título e os botões da abertura aparecem antes. Desenha no máximo 6.800 pontos, e 3.200 abaixo de 980 px.
-100. Cada seção tem a sua forma, descendo e subindo; "O que resolvo" começa caos e termina grade; um salto pelo trilho chega à forma da seção.
-101. Ao entrar numa seção a tag aparece nela, ligada à projeção pela linha-guia (raso, cotovelo, subida); o texto decodifica só como decoração, a seção mantém o nome, e nada do que voa ou decodifica entra na árvore de acessibilidade. O foco não se move.
-102. Com movimento reduzido nada se move e a tag entra no trilho sem voo; com economia de dados o motor nem é baixado; sem WebGL as imagens fixas ficam; em todos, o trilho funciona.
-103. Perder o contexto gráfico uma vez para e volta; na segunda, a projeção some sem erro, as imagens fixas voltam e a página segue.
-104. Com a aba oculta, nada é desenhado.
-105. Com a projeção parada numa seção e no meio da passagem para a seguinte, todo texto da home atinge 4.5:1 contra os pixels atrás dele, nos três temas.
-106. Nada da projeção recebe o ponteiro, e rolar tocando sobre ela rola a página.
-107. Com a projeção no ar, o JavaScript próprio da home soma menos de 60 kB comprimidos (lê o `.next/build-manifest.json` do checkout).
-
 **Referência do holograma** (`--holo`, com `HOLO_REFERENCE=1 pnpm build`)
 
 37. Cada estado responde em até 100 ms e se distingue dos outros sem a cor do traço.
@@ -146,3 +134,15 @@ O que `scripts/e2e-site.mjs` precisa cobrir ao fim do rebranding. Cada change `r
 96. Um endereço que não é projeto responde 404, diz isso e oferece a lista.
 97. axe sem violação, todo texto a 4.5:1 contra os pixels de trás e nenhuma rolagem horizontal, na lista, na lista vazia e no detalhe, nos três temas, em 390 e 1.440 px.
 98. Com `--projects-db` (galeria de `scripts/e2e-projects-fixtures.mjs`): a imagem escolhida abre ampliada, inteira e dentro da tela; as setas percorrem as outras nos dois sentidos e dão a volta; `Esc` fecha e devolve o foco; a tela do topo abre a primeira. É a verificação 18.
+
+**Projeção** (`rebrand-04-projection`, em `scripts/e2e-projection.mjs`; também cobre as verificações 1 a 12 e 33, em 1440 e em 390 px)
+
+99. A projeção só começa a carregar depois do `load` e do maior texto pintado; em rede lenta, o título e os botões da abertura aparecem antes. Desenha no máximo 6.800 pontos, e 3.200 abaixo de 980 px.
+100. Cada seção tem a sua forma, descendo e subindo; "O que resolvo" começa caos e termina grade; um salto pelo trilho chega à forma da seção.
+101. Ao entrar numa seção a tag aparece nela, ligada à projeção pela linha-guia (raso, cotovelo, subida); o texto decodifica só como decoração, a seção mantém o nome, e nada do que voa ou decodifica entra na árvore de acessibilidade. O foco não se move.
+102. Com movimento reduzido nada se move e a tag entra no trilho sem voo; com economia de dados o motor nem é baixado; sem WebGL as imagens fixas ficam; em todos, o trilho funciona.
+103. Perder o contexto gráfico uma vez para e volta; na segunda, a projeção some sem erro, as imagens fixas voltam e a página segue.
+104. Com a aba oculta, nada é desenhado.
+105. Com a projeção parada numa seção e no meio da passagem para a seguinte, todo texto da home atinge 4.5:1 contra os pixels atrás dele, nos três temas.
+106. Nada da projeção recebe o ponteiro, e rolar tocando sobre ela rola a página.
+107. Com a projeção no ar, o JavaScript próprio da home soma menos de 60 kB comprimidos (lê o `.next/build-manifest.json` do checkout).
