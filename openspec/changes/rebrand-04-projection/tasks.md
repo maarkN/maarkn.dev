@@ -6,14 +6,14 @@
 
 - [x] 2.1 Formas como funções puras e determinísticas, com o número de pontos pedido; testes de contagem, limites e repetibilidade
 - [x] 2.2 Renderizador com um programa, sem dependência, com perda e recuperação de contexto; testes de ciclo de vida e de ausência de WebGL
-- [x] 2.3 Carregar depois do texto visível e com a página ociosa, pausar com a aba oculta, reduzir pontos no celular; verificar no painel de desempenho
+- [x] 2.3 Carregar depois do texto visível e com a página ociosa, pausar com a aba oculta, reduzir pontos no celular; verificar no painel de desempenho (o `load` e a página ociosa verificados cada um, com a página hidratada antes do `load`: `projeção:espera o load e a página ociosa`)
 - [x] 2.4 Alternativa estática para movimento reduzido, economia de dados e sem WebGL; testes dos três casos
 
 ## 3. Coreografia
 
-- [x] 3.1 Perseguir os marcadores das seções, com mistura entre formas pela rolagem; verificar ida, volta e saltos
+- [x] 3.1 Perseguir os marcadores das seções, com mistura entre formas pela rolagem; verificar ida, volta e saltos (e que a forma muda de lado, pelos pixels do canvas)
 - [x] 3.2 Linha-guia, montagem da tag, decodificação e voo, sem mover o foco nem anunciar duas vezes; testes de ponta a ponta (a escuta com leitor de tela de verdade adiada em 2026-11-30 para o QA final de Marco)
-- [x] 3.3 Zona de leitura atrás do texto; verificar contraste com a projeção por trás, nos três temas
+- [x] 3.3 Zona de leitura atrás do texto; verificar contraste com a projeção por trás, nos três temas (verificado de novo por inteiro, também na chegada a cada seção, onde sem as zonas o contraste cai; as linhas dos números deixaram de sair da forma de outra seção)
 - [x] 3.4 Rotas do globo, caos em grade, reação ao ponteiro, estilhaços e HUD; verificar em 1440 px e, no celular, que nada atrapalha o toque (o toque num celular de verdade e o olhar sobre a reação ao ponteiro adiados em 2026-11-30 para o QA final de Marco)
 
 ## 4. Medição e decisão

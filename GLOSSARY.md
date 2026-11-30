@@ -116,7 +116,7 @@ O menu lateral que se monta à medida que as seções são descobertas.
 _Avoid_: Menu, sidebar
 
 **Descoberta**:
-O momento em que uma seção entra no trilho, por ter sido alcançada. Só cresce durante a sessão do navegador e só muda a aparência: toda seção está no trilho desde o início.
+O momento em que uma seção entra no trilho, por ter sido deixada para trás (ou por ser a última, no fim da página). Só cresce durante a sessão do navegador e só muda a aparência: toda seção está no trilho desde o início.
 _Avoid_: Desbloqueio, revelação
 
 **Dor**:

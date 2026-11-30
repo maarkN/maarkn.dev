@@ -155,12 +155,12 @@ O que `scripts/e2e-site.mjs` precisa cobrir ao fim do rebranding. Cada change `r
 
 **Projeção** (`rebrand-04-projection`, em `scripts/e2e-projection.mjs`; também cobre as verificações 1 a 12 e 33, em 1440 e em 390 px)
 
-111. A projeção só começa a carregar depois do `load` e do maior texto pintado; em rede lenta, o título e os botões da abertura aparecem antes. Desenha no máximo 6.800 pontos, e 3.200 abaixo de 980 px.
-112. Cada seção tem a sua forma, descendo e subindo; "O que resolvo" começa caos e termina grade; um salto pelo trilho chega à forma da seção.
-113. Ao entrar numa seção a tag aparece nela, ligada à projeção pela linha-guia (raso, cotovelo, subida); o texto decodifica só como decoração, a seção mantém o nome, e nada do que voa ou decodifica entra na árvore de acessibilidade. O foco não se move.
+111. A projeção só começa a carregar depois do `load` e do maior texto pintado, e com a página ociosa: hidratada antes do `load`, ela espera por ele, e depois dele espera a página ocupada se desocupar. Em rede lenta, o título e os botões da abertura aparecem antes. Desenha no máximo 6.800 pontos, e 3.200 abaixo de 980 px.
+112. Cada seção tem a sua forma, descendo e subindo, desenhada no lugar que a seção declara, e a partir de 980 px a forma muda de lado de uma seção para a seguinte; "O que resolvo" começa caos e termina grade; um salto pelo trilho chega à forma da seção.
+113. Ao entrar numa seção a tag aparece nela, ligada à projeção pela linha-guia (raso, cotovelo, subida); o texto decodifica só como decoração, a seção mantém o nome, e nada do que voa ou decodifica entra na árvore de acessibilidade. O foco não se move. No fim da página, o trilho e o menu da base têm as oito seções, contato incluído; e as linhas dos números da abertura só saem da projeção na abertura.
 114. Com movimento reduzido nada se move e a tag entra no trilho sem voo; com economia de dados o motor nem é baixado; sem WebGL as imagens fixas ficam; em todos, o trilho funciona.
 115. Perder o contexto gráfico uma vez para e volta; na segunda, a projeção some sem erro, as imagens fixas voltam e a página segue.
 116. Com a aba oculta, nada é desenhado.
-117. Com a projeção parada numa seção e no meio da passagem para a seguinte, todo texto da home atinge 4.5:1 contra os pixels atrás dele, nos três temas.
+117. Com a projeção parada numa seção, no meio da passagem para a seguinte e chegando a cada uma, todo texto da home atinge 4.5:1 contra os pixels atrás dele, nos três temas.
 118. Nada da projeção recebe o ponteiro, e rolar tocando sobre ela rola a página.
 119. Com a projeção no ar, o JavaScript próprio da home soma menos de 60 kB comprimidos (lê o `.next/build-manifest.json` do checkout).
