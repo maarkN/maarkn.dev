@@ -522,7 +522,10 @@ describe.skipIf(!SERVER)("project drafts on a real Postgres", () => {
         const { projectId } = await drafts.publishProjectDraft({ slug: "fresh", revision: shown.revision }, AGENT);
         const refused = async (addedAfter: string[]) => {
           expect(await drafts.undoablePublication(projectId)).toMatchObject({ created: true, addedAfter });
-          await expect(drafts.undoLastPublication(projectId, MARCO)).rejects.toMatchObject({ code: "added_after" });
+          const refusal = await drafts.undoLastPublication(projectId, MARCO).catch((err: unknown) => err);
+          expect(refusal).toMatchObject({ code: "added_after" });
+          // The refusal says what the project gained, as the screen does.
+          for (const gained of addedAfter) expect((refusal as Error).message).toContain(gained);
           expect(await db.project.findUnique({ where: { id: projectId } })).not.toBeNull();
           expect(await db.projectPublication.findFirstOrThrow()).toMatchObject({ undoneAt: null });
         };
