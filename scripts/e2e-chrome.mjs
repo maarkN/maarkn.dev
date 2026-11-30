@@ -8,22 +8,23 @@ import { axeSource, measureContrast } from "./e2e-holo.mjs";
 import { save } from "./e2e-theme.mjs";
 
 const THEMES = ["dusk", "light", "dracula"];
+const SECTIONS = ["about", "experience", "cases", "solve", "process", "tech", "projects", "contact"];
 /** A partir daqui as páginas ficam no topo; abaixo, no menu da base. */
 const PAGES_IN_TOP = 1180;
 const NOTCH = 1280;
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const $ = (selector) => `document.querySelector(${JSON.stringify(selector)})`;
-const visible = (selector) =>
+export const visible = (selector) =>
   `[...document.querySelectorAll(${JSON.stringify(selector)})].some((el) => el.checkVisibility() && el.getBoundingClientRect().width > 0)`;
-const address = `location.pathname + location.search + location.hash`;
+export const address = `location.pathname + location.search + location.hash`;
 const focused = `(() => { const el = document.activeElement; return el.tagName + ": " + (el.getAttribute("aria-label") || el.textContent.trim()) })()`;
 
 /**
  * O que cobre o elemento (o topo, a barra da página, o menu da base), ou por que
  * não se vê; `null` quando o começo da primeira linha está à vista.
  */
-const covered = (selector) => `(() => {
+export const covered = (selector) => `(() => {
   const el = ${$(selector)};
   if (!el) return "não existe";
   const r = el.getBoundingClientRect();
@@ -44,21 +45,21 @@ const DRAWN = `[...document.querySelectorAll("header svg path[data-line], footer
 
 const BOOTED = save({}) + `try { sessionStorage.setItem("maarkn-booted", "1") } catch {}`;
 
-async function site(page, path, { theme = "dusk", motion, before = "" } = {}) {
+export async function site(page, path, { theme = "dusk", motion, before = "" } = {}) {
   await page.prefer({ scheme: "dark", motion });
   await page.beforeLoad(BOOTED + `if (!localStorage.getItem("maarkn-site-theme")) localStorage.setItem("maarkn-site-theme", ${JSON.stringify(theme)});` + before);
   await page.open(path);
   await ready(page);
 }
 
-async function ready(page) {
+export async function ready(page) {
   await page.waitFor(HYDRATED, "a página responder");
   await page.waitFor(DRAWN, "as molduras desenhadas");
   await sleep(120);
 }
 
 /** Uma navegação sem recarregar: o endereço muda e a nova página responde. */
-async function arrive(page, path, label = path) {
+export async function arrive(page, path, label = path) {
   await page.waitFor(`${address} === ${JSON.stringify(path)}`, `chegar a ${label}`, 8000);
   await sleep(250);
   /* Enquanto uma transição dura, quem recebe o ponteiro é ela; com a máquina
@@ -82,8 +83,19 @@ async function openSearch(page, text) {
 
 const results = `[...document.querySelectorAll("dialog[open] [role=option]")].map((el) => el.dataset.result)`;
 
+/** A rolagem suave parou: a posição não muda em três leituras seguidas. */
+export async function scrollStopped(page) {
+  await sleep(300);
+  for (let last = -1, still = 0, i = 0; still < 3 && i < 60; i++) {
+    const y = await page.evaluate(`scrollY`);
+    still = y === last ? still + 1 : 0;
+    last = y;
+    await sleep(120);
+  }
+}
+
 /** axe com todas as regras, alvo de toque incluído. */
-async function axe(page, t, label, { atLeast = 10 } = {}) {
+export async function axe(page, t, label, { atLeast = 10 } = {}) {
   await page.evaluate(`${axeSource()}; 0`);
   const found = await page.evaluate(`axe.run(document, { rules: { "target-size": { enabled: true } } }).then((r) => ({
     violations: r.violations.map((v) => v.id + ": " + v.nodes.map((n) => n.target.join(" ")).slice(0, 4).join(" | ")),
@@ -94,7 +106,7 @@ async function axe(page, t, label, { atLeast = 10 } = {}) {
   t.ok(found.contrast >= atLeast, `axe, ${label}: olhou o contraste`, `${found.contrast}`);
 }
 
-async function noOverflow(page, t, label) {
+export async function noOverflow(page, t, label) {
   const [content, box] = await page.evaluate(`[document.documentElement.scrollWidth, document.documentElement.clientWidth]`);
   t.ok(content <= box, `${label}: sem rolagem horizontal`, `${content}px em ${box}`);
 }
@@ -164,8 +176,6 @@ async function oldCommands(page, t) {
   await opens("/en?cmd=%3Cscript%3E", "/en/terminal?cmd=<script>");
   t.equal(await page.evaluate(`document.querySelectorAll("main section").length`), 1, "entrada inválida: nada é executado");
 
-  await opens("/en/chat", "/en/terminal?cmd=ask");
-  t.equal(await page.evaluate(`${$("#cmd")}.value`), "ask ", "o endereço antigo do chat ainda digita ask");
   t.equal(page.errors, [], "nenhum erro no console");
 }
 
@@ -342,30 +352,30 @@ async function top(page, t, { theme, width, height }) {
 
   if (width < PAGES_IN_TOP) {
     await page.click("nav summary");
-    await page.waitFor(`${$("details")}.open`, "o menu da base", 3000);
+    await page.waitFor(`${$("nav details")}.open`, "o menu da base", 3000);
     await sleep(150);
     t.equal(
-      await page.evaluate(`[...document.querySelectorAll("details a")].map((a) => a.getAttribute("href"))`),
-      ["/en", "/en/career", "/en/projects", "/en/blog", "/en/links", "/en#contact"],
+      await page.evaluate(`[...document.querySelectorAll("nav details a")].map((a) => a.getAttribute("href"))`),
+      ["/en", "/en/career", "/en/projects", "/en/blog", "/en/links", ...SECTIONS.map((section) => `/en#${section}`)],
       `${theme}: o menu lista páginas e seções`,
     );
-    t.equal(await page.evaluate(`[...document.querySelectorAll("details a[aria-current]")].map((a) => a.textContent)`), ["Projects"], `${theme}: a página atual marcada`);
-    await measureContrast(page, t, `${theme}, menu aberto`, "details", 7);
+    t.equal(await page.evaluate(`[...document.querySelectorAll("nav details a[aria-current]")].map((a) => a.textContent)`), ["Projects"], `${theme}: a página atual marcada`);
+    await measureContrast(page, t, `${theme}, menu aberto`, "nav details", 7);
     await axe(page, t, `${theme}, menu aberto`);
-    await page.click('details a[href="/en/projects"]');
+    await page.click('nav details a[href="/en/projects"]');
     await arrive(page, "/en/projects");
-    t.ok(!(await page.evaluate(`${$("details")}.open`)), `${theme}: escolher a página atual fecha o menu`);
+    t.ok(!(await page.evaluate(`${$("nav details")}.open`)), `${theme}: escolher a página atual fecha o menu`);
     await page.click("nav summary");
-    await page.waitFor(`${$("details")}.open`, "o menu da base", 3000);
-    await page.click('details a[href="/en/career"]');
+    await page.waitFor(`${$("nav details")}.open`, "o menu da base", 3000);
+    await page.click('nav details a[href="/en/career"]');
     await arrive(page, "/en/career");
-    t.ok(!(await page.evaluate(`${$("details")}.open`)), `${theme}: escolher outra também`);
+    t.ok(!(await page.evaluate(`${$("nav details")}.open`)), `${theme}: escolher outra também`);
   }
   t.equal(page.errors, [], "nenhum erro no console");
 }
 
 async function currentPage(page, t, width) {
-  const marked = `[...document.querySelectorAll("${width < PAGES_IN_TOP ? "details" : "header nav"} [aria-current]")].map((a) => a.textContent + ":" + a.getAttribute("aria-current"))`;
+  const marked = `[...document.querySelectorAll("${width < PAGES_IN_TOP ? "nav details" : "header nav"} [aria-current]")].map((a) => a.textContent + ":" + a.getAttribute("aria-current"))`;
   for (const [path, expected] of [
     ["/pt-BR/projects", ["Projetos:page"]],
     ["/pt-BR/projects/remote-harness", ["Projetos:true"]],
@@ -383,7 +393,7 @@ async function currentPage(page, t, width) {
   const link = nodes.find((n) => n.role?.value === "link" && n.name?.value === "Projetos" && !n.ignored);
   t.ok(link, "o link está na árvore de acessibilidade");
   t.equal(
-    await page.evaluate(`(() => { const el = ${$(width < PAGES_IN_TOP ? "details a[aria-current]" : "header nav a[aria-current]")}; return [el.ariaCurrent, el.textContent] })()`),
+    await page.evaluate(`(() => { const el = ${$(width < PAGES_IN_TOP ? "nav details a[aria-current]" : "header nav a[aria-current]")}; return [el.ariaCurrent, el.textContent] })()`),
     ["page", "Projetos"],
     "com o estado de página atual",
   );
@@ -450,11 +460,11 @@ async function keyboard(page, t, width) {
   if (width < PAGES_IN_TOP) {
     await page.evaluate(`${$("nav summary")}.focus()`);
     await page.press("Enter");
-    await page.waitFor(`${$("details")}.open`, "o menu abrir pelo teclado", 3000);
+    await page.waitFor(`${$("nav details")}.open`, "o menu abrir pelo teclado", 3000);
     await page.press("Tab");
     t.equal(await page.evaluate(`document.activeElement.textContent`), "Home", "Tab entra no menu");
     await page.press("Escape");
-    t.equal(await page.evaluate(`[${$("details")}.open, document.activeElement.tagName]`), [false, "SUMMARY"], "Esc fecha e devolve o foco");
+    t.equal(await page.evaluate(`[${$("nav details")}.open, document.activeElement.tagName]`), [false, "SUMMARY"], "Esc fecha e devolve o foco");
   }
   t.equal(page.errors, [], "nenhum erro no console");
 }
@@ -496,8 +506,8 @@ async function withoutScript(page, t, width) {
   t.equal(await page.evaluate(`${$("header a[hreflang]")}.getAttribute("href")`), "/en", "e o idioma");
   if (width < PAGES_IN_TOP) {
     await page.click("nav summary");
-    await page.waitFor(`${$("details")}.open`, "o menu da base abrir", 3000);
-    await page.click('details a[href="/pt-BR/projects"]');
+    await page.waitFor(`${$("nav details")}.open`, "o menu da base abrir", 3000);
+    await page.click('nav details a[href="/pt-BR/projects"]');
   } else {
     await page.click('header a[href="/pt-BR/projects"]');
   }
@@ -515,7 +525,7 @@ async function touch(page, t, width) {
   await sleep(150);
   const { coarse, small, meeting } = await page.evaluate(`(() => {
     const boxes = [];
-    for (const el of document.querySelectorAll("header.site-root :is(a, button), details :is(a, summary), footer.site-root a")) {
+    for (const el of document.querySelectorAll("header.site-root :is(a, button), nav details :is(a, summary), footer.site-root a")) {
       if (!el.checkVisibility() || !el.getBoundingClientRect().width) continue;
       const r = el.getBoundingClientRect();
       const before = getComputedStyle(el, "::before");
@@ -590,7 +600,7 @@ async function searchFinds(page, t) {
     await openSearch(page, text);
     t.equal((await page.evaluate(results))[0], expected, label);
   };
-  await look("EXPERIENCIA", "page-career", "sem acento e em maiúsculas");
+  await look("EXPERIENCIA", "section-experience", "sem acento e em maiúsculas");
   await look("currículo", "cv", "o CV");
   await look("contato", "section-contact", "uma seção");
   await look("remote harness", "project-remote-harness", "um projeto");
@@ -654,7 +664,7 @@ async function searchActs(page, t) {
   t.equal(await page.evaluate(`document.activeElement.id`), "contact", "uma seção: o foco vai a ela");
   t.ok(await page.inView("#contact", null), "e ela está à vista");
 
-  /* A assistente responde na Versão CLI; aqui, sem chave, só se confere a pergunta. */
+  /* A assistente abre ao lado, na mesma página; sem chave, só se confere a pergunta. */
   await page.call("Fetch.enable", { patterns: [{ urlPattern: "*/api/chat*" }] });
   const asked = [];
   const off = page.on("Fetch.requestPaused", ({ requestId, request }) => {
@@ -663,9 +673,10 @@ async function searchActs(page, t) {
   });
   await openSearch(page, "quanto custa um app? (urgente)");
   await page.press("Enter");
-  await page.waitFor(`location.pathname === "/pt-BR/terminal"`, "a assistente", 8000);
-  await page.waitFor(`document.querySelector("main")?.textContent.includes("ask quanto custa um app? (urgente)")`, "a pergunta na tela", 8000);
+  await page.waitFor(`!!document.querySelector("dialog[open] form textarea")`, "a assistente", 8000);
+  await page.waitFor(`document.querySelector("dialog[open]")?.textContent.includes("quanto custa um app? (urgente)")`, "a pergunta no painel", 8000);
   await sleep(300);
+  t.equal(await page.evaluate(address), "/pt-BR#contact", "a página continua onde estava");
   t.ok(
     asked.some((body) => body.includes("quanto custa um app? (urgente)")),
     "a pergunta chega à assistente como foi escrita",
@@ -702,7 +713,7 @@ async function searchHere(page, t) {
   await page.evaluate(`document.activeElement.blur()`);
   await openSearch(page, "contact");
   await page.press("Enter");
-  await sleep(900);
+  await scrollStopped(page);
   t.equal(await page.evaluate(address), "/en#contact", "a mesma seção: o mesmo endereço");
   t.equal(await page.evaluate(`document.activeElement.id`), "contact", "com o foco nela");
   t.equal(await page.evaluate(covered("#contact h2")), null, "que está à vista");
@@ -783,8 +794,8 @@ async function focusTitle(page, t, width) {
   for (const [path, title] of pages) {
     if (width < PAGES_IN_TOP) {
       await page.click("nav summary");
-      await page.waitFor(`${$("details")}.open`, "o menu", 3000);
-      await page.click(`details a[href="${path}"]`);
+      await page.waitFor(`${$("nav details")}.open`, "o menu", 3000);
+      await page.click(`nav details a[href="${path}"]`);
     } else {
       await page.click(`header a[href="${path}"]`);
     }
@@ -818,7 +829,7 @@ async function anchor(page, t) {
     await lands(label);
   }
   await page.press("Tab");
-  t.equal(await page.evaluate(`document.activeElement.getAttribute("href")`), "mailto:contact@maarkn.dev", "e dali o Tab segue para os canais");
+  t.equal(await page.evaluate(`document.activeElement.getAttribute("name")`), "name", "e dali o Tab segue para o formulário");
   t.equal(page.errors, [], "nenhum erro no console");
 }
 
@@ -901,8 +912,8 @@ async function linksHere(page, t, width) {
   const choose = async (path) => {
     if (width < PAGES_IN_TOP) {
       await page.click("nav summary");
-      await page.waitFor(`${$("details")}.open`, "o menu", 3000);
-      await page.click(`details a[href="${path}"]`);
+      await page.waitFor(`${$("nav details")}.open`, "o menu", 3000);
+      await page.click(`nav details a[href="${path}"]`);
     } else {
       await page.click(`header a[href="${path}"]`);
     }
@@ -927,7 +938,8 @@ async function linksHere(page, t, width) {
     for (const time of ["uma vez", "e outra"]) {
       await page.scroll({ to: "top" });
       await page.click(link);
-      await sleep(900);
+      /* A rolagem é suave, e a home é longa: espera ela parar, não um tempo fixo. */
+      await scrollStopped(page);
       t.equal(await page.evaluate(address), "/en#contact", `${link}, ${time}: o endereço da seção`);
       t.equal(await page.evaluate(`document.activeElement.id`), "contact", `${link}, ${time}: o foco vai a ela`);
       t.equal(await page.evaluate(covered("#contact h2")), null, `${link}, ${time}: que está à vista`);
@@ -955,8 +967,8 @@ async function withoutTransitions(page, t, width) {
   const link = async (path) => {
     if (width < PAGES_IN_TOP) {
       await page.click("nav summary");
-      await page.waitFor(`${$("details")}.open`, "o menu", 3000);
-      await page.click(`details a[href="${path}"]`);
+      await page.waitFor(`${$("nav details")}.open`, "o menu", 3000);
+      await page.click(`nav details a[href="${path}"]`);
     } else {
       await page.click(`header a[href="${path}"]`);
     }
@@ -1004,7 +1016,7 @@ async function homeScroll(page, t, width) {
   await arrive(page, "/en");
   await at(left, "pela marca: na mesma posição");
   await page.click('header a[href="/en"]');
-  await sleep(900);
+  await scrollStopped(page);
   await at(0, "na home, a marca leva ao topo");
 
   await page.scroll({ to: left });
@@ -1018,8 +1030,8 @@ async function homeScroll(page, t, width) {
   if (width < PAGES_IN_TOP) {
     await toProject();
     await page.click("nav summary");
-    await page.waitFor(`${$("details")}.open`, "o menu", 3000);
-    await page.click('details a[href="/en"]');
+    await page.waitFor(`${$("nav details")}.open`, "o menu", 3000);
+    await page.click('nav details a[href="/en"]');
     await arrive(page, "/en");
     await at(left, "pelo menu da base: na mesma posição");
   }

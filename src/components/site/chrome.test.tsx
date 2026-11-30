@@ -195,6 +195,7 @@ describe("a link to where the visitor already is", () => {
       <SiteTop locale="en" labels={LABELS.en} available />
       <main id="content">
         <h1 tabIndex={-1}>Title</h1>
+        <section id="contact" tabIndex={-1} />
       </main>
       <SiteFooter locale="en" labels={LABELS.en} channels={en.links.links} />
       <BaseMenu locale="en" labels={LABELS.en} />
@@ -239,6 +240,17 @@ describe("a link to where the visitor already is", () => {
     expect(window.location.hash).toBe("#contact");
   });
 
+  it("gives the focus to another section of the page, and leaves its address and scroll to the router", () => {
+    at("/en");
+    render(<Page />);
+    $("header button").focus();
+    expect(click($('header a[href="/en#contact"]'))).toBe(false);
+    expect(document.activeElement).toBe($("#contact"));
+    expect(answered()).toEqual([]);
+    expect(Element.prototype.scrollIntoView).not.toHaveBeenCalled();
+    expect(window.location.hash).toBe("");
+  });
+
   it("does not animate under reduced motion", () => {
     vi.stubGlobal("matchMedia", () => ({ matches: true, addEventListener() {}, removeEventListener() {} }));
     at("/en/projects");
@@ -279,7 +291,21 @@ describe("menu at the base", () => {
   it("lists pages and sections, and says where the visitor is", () => {
     pathname = "/pt-BR/projects";
     menu("pt-BR");
-    expect($$("details a").map(nameOf)).toEqual(["Início", "Carreira", "Projetos", "Notas", "Links", "Contato"]);
+    expect($$("details a").map(nameOf)).toEqual([
+      "Início",
+      "Carreira",
+      "Projetos",
+      "Notas",
+      "Links",
+      "Sobre mim",
+      "Experiências",
+      "Casos de sucesso",
+      "O que resolvo",
+      "O processo",
+      "Tecnologias",
+      "Projetos pessoais",
+      "Contato",
+    ]);
     expect($$("details [aria-current]").map(nameOf)).toEqual(["Projetos"]);
     expect($("summary").textContent).toBe("MenuProjetos");
     expect(nameOf($("nav"))).toBe("Menu");
@@ -328,15 +354,15 @@ describe("menu at the base", () => {
 });
 
 describe("foot", () => {
-  it("has the pages, the CLI version and the contact, where #contact lands", () => {
+  it("has the pages, the CLI version and the channels; #contact is the home's", () => {
     pathname = "/en/links";
     render(<SiteFooter locale="en" labels={LABELS.en} channels={en.links.links} />);
     expect($$("footer nav a").map(nameOf)).toEqual(["Home", "Career", "Projects", "Notes", "Links", ">_CLI version"]);
     expect($('footer a[href="/en/terminal"]')).not.toBeNull();
     expect($$("footer [aria-current]").map(nameOf)).toEqual(["Links"]);
-    const contact = $("#contact");
-    expect($(`#${contact.getAttribute("aria-labelledby")}`).textContent).toBe("Contact");
-    expect([...contact.querySelectorAll("a")].map((a) => a.getAttribute("href"))).toEqual([
+    expect(container.querySelector("#contact")).toBeNull();
+    expect($("footer h2").textContent).toBe("Contact");
+    expect($$("footer nav ~ div a").map((a) => a.getAttribute("href"))).toEqual([
       "mailto:contact@maarkn.dev",
       "https://linkedin.com/in/maarkn",
       "https://github.com/maarkn",

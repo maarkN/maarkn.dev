@@ -4,7 +4,6 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import en from "@/dictionaries/en.json";
 import { ThemeProvider } from "@/components/theme-provider";
-import { leaveQuestion } from "@/lib/terminal/handoff";
 import { EMPTY_TERMINAL_DATA, type TerminalData } from "@/lib/terminal/types";
 import { initialOutput } from "./initial-output";
 import { TerminalApp } from "./terminal-app";
@@ -412,25 +411,6 @@ describe("TerminalApp", () => {
       expect(outputText()).not.toContain("maarkn@dev:~$ ask");
     });
 
-    it("?cmd=ask asks the question sent from the site's search, once", async () => {
-      const fetchChat = vi.fn(async () => new Response("", { status: 503 }));
-      vi.stubGlobal("fetch", fetchChat);
-      leaveQuestion("quanto custa um app?");
-      search = "cmd=ask";
-      remount();
-      await settle();
-      expect(screenText()).toContain("maarkn@dev:~$ ask quanto custa um app?");
-      expect(fetchChat).toHaveBeenCalledTimes(1);
-      expect(input().value).toBe("");
-
-      // The question went with the visitor, not with the link.
-      remount();
-      await settle();
-      expect(input().value).toBe("ask ");
-      expect(fetchChat).toHaveBeenCalledTimes(1);
-      vi.unstubAllGlobals();
-    });
-
     it("runs a deep-link once per value, not again after clear + a re-render", async () => {
       search = "cmd=projects";
       remount();
@@ -442,31 +422,13 @@ describe("TerminalApp", () => {
       await enter("theme soft");
     });
 
-    it("an old #contact anchor becomes ?cmd=contact in place", async () => {
+    it("leaves an old anchor alone: it belongs to the sections of the site's home", async () => {
       window.history.replaceState(null, "", "/en/terminal#contact");
       remount();
       await settle();
-      expect(window.location.hash).toBe("");
-      expect(window.location.search).toBe("?cmd=contact");
-      expect(window.location.pathname).toBe("/en/terminal");
-
-      window.history.replaceState(null, "", "/en/terminal?cmd=skills#about");
-      remount();
-      await settle();
-      expect(window.location.search).toBe("?cmd=skills");
-      window.history.replaceState(null, "", "/en/terminal#team");
-      remount();
-      await settle();
-      expect(window.location.hash).toBe("#team");
-
-      // A fragment change on the already mounted page converts too.
-      window.history.replaceState(null, "", "/en/terminal");
-      await act(async () => {
-        window.location.hash = "#projects";
-      });
-      await settle();
-      expect(window.location.hash).toBe("");
-      expect(window.location.search).toBe("?cmd=projects");
+      expect(window.location.hash).toBe("#contact");
+      expect(window.location.search).toBe("");
+      expect(outputText()).not.toContain("maarkn@dev:~$ contact");
     });
   });
 

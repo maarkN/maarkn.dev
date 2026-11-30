@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Define como o terminal pode ser aberto em um estado específico por URL, como preserva o estado ao navegar e voltar, e como o visitante troca de idioma e de rota a partir do prompt.
+Define como o terminal pode ser aberto em um estado específico por URL, como preserva o estado ao navegar e voltar, como o visitante troca de idioma e de rota a partir do prompt, e que um link ou comando abre o endereço pedido, sem a âncora com que o documento foi carregado.
 
 ## Requirements
 
@@ -50,13 +50,6 @@ Ao navegar para uma página do site e retornar à Versão CLI na mesma sessão, 
 - **WHEN** o visitante executa `cd nada`
 - **THEN** a saída é `cd: nada: no such directory`
 
-### Requirement: Âncoras antigas
-`/#contact`, `/#projects` e `/#about` MUST ser convertidos, sem recarregar, nos comandos `contact`, `projects` e `whoami` respectivamente.
-
-#### Scenario: Link antigo
-- **WHEN** o visitante abre `/en#contact`
-- **THEN** a saída de `contact` é exibida
-
 ### Requirement: Retorno das páginas internas
 O link `cd ..` das páginas internas SHALL levar à home com o comando de contexto (`?cmd=projects`, `?cmd=experience`, `?cmd=writing`) quando a página não tiver listagem própria.
 
@@ -74,3 +67,18 @@ O comando de contexto MUST NOT ser impresso uma segunda vez quando a tela recons
 #### Scenario: Voltar pelo navegador a uma listagem já impressa
 - **WHEN** o visitante executou `projects`, `cd projects`, ativou `cd ..` (chegando a `/en?cmd=projects` com a listagem impressa uma única vez), executa `whoami`, `open 1` e usa o botão voltar do navegador
 - **THEN** a tela mostra `projects` e `whoami`, nessa ordem, com a listagem impressa uma única vez
+
+### Requirement: Endereço pedido é o endereço aberto
+Um link ou comando que leva a uma página sem âncora MUST abri-la sem âncora e no topo, mesmo que o documento tenha sido carregado nessa página com uma. Vale nos dois idiomas, em 390 e 1440 px, pelo mouse e pelo teclado, com e sem movimento reduzido.
+
+#### Scenario: Volta à carreira
+- **WHEN** o visitante abre `/en/career#nectar-crm`, vai a um caso e executa `cd ..`
+- **THEN** o endereço é `/en/career` e a página abre no topo
+
+#### Scenario: Âncora pedida
+- **WHEN** o visitante segue um link para `/pt-BR/career#nectar-crm`
+- **THEN** a página abre nessa experiência
+
+#### Scenario: Voltar do navegador
+- **WHEN** o visitante abre `/en/career#nectar-crm`, vai a um caso e usa o botão voltar
+- **THEN** volta a `/en/career#nectar-crm`

@@ -885,7 +885,8 @@ const readInks = (scope) => `(() => {
     return { left, top, width: right - left, height: bottom - top };
   };
   const add = (el, label, color, rects, min) => {
-    if (el.closest(':disabled, [aria-disabled="true"], [data-disabled], dialog:not([open])')) return;
+    /* Nem o que uma janela ou um <details> fechados guardam: não está na tela. */
+    if (el.closest(':disabled, [aria-disabled="true"], [data-disabled], dialog:not([open]), details:not([open]) > :not(summary)')) return;
     for (const rect of rects) {
       const r = clipped(el, rect);
       if (r.width < 2 || r.height < 2) continue;

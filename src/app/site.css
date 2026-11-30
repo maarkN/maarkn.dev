@@ -221,10 +221,13 @@
    How tall the top is. Read by what sticks under it, and by whatever scrolls to
    an element, which must not stop behind it. A margin on the elements and not a
    padding on the document: with a padding, reaching a control of the top itself
-   would scroll the page. */
+   would scroll the page. `--site-rail` is the room on the left that every page
+   leaves for the rail: it is fixed and transparent, and covers what is under
+   it. */
 :root:has(.site-root) {
   --site-top: 64px;
   --site-base: 0px;
+  --site-rail: 0px;
   /* Smooth scrolling (globals.css) would also animate what the browser and the
      router do between pages: the top of a new one, the position of an old one. */
   scroll-behavior: auto;
@@ -237,6 +240,12 @@
   /* The menu at the base of the screen. */
   :root:has(.site-root) {
     --site-base: 74px;
+  }
+}
+@media (min-width: 1180px) {
+  /* The rail: 216px wide, and a gap. */
+  :root:has(.site-root) {
+    --site-rail: 232px;
   }
 }
 @media (min-width: 1280px) {

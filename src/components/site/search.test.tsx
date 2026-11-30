@@ -317,7 +317,7 @@ describe("choosing where the visitor already is", () => {
 });
 
 describe("nothing found", () => {
-  it("offers the phrase to the assistant, and takes it there outside the address", async () => {
+  it("offers the phrase to the assistant, which opens beside the page with it", async () => {
     await open();
     type("  quanto custa um app?  ");
     expect(status()).toBe("Nothing here matches “quanto custa um app?”.");
@@ -325,8 +325,8 @@ describe("nothing found", () => {
     expect(options()[0].textContent).toBe("Ask the assistant: “quanto custa um app?”");
     expect(selected()).toBe("ask");
     key("Enter");
-    expect(push).toHaveBeenCalledWith("/en/terminal?cmd=ask");
-    const { takeQuestion } = await import("@/lib/terminal/handoff");
+    expect(push).not.toHaveBeenCalled();
+    const { takeQuestion } = await import("./assistant/assistant-state");
     expect(takeQuestion()).toBe("quanto custa um app?");
     expect(takeQuestion()).toBeNull();
   });
