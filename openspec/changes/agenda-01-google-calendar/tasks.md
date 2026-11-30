@@ -1,6 +1,6 @@
 ## 1. Pré-condições
 
-- [ ] 1.1 Escrever em `DEPLOY.md` o passo a passo do Google Cloud (projeto, tela de consentimento com público Internal, escopos, URL de retorno); verificar com Marco conectando a própria conta `@maarkn.dev`
+- [x] 1.1 Escrever em `DEPLOY.md` o passo a passo do Google Cloud (projeto, tela de consentimento com público Internal, escopos, URL de retorno); verificar com Marco conectando a própria conta `@maarkn.dev` (conectar a conta `@maarkn.dev` em `/admin/settings` e acrescentar `http://localhost:5050/api/admin/google-calendar/callback` ao cliente OAuth adiado em 2026-11-30 para o QA final de Marco)
 - [x] 1.2 Documentar em `.env.example` o id e o segredo do cliente e a chave de cifra; o app sobe sem eles, com a integração desligada
 
 ## 2. Conexão
