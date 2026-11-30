@@ -340,6 +340,11 @@ another (when connecting, on `[ procurar de novo ]`, or when an interview is mar
 - production: `https://maarkn.dev/api/admin/google-calendar/callback`
 - development: `http://localhost:5050/api/admin/google-calendar/callback`
 
+`pnpm dev` serves plain `http`, so an `https://localhost:5050/...` entry in the client never
+matches it. Without `GOOGLE_CALENDAR_REDIRECT_URI` the app builds the address from the one
+in the browser: in development open the backoffice at `http://localhost:5050`, not
+`127.0.0.1`, or Google answers `redirect_uri_mismatch`.
+
 Steps, in the [Google Cloud console](https://console.cloud.google.com/), signed in with an
 account of the maarkn.dev organization that can edit the project:
 1. **Project.** Pick the project (for maarkn.dev: `maarkn-dev`, where the Google Calendar
