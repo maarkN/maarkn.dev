@@ -95,6 +95,7 @@ export default async function LocaleLayout({
       lang={lang as Locale}
       data-theme="soft"
       data-font="caskaydia"
+      data-scroll-behavior="smooth"
       suppressHydrationWarning
       className={fontVars}
     >
