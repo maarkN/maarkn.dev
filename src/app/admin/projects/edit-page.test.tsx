@@ -41,6 +41,7 @@ vi.mock("@/lib/project-drafts", () => ({
 
 const { undoablePublication } = await import("@/lib/project-drafts");
 const { default: EditProjectPage } = await import("./[id]/edit/page");
+const { UndoPublication } = await import("@/components/admin/undo-publication");
 
 const PROJECT = {
   id: "p1",
@@ -82,6 +83,22 @@ async function page(): Promise<string> {
   return renderToStaticMarkup(element);
 }
 
+/** The props the page gives the undo control, found in the tree it returns. */
+async function undoProps(): Promise<Record<string, unknown> | null> {
+  const element = await EditProjectPage({ params: Promise.resolve({ id: "p1" }) } as never);
+  const queue: unknown[] = [element];
+  while (queue.length > 0) {
+    const node = queue.shift();
+    if (Array.isArray(node)) queue.push(...node);
+    else if (node && typeof node === "object" && "props" in node) {
+      const { type, props } = node as { type: unknown; props: Record<string, unknown> };
+      if (type === UndoPublication) return props;
+      queue.push(props.children);
+    }
+  }
+  return null;
+}
+
 beforeEach(() => {
   held.project = PROJECT;
   held.publication = null;
@@ -102,6 +119,21 @@ describe("the project's edit page", () => {
     expect(html).toContain("Última publicação por rascunho");
     expect(html).toContain("Publicada por mcp:daily (mk_test_ab12cd34) em");
     expect(html).toContain("[ desfazer publicação ]");
+  });
+
+  it("gives the control the project's name, to be typed when undoing removes it", async () => {
+    held.publication = {
+      id: "pub1",
+      publishedAt: new Date("2026-11-29T13:00:00Z"),
+      publishedBy: "mcp:daily (mk_test_ab12cd34)",
+      created: true,
+      editedAfter: [],
+      addedAfter: [],
+    };
+    expect(await undoProps()).toMatchObject({
+      project: { id: "p1", name: "Demo", slug: "demo" },
+      publication: { created: true, editedAfter: [], addedAfter: [] },
+    });
   });
 
   it("offers nothing when the project has no publication by draft to undo", async () => {

@@ -51,7 +51,7 @@ export default async function EditProjectPage({
         />
         {publication ? (
           <UndoPublication
-            projectId={project.id}
+            project={{ id: project.id, name: project.name, slug: project.slug }}
             publication={{
               publishedBy: publication.publishedBy,
               publishedAt: formatDateTime(publication.publishedAt),

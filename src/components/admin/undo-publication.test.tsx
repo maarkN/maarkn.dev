@@ -1,8 +1,10 @@
 // @vitest-environment jsdom
 /**
  * Undoing a publication by draft from the backoffice (ADR 0005): the control
- * says what undoing costs, sends the fields it said would lose an edit, and is
- * not offered when it would delete what the project gained afterwards.
+ * says what undoing costs, sends the fields it said would lose an edit, asks
+ * for the project's name typed when undoing removes the project, as a delete
+ * does (admin AGENTS.md §6, A11), and is not offered when it would delete what
+ * the project gained afterwards.
  */
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
@@ -47,8 +49,10 @@ const PUBLICATION = {
   addedAfter: [] as string[],
 };
 
+const PROJECT = { id: "p1", name: "Fresh", slug: "fresh" };
+
 function render(publication: Partial<typeof PUBLICATION> = {}) {
-  act(() => root.render(<UndoPublication projectId="p1" publication={{ ...PUBLICATION, ...publication }} />));
+  act(() => root.render(<UndoPublication project={PROJECT} publication={{ ...PUBLICATION, ...publication }} />));
 }
 
 const buttonByText = (text: string) =>
@@ -61,9 +65,21 @@ function openDialog() {
   return document.querySelector('[role="alertdialog"]')!;
 }
 
+const confirmButton = () => document.querySelector<HTMLButtonElement>('[data-slot="alert-dialog-action"]')!;
+const nameInput = () => document.querySelector<HTMLInputElement>("#confirm-undo-p1");
+
 async function confirm() {
   await act(async () => {
-    buttonByText("[ desfazer ]")!.click();
+    confirmButton().click();
+  });
+}
+
+function type(value: string) {
+  const input = nameInput()!;
+  const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!;
+  act(() => {
+    setter.call(input, value);
+    input.dispatchEvent(new Event("input", { bubbles: true }));
   });
 }
 
@@ -76,6 +92,11 @@ describe("UndoPublication", () => {
     const dialog = openDialog();
     expect(dialog.textContent).toContain("voltam ao que eram antes dela");
     expect(dialog.textContent).not.toContain("perdem essa edição");
+    // Nothing is removed: no name to type, no delete to echo.
+    expect(nameInput()).toBeNull();
+    expect(dialog.textContent).not.toContain("rm -rf");
+    expect(confirmButton().disabled).toBe(false);
+    expect(confirmButton().textContent).toBe("[ desfazer ]");
     await confirm();
 
     expect(calls.undo).toHaveBeenCalledWith("p1", []);
@@ -93,12 +114,44 @@ describe("UndoPublication", () => {
     expect(calls.undo).toHaveBeenCalledWith("p1", ["taglinePt", "stack"]);
   });
 
+  it("asks for the project's name and echoes the delete when undoing removes the project", async () => {
+    render({ created: true });
+    const dialog = openDialog();
+    expect(dialog.textContent).toContain("O projeto é excluído e sai do site");
+    expect(dialog.textContent).toContain("Para confirmar, digite Fresh abaixo.");
+    expect(dialog.textContent).toContain("rm -rf projects/fresh");
+    expect(dialog.textContent).toContain("[y/N]");
+    expect(confirmButton().textContent).toBe("[ desfazer e excluir o projeto ]");
+
+    expect(confirmButton().disabled).toBe(true);
+    type("Fres");
+    expect(confirmButton().disabled).toBe(true);
+    type("fresh");
+    expect(confirmButton().disabled).toBe(true);
+    await confirm();
+    expect(calls.undo).not.toHaveBeenCalled();
+    type("Fresh");
+    expect(confirmButton().disabled).toBe(false);
+  });
+
+  it("forgets the typed name when the dialog closes", () => {
+    render({ created: true });
+    openDialog();
+    type("Fresh");
+    act(() => buttonByText("[ cancelar ]")!.click());
+    openDialog();
+    expect(nameInput()!.value).toBe("");
+    expect(confirmButton().disabled).toBe(true);
+  });
+
   it("goes back to the list when the undone publication had created the project", async () => {
     calls.undo.mockResolvedValue({ ok: true, data: { slug: "fresh", removed: true }, message: "Publicação desfeita. O projeto saiu do site." });
     render({ created: true });
     expect(container.textContent).toContain(", criando o projeto.");
-    expect(openDialog().textContent).toContain("O projeto sai do site");
+    openDialog();
+    type("Fresh");
     await confirm();
+    expect(calls.undo).toHaveBeenCalledWith("p1", []);
     expect(calls.push).toHaveBeenCalledWith("/admin/projects");
     expect(calls.refresh).not.toHaveBeenCalled();
   });
