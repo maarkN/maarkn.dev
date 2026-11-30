@@ -122,3 +122,7 @@ _Avoid_: Admin, painel, dashboard
 **Skill de agente** (`maarkn-dev:*`):
 Um comando que um agente de IA executa para operar o backoffice em nome de Marco.
 _Avoid_: Skill (sozinho)
+
+**Deploy**:
+Pôr no ar o build de um commit da `main`, o que acontece a cada push nela. O build no ar é o que o visitante recebe; o anterior sai do ar.
+_Avoid_: Publicar, versão, release

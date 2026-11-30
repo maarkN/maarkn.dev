@@ -20,7 +20,7 @@ context: |
   Restrições que não aparecem no código:
   - O repositório é PÚBLICO e pode ser forkado. Nada de segredo, dado pessoal de
     terceiros, nome de cliente sob NDA ou imagem de terceiros.
-  - Push na `main` publica em produção. O rebranding vive em `feat/rebranding`
+  - Push na `main` faz o deploy em produção. O rebranding vive em `feat/rebranding`
     e só chega à `main` na change `rebrand-12-cutover`.
   - `next build` e o site público funcionam sem DATABASE_URL.
   - Toda página sob /admin começa com a checagem de sessão; toda Server Action,
