@@ -151,6 +151,27 @@ export function pageExtensions(env: {
   return [...(internal ? ["dev.tsx"] : []), "tsx", "ts", "jsx", "js"];
 }
 
+/**
+ * Keeps every response out of Cloudflare's cache except the content-hashed files
+ * and the optimized images.
+ * The zone's cache rule stores whatever the origin allows, and Next allows a year
+ * for static pages (`s-maxage=31536000`) and serves revalidated ones stale. After
+ * a deploy that HTML, and the `?_rsc=` navigation data, still points at the
+ * previous build's scripts, which 404 once they leave the cache.
+ *
+ * `Cloudflare-CDN-Cache-Control` is read by Cloudflare only and never forwarded,
+ * and it wins over `Cache-Control` there, so the browser keeps what Next sends.
+ * `/_next/static` is excluded because its names change with their content: without
+ * the exclusion every visit would fetch every script from the origin.
+ * `/_next/image` is excluded because an optimized image points at no script and
+ * expires in 4 h (`minimumCacheTTL`). See DEPLOY.md, "CDN cache"; `src/lib/cdn-cache.test.ts`
+ * checks it through `headers()`, as `next start` applies it.
+ */
+const cdnCacheRule = {
+  source: "/((?!_next/static|_next/image).*)",
+  headers: [{ key: "Cloudflare-CDN-Cache-Control", value: "no-store" }],
+};
+
 const nextConfig: NextConfig = {
   pageExtensions: pageExtensions(process.env),
   // Self-host build: emit a standalone server bundle for the Docker image.
@@ -184,7 +205,7 @@ const nextConfig: NextConfig = {
     optimizePackageImports: ["lucide-react"],
   },
   async headers() {
-    return [{ source: "/:path*", headers: securityHeaders }];
+    return [{ source: "/:path*", headers: securityHeaders }, cdnCacheRule];
   },
   async redirects() {
     return shortLinks;
