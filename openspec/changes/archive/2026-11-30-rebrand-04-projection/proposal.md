@@ -19,6 +19,7 @@ A projeção, a linha-guia e o voo da tag são a assinatura do site novo. São t
 
 ### Modified Capabilities
 - `site-seo-performance`: orçamento de JavaScript com o motor.
+- `site-rail`: a seção entra no trilho quando o visitante a deixa para trás, ou no fim da página, e não ao entrar nela (proposta, a revisar no QA final de Marco).
 
 ## Impact
 

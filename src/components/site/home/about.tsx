@@ -9,7 +9,7 @@ import styles from "./home.module.css";
 function Globe() {
   const { outline, grid, home, places } = globe();
   return (
-    <svg className={styles.shape} viewBox={`0 0 ${SHAPE_BOX} ${SHAPE_BOX}`} aria-hidden="true" focusable="false">
+    <svg className={styles.shape} viewBox={`0 0 ${SHAPE_BOX} ${SHAPE_BOX}`} aria-hidden="true" focusable="false" data-form="globe">
       <path d={outline} />
       {grid.map((d, i) => (
         <path key={i} d={d} className={styles.grid} />

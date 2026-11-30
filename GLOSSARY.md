@@ -116,7 +116,7 @@ O menu lateral que se monta à medida que as seções são descobertas.
 _Avoid_: Menu, sidebar
 
 **Descoberta**:
-O momento em que uma seção entra no trilho, por ter sido alcançada. Só cresce durante a sessão do navegador e só muda a aparência: toda seção está no trilho desde o início.
+O momento em que uma seção entra no trilho, por ter sido deixada para trás (ou por ser a última, no fim da página). Só cresce durante a sessão do navegador e só muda a aparência: toda seção está no trilho desde o início.
 _Avoid_: Desbloqueio, revelação
 
 **Dor**:
@@ -162,6 +162,18 @@ _Avoid_: Orb, partículas
 **Linha-guia**:
 O traço que liga a projeção à tag da seção atual.
 _Avoid_: Leader, linha
+
+**Imagem fixa**:
+O desenho parado de cada forma da projeção, feito pelo servidor com as mesmas linhas que as partículas percorrem. É o que a seção mostra antes de a projeção chegar e o que fica com movimento reduzido, economia de dados ou sem WebGL.
+_Avoid_: Fallback, placeholder
+
+**Zona de leitura**:
+A área de um texto da home atrás da qual as partículas da projeção se apagam, para o texto manter o contraste.
+_Avoid_: Máscara
+
+**Estilhaço**:
+Um fragmento de linha do HUD perto da forma, que anda um pouco fora do ritmo da rolagem. Decoração.
+_Avoid_: Partícula (é da projeção), shard
 
 **Holograma**:
 O tratamento visual de tudo o que é interativo. O que não é interativo nunca é holograma.

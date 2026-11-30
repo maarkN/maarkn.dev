@@ -17,7 +17,7 @@ const EMPTY: RailState = { found: NONE, current: null };
 
 let state: RailState = EMPTY;
 let loaded = false;
-const listeners = new Set<() => void>();
+const listeners = new Set<(next: RailState, before: RailState) => void>();
 
 function storage(): Storage | null {
   try {
@@ -38,14 +38,27 @@ function snapshot(): RailState {
 function set(next: RailState) {
   if (next.found === state.found && next.current === state.current) return;
   if (next.found !== state.found) store(storage(), next.found);
+  const before = state;
   state = next;
-  for (const listener of listeners) listener();
+  for (const listener of listeners) listener(next, before);
 }
 
-function subscribe(listener: () => void) {
+/**
+ * Every change, with what it was before, as it happens: before React renders
+ * it, so the projection can lift a tag from its section while it is still
+ * there (src/components/site/stage).
+ */
+export function onRail(listener: (next: RailState, before: RailState) => void) {
   listeners.add(listener);
-  return () => listeners.delete(listener);
+  return () => {
+    listeners.delete(listener);
+  };
 }
+
+const subscribe = (listener: () => void) => onRail(listener);
+
+/** What the rail shows now. */
+export const railNow = (): RailState => snapshot();
 
 export function useRail(): RailState {
   return useSyncExternalStore(subscribe, snapshot, () => EMPTY);
@@ -53,10 +66,13 @@ export function useRail(): RailState {
 
 const same = (a: Found, b: Found) => a.length === b.length;
 
-/** The visitor is reading `section` (null: the opening, or another page). */
-export function readSection(section: SectionKey | null) {
+/**
+ * The visitor is reading `section` (null: the opening, or another page). At
+ * the end of the page there is no next section to leave it for: all are found.
+ */
+export function readSection(section: SectionKey | null, atEnd = false) {
   const current = snapshot();
-  const found = section ? reach(current.found, section) : current.found;
+  const found = atEnd ? all() : section ? reach(current.found, section) : current.found;
   set({ found: same(found, current.found) ? current.found : found, current: section });
 }
 

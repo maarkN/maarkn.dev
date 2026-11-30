@@ -2,11 +2,14 @@ import { SECTIONS, type SectionKey } from "./pages";
 
 /**
  * Which sections of the home the visitor has found, for the rail
- * (docs/design/projecao.md). It only grows: scrolling back does not take a
- * section out, and reaching one brings in every section before it, so a jump
- * to the end leaves nothing behind. Kept in the tab's storage, so it lasts
- * while the visitor goes through the inner pages and starts over in a new
- * session. Finding is only how the rail looks: every section is always in it.
+ * (docs/design/projecao.md). A section is found once the visitor leaves it
+ * behind: while it is being read its tag is in the section, and it goes to
+ * the rail when the next one comes, or when the page ends. It only grows:
+ * scrolling back does not take a section out, and reaching one brings in every
+ * section before it, so a jump leaves nothing behind. Kept in the tab's
+ * storage, so it lasts while the visitor goes through the inner pages and
+ * starts over in a new session. Finding is only how the rail looks: every
+ * section is always in it.
  */
 
 export type Found = readonly SectionKey[];
@@ -21,10 +24,10 @@ function inOrder(found: Iterable<SectionKey>): Found {
   return SECTIONS.filter((section) => set.has(section));
 }
 
-/** The visitor reached `section`: it and every one before it are found. */
+/** The visitor reached `section`: every one before it is found; it is being read. */
 export function reach(found: Found, section: SectionKey): Found {
   const until = SECTIONS.indexOf(section);
-  return inOrder([...found, ...SECTIONS.slice(0, until + 1)]);
+  return inOrder([...found, ...SECTIONS.slice(0, until)]);
 }
 
 /** One section on its own, as when the focus lands on its item of the rail. */

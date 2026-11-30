@@ -15,3 +15,7 @@ O protótipo desenha a Projeção com Three.js (141 kB gzip) e anima com Motion 
 
 - O protótipo com Three.js é a referência visual: a comparação é lado a lado, nos três temas.
 - Se a versão em WebGL puro não igualar o protótipo, voltamos para Three.js e o orçamento da spec `site-seo-performance` é revisto na mesma change, de forma explícita.
+
+## Ponto de decisão (rebrand-04-projection)
+
+Proposta, a revisar no QA final de Marco: **fica o WebGL puro**. O motor (`src/lib/projection`, um programa, sem dependência) cabe no orçamento com folga, e a comparação com as capturas de `docs/design/screens`, nos três temas, não mostrou o que só o Three.js faria: as mesmas formas, a troca pela rolagem, a reação ao ponteiro e a troca de tema. A comparação com o protótipo em movimento é a de Marco; se ele preferir o Three.js, isso vira uma rodada nova, com o orçamento de `site-seo-performance` revisto nela. Os números estão no `design.md` da change. O status continua `accepted`, como está: a proposta confirma a decisão de cima e não a reabre.

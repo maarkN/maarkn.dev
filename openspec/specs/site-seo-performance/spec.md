@@ -21,11 +21,19 @@ Em auditoria contra `localhost`, onde o modelo simulado (Lantern) trata os scrip
 - **THEN** desempenho ≥ 95, CLS ≤ 0.02 e o elemento LCP é texto do HTML em ambos os modos, e o LCP com throttling aplicado é ≤ 2.0s
 
 ### Requirement: Orçamento de JavaScript
-O JavaScript específico da home (excluindo o runtime do framework) MUST ser inferior a 60 kB comprimido. O renderizador de markdown do assistente MUST ser carregado apenas quando o primeiro `ask` for executado.
+O JavaScript específico da home (excluindo o runtime do framework) MUST ser inferior a 60 kB comprimido, somados o motor da projeção e a interação das seções. O renderizador de markdown do assistente MUST ser carregado apenas quando o primeiro `ask` for executado.
 
 #### Scenario: Primeira carga
 - **WHEN** a home é carregada sem executar `ask`
 - **THEN** nenhum chunk do renderizador de markdown é baixado
+
+#### Scenario: Motor da projeção
+- **WHEN** a home termina de carregar, com a projeção ativa
+- **THEN** o JavaScript próprio baixado soma menos de 60 kB comprimidos
+
+#### Scenario: Assistente fechada
+- **WHEN** o visitante não abre a assistente nem a busca
+- **THEN** o código delas não é baixado
 
 ### Requirement: Fontes
 No site, apenas as fontes da primeira tela MUST ser pré-carregadas. Na Versão CLI, apenas a fonte padrão MUST ser pré-carregada e a alternativa MUST ser baixada somente quando selecionada. Nenhuma experiência SHALL baixar fontes exclusivas da outra. As fontes MUST incluir os glifos necessários para pt-BR.

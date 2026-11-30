@@ -11,6 +11,7 @@ import { Opening } from "@/components/site/home/opening";
 import { PersonalProjects } from "@/components/site/home/personal-projects";
 import { Process } from "@/components/site/home/process";
 import { Solve } from "@/components/site/home/solve";
+import { Stage } from "@/components/site/stage/stage";
 import { Tech } from "@/components/site/home/tech";
 import styles from "@/components/site/home/home.module.css";
 import { getAllProjects, getSuccessCases } from "@/lib/projects-repo";
@@ -33,7 +34,8 @@ export const revalidate = 3600;
  * readable without JavaScript. What answers on the client is small and
  * local: the destinations, the experience window, the process, the
  * technologies, the form, and the tracker that tells the rail where the
- * visitor is.
+ * visitor is. The stage behind it all (the projection) arrives once the page
+ * is idle, and only decorates.
  */
 export default async function HomePage({ params }: PageProps<"/[lang]">) {
   const { lang } = await params;
@@ -43,6 +45,7 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
 
   return (
     <main id="content" tabIndex={-1} className={`site-root ${styles.home}`}>
+      <Stage />
       <HomeScroll />
       <HomeTracker />
       <Opening locale={lang} dict={dict} available={site.available} />

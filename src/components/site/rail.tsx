@@ -39,7 +39,7 @@ export function SiteRail({ locale, labels }: { locale: string; labels: SiteLabel
     <nav className={clsx("site-root site-island", styles.rail)} aria-label={labels.rail.label}>
       <ol ref={list}>
         {SECTIONS.map((section) => (
-          <li key={section} data-found={isFound(found, section) ? "" : undefined}>
+          <li key={section} data-section={section} data-found={isFound(found, section) ? "" : undefined}>
             <HoloTag
               {...sectionLink(locale, section)}
               place="rail"

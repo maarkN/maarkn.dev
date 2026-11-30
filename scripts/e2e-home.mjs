@@ -123,11 +123,15 @@ async function discovery(page, t, { width }) {
   );
 
   await readTo(page, "about");
-  t.equal(await page.evaluate(found(width)), ["about"], "ao entrar em Sobre mim, ela entra no trilho");
+  t.equal(await page.evaluate(found(width)), [], "ao entrar em Sobre mim, a tag aparece na seção, ainda fora do trilho");
+  t.equal(await page.evaluate(`${$("#about [data-tag-slot]")}.dataset.tag`), "here", "lá, à vista");
   await readTo(page, "experience");
-  t.equal(await page.evaluate(found(width)), ["about", "experience"], "na seção seguinte, a anterior continua");
+  t.equal(await page.evaluate(found(width)), ["about"], "na seção seguinte, a anterior foi para o trilho");
+  await readTo(page, "cases");
+  t.equal(await page.evaluate(found(width)), ["about", "experience"], "e assim por diante");
+  await readTo(page, "experience");
   if (width >= RAIL) {
-    t.equal(await page.evaluate(`${$(`${railOf(width)} [aria-current=location]`)}?.getAttribute("href")`), "/en#experience", "a seção atual está marcada");
+    t.equal(await page.evaluate(`${$(`${railOf(width)} li[data-found] [aria-current=location]`)}?.getAttribute("href")`), "/en#experience", "voltar a uma seção descoberta a marca no trilho");
   } else {
     t.ok((await page.evaluate(`${$("nav summary")}.textContent`)).includes("Experience"), "o menu da base diz a seção atual");
     t.equal(await page.evaluate(`document.querySelectorAll("nav summary [data-found]").length`), 2, "e o progresso");
@@ -469,9 +473,10 @@ async function look(page, t, { theme, motion }) {
   await page.evaluate(`${$("#solve details")}.open = true`);
   await sleep(100);
   await axe(page, t, `${theme}, home`, { atLeast: 40 });
-  /* A captura é da página inteira: o que é fixo na tela sairia do lugar. */
+  /* A captura é da página inteira: o que é fixo na tela sairia do lugar, a
+     projeção incluída (o contraste com ela passando é de e2e-projection.mjs). */
   const fixed = (value) =>
-    page.evaluate(`for (const el of document.querySelectorAll("nav:has(> details), nav:has(> ol), div:has(> button[aria-haspopup=dialog])")) el.style.visibility = "${value}"`);
+    page.evaluate(`for (const el of document.querySelectorAll("nav:has(> details), nav:has(> ol), div:has(> button[aria-haspopup=dialog]), [data-stage]")) el.style.visibility = "${value}"`);
   await fixed("hidden");
   await measureContrast(page, t, `${theme}, home`, "main", 40, { full: true });
   await fixed("");
