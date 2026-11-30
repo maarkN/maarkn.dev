@@ -1,19 +1,25 @@
-import type { ReactNode } from "react";
+import type { MouseEvent, ReactNode } from "react";
 import Link from "next/link";
 import clsx from "clsx";
 import { HoloFrame } from "./frame";
 import styles from "./holo.module.css";
 
-/** A card goes somewhere (`href`) or does something (`onClick`): one of the two. */
+/**
+ * A card goes somewhere (`href`) or does something (`onClick`): one of the two.
+ * A link may also be taken over by a click that prevents it: it does the thing
+ * in place, and without JavaScript, or opened apart, it still goes.
+ */
 type Action =
-  | { href: string; onClick?: undefined }
-  | { href?: undefined; onClick: () => void };
+  | { href: string; onClick?: (event: MouseEvent<HTMLAnchorElement>) => void; prefetch?: boolean }
+  | { href?: undefined; onClick: () => void; prefetch?: undefined };
 
 type Heading = "h2" | "h3" | "h4";
 
 type CardProps = Action & {
   /** The card's accessible name, as visible text. */
   title: string;
+  /** The language of the title, when it is not the page's. */
+  titleLang?: string;
   heading?: Heading;
   seed?: string;
   className?: string;
@@ -21,26 +27,26 @@ type CardProps = Action & {
 };
 
 /** The one target of a card, stretched over all of it. */
-function Stretched({ href, onClick, title }: Action & { title: string }) {
-  return href !== undefined ? (
-    <Link href={href} className={styles.stretched}>
+function Stretched({ title, ...action }: Action & { title: string }) {
+  return action.href !== undefined ? (
+    <Link href={action.href} prefetch={action.prefetch} onClick={action.onClick} className={styles.stretched}>
       {title}
     </Link>
   ) : (
-    <button type="button" onClick={onClick} className={styles.stretched}>
+    <button type="button" onClick={action.onClick} className={styles.stretched}>
       {title}
     </button>
   );
 }
 
-export function HoloCard({ title, heading: Title = "h3", seed, className, children, ...action }: CardProps) {
+export function HoloCard({ title, titleLang, heading: Title = "h3", seed, className, children, ...action }: CardProps) {
   return (
     <article className={clsx(styles.holo, styles.panel, styles.card, className)} data-holo="card">
       <span className={styles.cone} aria-hidden="true" />
       <div className={styles.tilt}>
         <HoloFrame kind="panel" seed={seed ?? title} echo />
         <div className={styles.content}>
-          <Title className={styles.cardTitle}>
+          <Title className={styles.cardTitle} lang={titleLang}>
             <Stretched {...action} title={title} />
           </Title>
           {children}
@@ -57,6 +63,7 @@ export function HoloCard({ title, heading: Title = "h3", seed, className, childr
  */
 export function HoloScreen({
   title,
+  titleLang,
   heading: Title = "h3",
   media,
   seed,
@@ -77,7 +84,7 @@ export function HoloScreen({
         </div>
       </div>
       <div className={styles.caption}>
-        <Title className={styles.cardTitle}>
+        <Title className={styles.cardTitle} lang={titleLang}>
           <Stretched {...action} title={title} />
         </Title>
         {children}

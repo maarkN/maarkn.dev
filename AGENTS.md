@@ -36,7 +36,7 @@ Built on `docs/design/fundamentos.md` and `docs/design/moldura.md`. Every elemen
 | `HoloLink`, `HoloAnchor` (`link.tsx`) | A link that looks like a button; the anchor is for a file or another document |
 | `BeamLink` (`link.tsx`) | A link inside running text |
 | `HoloTag` (`tag.tsx`) | The label of a section, and the rail item it becomes |
-| `HoloCard`, `HoloScreen` (`card.tsx`) | A card with one target; the screen is a card with an image |
+| `HoloCard`, `HoloScreen` (`card.tsx`) | A card with one target; the screen is a card with an image. A link target may be taken over by a click (`href` with `onClick`) |
 | `HoloDialog` (`dialog.tsx`) | Window: traps the focus, closes with `Esc`, button or click outside |
 | `HoloWindow` (`window.tsx`) | A window that is the page, as the sign-in: nothing behind it, so nothing closes it |
 | `HoloField` (`field.tsx`) | Labelled text field, with hint and error; `aria-invalid` alone when the error is the whole form's |
@@ -52,6 +52,7 @@ Built on `docs/design/fundamentos.md` and `docs/design/moldura.md`. Every elemen
 - Cards go on `--bg` or `--bg-2`, and the tag of a section on `--bg`. A new colour in `holo.module.css` enters `WRITTEN` (`src/lib/theme-audit.ts`) with the places it is read over.
 - `HoloTabs` renders only the chosen panel and keeps the choice to itself. The home's process (`process-steps.tsx`) and technologies (`tech-explorer.tsx`) are the exceptions: they put `role="tab"` on `HoloButton`s by hand, because every panel must be in the HTML, read one after the other without JavaScript, and the process also chooses on its own (`use-auto-advance.ts`). Any other set of tabs uses `HoloTabs`, and a new exception enters this line.
 - Primitives carry no visible string: names such as `closeLabel` come from the dictionaries through props.
+- The projects pages (`src/app/[lang]/(site)/projects`, `src/components/site/projects/`) read `?cat=` and `?q=` on the server; what they decide (filter, search, highlights, similar projects, quick answers) is `src/lib/site/projects.ts`, pure. A project's icon is `PROJECT_ICONS` (`project-icon.tsx`), by slug; one without an icon shows its monogram.
 - `/[lang]/holo` shows every primitive and state. It exists in `pnpm dev` and in `HOLO_REFERENCE=1 pnpm build` (`*.dev.tsx`), never in production. A new state or primitive goes there, and `node scripts/e2e-site.mjs --holo` covers it.
 
 ### Chrome

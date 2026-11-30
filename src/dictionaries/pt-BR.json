@@ -315,16 +315,125 @@
       }
     },
     "noLinks": "Sem links públicos",
-    "roleHeading": "Meu papel",
-    "featuresHeading": "Funcionalidades-chave",
     "page": {
       "title": "Todo produto que eu botaria meu nome.",
       "sub": "Todo o trabalho numa página só, filtrável por categoria — apostas pequenas, plataformas grandes e algumas que me dão orgulho de verdade.",
       "empty": "Nada nessa categoria ainda."
     },
     "gallery": {},
-    "galleryHeading": "Do projeto",
-    "privateNote": "O código é privado — feliz em apresentar ao vivo pra recrutador ou painel técnico numa call."
+    "privateNote": "O código é privado — feliz em apresentar ao vivo pra recrutador ou painel técnico numa call.",
+    "list": {
+      "statuses": "Projetos por situação",
+      "total": {
+        "one": "1 projeto",
+        "many": "{count} projetos"
+      },
+      "highlights": {
+        "label": "Destaques",
+        "roledescription": "carrossel",
+        "slide": "destaque",
+        "position": "{current} de {total}",
+        "chosen": "{name}, destaque {current} de {total}",
+        "choose": "Escolher um destaque",
+        "pause": "Pausar destaques",
+        "play": "Retomar destaques",
+        "view": "Ver projeto"
+      },
+      "filters": "Categorias",
+      "all": "Todos",
+      "own": "Meus",
+      "search": "Buscar por nome ou tecnologia",
+      "submit": "Buscar",
+      "results": {
+        "all": {
+          "one": "1 projeto",
+          "many": "{count} projetos"
+        },
+        "some": "{count} de {total} projetos"
+      },
+      "none": "Nada aqui corresponde a “{query}”.",
+      "clear": "Limpar filtros"
+    },
+    "detail": {
+      "trail": "Caminho",
+      "code": {
+        "open": "Código aberto",
+        "unpublished": "Código não publicado",
+        "private": "Código privado"
+      },
+      "actions": {
+        "open": "Abrir {host}",
+        "openSite": "Abrir o site",
+        "code": "Ver o código",
+        "demo": "Pedir uma demonstração",
+        "newTab": "(abre em nova aba)",
+        "copy": "Copiar link",
+        "copied": "Link copiado.",
+        "copyFailed": "O navegador não deixou copiar o link. Selecione o endereço abaixo e copie.",
+        "address": "Endereço desta página",
+        "dismiss": "Fechar aviso"
+      },
+      "sections": {
+        "what": "O que é",
+        "role": "Qual foi a minha função",
+        "delivered": "O que entreguei",
+        "gallery": "Galeria",
+        "questions": "Perguntas rápidas"
+      },
+      "facts": {
+        "title": "Ficha técnica",
+        "status": "Situação",
+        "year": "Ano",
+        "category": "Categoria",
+        "code": "Código",
+        "stack": "Tecnologias"
+      },
+      "links": {
+        "title": "Links",
+        "site": "Site",
+        "code": "Código"
+      },
+      "contact": {
+        "title": "Quer algo parecido?"
+      },
+      "questions": {
+        "live": {
+          "question": "Está no ar?",
+          "at": "Sim, em {host}.",
+          "yes": "Sim, está no ar.",
+          "internal": "Não para o público: é de uso interno.",
+          "nda": "Está sob NDA, então não pode ser mostrado em público.",
+          "archived": "Não. O projeto foi encerrado."
+        },
+        "role": {
+          "question": "Qual foi a sua função?"
+        },
+        "code": {
+          "question": "O código é aberto?",
+          "at": "Sim, no {host}.",
+          "yes": "Sim.",
+          "unpublished": "Não está publicado."
+        },
+        "stack": {
+          "question": "Com o que foi feito?"
+        }
+      },
+      "gallery": {
+        "image": "Imagem {n}",
+        "alt": "{name}, imagem {n}",
+        "position": "{current} de {total}",
+        "previous": "Imagem anterior",
+        "next": "Próxima imagem",
+        "close": "Fechar"
+      },
+      "similar": "Projetos parecidos",
+      "next": "Próximo projeto",
+      "notFound": {
+        "title": "Este projeto não está aqui.",
+        "text": "O endereço pode ter mudado, ou o projeto saiu do portfólio.",
+        "list": "Ver todos os projetos"
+      }
+    }
   },
   "links": {
     "name": "Marco Filho",
@@ -741,23 +850,6 @@
     "pages": {
       "back": "cd ..",
       "footer": "links",
-      "projects": {
-        "header": "projects.db · {count} projects · alguns ficam sob NDA",
-        "headerFiltered": "projects.db · {count} de {total} · {category}",
-        "filter": "filtro",
-        "all": "todos",
-        "labels": {
-          "year": "ano",
-          "category": "categoria",
-          "status": "status",
-          "stack": "stack",
-          "links": "links"
-        },
-        "openLive": "abrir site ↗",
-        "viewRepo": "ver repo ↗",
-        "privateRepo": "repo privado",
-        "gallery": "galeria"
-      },
       "career": {
         "title": "Carreira",
         "sub": "Seis anos construindo software, função por função. Abra qualquer posição pra ver o caso completo.",

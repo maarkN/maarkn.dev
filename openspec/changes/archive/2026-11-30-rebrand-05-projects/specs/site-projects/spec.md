@@ -7,11 +7,16 @@ Define como o visitante encontra um projeto e entende o que é, qual foi a funç
 ## ADDED Requirements
 
 ### Requirement: Encontrar um projeto
-A lista SHALL mostrar todos os projetos públicos, com categorias e quantidades, busca por nome e tecnologia e a opção de ver só os próprios. Filtro e busca MUST ficar na URL.
+A lista SHALL mostrar todos os projetos públicos, com categorias e quantidades, busca por nome e tecnologia e a opção de ver só os próprios. Os próprios SHALL ser os projetos de código aberto em repositório público, a mesma regra dos projetos pessoais da home; projeto sem repositório ou com código privado não entra. Filtro e busca MUST ficar na URL.
 
 #### Scenario: Filtro por URL
 - **WHEN** o visitante abre `/en/projects?cat=ai`
 - **THEN** vê só projetos de IA, com a categoria marcada
+
+#### Scenario: Só os próprios
+- **WHEN** o visitante abre `/en/projects?cat=own`
+- **THEN** vê só os projetos com código aberto em repositório público, com a opção marcada
+- **AND** nenhum projeto de código privado ou sem repositório aparece
 
 #### Scenario: Busca por tecnologia
 - **WHEN** o visitante busca "kafka"
@@ -22,7 +27,12 @@ A lista SHALL mostrar todos os projetos públicos, com categorias e quantidades,
 - **THEN** a lista diz isso e oferece limpar os filtros
 
 ### Requirement: Destaques
-A lista SHALL abrir com destaques que passam sozinhos e podem ser pausados e escolhidos.
+A lista SHALL abrir com destaques que passam sozinhos e podem ser pausados e escolhidos. Os destaques SHALL ser os projetos marcados como destaque, até 5: os casos de sucesso primeiro, na ordem da home, e depois os outros na ordem da lista.
+
+#### Scenario: Quais projetos
+- **WHEN** mais de 5 projetos estão marcados como destaque e alguns deles são casos de sucesso
+- **THEN** os destaques mostram 5, começando pelos casos de sucesso
+- **AND** nenhum projeto sem a marca de destaque aparece
 
 #### Scenario: Pausar
 - **WHEN** o visitante pausa os destaques

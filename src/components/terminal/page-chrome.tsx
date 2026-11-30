@@ -13,7 +13,7 @@ import type { TerminalLabels } from "./types";
 const CONTENT_ID = "content";
 
 /**
- * Frame for the inner pages (`/projects`, `/blog`, `/career`, `/links`):
+ * Frame for the inner pages (`/blog`, `/career`, `/links`):
  * the shell's status bar showing the page location, a breadcrumb written as
  * the command that "opened" the page, the content, and a `cd ..` link back
  * to the listing (or to the CLI version with the matching command). Everything

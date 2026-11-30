@@ -189,6 +189,29 @@ describe("HoloCard and HoloScreen", () => {
     expect($("img").getAttribute("alt")).toBe("Painel de chamadas");
     expect(nameOf($("a"))).toBe("SenseVox");
   });
+
+  it("a link a click can take over, and a title in another language", () => {
+    const onClick = vi.fn((event: React.MouseEvent) => event.preventDefault());
+    render(
+      <HoloScreen
+        title="Só em português"
+        titleLang="pt-BR"
+        href="/uploads/a.webp"
+        prefetch={false}
+        onClick={onClick}
+        // eslint-disable-next-line @next/next/no-img-element
+        media={<img src="/uploads/a.webp" alt="Demo, imagem 1" width={640} height={360} />}
+      />,
+    );
+    const click = new MouseEvent("click", { bubbles: true, cancelable: true });
+    act(() => {
+      $("a").dispatchEvent(click);
+    });
+    expect(onClick).toHaveBeenCalledTimes(1);
+    expect(click.defaultPrevented).toBe(true);
+    expect($("a").getAttribute("href")).toBe("/uploads/a.webp");
+    expect($("h3").getAttribute("lang")).toBe("pt-BR");
+  });
 });
 
 describe("HoloField", () => {
