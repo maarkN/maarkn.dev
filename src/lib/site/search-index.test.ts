@@ -38,6 +38,14 @@ describe.each(DICTIONARIES)("search index in %s", (locale, dict) => {
     }
   });
 
+  it("finds the 1-minute summary as a page, also by what a recruiter would type", async () => {
+    const index = await buildSearchIndex(dict, locale);
+    const summary = index.find((item) => item.id === "page-summary");
+    expect(summary?.title).toBe(dict.site.pages.summary);
+    expect(summary?.target).toEqual({ type: "page", href: `/${locale}/summary` });
+    expect(summary?.terms).toEqual(dict.site.search.terms.pages.summary);
+  });
+
   it("only points at this language, and at the other one to switch", async () => {
     const index = await buildSearchIndex(dict, locale);
     for (const { target } of index) {

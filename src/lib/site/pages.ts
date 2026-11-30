@@ -8,6 +8,7 @@ const PATHS = {
   home: "",
   career: "/career",
   projects: "/projects",
+  summary: "/summary",
   blog: "/blog",
   links: "/links",
 } as const;
@@ -17,7 +18,7 @@ export type PageKey = keyof typeof PATHS;
 export const PAGES = Object.keys(PATHS) as PageKey[];
 
 /** The ones in the top, in this order (docs/design/site.md). The brand is the home. */
-export const TOP_PAGES: readonly PageKey[] = ["career", "projects", "blog"];
+export const TOP_PAGES: readonly PageKey[] = ["career", "projects", "summary", "blog"];
 
 export const pageHref = (locale: string, page: PageKey) => `/${locale}${PATHS[page]}`;
 
