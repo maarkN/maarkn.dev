@@ -21,6 +21,18 @@ Marcar uma entrevista com o Google conectado SHALL criar um compromisso ligado a
 - **WHEN** a pendência é remover o compromisso e `unschedule_interview` é chamada
 - **THEN** o compromisso sai de "Entrevistas" e a entrevista fica como a sincronização deixou: prevista, ou cancelada com a data
 
+#### Scenario: Data devolvida ao horário do compromisso
+- **WHEN** a pendência é remover o compromisso e `upsert_interview` devolve à entrevista a data e a hora em que ele está
+- **THEN** a pendência some, o compromisso fica em "Entrevistas" e nada é escrito no Google
+
+#### Scenario: Etapa mudada pela sincronização
+- **WHEN** o Google está conectado e `upsert_interview` muda a etapa ou a rodada de uma entrevista que tem compromisso
+- **THEN** nada é escrito no Google, e atualizar o texto do compromisso vira pendência, até "tentar de novo" ou `schedule_interview` enviá-la; uma entrevista sem compromisso não ganha pendência por isso
+
+#### Scenario: Entrevista realizada pela sincronização
+- **WHEN** `upsert_interview` dá como realizada uma entrevista com pendência no Google
+- **THEN** nada é escrito no Google; sem compromisso, a pendência de criar some e a entrevista não ganha compromisso; com o compromisso no horário dela, a pendência de remover some e o compromisso fica; com o compromisso em outro horário, a pendência é atualizar, e a resposta, o dossiê e `list_calendar` indicam só "tentar de novo", que move o compromisso para o horário em que a entrevista aconteceu
+
 #### Scenario: Data vinda da sincronização sem Google
 - **WHEN** o Google não está conectado e `upsert_interview` dá data a uma entrevista que não tem compromisso
 - **THEN** a entrevista fica com a data e nenhuma pendência é criada
