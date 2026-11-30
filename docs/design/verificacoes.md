@@ -110,15 +110,15 @@ O que `scripts/e2e-site.mjs` precisa cobrir ao fim do rebranding. Cada change `r
 
 **Projeção** (`rebrand-04-projection`, em `scripts/e2e-projection.mjs`; também cobre as verificações 1 a 12 e 33, em 1440 e em 390 px)
 
-91. A projeção só começa a carregar depois do `load` e do maior texto pintado; em rede lenta, o título e os botões da abertura aparecem antes. Desenha no máximo 6.800 pontos, e 3.200 abaixo de 980 px.
-92. Cada seção tem a sua forma, descendo e subindo; "O que resolvo" começa caos e termina grade; um salto pelo trilho chega à forma da seção.
-93. Ao entrar numa seção a tag aparece nela, ligada à projeção pela linha-guia (raso, cotovelo, subida); o texto decodifica só como decoração, a seção mantém o nome, e nada do que voa ou decodifica entra na árvore de acessibilidade. O foco não se move.
-94. Com movimento reduzido nada se move e a tag entra no trilho sem voo; com economia de dados o motor nem é baixado; sem WebGL as imagens fixas ficam; em todos, o trilho funciona.
-95. Perder o contexto gráfico uma vez para e volta; na segunda, a projeção some sem erro, as imagens fixas voltam e a página segue.
-96. Com a aba oculta, nada é desenhado.
-97. Com a projeção parada numa seção e no meio da passagem para a seguinte, todo texto da home atinge 4.5:1 contra os pixels atrás dele, nos três temas.
-98. Nada da projeção recebe o ponteiro, e rolar tocando sobre ela rola a página.
-99. Com a projeção no ar, o JavaScript próprio da home soma menos de 60 kB comprimidos (lê o `.next/build-manifest.json` do checkout).
+99. A projeção só começa a carregar depois do `load` e do maior texto pintado; em rede lenta, o título e os botões da abertura aparecem antes. Desenha no máximo 6.800 pontos, e 3.200 abaixo de 980 px.
+100. Cada seção tem a sua forma, descendo e subindo; "O que resolvo" começa caos e termina grade; um salto pelo trilho chega à forma da seção.
+101. Ao entrar numa seção a tag aparece nela, ligada à projeção pela linha-guia (raso, cotovelo, subida); o texto decodifica só como decoração, a seção mantém o nome, e nada do que voa ou decodifica entra na árvore de acessibilidade. O foco não se move.
+102. Com movimento reduzido nada se move e a tag entra no trilho sem voo; com economia de dados o motor nem é baixado; sem WebGL as imagens fixas ficam; em todos, o trilho funciona.
+103. Perder o contexto gráfico uma vez para e volta; na segunda, a projeção some sem erro, as imagens fixas voltam e a página segue.
+104. Com a aba oculta, nada é desenhado.
+105. Com a projeção parada numa seção e no meio da passagem para a seguinte, todo texto da home atinge 4.5:1 contra os pixels atrás dele, nos três temas.
+106. Nada da projeção recebe o ponteiro, e rolar tocando sobre ela rola a página.
+107. Com a projeção no ar, o JavaScript próprio da home soma menos de 60 kB comprimidos (lê o `.next/build-manifest.json` do checkout).
 
 **Referência do holograma** (`--holo`, com `HOLO_REFERENCE=1 pnpm build`)
 
@@ -135,3 +135,14 @@ O que `scripts/e2e-site.mjs` precisa cobrir ao fim do rebranding. Cada change `r
 47. Todo holograma responde ao ponteiro, inclusive o campo com erro, e o primário selecionado se distingue do repouso.
 48. Todo texto atinge 4.5:1 e todo ícone 3:1 contra os pixels que estão atrás, na página, no card com a luz e na janela, nos três temas.
 79. A janela que é a página tem nome, moldura e nada que a feche; o campo que o formulário inteiro recusou tem o traço de erro e nenhuma mensagem sua.
+
+**Projetos** (`rebrand-05-projects`, em `scripts/e2e-projects.mjs`)
+
+91. A lista mostra a contagem por situação, os destaques, as categorias com a quantidade (inclui "Meus") e a busca. Categoria e busca ficam no endereço, sem tirar a página do lugar nem o foco do campo; a busca acha pelo nome e pela tecnologia, sem acento e em maiúsculas; sem resultado, a lista diz isso e oferece limpar os filtros.
+92. Os destaques passam sozinhos, param na pausa até serem retomados, são escolhidos pelo teclado e, com movimento reduzido, não passam sozinhos e nada anima. A escolha do visitante é lida uma vez, passando ou não; o que passa sozinho não é lido.
+93. Sem JavaScript, a categoria e a busca funcionam pelos links e pelo formulário, o primeiro destaque aparece com o link, e escolher, pausar e copiar o link, que não responderiam, não aparecem.
+94. Cada projeto, nos dois idiomas: um único `h1`, o caminho de volta, resumo, o que é, função, entregas, perguntas rápidas e ficha técnica, nenhum campo vazio, a metadata com o resumo e só o texto em outro idioma marcado com `lang`. Sem imagens, a projeção do ícone e nenhuma galeria.
+95. Da lista, o detalhe abre no topo com o foco no título e o caminho à vista; o caminho leva à categoria. Copiar o link confirma; com a cópia bloqueada, o endereço fica selecionado para copiar à mão.
+96. Um endereço que não é projeto responde 404, diz isso e oferece a lista.
+97. axe sem violação, todo texto a 4.5:1 contra os pixels de trás e nenhuma rolagem horizontal, na lista, na lista vazia e no detalhe, nos três temas, em 390 e 1.440 px.
+98. Com `--projects-db` (galeria de `scripts/e2e-projects-fixtures.mjs`): a imagem escolhida abre ampliada, inteira e dentro da tela; as setas percorrem as outras nos dois sentidos e dão a volta; `Esc` fecha e devolve o foco; a tela do topo abre a primeira. É a verificação 18.

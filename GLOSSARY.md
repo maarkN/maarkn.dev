@@ -89,6 +89,14 @@ Levar um rascunho revisado por Marco para o site público.
 Uma tecnologia ou prática que Marco domina.
 _Avoid_: Skill (sozinho)
 
+**Destaque** (`featured`):
+Um dos projetos que abrem a lista de projetos e passam sozinhos: os marcados como destaque, os casos de sucesso primeiro.
+_Avoid_: Carrossel, caso de sucesso
+
+**Projeção do ícone**:
+O ícone de um projeto em camadas sobre um emissor, no lugar da tela, quando o projeto não tem imagem. Decoração, sem relação com a projeção da home.
+_Avoid_: Projeção (sozinha), placeholder
+
 ## Site
 
 **Seção**:
@@ -120,7 +128,7 @@ Um país para onde Marco se mudaria a trabalho, mostrado em "Sobre mim" com a ro
 _Avoid_: País-alvo
 
 **Projeto pessoal**:
-Um projeto com código aberto em repositório público, mostrado em "Projetos pessoais".
+Um projeto com código aberto em repositório público, mostrado em "Projetos pessoais" da home e no filtro "Meus" da lista de projetos.
 _Avoid_: Side project
 
 **Assistente**:
