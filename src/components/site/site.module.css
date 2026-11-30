@@ -185,10 +185,11 @@ a.skip {
 }
 
 /* ── rail ────────────────────────────────────────────────────────────────
-   On the left from 1180px, on every page, under the top. A section not found
-   yet is a mark on the line: its tag is still there, for the keyboard and for
-   a screen reader, and shows when it takes the focus. Without JavaScript
-   nothing is ever found, so all of them show. */
+   On the left from 1180px, on every page, under the top; every page leaves it
+   `--site-rail` (site.css) of room. A section not found yet is a mark on the
+   line: its tag is still there, for the keyboard and for a screen reader, and
+   shows when it takes the focus. Without JavaScript nothing is ever found, so
+   all of them show. */
 
 .rail {
   display: none;
@@ -529,7 +530,7 @@ footer.footer {
     max-width: calc(1180px + 220px);
     padding-bottom: 96px;
     /* Room for the rail. */
-    padding-left: 248px;
+    padding-left: calc(var(--site-rail) + 16px);
   }
 }
 @media (max-width: 1179.98px) {

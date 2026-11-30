@@ -177,6 +177,49 @@ async function discovery(page, t, { width }) {
   t.equal(page.errors, [], "nenhum erro no console");
 }
 
+/**
+ * O trilho é fixo à esquerda e transparente: cada página abre espaço para ele,
+ * não só a home. Com as oito à vista, nenhuma tag cobre o que a página mostra.
+ */
+const RAIL_OVER = (rail) => `(() => {
+  const tags = [...document.querySelectorAll(${JSON.stringify(`${rail} a`)})]
+    .filter((a) => a.checkVisibility({ opacityProperty: true }))
+    .map((a) => a.getBoundingClientRect());
+  const meets = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+  const content = [...document.querySelectorAll("main *")].filter(
+    (el) => !el.children.length && el.textContent.trim() && el.checkVisibility({ opacityProperty: true }),
+  );
+  const hit = content.find((el) => tags.some((tag) => meets(tag, el.getBoundingClientRect())));
+  return { tags: tags.length, hit: hit ? hit.tagName + " " + JSON.stringify(hit.textContent.trim().slice(0, 40)) + " em x=" + Math.round(hit.getBoundingClientRect().left) : null };
+})()`;
+
+async function railRoom(page, t, { width }) {
+  await site(page, "/en/links");
+  await page.evaluate(`[...document.querySelectorAll(${JSON.stringify(`${railOf(width)} button`)})].find((b) => b.textContent === "Show all").click()`);
+  await sleep(150);
+  const blog = await page.evaluate(`fetch("/en/blog").then((r) => r.text()).then((html) => html.match(/href="(\\/en\\/blog\\/[^"#?]+)"/)?.[1] ?? null)`);
+  const paths = ["/en", "/en/projects", "/en/projects/remote-harness", "/en/career", "/en/career/nectar-crm", "/en/blog", blog, "/en/links", "/pt-BR/projects"].filter(Boolean);
+  for (const path of paths) {
+    await page.open(path);
+    await ready(page);
+    const rail = railOf(width, path.startsWith("/pt-BR") ? "pt-BR" : "en");
+    /* Rola a página toda: o que passa atrás do trilho também conta. */
+    const steps = await page.evaluate(`Math.ceil(document.documentElement.scrollHeight / (innerHeight / 2))`);
+    const hits = new Set();
+    let tags = 0;
+    for (let i = 0; i <= steps; i++) {
+      await page.evaluate(`scrollTo({ top: ${i} * innerHeight / 2, behavior: "instant" })`);
+      await sleep(40);
+      const over = await page.evaluate(RAIL_OVER(rail));
+      tags = Math.max(tags, over.tags);
+      if (over.hit) hits.add(over.hit);
+    }
+    t.equal(tags, 8, `${path}: as oito tags à vista no trilho`);
+    t.equal([...hits].slice(0, 3), [], `${path}: o trilho não cobre o conteúdo`);
+  }
+  t.equal(page.errors, [], "nenhum erro no console");
+}
+
 /** Os lados alternam: a forma e a tag de uma seção ficam do lado oposto da seguinte. */
 async function sides(page, t) {
   await site(page, "/en");
@@ -440,6 +483,7 @@ export function homeCases({ width }) {
   return [
     ...["en", "pt-BR"].map((locale) => ({ name: `home:sem JavaScript:${locale}`, run: (page, t) => withoutScript(page, t, { width, locale }) })),
     { name: "home:descoberta", run: (page, t) => discovery(page, t, { width }) },
+    ...(width >= RAIL ? [{ name: "home:trilho fora da home", run: (page, t) => railRoom(page, t, { width }) }] : []),
     ...(width >= 980 ? [{ name: "home:lados", run: sides }] : []),
     { name: "home:processo", run: (page, t) => processSteps(page, t, {}) },
     { name: "home:processo, movimento reduzido", run: (page, t) => processSteps(page, t, { motion: "reduce" }) },

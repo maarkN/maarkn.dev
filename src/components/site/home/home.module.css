@@ -4,11 +4,11 @@
    solid, in the tokens of site.css. Everything here sits on `--bg`.
 
    Widths: from 1180px the rail is on the left and the sections make room for
-   it; below 980px every section is one column, its form above its text.
+   it (`--site-rail`, in site.css); below 980px every section is one column,
+   its form above its text.
    ════════════════════════════════════════════════ */
 
 .home {
-  --rail-space: 0px;
   --pad: 28px;
   outline: none;
 }
@@ -17,7 +17,6 @@
 }
 @media (min-width: 1180px) {
   .home {
-    --rail-space: 232px;
     --pad: 48px;
   }
 }
@@ -58,10 +57,10 @@
   grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
   align-items: center;
   gap: 32px 48px;
-  max-width: calc(1180px + var(--rail-space));
+  max-width: calc(1180px + var(--site-rail));
   min-height: calc(100svh - var(--site-top));
   margin: 0 auto;
-  padding: 56px var(--pad) 72px calc(var(--pad) + var(--rail-space));
+  padding: 56px var(--pad) 72px calc(var(--pad) + var(--site-rail));
 }
 .openingText {
   display: grid;
@@ -144,9 +143,9 @@
   grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
   align-items: start;
   gap: 40px 64px;
-  max-width: calc(1180px + var(--rail-space));
+  max-width: calc(1180px + var(--site-rail));
   margin: 0 auto;
-  padding: 96px var(--pad) 96px calc(var(--pad) + var(--rail-space));
+  padding: 96px var(--pad) 96px calc(var(--pad) + var(--site-rail));
   outline: none;
 }
 .section:focus-visible {

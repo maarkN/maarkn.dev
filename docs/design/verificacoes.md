@@ -106,6 +106,7 @@ O que `scripts/e2e-site.mjs` precisa cobrir ao fim do rebranding. Cada change `r
 87. `/[lang]/chat` abre a home com a assistente; `/#about`, `/#projects` e `/#contact` abrem a home na seção.
 88. A experiência abre em janela sem sair da home; um destino, pelo teclado ou pelo ponteiro, traça a rota.
 89. Com 420 px de altura (o navegador que encolhe a janela quando o teclado abre), nada cobre o campo do formulário que tem o foco, e o menu da base aberto cabe. O teclado de um aparelho, que por padrão só encolhe a parte visível, não se emula: confere-se no iPhone e no Android.
+90. A partir de 1180 px, com as oito tags à vista e a página rolada até o fim, o trilho não cobre o conteúdo de nenhuma página do site: a home, os projetos e um projeto, a carreira e uma experiência, o blog e um texto, os links, e os projetos também em português.
 
 **Referência do holograma** (`--holo`, com `HOLO_REFERENCE=1 pnpm build`)
 

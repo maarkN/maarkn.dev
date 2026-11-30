@@ -14,6 +14,7 @@ Ver proposal.md, `docs/design/site.md` e `docs/design/projecao.md`. As fontes de
 - **O trilho é uma lista de âncoras reais**, com a aparência de "não descoberta" só em CSS. A alternativa, esconder do teclado até a descoberta, contraria a spec de acessibilidade.
 - **Cada seção declara dois marcadores de posição**, para a projeção e para a tag. A `rebrand-04-projection` só os lê; assim a home fica pronta e testável antes.
 - **A assistente reusa o cliente de chat existente**, carregado ao abrir.
+- **O trilho fica sobre a página, e toda página abre espaço para ele.** Ele é fixo à esquerda a partir de 1180 px e transparente; `--site-rail` (`src/app/site.css`) é a margem que a home, as páginas internas e o rodapé deixam. Sem ela, as páginas internas tinham o texto embaixo das tags.
 
 ## Risks / Trade-offs
 

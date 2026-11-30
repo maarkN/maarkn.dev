@@ -29,7 +29,8 @@
 
 .body {
   flex: 1;
-  padding: 26px 30px 44px;
+  /* Inside the site, the rail on the left is fixed over the page. */
+  padding: 26px 30px 44px calc(30px + var(--site-rail, 0px));
 }
 .inner {
   max-width: 82ch;
