@@ -19,7 +19,9 @@ import type { AuditReason } from "@/lib/mcp/audit";
  *     requisicao inteira se a palavra aparecer como CHAVE em qualquer nivel do
  *     payload JSON-RPC. Nao adicione o campo ao seu `inputSchema` "so para
  *     ignorar depois": a recusa acontece antes de chegar em voce. Tudo que
- *     entra por MCP nasce `private`; promover e acao humana na UI.
+ *     entra por MCP nasce `private`. A unica tool que leva algo ao site e
+ *     `publish_project_draft`, nos termos do ADR 0005: escopo proprio
+ *     (`portfolio:publish`) e a revisao exata que foi mostrada.
  *   - **Validacao zod.** O `inputSchema` e aplicado pelo SDK antes do handler.
  *     Escreva-o restritivo (min/max, enum, url, datetime): o agente do outro
  *     lado e entrada NAO confiavel.
@@ -87,11 +89,18 @@ export type McpToolResult = {
  */
 export class McpToolError extends Error {
   readonly reason: AuditReason;
+  /**
+   * Texto que vai so para o agente, depois da `message`, e NUNCA para a
+   * auditoria: a auditoria guarda a `message`, entao conteudo (uma comparacao
+   * refeita, por exemplo) vai aqui.
+   */
+  readonly agentDetail?: string;
 
-  constructor(message: string, reason: AuditReason = "tool_error") {
+  constructor(message: string, reason: AuditReason = "tool_error", agentDetail?: string) {
     super(message);
     this.name = "McpToolError";
     this.reason = reason;
+    this.agentDetail = agentDetail;
   }
 }
 

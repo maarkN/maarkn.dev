@@ -1869,6 +1869,7 @@
         "rate_limited": "call limit reached",
         "audit_unavailable": "audit unavailable",
         "tool_error": "error of the tool itself",
+        "revision_conflict": "out-of-date revision",
         "internal_error": "internal error"
       },
       "keyStatus": {
@@ -1887,6 +1888,8 @@
         "content:write": "Create and update experiences and projects",
         "profile:read": "Read profile facts (salary target, references, rules R1 to R8)",
         "resume:generate": "Generate a resume and a cover letter from a job",
+        "portfolio:write": "Read the site's projects and propose drafts (upsert by slug); nothing goes live",
+        "portfolio:publish": "Publish on the site the exact revision of a draft. Only on a separate key, away from daily use",
         "calendar:read": "See the Google Calendar week (a personal appointment only as “busy”)",
         "calendar:write": "Schedule and unschedule interviews, with the appointment in “Entrevistas”"
       },
@@ -2527,6 +2530,7 @@
           "one": "1 write scope: this key will be able to change funnel data through the MCP.",
           "many": "{count} write scopes: this key will be able to change funnel data through the MCP."
         },
+        "publishWarning": "portfolio:publish publishes on the site. Use this key only to publish reviewed drafts, apart from the daily key: an agent that reads jobs and messages must not be able to publish.",
         "expires": "Expiry",
         "submit": "Create key",
         "pending": "Creating…",

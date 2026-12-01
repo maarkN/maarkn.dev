@@ -365,8 +365,8 @@ export async function POST(request: Request): Promise<Response> {
       400,
       -32602,
       `Argumento proibido '${forbidden.key}' em ${forbidden.path}. Nenhuma tool deste ` +
-        "servidor aceita visibilidade: tudo nasce private e a promocao para publico " +
-        "e acao humana na UI do admin. Remova o campo e tente de novo."
+        "servidor aceita visibilidade: tudo nasce private. Projetos do site mudam por " +
+        "rascunho (upsert_project_draft). Remova o campo e tente de novo."
     );
   }
 

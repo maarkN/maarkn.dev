@@ -18,7 +18,7 @@ import { summaryFacts, summaryText } from "@/lib/site/summary";
 import { timeline } from "@/lib/timeline";
 
 // The cases come from the database: saving one in the backoffice revalidates
-// this path (`revalidateProjects` in _actions/admin-projects.ts).
+// this path (`revalidateProjectPages` in `@/lib/project-revalidation`).
 export const revalidate = 3600;
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/summary">): Promise<Metadata> {
