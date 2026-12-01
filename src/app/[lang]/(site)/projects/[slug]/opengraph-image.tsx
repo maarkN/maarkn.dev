@@ -1,43 +1,21 @@
-import { getDictionary, hasLocale, defaultLocale, type Locale } from "@/i18n/config";
-import { OG_CONTENT_TYPE, OG_SIZE, terminalOgImage } from "@/lib/og";
+import { siteCard } from "@/lib/og-route";
 import { getProjectBySlug } from "@/lib/projects-repo";
-import { site } from "@/lib/site";
 
-export const alt = "Marco Filho — project case";
-export const size = OG_SIZE;
-export const contentType = OG_CONTENT_TYPE;
-
-/** `cat projects/<slug>.md` as a social card: name, tagline, stack. */
-export default async function OpengraphImage({
-  params,
-}: {
-  params: Promise<{ lang: string; slug: string }>;
-}) {
-  const { lang, slug } = await params;
-  const l: Locale = hasLocale(lang) ? lang : defaultLocale;
-  const dict = await getDictionary(l);
-  const project = await getProjectBySlug(slug, l);
+/** A project's card: name, summary, year and category, stack. */
+const { generateImageMetadata, Image } = siteCard(async ({ locale, slug, dict }) => {
   const p = dict.projects;
-
+  const project = await getProjectBySlug(slug, locale);
   if (!project) {
-    return terminalOgImage({
-      locale: l,
-      path: "~/projects",
-      command: `cat projects/${slug}.md`,
-      title: p.page.title,
-      subtitle: site.name,
-    });
+    return { path: "/projects", label: dict.site.pages.projects, title: p.page.title, subtitle: p.page.sub };
   }
-
-  return terminalOgImage({
-    locale: l,
-    path: `~/projects/${slug}`,
-    command: `cat projects/${slug}.md`,
+  return {
+    path: `/projects/${slug}`,
+    label: dict.site.pages.projects,
     title: project.name,
-    subtitle: project.tagline?.value ?? "",
-    lines: [
-      `${project.year} · ${p.categories[project.category]}`,
-      project.stack.join(" · "),
-    ],
-  });
-}
+    subtitle: project.tagline?.value || undefined,
+    lines: [`${project.year} · ${p.categories[project.category]}`, project.stack.join(" · ")],
+  };
+});
+
+export { generateImageMetadata };
+export default Image;

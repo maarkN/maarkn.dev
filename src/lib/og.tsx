@@ -2,15 +2,22 @@ import { ImageResponse } from "next/og";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import type { Locale } from "@/i18n/config";
+import { MARK } from "@/lib/brand";
+import { buildFrame, toPath } from "@/lib/frame/frame";
 import { site } from "@/lib/site";
 
 /*
- * Open Graph / Twitter card in the terminal's identity, shared by the home
- * and the inner pages: the tmux-style bar with `maarkn@dev`, an echoed
- * command (`whoami`, `cat projects/<slug>.md`…), the output lines and a
- * prompt with a block cursor. Colours are the `soft` palette from
- * globals.css; the face is a 30 KB subset of Cascadia Code (see
- * src/app/fonts/CascadiaCode-LICENSE.md) since Satori needs a .ttf.
+ * The Open Graph / Twitter cards (the image a link shows when it is shared).
+ *
+ * Every page of the site uses `siteOgImage`: the brand and the hologram frame
+ * of the site, in the soft dark theme (`dusk`), with the page's own words in
+ * the language of its address. The CLI version keeps `terminalOgImage`, the
+ * terminal running a command, since that is what its address shows.
+ *
+ * Satori needs .ttf/.otf, so the faces are static instances made from the
+ * site's variable fonts (see the LICENSE files in src/app/fonts/): Hubot Sans
+ * at width 108 and weight 560 for titles, Mona Sans at 400 for text, and the
+ * 30 KB subsets of Cascadia Code for labels and for the terminal card.
  */
 
 export const OG_SIZE = { width: 1200, height: 630 } as const;
@@ -29,21 +36,41 @@ const PALETTE = {
 } as const;
 
 const FONT = "Cascadia Code";
+const TITLE_FONT = "Hubot Sans";
+const TEXT_FONT = "Mona Sans";
 const FONT_DIR = join(process.cwd(), "src/app/fonts");
 
-let fontsPromise: Promise<NonNullable<ConstructorParameters<typeof ImageResponse>[1]>["fonts"]> | null =
-  null;
+type Fonts = NonNullable<ConstructorParameters<typeof ImageResponse>[1]>["fonts"];
 
-/** Regular + Bold, read once per server process. */
+let terminalFonts: Promise<Fonts> | null = null;
+let siteFonts: Promise<Fonts> | null = null;
+
+const read = (file: string) => readFile(join(FONT_DIR, file));
+
+/** Regular + Bold of Cascadia Code, read once per server process. */
 function loadFonts() {
-  fontsPromise ??= Promise.all([
-    readFile(join(FONT_DIR, "CascadiaCode-Regular.og.ttf")),
-    readFile(join(FONT_DIR, "CascadiaCode-Bold.og.ttf")),
-  ]).then(([regular, bold]) => [
-    { name: FONT, data: regular, weight: 400 as const, style: "normal" as const },
-    { name: FONT, data: bold, weight: 700 as const, style: "normal" as const },
+  terminalFonts ??= Promise.all([read("CascadiaCode-Regular.og.ttf"), read("CascadiaCode-Bold.og.ttf")]).then(
+    ([regular, bold]) => [
+      { name: FONT, data: regular, weight: 400 as const, style: "normal" as const },
+      { name: FONT, data: bold, weight: 700 as const, style: "normal" as const },
+    ],
+  );
+  return terminalFonts;
+}
+
+/** The three faces of the site's card, read once per server process. */
+function loadSiteFonts() {
+  siteFonts ??= Promise.all([
+    read("HubotSans-Title.og.ttf"),
+    read("MonaSans-Regular.og.ttf"),
+    read("CascadiaCode-Regular.og.ttf"),
+  ]).then(([title, text, label]) => [
+    // The instance is 560; Satori only takes hundreds, and nothing else is 600.
+    { name: TITLE_FONT, data: title, weight: 600 as const, style: "normal" as const },
+    { name: TEXT_FONT, data: text, weight: 400 as const, style: "normal" as const },
+    { name: FONT, data: label, weight: 400 as const, style: "normal" as const },
   ]);
-  return fontsPromise;
+  return siteFonts;
 }
 
 export type OgCard = {
@@ -76,7 +103,7 @@ function Ps1() {
   );
 }
 
-/** Renders the card. Every route's `opengraph-image.tsx` calls this. */
+/** The CLI version's card: the terminal running `card.command`. */
 export async function terminalOgImage(card: OgCard): Promise<ImageResponse> {
   const fonts = await loadFonts();
   const lang = card.locale === "pt-BR" ? "pt" : "en";
@@ -215,6 +242,177 @@ export async function terminalOgImage(card: OgCard): Promise<ImageResponse> {
               />
             </div>
             <div style={{ display: "flex", color: PALETTE.comment, fontSize: 24 }}>{site.domain}</div>
+          </div>
+        </div>
+      </div>
+    ),
+    { ...OG_SIZE, fonts },
+  );
+}
+
+/* ── the site's card ─────────────────────────────────────────────────────── */
+
+/**
+ * The `dusk` theme (docs/design/fundamentos.md). Copies of the tokens of
+ * site.css, which only exist in a browser; og.test.ts compares them.
+ */
+export const DUSK = {
+  bg: "#27303b",
+  bg2: "#2e3946",
+  ink: "#e8eef4",
+  ink2: "#b3c0ce",
+  ink3: "#a0afc0",
+  beam: "#8ed6f0",
+  ok: "#93dcae",
+} as const;
+
+export type SiteOgCard = {
+  locale: Locale;
+  /** The address without the language, e.g. `/projects/x`; `` for the home. Shapes the frame. */
+  path: string;
+  /** The page, shown at the top right like a section's tag, e.g. "Projetos". */
+  label: string;
+  /** The largest line. Long titles get a smaller size. */
+  title: string;
+  subtitle?: string;
+  /** Up to two lines of facts, in the label face. */
+  lines?: string[];
+  /** A green dot and a line above the title, e.g. the availability. */
+  status?: string;
+  /** Who: `Marco Filho · <job title>`, at the foot of the card. */
+  byline: string;
+};
+
+const CARD = { x: 56, y: 52, width: 1088, height: 526 } as const;
+/** The frame is drawn at half size and doubled: a card's cuts, at the scale of this image. */
+const FRAME_SCALE = 2;
+
+function Mark({ size }: { size: number }) {
+  return (
+    <svg width={size} height={size} viewBox={MARK.viewBox} fill="none" strokeWidth={2.2}>
+      {MARK.outer.map((d) => (
+        <path key={d} d={d} stroke={DUSK.ink} />
+      ))}
+      <path d={MARK.inner} stroke={DUSK.beam} />
+    </svg>
+  );
+}
+
+/** The frame of a card, the same polygon the site draws (src/lib/frame). */
+function CardFrame({ seed }: { seed: string }) {
+  const width = CARD.width / FRAME_SCALE;
+  const height = CARD.height / FRAME_SCALE;
+  const frame = buildFrame({ width, height, seed, kind: "panel" });
+  if (!frame) return null;
+  return (
+    <svg
+      width={CARD.width}
+      height={CARD.height}
+      viewBox={`0 0 ${width} ${height}`}
+      style={{ position: "absolute", left: CARD.x, top: CARD.y }}
+    >
+      <path d={`${toPath([frame.outline])}Z`} fill={DUSK.bg2} fillOpacity={0.72} />
+      <path d={toPath(frame.outer)} fill="none" stroke={DUSK.beam} strokeOpacity={0.16} strokeWidth={3.6} />
+      <path d={toPath(frame.outer)} fill="none" stroke={DUSK.beam} strokeWidth={1.5} />
+      <path d={toPath(frame.inner)} fill="none" stroke={DUSK.beam} strokeOpacity={0.45} strokeWidth={1} />
+    </svg>
+  );
+}
+
+/** Renders the card of a page of the site. Every `opengraph-image.tsx` of the site calls this. */
+export async function siteOgImage(card: SiteOgCard): Promise<ImageResponse> {
+  const fonts = await loadSiteFonts();
+  const title = clamp(card.title, 90);
+  const subtitle = card.subtitle ? clamp(card.subtitle, 150) : null;
+  const lines = (card.lines ?? []).slice(0, 2).map((line) => clamp(line, 70));
+  // The language of the address; the page is the label at the top.
+  const address = `${site.domain}/${card.locale}`;
+
+  return new ImageResponse(
+    (
+      <div
+        style={{
+          width: "100%",
+          height: "100%",
+          display: "flex",
+          position: "relative",
+          background: `radial-gradient(circle at 88% 8%, rgba(142, 214, 240, 0.16), rgba(39, 48, 59, 0) 46%), ${DUSK.bg}`,
+          color: DUSK.ink,
+          fontFamily: TEXT_FONT,
+        }}
+      >
+        <CardFrame seed={card.path || "/"} />
+        <div
+          style={{
+            position: "absolute",
+            left: CARD.x,
+            top: CARD.y,
+            width: CARD.width,
+            height: CARD.height,
+            display: "flex",
+            flexDirection: "column",
+            padding: "44px 64px 40px",
+          }}
+        >
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+            <div style={{ display: "flex", alignItems: "center" }}>
+              <Mark size={40} />
+              <span style={{ display: "flex", marginLeft: 14, fontSize: 30 }}>
+                <span style={{ fontFamily: TITLE_FONT, fontWeight: 600 }}>{site.nick}</span>
+                <span style={{ color: DUSK.ink2 }}>.{site.domain.split(".").pop()}</span>
+              </span>
+            </div>
+            <div style={{ display: "flex", fontFamily: FONT, fontSize: 24, color: DUSK.beam }}>{card.label}</div>
+          </div>
+
+          <div style={{ display: "flex", flexDirection: "column", justifyContent: "center", flex: 1 }}>
+            {card.status ? (
+              <div style={{ display: "flex", alignItems: "center", fontSize: 26, color: DUSK.ink2, marginBottom: 18 }}>
+                <span
+                  style={{
+                    display: "flex",
+                    width: 14,
+                    height: 14,
+                    borderRadius: 7,
+                    background: DUSK.ok,
+                    marginRight: 14,
+                  }}
+                />
+                {card.status}
+              </div>
+            ) : null}
+            <div
+              style={{
+                display: "flex",
+                fontFamily: TITLE_FONT,
+                fontWeight: 600,
+                fontSize: title.length > 42 ? 54 : 68,
+                lineHeight: 1.08,
+                letterSpacing: -1,
+              }}
+            >
+              {title}
+            </div>
+            {subtitle ? (
+              <div style={{ display: "flex", fontSize: 28, lineHeight: 1.4, color: DUSK.ink2, marginTop: 20 }}>
+                {subtitle}
+              </div>
+            ) : null}
+            {lines.map((line, i) => (
+              <div
+                key={i}
+                style={{ display: "flex", fontFamily: FONT, fontSize: 22, color: DUSK.ink3, marginTop: i ? 6 : 18 }}
+              >
+                {line}
+              </div>
+            ))}
+          </div>
+
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", fontSize: 23 }}>
+            <div style={{ display: "flex", color: DUSK.ink2, whiteSpace: "nowrap" }}>{clamp(card.byline, 60)}</div>
+            <div style={{ display: "flex", fontFamily: FONT, fontSize: 21, color: DUSK.ink3, whiteSpace: "nowrap" }}>
+              {address}
+            </div>
           </div>
         </div>
       </div>
