@@ -31,7 +31,7 @@
       },
       "nectar": {
         "role": "Desenvolvedor Sênior (Nível 2)",
-        "summary": "Assumi o SenseVox, o VoIP próprio do CRM, depois que o especialista em telefonia saiu, e o coloquei em produção no lugar do Twilio com custo por serviço cerca de 60% menor e transcrição das ligações com IA."
+        "summary": "Assumi o SenseVox, o VoIP próprio do CRM que hoje é o Talk+, depois que o especialista em telefonia saiu, e o coloquei em produção no lugar do Twilio com custo por serviço cerca de 60% menor e transcrição das ligações com IA."
       },
       "sevencred": {
         "role": "Engenheiro Full Stack",
@@ -506,7 +506,7 @@
       },
       "nectar-crm": {
         "tagline": "Assumi um produto de VoIP próprio que estava travado e o coloquei em produção no lugar do Twilio, dentro de um CRM B2B.",
-        "context": "O Nectar CRM é um CRM SaaS B2B. O SenseVox era o módulo próprio de VoIP (números, ramais, ligações gravadas, transcrição com IA, cobrança por uso), criado para substituir a integração com o Twilio. Quando entrei, não dava para criar ramais sem reiniciar o Asterisk, e o especialista em telefonia saiu no meu segundo mês.",
+        "context": "O Nectar CRM é um CRM SaaS B2B. O SenseVox era o módulo próprio de VoIP (números, ramais, ligações gravadas, transcrição com IA, cobrança por uso), criado para substituir a integração com o Twilio, e que hoje o Nectar oferece como Talk+. Quando entrei, não dava para criar ramais sem reiniciar o Asterisk, e o especialista em telefonia saiu no meu segundo mês.",
         "responsibilities": [
           "Fui responsável de ponta a ponta pelo backend do SenseVox (NestJS, MongoDB, PostgreSQL, Redis/Bull, RabbitMQ).",
           "Cuidei da camada Asterisk/VoIP e da sua infraestrutura em Docker (Kamailio, NAT, TLS, fail2ban).",
@@ -1009,7 +1009,8 @@
             "resultados",
             "Dermagenix",
             "DoctorX",
-            "SenseVox"
+            "SenseVox",
+            "Talk+"
           ],
           "solve": [
             "problemas",
@@ -1165,7 +1166,7 @@
           },
           "vendor": {
             "pain": "Pago caro por uma ferramenta de terceiros.",
-            "solution": "Construo o substituto próprio e coloco em produção. No Nectar CRM, o SenseVox entrou no lugar do Twilio com custo por serviço cerca de 60% menor."
+            "solution": "Construo o substituto próprio e coloco em produção. No Nectar CRM, o VoIP que hoje é o Talk+ entrou no lugar do Twilio com custo por serviço cerca de 60% menor."
           },
           "handover": {
             "pain": "Quem fez o sistema saiu, e ninguém mexe nele.",
