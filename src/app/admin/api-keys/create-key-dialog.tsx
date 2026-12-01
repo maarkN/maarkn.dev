@@ -410,6 +410,24 @@ export function CreateKeyDialog({ disabled }: { disabled?: boolean }) {
                     </span>
                   </p>
                 )}
+
+                {/* ADR 0005: publicar no site é de uma chave à parte, que só a
+                    skill de publicar usa. O aviso é o freio contra usá-la no
+                    dia a dia, onde o agente lê texto de terceiro. */}
+                {scopes.includes("portfolio:publish") && (
+                  <p
+                    id="key-publish-warning"
+                    className="flex items-start gap-2 text-xs text-amber-400"
+                  >
+                    <ShieldAlert className="mt-0.5 size-3.5 shrink-0" />
+                    <span>
+                      <code>portfolio:publish</code> publica no site. Use esta
+                      chave só para publicar rascunhos revisados, separada da
+                      chave do dia a dia: um agente que lê vagas e mensagens não
+                      deve poder publicar.
+                    </span>
+                  </p>
+                )}
               </div>
 
               <div className="space-y-1.5">

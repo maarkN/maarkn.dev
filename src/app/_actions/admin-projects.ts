@@ -1,13 +1,32 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { locales } from "@/i18n/config";
 import { auth } from "@/lib/auth";
 import { db, dbConfigured } from "@/lib/db";
-import { httpUrlSchema } from "@/lib/http-url";
 import { encodeStringList } from "@/lib/json-list";
+import { revalidateProjectPages } from "@/lib/project-revalidation";
+import {
+  accentFromRule,
+  accentToRule,
+  casePositionRule,
+  categoryRule,
+  descriptionRule,
+  featuresRule,
+  linkRule,
+  missingCaseText,
+  missingCaseTextMessage,
+  monogramRule,
+  nameRule,
+  paragraphRule,
+  slugRule,
+  sourceVisibilityRule,
+  stackRule,
+  statusRule,
+  taglineRule,
+  yearRule,
+  type CaseField,
+} from "@/lib/project-rules";
 import { MAX_SUCCESS_CASES } from "@/lib/project-text";
 import type { ActionResult } from "./action-result";
 
@@ -19,89 +38,48 @@ import type { ActionResult } from "./action-result";
  * not a presentation refactor. `year` is a String column on purpose too.
  *
  * What is saved here is what the public site shows, in each language (ADR 0003).
+ * The field rules live in `@/lib/project-rules`, shared with the drafts that
+ * agents propose: a draft cannot carry what this form would refuse.
  */
 
-const CATEGORIES = ["web", "mobile", "ai", "backend", "client"] as const;
-const STATUSES = ["live", "internal", "nda", "archived"] as const;
-const VISIBILITIES = ["public", "private"] as const;
 /** Espelho da sentinela do `<Select>` de caso: o Radix proíbe `value=""`. */
 const NO_CASE = "none";
 
-const tagline = z.string().max(280, "Máximo de 280 caracteres.").optional().or(z.literal(""));
-const description = z
-  .string()
-  .max(8000, "Máximo de 8000 caracteres.")
-  .optional()
-  .or(z.literal(""));
-const paragraph = z.string().max(2000, "Máximo de 2000 caracteres.").optional().or(z.literal(""));
-const features = z
-  .array(z.string().min(1).max(280, "Máximo de 280 caracteres por item."))
-  .max(20, "No máximo 20 itens.");
+/** The form leaves a text field blank to mean "no text". */
+const blank = <T extends z.ZodType>(rule: T) => rule.optional().or(z.literal(""));
 
 const projectSchema = z.object({
-  slug: z
-    .string()
-    .min(2, "Mínimo de 2 caracteres.")
-    .max(80, "Máximo de 80 caracteres.")
-    .regex(/^[a-z0-9-]+$/, "Use apenas letras minúsculas, números e hífens."),
-  name: z
-    .string()
-    .min(2, "Informe o nome do projeto.")
-    .max(120, "Máximo de 120 caracteres."),
-  year: z
-    .string()
-    .min(2, "Informe o ano.")
-    .max(40, "Máximo de 40 caracteres."),
-  category: z.enum(CATEGORIES, { message: "Selecione uma categoria válida." }),
-  status: z.enum(STATUSES, { message: "Selecione um status válido." }),
+  slug: slugRule,
+  name: nameRule,
+  year: yearRule,
+  category: categoryRule,
+  status: statusRule,
   featured: z.boolean(),
-  monogram: z
-    .string()
-    .min(1, "Informe o monograma.")
-    .max(4, "No máximo 4 caracteres."),
-  accentFrom: z
-    .string()
-    .regex(/^#[0-9a-fA-F]{6}$/, "Use um hexadecimal como #4f6ef7."),
-  accentTo: z
-    .string()
-    .regex(/^#[0-9a-fA-F]{6}$/, "Use um hexadecimal como #22d3ee."),
-  stack: z
-    .array(z.string().min(1).max(40))
-    .min(1, "Informe ao menos um item da stack.")
-    .max(20, "No máximo 20 itens."),
-  // `z.string().url()` aceitava `javascript:`, `data:text/html,…` e
-  // `vbscript:`, e estes tres campos viram `href` no site PUBLICO
-  // (`/[lang]/projects/[slug]`). `httpUrlSchema` e a mesma trava do
-  // `urlSchema` do MCP e dos `_actions/applications.ts`/`contacts.ts`; o
-  // render tem a sua propria (ver `httpHref` em `@/lib/projects-repo`).
-  repoUrl: httpUrlSchema.optional().or(z.literal("")),
-  demoUrl: httpUrlSchema.optional().or(z.literal("")),
-  caseUrl: httpUrlSchema.optional().or(z.literal("")),
+  monogram: monogramRule,
+  accentFrom: accentFromRule,
+  accentTo: accentToRule,
+  stack: stackRule,
+  repoUrl: blank(linkRule),
+  demoUrl: blank(linkRule),
+  caseUrl: blank(linkRule),
   // Sem sufixo é o texto em inglês, como nas colunas.
-  tagline,
-  taglinePt: tagline,
-  description,
-  descriptionPt: description,
-  role: paragraph,
-  rolePt: paragraph,
-  features,
-  featuresPt: features,
-  caseProblemPt: paragraph,
-  caseProblemEn: paragraph,
-  caseWorkPt: paragraph,
-  caseWorkEn: paragraph,
-  caseResultPt: paragraph,
-  caseResultEn: paragraph,
+  tagline: blank(taglineRule),
+  taglinePt: blank(taglineRule),
+  description: blank(descriptionRule),
+  descriptionPt: blank(descriptionRule),
+  role: blank(paragraphRule),
+  rolePt: blank(paragraphRule),
+  features: featuresRule,
+  featuresPt: featuresRule,
+  caseProblemPt: blank(paragraphRule),
+  caseProblemEn: blank(paragraphRule),
+  caseWorkPt: blank(paragraphRule),
+  caseWorkEn: blank(paragraphRule),
+  caseResultPt: blank(paragraphRule),
+  caseResultEn: blank(paragraphRule),
   /** Posição entre os casos de sucesso; `null` quando não é caso. */
-  casePosition: z
-    .number({ message: "Selecione uma posição válida." })
-    .int("Selecione uma posição válida.")
-    .min(1, "Selecione uma posição válida.")
-    .max(MAX_SUCCESS_CASES, "Selecione uma posição válida.")
-    .nullable(),
-  sourceVisibility: z.enum(VISIBILITIES, {
-    message: "Selecione a visibilidade do código-fonte.",
-  }),
+  casePosition: casePositionRule,
+  sourceVisibility: sourceVisibilityRule,
   coverImage: z.string().max(400).optional().or(z.literal("")),
 });
 
@@ -183,31 +161,8 @@ function isUniqueViolation(err: unknown, field: string): boolean {
   return e.code === "P2002" && (e.meta?.target?.includes(field) ?? false);
 }
 
-/**
- * The public listing and the detail render per request; the home (where the
- * `projects` command reads from) and the sitemap are cached for an hour. The
- * home is revalidated by its literal path, one per language: its route pattern
- * carries a route group.
- */
-function revalidateProjects() {
-  revalidatePath("/admin/projects");
-  revalidatePath("/admin");
-  for (const lang of locales) revalidatePath(`/${lang}`);
-  revalidatePath("/sitemap.xml");
-}
-
 /* ── casos de sucesso ────────────────────────────────────────────────────── */
 
-const CASE_FIELDS = {
-  caseProblemPt: "problema (PT)",
-  caseProblemEn: "problema (EN)",
-  caseWorkPt: "trabalho (PT)",
-  caseWorkEn: "trabalho (EN)",
-  caseResultPt: "resultado (PT)",
-  caseResultEn: "resultado (EN)",
-} as const;
-
-type CaseField = keyof typeof CASE_FIELDS;
 type Refusal = { message: string; fieldErrors: Record<string, string> };
 
 const refuse = (fieldErrors: Record<string, string>, message: string): Refusal => ({
@@ -217,11 +172,9 @@ const refuse = (fieldErrors: Record<string, string>, message: string): Refusal =
 
 /** Um caso conta problema, trabalho e resultado nos dois idiomas. */
 function refuseCaseWithoutText(data: Partial<Record<CaseField, string>>): Refusal | null {
-  const missing = (Object.keys(CASE_FIELDS) as CaseField[]).filter((field) => !data[field]);
+  const missing = missingCaseText(data);
   if (missing.length === 0) return null;
-  const message = `Para ser caso de sucesso, falta: ${missing
-    .map((field) => CASE_FIELDS[field])
-    .join(", ")}.`;
+  const message = missingCaseTextMessage(missing);
   return refuse(
     {
       casePosition: message,
@@ -322,7 +275,7 @@ export async function saveProject(
       ? await db.project.update({ where: { id }, data: row })
       : await db.project.create({ data: row });
 
-    revalidateProjects();
+    revalidateProjectPages([saved.slug]);
     return {
       ok: true,
       data: { id: saved.id, slug: saved.slug },
@@ -354,7 +307,7 @@ export async function deleteProject(id: string): Promise<ActionResult> {
 
   try {
     const row = await db.project.delete({ where: { id } });
-    revalidateProjects();
+    revalidateProjectPages([row.slug]);
     return { ok: true, message: `Projeto "${row.name}" excluído.` };
   } catch (err) {
     console.error("[admin] delete project failed", err);
