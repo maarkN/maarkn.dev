@@ -257,6 +257,7 @@ async function ApplicationsRows({
                       id={row.id}
                       company={companyName}
                       folderName={row.folderName}
+                      sentDocuments={row._count.sentDocuments}
                     />
                   </div>
                 </TableCell>

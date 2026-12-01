@@ -28,7 +28,9 @@ import type { AuditReason } from "@/lib/mcp/audit";
  *   - **Chave natural obrigatoria.** Nao existe `create_*`. Toda tool de
  *     escrita e `upsert_*` e recebe a chave natural como campo obrigatorio
  *     (`folderName`, `sourceUrl`, `slug`, ...). Sem chave, recuse com
- *     `McpToolError` — nunca invente um id.
+ *     `McpToolError` — nunca invente um id. A excecao e
+ *     `attach_sent_document`: o documento enviado nao se atualiza, e a chave
+ *     dele e a candidatura mais o sha256 do arquivo.
  *   - **Auditoria.** Argumentos e resultado sao resumidos e redigidos
  *     automaticamente. Nao logue nada por conta propria com dado do payload.
  */
@@ -125,6 +127,21 @@ export type McpToolDefinition<Shape extends z.ZodRawShape = z.ZodRawShape> = {
     idempotentHint?: boolean;
     openWorldHint?: boolean;
   };
+  /**
+   * O que `McpAuditLog.result` guarda do `structuredContent` de uma resposta,
+   * no lugar da copia encurtada. Para a tool cuja resposta traz o que o banco
+   * nunca pode guardar (os horarios da agenda pessoal): contagens, nunca o dado.
+   */
+  auditResult?: (structured: Record<string, unknown>) => Record<string, unknown>;
+  /**
+   * O que a auditoria guarda dos argumentos, quando nao podem ir como vieram.
+   * Sem isto, `McpAuditLog.argsSummary` recebe os argumentos redigidos e
+   * cortados em 2.000 caracteres — o que, para um arquivo em base64, e o
+   * comeco do proprio arquivo. Vale para TODA linha da chamada, a da recusa
+   * por escopo inclusive. Se lancar, a auditoria guarda um marcador, nunca os
+   * argumentos crus.
+   */
+  auditArgs?: (args: z.infer<z.ZodObject<Shape>>) => unknown;
   handler: (
     args: z.infer<z.ZodObject<Shape>>,
     ctx: McpToolContext

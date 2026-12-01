@@ -450,6 +450,14 @@ enum DocKind {
   @@map("doc_kind")
 }
 
+/// Tipo de documento enviado: o curriculo ou a carta que o recrutador recebeu.
+enum SentDocumentKind {
+  cv
+  cover_letter
+
+  @@map("sent_document_kind")
+}
+
 /// Nivel de cobertura de um requisito da vaga (os simbolos das matrizes:
 /// ✅forte = strong, ✅ = has, ⚠️ = shallow, ❌ = gap, ⭐ = advantage).
 enum CoverageLevel {
@@ -793,6 +801,7 @@ model Application {
   updatedAt DateTime @updatedAt
 
   documents            Document[]
+  sentDocuments        SentDocument[]
   artifacts            Artifact[]
   contacts             Contact[]
   events               ApplicationEvent[]
@@ -882,6 +891,42 @@ model Artifact {
 
   @@index([applicationId])
   @@index([documentId])
+}
+
+/// Documento enviado: o PDF exato que o recrutador recebeu (ADR 0002). O
+/// arquivo mora aqui, no banco, e nao em volume: o dump de antes do deploy o
+/// leva junto, e ele nunca passa por `/uploads`, que e publico.
+///
+/// Imutavel depois do envio, no banco: a migracao `sent_documents` recusa
+/// UPDATE, DELETE e TRUNCATE nesta tabela, e um CHECK confere tamanho, hash e
+/// a assinatura `%PDF-`. Mandar o arquivo de novo cria outra linha; a anterior
+/// fica no historico. A candidatura nao pode ser apagada enquanto tiver um.
+///
+/// Sem `visibility`: nao alimenta o RAG nem tem endereco publico. So sai pela
+/// rota do backoffice, com sessao. `content` nunca entra numa listagem: quem
+/// le metadados usa `SENT_DOCUMENT_META_SELECT`.
+model SentDocument {
+  id            String           @id @default(cuid())
+  applicationId String
+  application   Application      @relation(fields: [applicationId], references: [id], onDelete: Restrict)
+  kind          SentDocumentKind
+  /// Nome do arquivo, ja saneado (`safePdfFileName`), sempre com `.pdf`.
+  fileName      String
+  /// Bytes de `content`; o CHECK exige que batam.
+  sizeBytes     Int
+  /// sha256 de `content`, hexadecimal minusculo. Com a candidatura, e a chave
+  /// da idempotencia: o mesmo arquivo anexado de novo nao cria outra linha.
+  sha256        String
+  content       Bytes
+  /// Quando o recrutador recebeu o arquivo. Obrigatoria: e o que o torna enviado.
+  sentAt        DateTime
+  lastMcpTool   String?
+  lastApiKeyId  String?
+
+  createdAt DateTime @default(now())
+
+  @@unique([applicationId, sha256])
+  @@index([applicationId, kind, sentAt])
 }
 
 /// Recrutador / contato. PII pura: e-mail e telefone. CHECK no banco forca
@@ -993,6 +1038,9 @@ model Interview {
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+
+  /// O compromisso desta entrevista em "Entrevistas" (ADR 0004).
+  calendarLink InterviewCalendarLink?
 
   @@index([applicationId])
   @@index([scheduledAt])
@@ -1750,4 +1798,72 @@ model McpRateLimit {
 
   @@unique([bucket, windowStart])
   @@index([expiresAt])
+}
+
+// --------------------------- agenda (ADR 0004) -----------------------------
+//
+// O Google Calendar e a fonte dos compromissos. Nada da agenda pessoal e
+// gravado aqui: so a credencial cifrada, as escolhas de exibicao e a ligacao
+// de cada entrevista com o compromisso que o backoffice criou em "Entrevistas".
+
+/// O que o Google ainda nao recebeu de uma entrevista.
+enum CalendarPendingAction {
+  create
+  update
+  delete
+
+  @@map("calendar_pending_action")
+}
+
+/// A conta Google ligada ao backoffice. Uma linha so (`id` = "google"): o
+/// backoffice tem uma pessoa usuaria. Desconectar apaga a linha.
+model GoogleCalendarConnection {
+  id                   String    @id @default("google")
+  /// Id do calendario principal, que e o e-mail da conta.
+  accountEmail         String?
+  /// Token de atualizacao cifrado (AES-256-GCM, GOOGLE_CALENDAR_TOKEN_KEY).
+  /// Nunca em claro. Nulo depois que o Google recusou o token.
+  refreshTokenCipher   String?
+  /// Escopos que o Google concedeu.
+  scopes               String[]
+  /// Calendarios exibidos na semana, alem de "Entrevistas".
+  selectedCalendarIds  String[]
+  /// O calendario "Entrevistas", o unico em que o backoffice escreve.
+  interviewsCalendarId String?
+  /// Origem do backoffice (`https://maarkn.dev`), para o endereco do dossie.
+  appOrigin            String
+  connectedAt          DateTime  @default(now())
+  /// O Google recusou o token: o backoffice pede para reconectar.
+  revokedAt            DateTime?
+  createdAt            DateTime  @default(now())
+  updatedAt            DateTime  @updatedAt
+}
+
+/// A ligacao entre uma entrevista e o compromisso dela em "Entrevistas".
+model InterviewCalendarLink {
+  id           String                 @id @default(cuid())
+  interviewId  String                 @unique
+  interview    Interview              @relation(fields: [interviewId], references: [id], onDelete: Cascade)
+  /// Calendario "Entrevistas" em que o compromisso vive.
+  calendarId   String?
+  /// Nulo enquanto o compromisso nao foi criado.
+  eventId      String?
+  /// Marca de versao do compromisso na ultima leitura ou escrita.
+  etag         String?
+  /// Horario do compromisso na ultima leitura ou escrita.
+  eventStart   DateTime?
+  eventEnd     DateTime?
+  /// O compromisso foi apagado no Google (a entrevista voltou a prevista).
+  goneAt       DateTime?
+  /// O que falta o Google receber. Nulo: em dia.
+  pending      CalendarPendingAction?
+  /// Motivo da ultima falha, pronto para a tela. Nunca resposta crua do Google.
+  pendingError String?
+  pendingSince DateTime?
+  attempts     Int                    @default(0)
+  createdAt    DateTime               @default(now())
+  updatedAt    DateTime               @updatedAt
+
+  @@index([pending])
+  @@index([calendarId, eventId])
 }

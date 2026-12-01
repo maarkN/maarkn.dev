@@ -38,6 +38,8 @@ export const MCP_SCOPES = [
   "resume:generate",
   "portfolio:write",
   "portfolio:publish",
+  "calendar:read",
+  "calendar:write",
 ] as const;
 
 export type McpScope = (typeof MCP_SCOPES)[number];
@@ -48,7 +50,7 @@ export const MCP_SCOPE_LABELS: Record<McpScope, string> = {
   "sync:write": "Abrir/fechar rodadas de sincronizacao e gravar sync state",
   "applications:read": "Ler candidaturas, entrevistas, eventos e checklists",
   "applications:write":
-    "Criar/atualizar candidaturas (upsert por folderName) e entrevistas",
+    "Criar/atualizar candidaturas (upsert por folderName) e entrevistas; anexar o documento enviado (PDF)",
   "jobs:read": "Ler vagas e o radar",
   "jobs:write": "Criar/atualizar vagas (upsert por sourceUrl)",
   "content:read": "Ler experiencias, projetos de carreira, skills e posts",
@@ -59,6 +61,10 @@ export const MCP_SCOPE_LABELS: Record<McpScope, string> = {
     "Ler os projetos do site e propor rascunhos (upsert por slug); nada vai ao ar",
   "portfolio:publish":
     "Publicar no site a revisão exata de um rascunho. Só numa chave separada, fora do dia a dia",
+  "calendar:read":
+    "Ver a semana do Google Calendar (compromisso pessoal so como 'ocupado')",
+  "calendar:write":
+    "Marcar e desmarcar entrevistas, com o compromisso em 'Entrevistas'",
 };
 
 /**
@@ -74,7 +80,20 @@ export const MCP_WRITE_SCOPES: readonly McpScope[] = [
   "resume:generate",
   "portfolio:write",
   "portfolio:publish",
+  "calendar:write",
 ];
+
+/**
+ * Escopos que nenhuma chave recebe sem pedir pelo nome: ficam fora do atalho
+ * "so leitura" da tela de chaves e nenhuma migracao os acrescenta a uma chave
+ * existente. A agenda pessoal de Marco nao entra numa chave por arrasto.
+ */
+export const MCP_OPT_IN_SCOPES: readonly McpScope[] = ["calendar:read", "calendar:write"];
+
+/** O atalho "so leitura" da tela de chaves: toda leitura, menos as opt-in. */
+export const MCP_READ_PRESET: readonly McpScope[] = MCP_SCOPES.filter(
+  (scope) => !MCP_WRITE_SCOPES.includes(scope) && !MCP_OPT_IN_SCOPES.includes(scope)
+);
 
 const SCOPE_SET: ReadonlySet<string> = new Set<string>(MCP_SCOPES);
 

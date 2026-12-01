@@ -212,19 +212,9 @@ export const InterviewOutcomeBadge = makeStatusBadge(
   "InterviewOutcome",
 );
 
-export const INTERVIEW_KIND_LABELS: Record<string, string> = {
-  screening: "Triagem",
-  technical: "Técnica",
-  system_design: "System design",
-  culture: "Cultural",
-  final: "Final",
-  hiring_manager: "Gestor",
-  behavioral: "Comportamental",
-};
-
-export function interviewKindLabel(value: string): string {
-  return INTERVIEW_KIND_LABELS[value] ?? value;
-}
+// The compromisso of an interview names its kind too, so the labels live with
+// the rest of the vocabulary.
+export { INTERVIEW_KIND_LABELS, interviewKindLabel } from "@/lib/applications";
 
 /* ── ApplicationEvent.type — texto livre ──────────────────────────────────── */
 

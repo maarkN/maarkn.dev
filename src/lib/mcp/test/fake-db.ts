@@ -5,18 +5,40 @@ import { Prisma } from "@prisma/client";
  * rollback of a sync run and the dossier's loader make, so their tests run
  * without a database (CI has none). It holds the two CHECKs of the `dossier_fields` migration, with the
  * message Postgres gives: a write that the real database would refuse is
- * refused here too. What only a real Postgres can answer is in
- * `src/lib/dossier-db.test.ts`.
+ * refused here too. The sent documents keep what the `sent_documents`
+ * migration holds: one row per file and application, at most 10 per
+ * application, never changed nor deleted, and an application that holds one
+ * is not deleted. What only a real Postgres can answer is in
+ * `src/lib/dossier-db.test.ts` and `src/lib/sent-documents-db.test.ts`.
  */
 
 type Row = Record<string, unknown> & { id: string };
 type Where = Record<string, unknown>;
 
-/** Equality on plain values; everything else a tool sends is not a filter here. */
+const comparable = (value: unknown) => (value instanceof Date ? value.getTime() : value);
+
+/**
+ * Equality on plain values, `{ in: [...] }`, and the range operators the
+ * calendar reads use (`gte`, `gt`, `lt`, `lte`, on dates or numbers).
+ * Everything else a tool sends is not a filter here.
+ */
 function matches(row: Row, where: Where | undefined): boolean {
-  return Object.entries(where ?? {}).every(([key, value]) =>
-    value === null || typeof value !== "object" ? row[key] === value : true,
-  );
+  return Object.entries(where ?? {}).every(([key, value]) => {
+    if (value === null || typeof value !== "object" || value instanceof Date) {
+      return comparable(row[key]) === comparable(value);
+    }
+    const ops = value as Record<string, unknown>;
+    if (Array.isArray(ops.in) && !ops.in.includes(row[key])) return false;
+    const ranged = ["gte", "gt", "lt", "lte"].filter((op) => op in ops);
+    if (ranged.length === 0) return true;
+    const actual = comparable(row[key]);
+    if (actual === null || actual === undefined) return false;
+    return ranged.every((op) => {
+      const bound = comparable(ops[op]) as number;
+      const x = actual as number;
+      return op === "gte" ? x >= bound : op === "gt" ? x > bound : op === "lt" ? x < bound : x <= bound;
+    });
+  });
 }
 
 class Table {
@@ -124,6 +146,29 @@ function checkViolation(table: string, constraint: string): Error {
   );
 }
 
+/** What Prisma throws on a taken unique key. */
+function uniqueViolation(model: string): Error {
+  return new Prisma.PrismaClientKnownRequestError(`Unique constraint failed on ${model}`, {
+    code: "P2002",
+    clientVersion: "fake",
+    meta: { modelName: model },
+  });
+}
+
+/** What the trigger of the `sent_documents` migration raises. */
+function immutable(operation: string): Error {
+  return new Error(`sent document is immutable: ${operation} refused`);
+}
+
+/** What Prisma throws when `ON DELETE RESTRICT` keeps a row that another one references. */
+function restrictViolation(constraint: string): Error {
+  return new Prisma.PrismaClientKnownRequestError(`Foreign key constraint violated on the constraint: \`${constraint}\``, {
+    code: "P2003",
+    clientVersion: "fake",
+    meta: { constraint },
+  });
+}
+
 function sort(rows: Row[], orderBy: unknown): Row[] {
   const keys = (Array.isArray(orderBy) ? orderBy : orderBy ? [orderBy] : []) as Record<
     string,
@@ -177,6 +222,31 @@ export function createFakeDb() {
   const provenance = new Table("provenance", (seq) => ({ recordedAt: new Date(seq) }));
   const syncRun = new Table("syncRun", () => ({ startedAt: new Date(), finishedAt: null }));
   const syncState = new Table("syncState");
+  const googleCalendarConnection = new Table("googleCalendarConnection", {
+    accountEmail: null,
+    refreshTokenCipher: null,
+    scopes: [],
+    selectedCalendarIds: [],
+    interviewsCalendarId: null,
+    revokedAt: null,
+  });
+  const interviewCalendarLink = new Table("interviewCalendarLink", {
+    calendarId: null,
+    eventId: null,
+    etag: null,
+    eventStart: null,
+    eventEnd: null,
+    goneAt: null,
+    pending: null,
+    pendingError: null,
+    pendingSince: null,
+    attempts: 0,
+  });
+  const sentDocument = new Table("sentDocument", (seq) => ({ createdAt: new Date(seq) }));
+  /** `{ applicationId_sha256: {...} }` is a compound key: compare its parts. */
+  const flatKey = (where: Where): Where =>
+    (where.applicationId_sha256 as Where | undefined) ?? where;
+  const selected = (row: Row | null, select?: Where) => (row && select ? project(row, select) : row);
 
   /** The relations `get_application` and `list_applications` read. */
   const withRelations = async (row: Row | null, include?: Where): Promise<Row | null> => {
@@ -197,7 +267,17 @@ export function createFakeDb() {
       honestyNotes: [],
       interviews: (
         await interview.findMany({ where: { applicationId: row.id }, orderBy: interviews.orderBy })
-      ).map((item) => ({ ...item, contact: null })),
+      ).map((item) => ({
+        ...item,
+        contact: null,
+        calendarLink: interviewCalendarLink.rows.find((link) => link.interviewId === item.id) ?? null,
+      })),
+      // What the query selects, as Prisma would: the content only when asked.
+      sentDocuments: await (async () => {
+        const spec = include?.sentDocuments as { select?: Where; orderBy?: unknown } | undefined;
+        const rows = await sentDocument.findMany({ where: { applicationId: row.id }, orderBy: spec?.orderBy });
+        return spec?.select ? rows.map((doc) => project(doc, spec.select!)) : rows;
+      })(),
       events: (await applicationEvent.findMany({ where: { applicationId: row.id } })).map((event) => ({
         ...event,
       })),
@@ -209,6 +289,14 @@ export function createFakeDb() {
     job,
     contact,
     application: Object.assign(Object.create(application) as Table, {
+      /** `ON DELETE RESTRICT` of the `sent_documents` migration: an application that holds a sent document stays. */
+      delete: async (args: { where: Where }) => {
+        const target = application.rows.find((row) => matches(row, args.where));
+        if (target && sentDocument.rows.some((doc) => doc.applicationId === target.id)) {
+          throw restrictViolation("SentDocument_applicationId_fkey");
+        }
+        return application.delete(args);
+      },
       findUnique: async (args: { where: Where; include?: Where; select?: Where }) =>
         args.include
           ? withRelations(await application.findUnique(args), args.include)
@@ -223,6 +311,37 @@ export function createFakeDb() {
     provenance,
     syncRun,
     syncState,
+    googleCalendarConnection,
+    interviewCalendarLink,
+    sentDocument: Object.assign(Object.create(sentDocument) as Table, {
+      findUnique: async (args: { where: Where; select?: Where }) =>
+        selected(await sentDocument.findUnique({ where: flatKey(args.where) }), args.select),
+      create: async (args: { data: Where; select?: Where }) => {
+        // The trigger `SentDocument_cap` runs before the unique index.
+        const held = sentDocument.rows.filter((row) => row.applicationId === args.data.applicationId).length;
+        if (held >= 10) throw new Error(`sent document cap: the application already has ${held} sent documents, at most 10`);
+        const taken = sentDocument.rows.some(
+          (row) => row.applicationId === args.data.applicationId && row.sha256 === args.data.sha256,
+        );
+        if (taken) throw uniqueViolation("SentDocument");
+        return selected(await sentDocument.create({ data: args.data }), args.select);
+      },
+      update: async () => {
+        throw immutable("UPDATE");
+      },
+      updateMany: async () => {
+        throw immutable("UPDATE");
+      },
+      upsert: async () => {
+        throw immutable("UPDATE");
+      },
+      delete: async () => {
+        throw immutable("DELETE");
+      },
+      deleteMany: async () => {
+        throw immutable("DELETE");
+      },
+    }),
     /** The operations already ran, one after the other; none fails here halfway. */
     $transaction: async (operations: Promise<unknown>[]) => Promise.all(operations),
     /** The raw rows, for assertions. */
@@ -232,6 +351,10 @@ export function createFakeDb() {
       interview: () => interview.rows,
       applicationEvent: () => applicationEvent.rows,
       provenance: () => provenance.rows,
+      googleCalendarConnection: () => googleCalendarConnection.rows,
+      interviewCalendarLink: () => interviewCalendarLink.rows,
+      syncRun: () => syncRun.rows,
+      sentDocument: () => sentDocument.rows,
     },
   };
 }

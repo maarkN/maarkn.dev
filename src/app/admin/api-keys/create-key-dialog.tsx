@@ -56,6 +56,7 @@ import {
 } from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
 import {
+  MCP_READ_PRESET,
   MCP_SCOPES,
   MCP_SCOPE_LABELS,
   MCP_WRITE_SCOPES,
@@ -81,7 +82,9 @@ const EXPIRY_OPTIONS: { value: string; label: string }[] = [
 
 const DEFAULT_EXPIRY = "90";
 
-const READ_SCOPES = MCP_SCOPES.filter((s) => !MCP_WRITE_SCOPES.includes(s));
+// The calendar scopes are opt-in: "só leitura" does not hand Marco's week to
+// a key by accident.
+const READ_SCOPES = MCP_READ_PRESET;
 
 function isWrite(scope: McpScope): boolean {
   return MCP_WRITE_SCOPES.includes(scope);
