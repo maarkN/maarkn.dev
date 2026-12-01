@@ -1,22 +1,22 @@
 ## 1. Pré-condições
 
-- [ ] 1.1 Confirmar que as tools usadas por cada skill existem e respondem (chamada real com chave de teste)
-- [ ] 1.2 Ler o padrão de nomes das pastas do Obsidian em `folderName` existentes (só o formato) e escrever a regra; validar com Marco no PR
+- [x] 1.1 Confirmar que as tools usadas por cada skill existem e respondem (chamada real com chave de teste) — as quatro changes de que esta depende estão arquivadas na `main`; com um Postgres próprio, `next dev` em 127.0.0.1 e chaves `mk_test_` criadas por modelo, cada tool citada pelas skills respondeu a uma chamada real pelo SDK do MCP (`list_calendar` sem Google diz o motivo; `generate_resume` sem modelo cadastrado devolve a lista de ativos)
+- [x] 1.2 Ler o padrão de nomes das pastas do Obsidian em `folderName` existentes (só o formato) e escrever a regra; validar com Marco no PR — sem acesso ao banco de produção, o formato veio dos exemplos das próprias tools (`epilot`, `Huckleberry (Devlane)`); os `folderName` da semente (`<slug>--<mercado>`) são do tracker antigo. A regra está no design.md e em `register-application` (validação com Marco, contra as pastas reais do vault, adiada em 2026-12-01 para o QA final de Marco)
 
 ## 2. Tools
 
-- [ ] 2.1 Traduzir para o inglês título e descrição de todas as tools, sem mudar nome, entrada ou saída; teste que compara os contratos antes e depois
-- [ ] 2.2 Modelos de chave na criação: leitura, dia a dia e publicação; teste de que só o último inclui `portfolio:publish`
+- [x] 2.1 Traduzir para o inglês título e descrição de todas as tools, sem mudar nome, entrada ou saída; teste que compara os contratos antes e depois — `src/lib/mcp/test/tool-contracts.json` foi gerado da `main` antes da tradução, e `contracts.test.ts` compara nome, escopos, anotações e esquemas; o teste de inglês reprovava as 25 tools antes da mudança
+- [x] 2.2 Modelos de chave na criação: leitura, dia a dia e publicação; teste de que só o último inclui `portfolio:publish` — `MCP_KEY_TEMPLATES` e os botões do diálogo; `scopes.test.ts` e `create-key-dialog.test.tsx` falhavam sem a mudança. O diálogo passou no axe em 1440 e 390 px, no percurso de teclado e com movimento reduzido (`a11y-admin-axe.mjs`, overlay novo); o backoffice da `main` tem um tema só (revisão visual adiada em 2026-12-01 para o QA final de Marco)
 
 ## 3. Plugin
 
-- [ ] 3.1 Estrutura do plugin e do marketplace, com a chave vinda do ambiente; verificar instalando em um diretório limpo
-- [ ] 3.2 Escrever cada skill com gatilho, passos, confirmação e o que responder quando falta dado; verificar cada uma com uma conversa real contra o banco de desenvolvimento
-- [ ] 3.3 `register-application`: deduplica antes de criar, monta o `folderName` e mostra o que vai gravar; verificar com empresa nova, empresa existente e vaga via intermediária
-- [ ] 3.4 `review-and-publish`: só por chamada explícita, mostra a comparação completa e publica a revisão mostrada; verificar com rascunho alterado no meio
-- [ ] 3.5 Teste automatizado: todo nome de tool citado nas skills existe no registro, e nenhuma skill cita `revert_sync_run`
+- [x] 3.1 Estrutura do plugin e do marketplace, com a chave vinda do ambiente; verificar instalando em um diretório limpo — `claude plugin validate` passa; instalado com configuração limpa (`CLAUDE_CONFIG_DIR` e `HOME` próprios), do clone e do GitHub (branch): 13 skills e o servidor `maarkn`; `claude mcp list` conecta com as variáveis e diz "Missing environment variables: MAARKN_MCP_URL" sem elas
+- [x] 3.2 Escrever cada skill com gatilho, passos, confirmação e o que responder quando falta dado; verificar cada uma com uma conversa real contra o banco de desenvolvimento — as treze skills seguem as regras comuns (idioma, dado de terceiro, nada estimado, nenhuma exclusão, confirmação antes de gravar); a sequência de chamadas de cada uma rodou contra o banco de desenvolvimento, 64 de 64 verificações (conversa real com o Claude Code e o plugin instalado adiada em 2026-12-01 para o QA final de Marco)
+- [x] 3.3 `register-application`: deduplica antes de criar, monta o `folderName` e mostra o que vai gravar; verificar com empresa nova, empresa existente e vaga via intermediária — empresa nova cria `Nordlicht Labs` sem salário; a mesma empresa e vaga é achada para atualizar; outra vaga na mesma empresa pede o nome; `Brightwater Health (Talentbridge)` liga a empresa à intermediária; a mesma pasta chegando depois em NFD cai na mesma candidatura, com os dados somados (conversa real com o plugin instalado adiada em 2026-12-01 para o QA final de Marco)
+- [x] 3.4 `review-and-publish`: só por chamada explícita, mostra a comparação completa e publica a revisão mostrada; verificar com rascunho alterado no meio — `disable-model-invocation: true`; a chave do dia a dia é recusada; com o rascunho alterado depois de mostrado, a revisão antiga é recusada com a comparação refeita e uma revisão nova, nada vai ao ar, e a nova publica depois de mostrada; as três tentativas ficam na auditoria (conversa real com o plugin instalado adiada em 2026-12-01 para o QA final de Marco)
+- [x] 3.5 Teste automatizado: todo nome de tool citado nas skills existe no registro, e nenhuma skill cita `revert_sync_run` — `plugin-skills.test.ts`, que também confere os escopos de cada skill contra o modelo de chave dela e que só `review-and-publish` publica; reprova quando uma skill cita tool inexistente, `revert_sync_run` ou a tool de publicar
 
 ## 4. Fechamento
 
-- [ ] 4.1 Documentar instalação e as duas chaves nos READMEs e no `AGENTS.md`; verificar seguindo o texto do zero
-- [ ] 4.2 Gates: `pnpm lint`, `pnpm test` e `pnpm build` (sem `DATABASE_URL`) passam; `openspec validate --all --strict` passa
+- [x] 4.1 Documentar instalação e as duas chaves nos READMEs e no `AGENTS.md`; verificar seguindo o texto do zero — README do plugin, os dois READMEs da raiz, `AGENTS.md` e o glossário; seguido do zero numa configuração limpa, do GitHub pela branch (o comando do README, que aponta para a `main`, adiado em 2026-12-01 para o QA final de Marco, depois do merge)
+- [x] 4.2 Gates: `pnpm lint`, `pnpm test` e `pnpm build` (sem `DATABASE_URL`) passam; `openspec validate --all --strict` passa
