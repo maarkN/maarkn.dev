@@ -359,6 +359,8 @@ async function languages(page, t) {
   t.equal(await page.evaluate(`${$("main [lang]")}.lang`), "en", "a tela traduzida está em inglês");
   t.ok((await page.evaluate(`${$("main h1")}.textContent`)) === "Settings", "com as palavras dela em inglês");
   await page.open("/admin");
+  t.equal(await page.evaluate(`${$("main [lang]")}.lang`), "en", "a visão geral, traduzida, também");
+  await page.open("/admin/projects/new");
   t.equal(await page.evaluate(`${$("main [lang]")}.lang`), "pt-BR", "a tela ainda não traduzida diz que está em português");
   await page.open("/admin/settings");
   await hydrated(page);
