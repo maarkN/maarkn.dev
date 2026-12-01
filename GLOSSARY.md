@@ -86,12 +86,19 @@ _Avoid_: Fallback, mock, texto padrão
 Um dos três projetos escolhidos para abrir a home, contado como problema, trabalho e resultado.
 _Avoid_: Destaque, featured
 
-**Rascunho do projeto**:
+**Rascunho do projeto** (`ProjectDraft`):
 Uma proposta de mudança em um projeto que ainda não aparece no site.
 _Avoid_: Draft, versão
 
 **Publicar**:
 Levar um rascunho revisado por Marco para o site público.
+
+**Revisão** (`revision`):
+O identificador do que foi mostrado de um rascunho: qual rascunho, o conteúdo proposto e o projeto no ar naquele momento. Publicar exige a revisão, que muda quando qualquer um deles muda; a mesma proposta feita de novo depois de uma publicação é outro rascunho, com outra revisão.
+_Avoid_: Versão
+
+**Publicação** (`ProjectPublication`):
+Uma vez em que um rascunho foi publicado. Guarda o conteúdo de antes, quem publicou e quem desfez; só a última de um projeto pode ser desfeita.
 
 **Competência** (`Skill`):
 Uma tecnologia ou prática que Marco domina.
