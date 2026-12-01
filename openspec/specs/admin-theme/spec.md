@@ -18,7 +18,7 @@ Campos, rótulos, botões, mensagens de erro e todos os primitives de `src/compo
 - **THEN** título, corpo e ambos os botões são legíveis nos três temas, com o botão destrutivo distinguível sem depender só da cor
 
 ### Requirement: Funcionalidade preservada
-As 18 rotas do backoffice — login, dashboard, candidaturas (lista, board, detalhe, criação, edição), vagas, contatos, projetos, gerador, chaves de API, auditoria, chat e configurações — MUST continuar funcionando sem regressão que impeça o uso, e MUST permanecer operáveis apenas com teclado.
+As rotas do backoffice — login, visão geral, agenda, candidaturas (lista, quadro, dossiê, criação, edição), vagas, contatos, projetos (lista, edição, revisão de rascunho), gerador, notas, assistente, MCP e chaves, auditoria e configurações — MUST continuar funcionando sem regressão que impeça o uso, e MUST permanecer operáveis apenas com teclado.
 
 #### Scenario: Smoke do admin
 - **WHEN** o administrador percorre login → dashboard → candidaturas → board → detalhe → gerador → auditoria
@@ -29,7 +29,7 @@ As 18 rotas do backoffice — login, dashboard, candidaturas (lista, board, deta
 - **THEN** alcança todos os controles, o foco é sempre visível e nenhum diálogo aprisiona o foco
 
 ### Requirement: Campos legados de cover
-Os campos de gradiente de capa dos projetos SHALL permanecer editáveis e rotulados como legado, sem alteração de esquema de dados.
+Os campos de gradiente de capa dos projetos SHALL permanecer editáveis, agora como as cores do ícone do projeto, sem alteração de esquema de dados.
 
 #### Scenario: Editar projeto antigo
 - **WHEN** o administrador edita um projeto com gradiente definido
