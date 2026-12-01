@@ -362,7 +362,7 @@ async function languages(page, t) {
   await page.open("/admin");
   t.equal(await page.evaluate(`${$("main [lang]")}.lang`), "en", "a visão geral, traduzida, também");
   await page.open("/admin/projects/new");
-  t.equal(await page.evaluate(`${$("main [lang]")}.lang`), "pt-BR", "a tela ainda não traduzida diz que está em português");
+  t.equal(await page.evaluate(`${$("main [lang]")}.lang`), "en", "o editor de projeto, traduzido, também");
   await page.open("/admin/settings");
   await hydrated(page);
   const site = await fetch(`${BASE}/en`);
@@ -456,7 +456,7 @@ async function visibleSelector(page, selector) {
 
 /** A quantos elementos Tab tem de chegar, haja na tela o que houver. Uma lista de abas passa o foco à aba. */
 const STOPS = `[...document.querySelectorAll("a[href], button, input, select, textarea, summary, [tabindex]:not([role=tablist])")]
-  .filter((el) => el.tabIndex >= 0 && !el.disabled && el.type !== "hidden" && el.checkVisibility({ visibilityProperty: true })).length`;
+  .filter((el) => el.tabIndex >= 0 && !el.disabled && el.type !== "hidden" && !el.closest("[inert]") && el.checkVisibility({ visibilityProperty: true })).length`;
 
 /** Tab por toda a tela: foco sempre visível, sem nada por cima, na ordem em que se vê. */
 async function keyboard(page, t, { width, height }) {
@@ -705,7 +705,7 @@ async function menu(page, t, { width }) {
   }
   t.equal(
     await page.evaluate(`[...${$(scope)}.querySelectorAll("li > span")].map((el) => [el.textContent.trim().replace(/\\s+/g, " "), el.tabIndex, el.querySelector("a, button") === null])`),
-    [["Agenda em breve", -1, true], ["Experiências em breve", -1, true], ["Notas em breve", -1, true]],
+    [["Experiências em breve", -1, true], ["Notas em breve", -1, true]],
     "o que não existe aparece como em breve",
   );
   t.equal(
@@ -789,17 +789,17 @@ async function create(page, t) {
   await page.evaluate(`${shown("[data-create]")}.focus()`);
   await page.press("Enter");
   await page.waitFor(`${overlay} !== null`, "criar");
-  t.equal(await page.evaluate(items), ["Candidatura", "Compromisso em breve", "Projeto", "Currículo"], "o que se pode criar");
+  t.equal(await page.evaluate(items), ["Candidatura", "Compromisso", "Projeto", "Currículo"], "o que se pode criar");
   await sleep(150);
   t.equal(await page.evaluate(focused), "Candidatura", "o foco no primeiro");
   await page.press("ArrowDown");
   await sleep(150);
-  t.equal(await page.evaluate(focused), "Projeto", "a seta pula o que está em breve");
+  t.equal(await page.evaluate(focused), "Compromisso", "a seta passa pelo compromisso, que leva à agenda");
   await page.press("Escape");
   await page.waitFor(`${overlay} === null`, "fechar");
   t.equal(await page.evaluate(focused), "Criar", "Esc devolve o foco");
 
-  for (const [steps, path] of [[0, "/admin/applications/new"], [1, "/admin/projects/new"], [2, "/admin/generator"]]) {
+  for (const [steps, path] of [[0, "/admin/applications/new"], [1, "/admin/agenda"], [2, "/admin/projects/new"], [3, "/admin/generator"]]) {
     await page.open("/admin/chat");
     await hydrated(page);
     await page.evaluate(`${shown("[data-create]")}.focus()`);
@@ -852,7 +852,7 @@ async function noScript(page, t, { width }) {
   await page.call("Emulation.setScriptExecutionDisabled", { value: true });
   await page.open("/admin/contacts");
   const links = await page.evaluate(`[...document.querySelectorAll("aside nav a, nav[aria-label='Atalhos'] a")].filter((a) => a.checkVisibility()).map((a) => a.getAttribute("href"))`);
-  t.equal(links.length, width >= PHONE ? 10 : 4, "os links do menu");
+  t.equal(links.length, width >= PHONE ? 11 : 4, "os links do menu");
   t.equal(
     await page.evaluate(`["[data-search]", "[data-create]", "[data-account]", "aside button"].map((s) => [...document.querySelectorAll(s)].some((el) => el.checkVisibility()))`),
     [false, false, false, false],

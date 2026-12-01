@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { AdminShell } from "@/components/admin/admin-shell";
-import { Untranslated } from "@/components/admin/admin-locale";
 import { AgendaWeekView } from "@/components/admin/agenda/week";
 import { PageHeader } from "@/components/admin/page-header";
 import { StateMessage } from "@/components/admin/table-pager";
@@ -70,7 +69,8 @@ export default async function AgendaPage({ searchParams }: PageProps<"/admin/age
             {failure.detail && (
               <p className="text-sm">
                 {words.connection.detail}{" "}
-                <Untranslated className="inline">{failure.detail}</Untranslated>
+                {/* The library's sentence, in Portuguese; a span, inside a paragraph. */}
+                <span lang="pt-BR">{failure.detail}</span>
               </p>
             )}
             <div className="flex flex-wrap gap-2">
