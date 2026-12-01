@@ -70,6 +70,10 @@ Todas reversíveis e sem perda de dado. **Propostas, a revisar no QA final de Ma
 | 126 a 130 | `identidade:`, `indexação:`, `endereços:` (`e2e-seo.mjs`) |
 | 131 | `auditoria:` (`e2e-audit.mjs`) e `a11y-admin-axe.mjs` |
 
+## Aprovação do corte
+
+Marco aprovou o merge de `feat/rebranding` na `main` sem revisão prévia num ambiente de ensaio, com o QA depois do deploy: em 2026-11-30, "Merge ao chegar lá"; e em 2026-12-01, com a produção fora do ar (conta da DigitalOcean bloqueada, droplet desligado), "Tudo na main hoje, um deploy só", sabendo que o ensaio não teria uma cópia fresca do banco. A revisão dele é o QA final, depois do deploy; o que mudar vira uma rodada nova.
+
 ## Ensaio do deploy e volta
 
 O passo a passo está em `DEPLOY.md` §11 e no PR: a cópia do banco num Postgres local, a versão de produção sobre ela, o deploy na ordem do `deploy.yml` (migração aditiva e o texto dos projetos), a volta só de código sobre o banco migrado e a volta com o dump, restaurado num banco novo e trocado de nome com o de antes. A única migração da branch acrescenta o valor `discarded` ao enum dos rascunhos; a versão da `main` só lê rascunhos abertos (`status: "open"` em toda consulta de `src/lib/project-drafts.ts`), então funciona sobre o banco migrado.
