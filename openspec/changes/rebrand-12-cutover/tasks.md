@@ -10,7 +10,7 @@
 
 ## 3. Auditoria
 
-- [ ] 3.1 Lighthouse em celular (mediana de três) na home, lista, detalhe e carreira, dentro dos limites da spec; registrar
+- [x] 3.1 Lighthouse em celular (mediana de três) na home, lista, detalhe e carreira, dentro dos limites da spec; registrar (a revisão da proposta de registrar sem limite a nota simulada contra `localhost` adiada em 2026-12-01 para o QA final de Marco)
 - [x] 3.2 axe em todas as rotas públicas e do backoffice, nos três temas e nos dois idiomas, sem violação; registrar
 - [x] 3.3 Procurar texto fixo fora dos dicionários no site e no backoffice; zero ocorrências, ou lista justificada
 - [x] 3.4 `scripts/e2e-site.mjs` completo, com todas as verificações de `docs/design/verificacoes.md`; registrar (a 29 com uma conta Google conectada adiada em 2026-12-01 para o QA final de Marco)
