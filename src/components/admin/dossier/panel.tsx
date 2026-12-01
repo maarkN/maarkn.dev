@@ -30,6 +30,11 @@ export function DossierPanel({
 }) {
   const router = useRouter();
   const [open, setOpen] = useState(true);
+  // The row or card that opened it: the panel comes by a navigation, not by a
+  // trigger of its own, so the focus is given back to it by hand on closing.
+  const [opener] = useState<HTMLElement | null>(() =>
+    typeof document === "undefined" ? null : (document.activeElement as HTMLElement | null),
+  );
   return (
     <Sheet
       open={open}
@@ -38,7 +43,16 @@ export function DossierPanel({
         if (!next) router.back();
       }}
     >
-      <SheetContent side="right" className="w-full gap-0 data-[side=right]:sm:max-w-2xl" data-dossier-panel={id}>
+      <SheetContent
+        side="right"
+        className="w-full gap-0 data-[side=right]:sm:max-w-2xl"
+        data-dossier-panel={id}
+        onCloseAutoFocus={(event) => {
+          if (!opener?.isConnected) return;
+          event.preventDefault();
+          opener.focus();
+        }}
+      >
         <SheetHeader className="border-b border-border">
           <SheetTitle>{title}</SheetTitle>
           <SheetDescription className="text-sm">{description}</SheetDescription>
