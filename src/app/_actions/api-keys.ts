@@ -60,7 +60,7 @@ const EXPIRY_PRESET_DAYS: Record<string, number | null> = {
 /** zod's messages are raw: the sentence of each field is the dictionary's (A4). */
 const createSchema = z.object({
   name: z.string().trim().min(1).max(MAX_NAME_LENGTH),
-  // `MCP_SCOPES` has 12 items; the ceiling only refuses an inflated payload.
+  // The ceiling only refuses an inflated payload.
   scopes: z.array(z.enum(MCP_SCOPES)).min(1).max(MCP_SCOPES.length),
   expiresIn: z.enum(Object.keys(EXPIRY_PRESET_DAYS) as [string, ...string[]]),
 });

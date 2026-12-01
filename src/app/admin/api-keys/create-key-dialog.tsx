@@ -332,6 +332,16 @@ export function CreateKeyDialog({ disabled, words }: { disabled?: boolean; words
                     {counted(text.writeWarning, writeSelected.length)}
                   </p>
                 )}
+
+                {/* ADR 0005: publishing on the site is for a key apart, used only
+                    by the skill that publishes. The warning is the brake against
+                    using it every day, where the agent reads third-party text. */}
+                {scopes.includes("portfolio:publish") && (
+                  <p id="key-publish-warning" className="flex items-start gap-2 text-sm text-foreground">
+                    <ShieldAlert aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-warn" />
+                    {text.publishWarning}
+                  </p>
+                )}
               </fieldset>
 
               <div className="space-y-2">

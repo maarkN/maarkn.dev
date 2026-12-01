@@ -50,6 +50,8 @@ export type AuditReason =
   | "audit_unavailable"
   // execucao
   | "tool_error"
+  /** Publicacao recusada: o rascunho ou o projeto mudou depois da revisao mostrada. */
+  | "revision_conflict"
   | "internal_error";
 
 export type AuditStatus = "running" | "ok" | "error" | "denied";

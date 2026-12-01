@@ -1868,6 +1868,7 @@
         "rate_limited": "limite de chamadas atingido",
         "audit_unavailable": "auditoria indisponível",
         "tool_error": "erro da própria tool",
+        "revision_conflict": "revisão desatualizada",
         "internal_error": "erro interno"
       },
       "keyStatus": {
@@ -1886,6 +1887,8 @@
         "content:write": "Criar e atualizar experiências e projetos",
         "profile:read": "Ler fatos de perfil (pretensão, referências, regras R1 a R8)",
         "resume:generate": "Gerar currículo e carta a partir de uma vaga",
+        "portfolio:write": "Ler os projetos do site e propor rascunhos (upsert por slug); nada vai ao ar",
+        "portfolio:publish": "Publicar no site a revisão exata de um rascunho. Só numa chave separada, fora do dia a dia",
         "calendar:read": "Ver a semana do Google Calendar (compromisso pessoal só como “ocupado”)",
         "calendar:write": "Marcar e desmarcar entrevistas, com o compromisso em “Entrevistas”"
       },
@@ -2526,6 +2529,7 @@
           "one": "1 escopo de escrita: esta chave poderá mudar dados do funil pelo MCP.",
           "many": "{count} escopos de escrita: esta chave poderá mudar dados do funil pelo MCP."
         },
+        "publishWarning": "portfolio:publish publica no site. Use esta chave só para publicar rascunhos revisados, separada da chave do dia a dia: um agente que lê vagas e mensagens não deve poder publicar.",
         "expires": "Expiração",
         "submit": "Criar chave",
         "pending": "Criando…",

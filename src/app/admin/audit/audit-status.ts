@@ -45,6 +45,7 @@ export const AUDIT_REASONS = [
   "rate_limited",
   "audit_unavailable",
   "tool_error",
+  "revision_conflict",
   "internal_error",
 ] as const;
 

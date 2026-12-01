@@ -26,7 +26,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]">): Promis
 
 // Built once and kept for an hour, like the CLI version: the cases and the
 // projects come from the database, and saving one in the backoffice
-// revalidates this path (`revalidateProjects` in _actions/admin-projects.ts).
+// revalidates this path (`revalidateProjectPages` in `@/lib/project-revalidation`).
 export const revalidate = 3600;
 
 /**

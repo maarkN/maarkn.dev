@@ -120,6 +120,9 @@ model Project {
 
   images ProjectImage[]
 
+  drafts       ProjectDraft[]
+  publications ProjectPublication[]
+
   @@index([featured])
   @@index([category])
 }
@@ -141,6 +144,88 @@ model ProjectImage {
   updatedAt DateTime @updatedAt
 
   @@unique([projectId, position])
+}
+
+/// Situation of a project's draft. `open` is the one proposal of the project
+/// that can still change or be published; `published` is closed for good.
+enum ProjectDraftStatus {
+  open
+  published
+
+  @@map("project_draft_status")
+}
+
+/// A proposed change to a project of the public showcase, or a new project,
+/// that the site does not show (ADR 0005). Nothing public reads this table:
+/// the site, the sitemap, the assistant and the CLI version read `Project`.
+///
+/// At most one `open` draft per project, and per slug of a project that does
+/// not exist yet: two partial unique indexes in the `project_drafts`
+/// migration, which Prisma cannot express. A new proposal changes the same
+/// draft, so its revision changes.
+model ProjectDraft {
+  id          String             @id @default(cuid())
+  /// The project the draft changes; null while it proposes a new one.
+  projectId   String?
+  project     Project?           @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  /// The natural key the MCP uses: the project's slug, or the proposed one.
+  slug        String
+  /// The proposed values, complete, only for the fields the proposals touched
+  /// (`lib/project-draft-content.ts`). The comparison with the project is
+  /// computed when it is read, never stored, so it is never against an old
+  /// state of the project.
+  content     Json
+  /// sha256 of the slug and of `content`, canonical: a proposal that changes
+  /// nothing keeps it. The revision hashes it with the draft's id.
+  contentHash String
+  status      ProjectDraftStatus @default(open)
+  /// Who proposed it first and who changed it last: "mcp:<key> (<prefix>)" or
+  /// "admin:<email>". The key id goes apart, without FK, like `lastApiKeyId`.
+  createdBy   String
+  updatedBy   String
+  apiKeyId    String?
+  createdAt   DateTime           @default(now())
+  updatedAt   DateTime           @updatedAt
+  /// When it stopped being open.
+  closedAt    DateTime?
+
+  publications ProjectPublication[]
+
+  @@index([projectId])
+  @@index([slug])
+  @@index([status])
+}
+
+/// One time a draft went to the public site. Keeps the content the project
+/// had before, which is enough to undo the last publication once, from the
+/// backoffice, and who published and who undid. Never deleted: it is the
+/// history.
+model ProjectPublication {
+  id               String        @id @default(cuid())
+  /// Null once the project is gone (an undone creation, a deletion).
+  projectId        String?
+  project          Project?      @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  slug             String
+  draftId          String?
+  draft            ProjectDraft? @relation(fields: [draftId], references: [id], onDelete: SetNull)
+  /// The revision that was shown and published.
+  revision         String
+  /// The project's columns this publication changed, as they were before;
+  /// null when it created the project.
+  before           Json?
+  /// The same columns, as the publication left them.
+  after            Json
+  publishedAt      DateTime      @default(now())
+  publishedBy      String
+  /// Key and `McpAuditLog` row of a publication through the MCP. No FK, like
+  /// `Provenance.auditId`: the audit is written before the tool runs.
+  publishedByKeyId String?
+  auditId          String?
+  undoneAt         DateTime?
+  undoneBy         String?
+
+  @@index([projectId, publishedAt])
+  @@index([draftId])
 }
 
 /// One-off content scripts that already ran on this database. A row here is
