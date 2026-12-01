@@ -15,7 +15,7 @@ import type { ActionResult } from "@/app/_actions/action-result";
 import type { AdminDictionary } from "@/i18n/config";
 import { counted, fill } from "@/lib/admin/text";
 import { APPLICATION_SOURCES, INTERVIEW_KIND_LABELS, SPONSORSHIP_SIGNALS } from "@/lib/applications";
-import { SENT_DOCUMENT_KINDS, SENT_DOCUMENT_LIMIT_LABEL, SENT_DOCUMENT_MAX_BYTES } from "@/lib/sent-documents";
+import { SENT_DOCUMENT_KINDS, SENT_DOCUMENT_LIMIT_LABEL, SENT_DOCUMENT_MAX_BYTES, tooLargeSizes } from "@/lib/sent-documents";
 import { FieldError, FieldHelp, RequiredHint, describedBy } from "@/components/admin/field-output";
 import { FormDialog, FormField } from "@/components/admin/form-dialog";
 import { useAdminFormat } from "@/components/admin/admin-locale";
@@ -536,10 +536,7 @@ export function AttachDocumentDialog({
       action={async (data) => {
         const file = data.get("file");
         if (file instanceof File && file.size > SENT_DOCUMENT_MAX_BYTES) {
-          const message = fill(words.errors.too_large, {
-            size: `${formatNumber(Math.round((file.size / (1024 * 1024)) * 10) / 10)} MB`,
-            limit: SENT_DOCUMENT_LIMIT_LABEL,
-          });
+          const message = fill(words.errors.too_large, tooLargeSizes(file.size, formatNumber));
           setTooLarge(message);
           return { ok: false, message, fieldErrors: { file: message } };
         }

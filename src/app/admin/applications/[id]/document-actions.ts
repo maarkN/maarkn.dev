@@ -20,11 +20,7 @@ import { db, dbConfigured } from "@/lib/db";
 import { getAdminFormat, getAdminLabels } from "@/lib/admin/request";
 import { fill } from "@/lib/admin/text";
 import { safeDbError } from "@/lib/safe-error";
-import {
-  SENT_DOCUMENT_KINDS,
-  SENT_DOCUMENT_LIMIT_LABEL,
-  SENT_DOCUMENT_MAX_PER_APPLICATION,
-} from "@/lib/sent-documents";
+import { SENT_DOCUMENT_KINDS, SENT_DOCUMENT_MAX_PER_APPLICATION, tooLargeSizes } from "@/lib/sent-documents";
 import { attachSentDocument } from "@/lib/sent-documents-store";
 import type { ActionResult } from "@/app/_actions/action-result";
 
@@ -75,10 +71,7 @@ export async function attachSentDocumentFromDossier(
       const reason = result.reason;
       const message =
         reason === "too_large"
-          ? fill(words.errors.too_large, {
-              size: `${formatNumber(Math.round((file.size / (1024 * 1024)) * 10) / 10)} MB`,
-              limit: SENT_DOCUMENT_LIMIT_LABEL,
-            })
+          ? fill(words.errors.too_large, tooLargeSizes(file.size, formatNumber))
           : reason === "cap"
             ? fill(words.errors.cap, { max: SENT_DOCUMENT_MAX_PER_APPLICATION })
             : words.errors[reason];

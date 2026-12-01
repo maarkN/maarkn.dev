@@ -6,6 +6,7 @@ import {
   pdfContentDisposition,
   safePdfFileName,
   sentDocumentPath,
+  tooLargeSizes,
 } from "@/lib/sent-documents";
 import { PNG_BYTES, pdfBytes } from "@/lib/mcp/test/pdf";
 
@@ -62,6 +63,29 @@ describe("checkSentPdf", () => {
     expect(checkSentPdf({ fileName: "x", bytes: pdfBytes(SENT_DOCUMENT_MAX_BYTES + 1) })).toMatchObject({
       reason: "too_large",
     });
+  });
+});
+
+describe("tooLargeSizes", () => {
+  const pt = new Intl.NumberFormat("pt-BR");
+  const formatNumber = (value: number) => pt.format(value);
+
+  it("says the size in MB while one decimal shows it is over the limit", () => {
+    expect(tooLargeSizes(4 * 1024 * 1024, formatNumber)).toEqual({ size: "4 MB", limit: "3 MB" });
+    expect(tooLargeSizes(Math.ceil(3.05 * 1024 * 1024), formatNumber)).toEqual({ size: "3,1 MB", limit: "3 MB" });
+  });
+
+  it("says both in bytes at the edge, where the size would round to the limit", () => {
+    expect(tooLargeSizes(SENT_DOCUMENT_MAX_BYTES + 1, formatNumber)).toEqual({ size: "3.145.729 bytes", limit: "3.145.728 bytes" });
+    expect(tooLargeSizes(Math.floor(3.04 * 1024 * 1024), formatNumber).size).toMatch(/ bytes$/);
+  });
+
+  it("never says a size that is not over the limit", () => {
+    for (let size = SENT_DOCUMENT_MAX_BYTES + 1; size < SENT_DOCUMENT_MAX_BYTES + 200_000; size += 997) {
+      const { size: said, limit } = tooLargeSizes(size, (value) => String(value));
+      const value = (text: string) => Number(text.split(" ")[0]) * (text.endsWith(" MB") ? 1024 * 1024 : 1);
+      expect(value(said)).toBeGreaterThan(value(limit));
+    }
   });
 });
 

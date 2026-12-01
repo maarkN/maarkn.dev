@@ -254,10 +254,22 @@ describe("the sent document", () => {
     const id = await application();
     const result = await attachSentDocumentFromDossier(
       id,
-      form({ file: pdf(pdfBytes(3 * 1024 * 1024 + 1)), kind: "cover_letter", sentAt: "2026-11-30" }),
+      form({ file: pdf(pdfBytes(4 * 1024 * 1024)), kind: "cover_letter", sentAt: "2026-11-30" }),
     );
     expect(result.ok).toBe(false);
-    expect(!result.ok && result.message).toBe("O arquivo tem 3 MB e o limite é 3 MB. Comprima o PDF e anexe de novo.");
+    expect(!result.ok && result.message).toBe("O arquivo tem 4 MB e o limite é 3 MB. Comprima o PDF e anexe de novo.");
+    expect(db.rows.sentDocument()).toHaveLength(0);
+  });
+
+  it("is refused one byte over the limit in bytes, never as a size the limit seems to hold", async () => {
+    const id = await application();
+    const result = await attachSentDocumentFromDossier(
+      id,
+      form({ file: pdf(pdfBytes(3 * 1024 * 1024 + 1)), kind: "cover_letter", sentAt: "2026-11-30" }),
+    );
+    expect(!result.ok && result.message).toBe(
+      "O arquivo tem 3.145.729 bytes e o limite é 3.145.728 bytes. Comprima o PDF e anexe de novo.",
+    );
     expect(db.rows.sentDocument()).toHaveLength(0);
   });
 
