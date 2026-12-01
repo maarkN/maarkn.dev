@@ -28,6 +28,23 @@ describe("dates, in the two languages", () => {
   });
 });
 
+describe("the short forms of a chart and of the agenda", () => {
+  it("write the day without the year, by its calendar day", () => {
+    expect(pt.formatShortDate("2026-09-15T00:00:00Z")).toBe("15/09");
+    expect(en.formatShortDate("2026-09-15T00:00:00Z")).toBe("Sep 15");
+    expect(at("Pacific/Pago_Pago").formatShortDate("2026-09-15T00:00:00Z")).toBe("15/09");
+  });
+
+  it("write the weekday and the time of an instant in the configured zone", () => {
+    // Tuesday 01:30 UTC is still Monday in São Paulo.
+    expect(pt.formatWeekday("2026-09-15T01:30:00Z")).toBe("seg");
+    expect(en.formatWeekday("2026-09-15T01:30:00Z")).toBe("Mon");
+    expect(pt.formatTime("2026-09-15T01:30:00Z")).toBe("22:30");
+    expect(at("UTC").formatWeekday("2026-09-15T01:30:00Z")).toBe("ter");
+    expect(pt.formatTime(null)).toBe(EMPTY);
+  });
+});
+
 describe("a calendar date and an instant", () => {
   it("the date does not move with the zone; the instant does", () => {
     for (const zone of ["America/Sao_Paulo", "Pacific/Kiritimati", "Pacific/Pago_Pago", "Asia/Tokyo", "UTC"]) {

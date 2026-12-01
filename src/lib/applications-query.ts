@@ -3,6 +3,7 @@ import type { FunnelStage, Prisma, SponsorshipSignal } from "@prisma/client";
 import { db, dbConfigured } from "@/lib/db";
 import { safeDbError } from "@/lib/safe-error";
 import type { Sort } from "@/lib/admin/sort";
+import { BOARD_COLUMNS, isBoardColumnKey } from "@/lib/admin/funnel";
 import {
   FUNNEL_STAGE_PHASES,
   SPONSORSHIP_ROUTES,
@@ -82,6 +83,8 @@ export type ApplicationFilters = {
   stage: string;
   /** Fase do funil (grupo de estagios) — alternativa a `stage`. */
   phase: string;
+  /** Coluna do quadro (`BOARD_COLUMNS`) — outra alternativa a `stage`. */
+  column: string;
   /** Mercado alvo (CA, IE, DE, EU-remoto, BR-B2B...). Texto livre no banco. */
   market: string;
   /** `remote_b2b` | `relocation` — as duas rotas, filtraveis separadamente. */
@@ -89,16 +92,23 @@ export type ApplicationFilters = {
   /** Sinal exato de patrocinio (`sponsorship_signal`). */
   sponsorship: string;
   source: string;
+  /**
+   * `YYYY-MM-DD`: enviadas desde esse dia (`appliedAt`, data de calendario,
+   * meia-noite UTC). E o corte dos envios de um periodo da visao geral.
+   */
+  sentFrom: string;
 };
 
 export const EMPTY_APPLICATION_FILTERS: ApplicationFilters = {
   q: "",
   stage: "",
   phase: "",
+  column: "",
   market: "",
   route: "",
   sponsorship: "",
   source: "",
+  sentFrom: "",
 };
 
 type RawParams = Record<string, string | string[] | undefined>;
@@ -112,17 +122,28 @@ function one(value: string | string[] | undefined): string {
 export function parseApplicationFilters(params: RawParams): ApplicationFilters {
   const stage = one(params.stage).trim();
   const phase = one(params.phase).trim();
+  const column = one(params.column).trim();
   const route = one(params.route).trim();
   const sponsorship = one(params.sponsorship).trim();
+  const sentFrom = one(params.sentFrom).trim();
   return {
     q: one(params.q).trim().slice(0, 120),
     stage: isFunnelStage(stage) ? stage : "",
     phase: isPhaseKey(phase) ? phase : "",
+    column: isBoardColumnKey(column) ? column : "",
     market: one(params.market).trim().slice(0, 60),
     route: isSponsorshipRoute(route) ? route : "",
     sponsorship: isSponsorshipSignal(sponsorship) ? sponsorship : "",
     source: one(params.source).trim().slice(0, 40),
+    sentFrom: isCalendarDate(sentFrom) ? sentFrom : "",
   };
+}
+
+/** A real day written `YYYY-MM-DD`; `2026-02-31` is not one. */
+export function isCalendarDate(value: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const date = new Date(`${value}T00:00:00Z`);
+  return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
 }
 
 export function parsePage(value: string | string[] | undefined): number {
@@ -145,10 +166,12 @@ export function applicationsQueryKey(
     filters.q,
     filters.stage,
     filters.phase,
+    filters.column,
     filters.market,
     filters.route,
     filters.sponsorship,
     filters.source,
+    filters.sentFrom,
     page,
     sort ? `${sort.key}:${sort.dir}` : "",
   ].join("|");
@@ -192,7 +215,12 @@ export function buildApplicationWhere(
     and.push({ stage: filters.stage as FunnelStage });
   } else if (filters.phase) {
     and.push({ stage: { in: [...stagesOfPhase(filters.phase as FunnelPhaseKey)] } });
+  } else if (filters.column) {
+    const column = BOARD_COLUMNS.find(({ key }) => key === filters.column)!;
+    and.push({ stage: { in: [...column.stages] } });
   }
+
+  if (filters.sentFrom) and.push({ appliedAt: { gte: new Date(`${filters.sentFrom}T00:00:00Z`) } });
 
   if (filters.source) and.push({ source: filters.source });
 

@@ -56,6 +56,12 @@ export type Format = {
    * `Monday, Nov 30`. `short`: `seg., 30/11`, `Mon, Nov 30`. For the columns of a week.
    */
   formatDay: (value?: DateLike, width?: "long" | "short") => string;
+  /** Calendar date (UTC) without the year, for the axis of a chart: `15/09`, `Sep 15`. */
+  formatShortDate: (value?: DateLike) => string;
+  /** Day of the week of an instant, in the configured zone: `ter`, `Tue`. */
+  formatWeekday: (value?: DateLike) => string;
+  /** Time of an instant, in the configured zone: `14:32`. */
+  formatTime: (value?: DateLike) => string;
   /** `R$ 1.500,00`, `R$1,500.00`. Accepts decimal strings (Prisma `Decimal`). */
   formatMoney: (value?: NumberLike, currency?: string) => string;
   /** `1.062`, `1,062`: plain grouped integer or decimal. */
@@ -99,6 +105,7 @@ function build({ locale, timeZone }: FormatSettings): Format {
     // A browser may not know a zone the server knows: better an approximate time than no screen.
     timeZone: resolveTimeZone(timeZone),
   });
+  const weekday = new Intl.DateTimeFormat(tag, { weekday: "short", timeZone: resolveTimeZone(timeZone) });
   const number = new Intl.NumberFormat(tag);
   const dayName = {
     long: new Intl.DateTimeFormat(tag, { weekday: "long", timeZone: CALENDAR_ZONE }),
@@ -139,6 +146,23 @@ function build({ locale, timeZone }: FormatSettings): Format {
       if (!date) return EMPTY;
       const { month, day: dd } = parts(monthDay, date);
       return `${dayName[width].format(date)}, ${locale === "en" ? `${month} ${dd}` : `${dd}/${month}`}`;
+    },
+    formatShortDate(value) {
+      const date = toDate(value);
+      if (!date) return EMPTY;
+      const { month, day } = parts(calendar, date);
+      return locale === "en" ? `${month} ${day}` : `${day}/${month}`;
+    },
+    formatWeekday(value) {
+      const date = toDate(value);
+      // pt-BR abbreviates with a full stop ("ter."); the label is the word alone.
+      return date ? (parts(weekday, date).weekday ?? "").replace(/\.$/, "") : EMPTY;
+    },
+    formatTime(value) {
+      const date = toDate(value);
+      if (!date) return EMPTY;
+      const { hour, minute } = parts(instant, date);
+      return `${hour}:${minute}`;
     },
     formatMoney(value, code = "BRL") {
       const n = toNumber(value);

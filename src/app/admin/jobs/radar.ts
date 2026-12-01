@@ -19,7 +19,12 @@ export const VERIFICATION_VERDICTS = ["confirmado", "divergente", "inacessível"
 
 /* ── vínculo com o funil ──────────────────────────────────────────────────── */
 
-export const JOB_LINK_KEYS = ["unlinked", "linked"] as const;
+/**
+ * `triage` is the queue the overview counts as "Vagas a triar": outside the
+ * funnel and eliminated by no scan of the radar, so still waiting for Marco to
+ * decide.
+ */
+export const JOB_LINK_KEYS = ["triage", "unlinked", "linked"] as const;
 export type JobLinkFilter = (typeof JOB_LINK_KEYS)[number];
 
 export function isJobLinkFilter(value: string): value is JobLinkFilter {

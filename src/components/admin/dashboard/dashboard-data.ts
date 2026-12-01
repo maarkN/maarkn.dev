@@ -1,667 +1,500 @@
 import "server-only";
 
-import { cache } from "react";
-import type { FunnelStage, Prisma } from "@prisma/client";
+import type { CalendarPendingAction, FunnelStage, InterviewStatus, Prisma } from "@prisma/client";
+import { buildJobWhere, EMPTY_JOB_FILTERS } from "@/app/admin/jobs/jobs-query";
+import { BOARD_STAGES } from "@/lib/admin/funnel";
 import {
-  FUNNEL_STAGES,
-  FUNNEL_STAGE_LABELS,
-  FUNNEL_STAGE_PHASES,
-  SENT_STAGES,
-  type FunnelPhaseKey,
-} from "@/lib/applications";
-import {
-  EMPTY_APPLICATION_FILTERS,
-  buildApplicationWhere,
-} from "@/lib/applications-query";
+  CLOSED_LOST_STAGES,
+  REPLIED_STAGES,
+  dailyCounts,
+  periodOf,
+  reachOf,
+  weeklyCounts,
+  type OverviewFilters,
+  type Period,
+  type ReachRow,
+} from "@/lib/admin/overview";
+import { EMPTY_APPLICATION_FILTERS, buildApplicationWhere } from "@/lib/applications-query";
 import { db, dbConfigured } from "@/lib/db";
+import { localDate, weekRange, zonedMidnight } from "@/lib/google-calendar/week";
+import { readConnection, type ConnectionState } from "@/lib/google-calendar/session";
+import { safeDbError } from "@/lib/safe-error";
 
 /**
- * Leitura agregada do dashboard do funil (`/admin`).
+ * The reads of the overview (`/admin`), one loader per section of the screen.
  *
- * Regras que valem para o arquivo inteiro:
+ * Rules for the whole file:
  *
- * 1. **Uma consulta agregada por número, nunca um N+1.** Cada loader dispara um
- *    único `Promise.all` de agregações (`groupBy`/`count`) e deriva no
- *    JavaScript tudo o que já está nas contagens — a ocupação de cada estágio
- *    sai de UM `groupBy`, não de 21 `count`. Não há `$queryRaw` aqui: tudo é
- *    expressável em Prisma, então não há string de SQL para parametrizar.
- * 2. **`cache()` do React** dedupa a leitura entre as seções da página: os
- *    cartões de número e o funil visual leem o mesmo `loadFunnelSnapshot()` e o
- *    banco é consultado uma vez por request, mesmo em `<Suspense>` separados.
- * 3. **A3 — `next build` roda sem `DATABASE_URL`.** Todo loader devolve um
- *    objeto vazio com `failed: true` em vez de lançar; a UI mostra o estado
- *    destrutivo em vez de mentir "nenhum registro".
- * 4. **Filtro de rota reusa `buildApplicationWhere`** (`@/lib/applications-query`),
- *    que já implementa a herança efetiva `candidatura > vaga` do sponsorship.
- *    Reimplementar aqui divergiria da lista.
+ * 1. **One aggregated query per number, never one per row.** Each loader fires
+ *    one `Promise.all` of `count`/`groupBy`, or a `findMany` with a `take` for
+ *    a list; the weeks and the days are counted by the database and bucketed
+ *    here (`@/lib/admin/overview`, pure).
+ * 2. **Each section reads on its own**, inside its own `<Suspense>`: a slow read
+ *    holds only its section, and a failed one says so only there.
+ * 3. **A3: no database, no throw.** Every loader returns `{ failed: true }`
+ *    instead, and the section says the read failed; none shows a zero it did
+ *    not measure.
+ * 4. **The route is the list's.** `buildApplicationWhere` and `buildJobWhere`
+ *    are the filters of the lists the numbers open, so a number and its list
+ *    count the same thing.
  *
- * ── HONESTIDADE DO DADO ─────────────────────────────────────────────────────
- * O funil real ainda tem (quase) zero candidatura enviada. Um painel que
- * mostrasse "0%" de conversão estaria inventando um fato: 0% é uma medida,
- * ausência de denominador não é. Por isso `conversion` é `number | null` e o
- * `null` vira "—" na tela, com aviso explícito. Ver `buildFunnelView`.
+ * What the period cuts and what it does not is in the header of
+ * `@/lib/admin/overview`.
  */
 
+/** Where the screen is in time, and the route it is cut to. Built once per request. */
+export type OverviewScope = {
+  route: OverviewFilters["route"];
+  timeZone: string;
+  period: Period;
+  /** Midnight of the first day of the period in the configured zone: the bound of an instant. */
+  periodStart: Date;
+  /** Midnight of today in the configured zone. */
+  todayStart: Date;
+  /** The week of today, Monday to Monday, in the configured zone. */
+  week: { start: Date; end: Date };
+};
+
+export function overviewScope(filters: OverviewFilters, timeZone: string, now = new Date()): OverviewScope {
+  const today = localDate(now, timeZone);
+  const period = periodOf(today, filters.weeks);
+  const week = weekRange(today, timeZone);
+  return {
+    route: filters.route,
+    timeZone,
+    period,
+    periodStart: zonedMidnight(period.startDate, timeZone),
+    todayStart: zonedMidnight(today, timeZone),
+    week: { start: week.start, end: week.end },
+  };
+}
+
+type Failed = { failed: true };
+
+function failed(section: string, err: unknown): Failed {
+  console.error(`[admin] overview ${section} failed`, safeDbError(err));
+  return { failed: true };
+}
+
+/** The applications of the route; every application when there is none. */
+function routeWhere(route: OverviewScope["route"]): Prisma.ApplicationWhereInput {
+  return route ? buildApplicationWhere({ ...EMPTY_APPLICATION_FILTERS, route }) : {};
+}
+
+/** Sent in the period: a send dated by `appliedAt`, the cut of the list it opens (`sentFrom`). */
+function sentWhere(scope: OverviewScope): Prisma.ApplicationWhereInput {
+  return buildApplicationWhere({ ...EMPTY_APPLICATION_FILTERS, route: scope.route, sentFrom: scope.period.startDate });
+}
+
+/** A reply proven by its date, or by a stage that only a reply leads to. */
+const REPLIED: Prisma.ApplicationWhereInput = {
+  OR: [{ firstResponseAt: { not: null } }, { stage: { in: [...REPLIED_STAGES] } }],
+};
+
+/** The interviews of this week that happened or will: marked or done, not cancelled. */
+function weekInterviewsWhere(scope: OverviewScope): Prisma.InterviewWhereInput {
+  return {
+    status: { in: ["scheduled", "completed"] },
+    scheduledAt: { gte: scope.week.start, lt: scope.week.end },
+    ...(scope.route ? { application: routeWhere(scope.route) } : {}),
+  };
+}
+
+/** An application still on the board: not accepted and not closed. */
+const OPEN: Prisma.ApplicationWhereInput = { stage: { in: [...BOARD_STAGES] } };
+
+const APPLICATION_NAME = {
+  id: true,
+  folderName: true,
+  roleTitle: true,
+  stage: true,
+  company: { select: { name: true } },
+} satisfies Prisma.ApplicationSelect;
+
+type NamedApplication = Prisma.ApplicationGetPayload<{ select: typeof APPLICATION_NAME }>;
+
+/** The application as the screen names it: the company, or its folder when it has none. */
+export type ApplicationRef = { id: string; name: string; role: string | null; stage: FunnelStage };
+
+function refOf(app: NamedApplication): ApplicationRef {
+  return { id: app.id, name: app.company?.name ?? app.folderName, role: app.roleTitle, stage: app.stage };
+}
+
+/* ── the numbers ─────────────────────────────────────────────────────────── */
+
+export type OverviewFigures = {
+  failed: false;
+  /** Jobs outside the funnel that no scan eliminated (`/admin/jobs?link=triage`). */
+  toTriage: number;
+  /** Applications in the "Prontas" column of the board. */
+  ready: number;
+  /** Sent in the period. */
+  sent: number;
+  /** Of those, the ones with a reply proven. */
+  replied: number;
+  /** Interviews of this week, marked or done. */
+  interviews: number;
+};
+
+export async function loadFigures(scope: OverviewScope): Promise<OverviewFigures | Failed> {
+  if (!dbConfigured) return { failed: true };
+  try {
+    const [toTriage, ready, sent, replied, interviews] = await Promise.all([
+      db.job.count({ where: buildJobWhere({ ...EMPTY_JOB_FILTERS, link: "triage", route: scope.route }) }),
+      db.application.count({
+        where: buildApplicationWhere({ ...EMPTY_APPLICATION_FILTERS, column: "ready", route: scope.route }),
+      }),
+      db.application.count({ where: sentWhere(scope) }),
+      db.application.count({ where: { AND: [sentWhere(scope), REPLIED] } }),
+      db.interview.count({ where: weekInterviewsWhere(scope) }),
+    ]);
+    return { failed: false, toTriage, ready, sent, replied, interviews };
+  } catch (err) {
+    return failed("figures", err);
+  }
+}
+
+/* ── sends and replies per week ──────────────────────────────────────────── */
+
+export type OverviewWeekly = { failed: false; sends: number[]; replies: number[] };
+
+/**
+ * Two `groupBy` by date, bucketed into the weeks of the period. A reply counts
+ * in the week of `firstResponseAt`, whenever the application was sent; a reply
+ * proven only by the stage has no date, and is in no week.
+ */
+export async function loadWeekly(scope: OverviewScope): Promise<OverviewWeekly | Failed> {
+  if (!dbConfigured) return { failed: true };
+  const route = routeWhere(scope.route);
+  const from = { gte: scope.period.start };
+  try {
+    const [sends, replies] = await Promise.all([
+      db.application.groupBy({
+        by: ["appliedAt"],
+        where: { AND: [route, { appliedAt: from }] },
+        _count: { _all: true },
+      }),
+      db.application.groupBy({
+        by: ["firstResponseAt"],
+        where: { AND: [route, { firstResponseAt: from }] },
+        _count: { _all: true },
+      }),
+    ]);
+    return {
+      failed: false,
+      sends: weeklyCounts(scope.period, sends.map((row) => ({ at: row.appliedAt, count: row._count._all }))),
+      replies: weeklyCounts(
+        scope.period,
+        replies.map((row) => ({ at: row.firstResponseAt, count: row._count._all })),
+      ),
+    };
+  } catch (err) {
+    return failed("weekly", err);
+  }
+}
+
+/* ── how far they got ────────────────────────────────────────────────────── */
+
+export type OverviewReach = { failed: false; total: number; rows: ReachRow[] };
+
+/** The applications that moved in the period, and how far each is proven to have got. Three queries. */
+export async function loadReach(scope: OverviewScope): Promise<OverviewReach | Failed> {
+  if (!dbConfigured) return { failed: true };
+  const cohort: Prisma.ApplicationWhereInput = {
+    AND: [routeWhere(scope.route), { updatedAt: { gte: scope.periodStart } }],
+  };
+  const closed: Prisma.ApplicationWhereInput = { stage: { in: [...CLOSED_LOST_STAGES] } };
+  try {
+    const [grouped, lostAfterReply, lostAfterSend] = await Promise.all([
+      db.application.groupBy({ by: ["stage"], where: cohort, _count: { _all: true } }),
+      db.application.count({ where: { AND: [cohort, closed, { firstResponseAt: { not: null } }] } }),
+      db.application.count({
+        where: { AND: [cohort, closed, { firstResponseAt: null }, { appliedAt: { not: null } }] },
+      }),
+    ]);
+    const byStage: Partial<Record<FunnelStage, number>> = {};
+    for (const row of grouped) byStage[row.stage] = row._count._all;
+    const total = grouped.reduce((sum, row) => sum + row._count._all, 0);
+    return { failed: false, total, rows: reachOf({ byStage, lostAfterReply, lostAfterSend }) };
+  } catch (err) {
+    return failed("reach", err);
+  }
+}
+
+/* ── questions to the assistant ──────────────────────────────────────────── */
+
+export type OverviewAssistant = { failed: false; perDay: number[] };
+
+/**
+ * Questions per day of the configured zone, counted by the database: one row
+ * per day, not one per question. The only raw SQL of the screen, because Prisma
+ * has no grouping by part of a date; every value goes as a parameter.
+ */
+export async function loadAssistant(scope: OverviewScope): Promise<OverviewAssistant | Failed> {
+  if (!dbConfigured) return { failed: true };
+  try {
+    const rows = await db.$queryRaw<{ day: string; count: number }[]>`
+      SELECT to_char(("createdAt" AT TIME ZONE 'UTC') AT TIME ZONE ${scope.timeZone}, 'YYYY-MM-DD') AS day,
+             count(*)::int AS count
+      FROM "ChatLog"
+      WHERE "createdAt" >= ${scope.periodStart}
+      GROUP BY 1`;
+    return { failed: false, perDay: dailyCounts(scope.period, rows) };
+  } catch (err) {
+    return failed("assistant", err);
+  }
+}
+
+/* ── what needs Marco today ──────────────────────────────────────────────── */
+
+export const TODAY_LIMIT = 5;
+const PREP_DAYS = 7;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-/**
- * Início do dia UTC corrente. Fora do corpo de componente de propósito:
- * `Date.now()` dentro de um componente é sinalizado por `react-hooks/purity`.
- */
-function startOfUtcDay(): Date {
-  return new Date(Math.floor(Date.now() / DAY_MS) * DAY_MS);
-}
+type Listed<T> = { items: T[]; total: number };
 
-/* ── recortes do funil ───────────────────────────────────────────────────── */
-
-/**
- * Desfechos em que a candidatura saiu do trilho sem chegar ao fim. Ficam FORA
- * do funil visual porque a ordem do enum os coloca depois de `accepted` — o que
- * é ordem de declaração, não progresso. Uma candidatura `rejected` não avançou
- * mais que uma `offer`.
- */
-export const CLOSED_LOST_STAGES = [
-  "rejected",
-  "withdrawn",
-  "no_response",
-  "ghosted",
-  "skipped",
-] as const satisfies readonly FunnelStage[];
-
-/** O trilho linear (radar → aceita), na ordem de declaração do enum. */
-export const PIPELINE_STAGES: FunnelStage[] = FUNNEL_STAGES.filter(
-  (stage) => !(CLOSED_LOST_STAGES as readonly FunnelStage[]).includes(stage),
-);
-
-/** Pacote pronto e a bola ainda comigo: o que dá para enviar hoje. */
-const READY_TO_SEND_STAGES = [
-  "package_ready",
-  "awaiting_my_send",
-  "ready",
-] as const satisfies readonly FunnelStage[];
-
-const PHASE_BY_STAGE = new Map<
-  FunnelStage,
-  (typeof FUNNEL_STAGE_PHASES)[number]
->();
-for (const phase of FUNNEL_STAGE_PHASES) {
-  for (const stage of phase.stages) PHASE_BY_STAGE.set(stage, phase);
-}
-
-function emptyStageCounts(): Record<FunnelStage, number> {
-  return Object.fromEntries(FUNNEL_STAGES.map((stage) => [stage, 0])) as Record<
-    FunnelStage,
-    number
-  >;
-}
-
-function sumStages(
-  counts: Record<FunnelStage, number>,
-  stages: readonly FunnelStage[],
-): number {
-  return stages.reduce((total, stage) => total + (counts[stage] ?? 0), 0);
-}
-
-/* ── snapshot do funil ───────────────────────────────────────────────────── */
-
-export type FunnelSnapshot = {
-  /** `true` = banco ausente ou consulta falhou. A UI mostra o estado de erro. */
-  failed: boolean;
-  total: number;
-  /** Ocupação atual de cada estágio (de um único `groupBy`). */
-  byStage: Record<FunnelStage, number>;
-  /** Candidaturas que já saíram das minhas mãos (`SENT_STAGES`). */
-  sent: number;
-  /** Pacote pronto e ainda não enviado. */
-  readyToSend: number;
-  /** Enviadas sem nenhuma resposta registrada. */
-  awaitingReply: number;
-  /** Rota remota B2B (sponsorship efetivo `not_applicable_b2b`). */
-  routeRemote: number;
-  /** Rota de relocação (os outros 7 sinais). */
-  routeRelocation: number;
-  /** Entrevistas na situação "marcada". */
-  interviewsOpen: number;
-  /** Próxima entrevista em aberto a partir de hoje (null = nenhuma futura). */
-  nextInterviewAt: Date | null;
-  /** Vagas mantidas/selecionadas no radar que ainda não viraram candidatura. */
-  radarUntriaged: number;
-  radarTotal: number;
-  /** Encerradas que comprovadamente receberam resposta (`firstResponseAt`). */
-  lostAfterReply: number;
-  /** Encerradas comprovadamente enviadas, mas sem resposta (`appliedAt`). */
-  lostAfterSend: number;
-  /** Encerradas sem prova de envio: só contam no topo do funil. */
-  lostBeforeSend: number;
+export type CalendarPendingItem = {
+  interviewId: string;
+  application: ApplicationRef;
+  kind: string;
+  at: Date | null;
+  action: CalendarPendingAction;
+  /** Why Google refused, as the library wrote it (in Portuguese). */
+  reason: string | null;
 };
 
-function emptySnapshot(): FunnelSnapshot {
-  return {
-    failed: true,
-    total: 0,
-    byStage: emptyStageCounts(),
-    sent: 0,
-    readyToSend: 0,
-    awaitingReply: 0,
-    routeRemote: 0,
-    routeRelocation: 0,
-    interviewsOpen: 0,
-    nextInterviewAt: null,
-    radarUntriaged: 0,
-    radarTotal: 0,
-    lostAfterReply: 0,
-    lostAfterSend: 0,
-    lostBeforeSend: 0,
-  };
-}
+export type PrepItem = { interviewId: string; application: ApplicationRef; kind: string; at: Date };
+export type ReadyItem = { application: ApplicationRef };
+export type FollowUpNoteItem = { application: ApplicationRef; note: string };
+
+export type OverviewToday = {
+  failed: false;
+  /** Appointments Google has not received: the interview is saved, the appointment is not. */
+  calendar: Listed<CalendarPendingItem>;
+  /** Interviews marked for the next seven days with nothing written to prepare them. */
+  prep: Listed<PrepItem>;
+  /** Ready to send: the "Prontas" column of the board. */
+  ready: Listed<ReadyItem>;
+  /** Open applications with a follow-up written down. */
+  followUp: Listed<FollowUpNoteItem>;
+};
 
 /**
- * Uma rodada de agregações. Dez consultas de contagem, nenhuma por linha.
- *
- * `radarUntriaged` = hit de radar que sobreviveu à varredura (`kept` ou
- * `shortlisted`) e ainda não tem candidatura: ou não foi vinculado a uma vaga,
- * ou a vaga não tem candidatura nenhuma. É a fila de triagem real.
+ * Four sources, in the order the list shows them: what broke, what has a time,
+ * what is ready to go and what was written down to chase. Queues, so the period
+ * does not cut them; the route does.
  */
-export const loadFunnelSnapshot = cache(async (): Promise<FunnelSnapshot> => {
-  if (!dbConfigured) return emptySnapshot();
-
-  const today = startOfUtcDay();
-  // Entrevista "em aberto" é a MARCADA: a prevista ainda não tem data, e a
-  // realizada e a cancelada já não são um passo a dar.
-  const openInterview: Prisma.InterviewWhereInput = { status: "scheduled" };
+export async function loadToday(scope: OverviewScope): Promise<OverviewToday | Failed> {
+  if (!dbConfigured) return { failed: true };
+  const route = routeWhere(scope.route);
+  const pendingWhere: Prisma.InterviewCalendarLinkWhereInput = {
+    pending: { not: null },
+    ...(scope.route ? { interview: { application: route } } : {}),
+  };
+  const prepWhere: Prisma.InterviewWhereInput = {
+    status: "scheduled",
+    scheduledAt: { gte: scope.todayStart, lt: new Date(scope.todayStart.getTime() + PREP_DAYS * DAY_MS) },
+    OR: [{ prepMd: null }, { prepMd: "" }],
+    application: { AND: [OPEN, route] },
+  };
+  const readyWhere = buildApplicationWhere({ ...EMPTY_APPLICATION_FILTERS, column: "ready", route: scope.route });
+  const followUpWhere: Prisma.ApplicationWhereInput = { AND: [OPEN, route, { followUp: { not: null } }] };
+  const interviewSelect = {
+    id: true,
+    kind: true,
+    scheduledAt: true,
+    application: { select: APPLICATION_NAME },
+  } satisfies Prisma.InterviewSelect;
 
   try {
-    const [
-      grouped,
-      awaitingReply,
-      routeRemote,
-      routeRelocation,
-      interviewsOpen,
-      nextInterview,
-      radarUntriaged,
-      radarTotal,
-      lostAfterReply,
-      lostAfterSend,
-    ] = await Promise.all([
-      db.application.groupBy({ by: ["stage"], _count: { _all: true } }),
-      db.application.count({ where: { stage: "applied", firstResponseAt: null } }),
-      db.application.count({
-        where: buildApplicationWhere({
-          ...EMPTY_APPLICATION_FILTERS,
-          route: "remote_b2b",
-        }),
+    const [pending, pendingTotal, prep, prepTotal, ready, readyTotal, followUps, followUpTotal] = await Promise.all([
+      db.interviewCalendarLink.findMany({
+        where: pendingWhere,
+        orderBy: [{ pendingSince: { sort: "asc", nulls: "last" } }, { id: "asc" }],
+        take: TODAY_LIMIT,
+        select: { pending: true, pendingError: true, interview: { select: interviewSelect } },
       }),
-      db.application.count({
-        where: buildApplicationWhere({
-          ...EMPTY_APPLICATION_FILTERS,
-          route: "relocation",
-        }),
+      db.interviewCalendarLink.count({ where: pendingWhere }),
+      db.interview.findMany({
+        where: prepWhere,
+        orderBy: [{ scheduledAt: "asc" }, { id: "asc" }],
+        take: TODAY_LIMIT,
+        select: interviewSelect,
       }),
-      db.interview.count({ where: openInterview }),
-      db.interview.findFirst({
-        where: { ...openInterview, scheduledAt: { gte: today } },
-        orderBy: { scheduledAt: "asc" },
-        select: { scheduledAt: true },
+      db.interview.count({ where: prepWhere }),
+      db.application.findMany({
+        where: readyWhere,
+        orderBy: [{ priority: { sort: "asc", nulls: "last" } }, { updatedAt: "desc" }, { id: "asc" }],
+        take: TODAY_LIMIT,
+        select: APPLICATION_NAME,
       }),
-      db.radarHit.count({
-        where: {
-          verdict: { in: ["kept", "shortlisted"] },
-          OR: [{ jobId: null }, { job: { applications: { none: {} } } }],
-        },
+      db.application.count({ where: readyWhere }),
+      db.application.findMany({
+        where: followUpWhere,
+        // The oldest send first: it has waited the longest. Not sent yet: last.
+        orderBy: [{ appliedAt: { sort: "asc", nulls: "last" } }, { updatedAt: "desc" }, { id: "asc" }],
+        take: TODAY_LIMIT,
+        select: { ...APPLICATION_NAME, followUp: true },
       }),
-      db.radarHit.count(),
-      db.application.count({
-        where: {
-          stage: { in: [...CLOSED_LOST_STAGES] },
-          firstResponseAt: { not: null },
-        },
-      }),
-      db.application.count({
-        where: {
-          stage: { in: [...CLOSED_LOST_STAGES] },
-          firstResponseAt: null,
-          appliedAt: { not: null },
-        },
-      }),
+      db.application.count({ where: followUpWhere }),
     ]);
-
-    const byStage = emptyStageCounts();
-    for (const row of grouped) byStage[row.stage] = row._count._all;
-
-    const totalLost = sumStages(byStage, CLOSED_LOST_STAGES);
-
     return {
       failed: false,
-      total: sumStages(byStage, FUNNEL_STAGES),
-      byStage,
-      sent: sumStages(byStage, SENT_STAGES),
-      readyToSend: sumStages(byStage, READY_TO_SEND_STAGES),
-      awaitingReply,
-      routeRemote,
-      routeRelocation,
-      interviewsOpen,
-      nextInterviewAt: nextInterview?.scheduledAt ?? null,
-      radarUntriaged,
-      radarTotal,
-      lostAfterReply,
-      lostAfterSend,
-      // O resto das encerradas não tem prova de envio: só o topo do funil.
-      lostBeforeSend: Math.max(0, totalLost - lostAfterReply - lostAfterSend),
+      calendar: {
+        total: pendingTotal,
+        items: pending.map((link) => ({
+          interviewId: link.interview.id,
+          application: refOf(link.interview.application),
+          kind: link.interview.kind,
+          at: link.interview.scheduledAt,
+          action: link.pending!,
+          reason: link.pendingError,
+        })),
+      },
+      prep: {
+        total: prepTotal,
+        items: prep.map((row) => ({
+          interviewId: row.id,
+          application: refOf(row.application),
+          kind: row.kind,
+          at: row.scheduledAt!,
+        })),
+      },
+      ready: { total: readyTotal, items: ready.map((row) => ({ application: refOf(row) })) },
+      followUp: {
+        total: followUpTotal,
+        items: followUps.map((row) => ({ application: refOf(row), note: row.followUp ?? "" })),
+      },
     };
   } catch (err) {
-    console.error("[admin] dashboard funnel snapshot failed", err);
-    return emptySnapshot();
+    return failed("today", err);
   }
-});
-
-/* ── funil visual + conversão ────────────────────────────────────────────── */
-
-export type FunnelRow = {
-  stage: FunnelStage;
-  label: string;
-  phaseKey: FunnelPhaseKey;
-  phaseLabel: string;
-  /** Primeira linha da fase: a tabela desenha o cabeçalho do grupo. */
-  phaseStart: boolean;
-  /** Ocupação atual — quantas candidaturas PARARAM aqui. */
-  current: number;
-  /** Quantas comprovadamente chegaram pelo menos até aqui. */
-  reached: number;
-  /** Fração 0–1 sobre o estágio anterior. `null` = denominador zero. */
-  conversion: number | null;
-  /** Largura da barra (0–100), proporcional ao topo do funil. */
-  share: number;
-};
-
-export type FunnelView = {
-  rows: FunnelRow[];
-  /** Desfechos fora do trilho, com contagem — nunca escondidos. */
-  closed: { stage: FunnelStage; label: string; count: number }[];
-  total: number;
-  /** Quantas taxas ficaram indefinidas (denominador zero). */
-  undefinedRates: number;
-  /** Chegaram a "Enviada". Zero = nenhum dado de conversão pós-envio existe. */
-  sentReached: number;
-};
-
-/**
- * Transforma o snapshot no funil visual. **Puro** — nada de banco aqui.
- *
- * ── Como "alcançaram" é calculado ───────────────────────────────────────────
- * A ocupação por estágio responde "onde a candidatura está", não "até onde ela
- * chegou": quem está em `interview` não aparece mais em `applied`. Uma taxa de
- * conversão sobre ocupação seria simplesmente errada. Então:
- *
- *   alcançaram(i) = Σ ocupação(j) para todo j ≥ i no trilho linear
- *                 + encerradas cujo AVANÇO ESTÁ PROVADO POR COLUNA:
- *                     · `firstResponseAt` != null → chegou a "Contato do recrutador"
- *                     · senão `appliedAt` != null → chegou a "Enviada"
- *                     · senão                     → só conta no topo ("Radar")
- *
- * Nada é inferido: uma candidatura `skipped` sem `appliedAt` não é creditada
- * como se tivesse sido enviada, e uma `rejected` com `firstResponseAt` não é
- * jogada fora do denominador. Quando a base tiver histórico de
- * `ApplicationEvent` suficiente, esta função pode passar a usar o maior
- * `toStage` registrado — a forma da conta não muda.
- *
- * `conversion` é `null` quando o estágio anterior tem alcance zero. `null` vira
- * "—" na tela, jamais "0%": 0% afirmaria que houve tentativa e nenhuma passou.
- */
-export function buildFunnelView(snapshot: FunnelSnapshot): FunnelView {
-  const repliedIndex = PIPELINE_STAGES.indexOf("recruiter_contact");
-  const sentIndex = PIPELINE_STAGES.indexOf("applied");
-
-  // Soma sufixo: alcance por ordem do trilho, num único passe de trás para frente.
-  const suffix = new Array<number>(PIPELINE_STAGES.length);
-  let running = 0;
-  for (let i = PIPELINE_STAGES.length - 1; i >= 0; i -= 1) {
-    running += snapshot.byStage[PIPELINE_STAGES[i]] ?? 0;
-    suffix[i] = running;
-  }
-
-  const reached = PIPELINE_STAGES.map((_stage, i) => {
-    let value = suffix[i];
-    // As três parcelas são conjuntos disjuntos — não há dupla contagem.
-    if (i <= repliedIndex) value += snapshot.lostAfterReply;
-    if (i <= sentIndex) value += snapshot.lostAfterSend;
-    if (i === 0) value += snapshot.lostBeforeSend;
-    return value;
-  });
-
-  const top = reached[0] ?? 0;
-  let undefinedRates = 0;
-  let lastPhase: FunnelPhaseKey | null = null;
-
-  const rows: FunnelRow[] = PIPELINE_STAGES.map((stage, i) => {
-    const previous = i === 0 ? null : reached[i - 1];
-    const conversion =
-      previous === null || previous === 0 ? null : reached[i] / previous;
-    if (i > 0 && conversion === null) undefinedRates += 1;
-
-    const phase = PHASE_BY_STAGE.get(stage)!;
-    const phaseStart = phase.key !== lastPhase;
-    lastPhase = phase.key;
-
-    return {
-      stage,
-      label: FUNNEL_STAGE_LABELS[stage],
-      phaseKey: phase.key,
-      phaseLabel: phase.label,
-      phaseStart,
-      current: snapshot.byStage[stage] ?? 0,
-      reached: reached[i],
-      conversion,
-      share: top > 0 ? (reached[i] / top) * 100 : 0,
-    };
-  });
-
-  return {
-    rows,
-    closed: CLOSED_LOST_STAGES.map((stage) => ({
-      stage,
-      label: FUNNEL_STAGE_LABELS[stage],
-      count: snapshot.byStage[stage] ?? 0,
-    })),
-    total: snapshot.total,
-    undefinedRates,
-    sentReached: reached[sentIndex] ?? 0,
-  };
 }
 
-/* ── próximos passos ─────────────────────────────────────────────────────── */
+/* ── the side panel ──────────────────────────────────────────────────────── */
 
-/**
- * Rótulos pt-BR de `Interview.kind` (texto livre no banco — a lista é curada,
- * o valor cru aparece quando o MCP gravar algo fora dela).
- */
-const INTERVIEW_KIND_LABELS: Record<string, string> = {
-  screening: "Triagem",
-  technical: "Entrevista técnica",
-  system_design: "System design",
-  culture: "Cultural",
-  behavioral: "Comportamental",
-  final: "Entrevista final",
-  hr: "RH",
-  panel: "Painel",
+export type AgendaItem = {
+  interviewId: string;
+  application: ApplicationRef;
+  kind: string;
+  status: InterviewStatus;
+  at: Date;
 };
 
-export type NextStepItem = {
-  key: string;
-  kind: "interview" | "follow_up";
-  applicationId: string;
-  /** Empresa (ou `folderName` quando a candidatura não tem empresa ligada). */
-  company: string;
-  role: string | null;
-  stage: FunnelStage;
-  /** O que precisa acontecer, em uma linha. */
-  detail: string;
-  /** Data marcada. Só entrevista tem — `followUp` é texto livre (ver abaixo). */
-  at: Date | null;
-  /** Entrevista marcada cuja data já passou. */
-  overdue: boolean;
+export type OverviewAgenda = {
+  failed: false;
+  /** The same interviews the number "Entrevistas" counts. */
+  items: AgendaItem[];
+  /** The connection to Google, read from the database alone: the overview never calls Google. */
+  google: ConnectionState["status"];
 };
 
-export type NextStepsResult = {
-  items: NextStepItem[];
-  /** Follow-ups em candidatura ainda viva (a lista mostra só os primeiros). */
-  followUpTotal: number;
-  failed: boolean;
-};
-
-/**
- * "Próximos passos" = entrevistas marcadas e ainda em aberto + candidaturas com
- * lembrete de follow-up. Só candidatura **viva**: um follow-up numa recusada ou
- * numa que levou ghosting não é um próximo passo, é histórico.
- *
- * **`Application` não tem `nextStep`/`nextStepDue`.** O schema tem `followUp`,
- * que é TEXTO LIVRE de propósito (metade das linhas do tracker do vault é
- * "cobrar em 2 semanas", não uma data). Logo não existe "vencendo" para o
- * follow-up: o que dá para ordenar honestamente é a entrevista, que tem
- * `scheduledAt`. O follow-up entra abaixo, com o texto que o vault escreveu.
- * Três consultas agregadas, com o join da empresa — nenhuma por linha.
- */
-export const loadNextSteps = cache(
-  async (limit = 8): Promise<NextStepsResult> => {
-    const empty: NextStepsResult = { items: [], followUpTotal: 0, failed: true };
-    if (!dbConfigured) return empty;
-
-    const today = startOfUtcDay();
-    const stillOpen: Prisma.ApplicationWhereInput = {
-      stage: { notIn: [...CLOSED_LOST_STAGES] },
-    };
-
-    try {
-      const [interviews, followUps, followUpTotal] = await Promise.all([
-        db.interview.findMany({
-          where: { status: "scheduled", application: stillOpen },
-          orderBy: { scheduledAt: "asc" },
-          take: limit,
-          select: {
-            id: true,
-            kind: true,
-            mode: true,
-            scheduledAt: true,
-            application: {
-              select: {
-                id: true,
-                folderName: true,
-                roleTitle: true,
-                stage: true,
-                company: { select: { name: true } },
-              },
-            },
-          },
-        }),
-        db.application.findMany({
-          where: { ...stillOpen, followUp: { not: null } },
-          // A mais antiga primeiro: é a que está esperando resposta há mais
-          // tempo. Sem `appliedAt` a candidatura ainda não saiu — vai para o fim.
-          orderBy: [{ appliedAt: { sort: "asc", nulls: "last" } }, { updatedAt: "desc" }],
-          take: limit,
-          select: {
-            id: true,
-            folderName: true,
-            roleTitle: true,
-            stage: true,
-            followUp: true,
-            company: { select: { name: true } },
-          },
-        }),
-        db.application.count({
-          where: { ...stillOpen, followUp: { not: null } },
-        }),
-      ]);
-
-      const items: NextStepItem[] = [
-        ...interviews.map((row) => ({
-          key: `interview:${row.id}`,
-          kind: "interview" as const,
-          applicationId: row.application.id,
-          company: row.application.company?.name ?? row.application.folderName,
-          role: row.application.roleTitle,
-          stage: row.application.stage,
-          detail: [
-            INTERVIEW_KIND_LABELS[row.kind] ?? row.kind,
-            row.mode ?? undefined,
-          ]
-            .filter(Boolean)
-            .join(" · "),
-          at: row.scheduledAt,
-          overdue: Boolean(row.scheduledAt && row.scheduledAt < today),
-        })),
-        ...followUps.map((row) => ({
-          key: `follow_up:${row.id}`,
-          kind: "follow_up" as const,
-          applicationId: row.id,
-          company: row.company?.name ?? row.folderName,
-          role: row.roleTitle,
-          stage: row.stage,
-          detail: row.followUp ?? "",
-          at: null,
-          overdue: false,
-        })),
-      ];
-
-      return { items: items.slice(0, limit), followUpTotal, failed: false };
-    } catch (err) {
-      console.error("[admin] dashboard next steps failed", err);
-      return empty;
-    }
-  },
-);
-
-/* ── últimos eventos ─────────────────────────────────────────────────────── */
-
-/** Rótulos pt-BR de `ApplicationEvent.type` (texto livre, lista curada). */
-export const EVENT_TYPE_LABELS: Record<string, string> = {
-  stage_change: "Mudança de estágio",
-  email_sent: "E-mail enviado",
-  reply_received: "Resposta recebida",
-  interview_scheduled: "Entrevista agendada",
-  package_ready: "Pacote pronto",
-  follow_up: "Follow-up",
-  note: "Nota",
-};
-
-export type RecentEvent = {
-  id: string;
-  occurredAt: Date;
-  type: string;
-  direction: "inbound" | "outbound" | null;
-  channel: string | null;
-  subject: string | null;
-  fromStage: FunnelStage | null;
-  toStage: FunnelStage | null;
-  applicationId: string;
-  company: string;
-  role: string | null;
-};
-
-export type RecentEventsResult = { rows: RecentEvent[]; failed: boolean };
-
-/** Uma consulta, com o join da candidatura e da empresa. */
-export const loadRecentEvents = cache(
-  async (limit = 8): Promise<RecentEventsResult> => {
-    if (!dbConfigured) return { rows: [], failed: true };
-    try {
-      const rows = await db.applicationEvent.findMany({
-        orderBy: [{ occurredAt: "desc" }, { createdAt: "desc" }],
-        take: limit,
+export async function loadAgenda(scope: OverviewScope): Promise<OverviewAgenda | Failed> {
+  if (!dbConfigured) return { failed: true };
+  try {
+    const [rows, connection] = await Promise.all([
+      db.interview.findMany({
+        where: weekInterviewsWhere(scope),
+        orderBy: [{ scheduledAt: "asc" }, { id: "asc" }],
         select: {
           id: true,
-          occurredAt: true,
-          type: true,
-          direction: true,
-          channel: true,
-          subject: true,
-          fromStage: true,
-          toStage: true,
-          application: {
-            select: {
-              id: true,
-              folderName: true,
-              roleTitle: true,
-              company: { select: { name: true } },
-            },
-          },
+          kind: true,
+          status: true,
+          scheduledAt: true,
+          application: { select: APPLICATION_NAME },
         },
-      });
-
-      return {
-        failed: false,
-        rows: rows.map((row) => ({
-          id: row.id,
-          occurredAt: row.occurredAt,
-          type: row.type,
-          direction: row.direction,
-          channel: row.channel,
-          subject: row.subject,
-          fromStage: row.fromStage,
-          toStage: row.toStage,
-          applicationId: row.application.id,
-          company: row.application.company?.name ?? row.application.folderName,
-          role: row.application.roleTitle,
-        })),
-      };
-    } catch (err) {
-      console.error("[admin] dashboard recent events failed", err);
-      return { rows: [], failed: true };
-    }
-  },
-);
-
-/* ── resto do backoffice (inclui o RAG/base de conhecimento) ─────────────── */
-
-export type PlatformStats = {
-  failed: boolean;
-  projects: number;
-  featuredProjects: number;
-  generations: number;
-  lastGenerationAt: Date | null;
-  chatTurns: number;
-  chatTurnsToday: number;
-  /** RAG: `KnowledgeChunk` indexado e quantas fontes distintas. */
-  knowledgeChunks: number;
-  knowledgeSources: number;
-};
-
-/**
- * Números do resto do backoffice. A leitura do RAG (`KnowledgeChunk`) vem daqui
- * e é preservada do dashboard anterior de propósito: é o único lugar da UI que
- * mostra se a base de conhecimento foi ingerida.
- */
-export const loadPlatformStats = cache(async (): Promise<PlatformStats> => {
-  const empty: PlatformStats = {
-    failed: true,
-    projects: 0,
-    featuredProjects: 0,
-    generations: 0,
-    lastGenerationAt: null,
-    chatTurns: 0,
-    chatTurnsToday: 0,
-    knowledgeChunks: 0,
-    knowledgeSources: 0,
-  };
-  if (!dbConfigured) return empty;
-
-  const today = startOfUtcDay();
-  try {
-    const [
-      projects,
-      featuredProjects,
-      generations,
-      lastGeneration,
-      chatTurns,
-      chatTurnsToday,
-      knowledgeChunks,
-      knowledgeSources,
-    ] = await Promise.all([
-      db.project.count(),
-      db.project.count({ where: { featured: true } }),
-      db.generation.count(),
-      db.generation.findFirst({
-        orderBy: { createdAt: "desc" },
-        select: { createdAt: true },
       }),
-      db.chatLog.count(),
-      db.chatLog.count({ where: { createdAt: { gte: today } } }),
-      db.knowledgeChunk.count(),
-      db.knowledgeChunk.groupBy({ by: ["source"] }).then((g) => g.length),
+      readConnection(),
     ]);
-
     return {
       failed: false,
-      projects,
-      featuredProjects,
-      generations,
-      lastGenerationAt: lastGeneration?.createdAt ?? null,
-      chatTurns,
-      chatTurnsToday,
-      knowledgeChunks,
-      knowledgeSources,
+      google: connection.status,
+      items: rows.map((row) => ({
+        interviewId: row.id,
+        application: refOf(row.application),
+        kind: row.kind,
+        status: row.status,
+        at: row.scheduledAt!,
+      })),
     };
   } catch (err) {
-    console.error("[admin] dashboard platform stats failed", err);
-    return empty;
+    return failed("agenda", err);
   }
-});
+}
+
+export const PANEL_LIMIT = 8;
+
+export type AwaitingItem = { application: ApplicationRef; sentOn: Date | null; note: string | null };
+export type OverviewAwaiting = { failed: false } & Listed<AwaitingItem>;
+
+/** Who to follow up: sent and still without a reply, the oldest send first. */
+export async function loadAwaiting(scope: OverviewScope): Promise<OverviewAwaiting | Failed> {
+  if (!dbConfigured) return { failed: true };
+  const where: Prisma.ApplicationWhereInput = {
+    AND: [routeWhere(scope.route), { stage: "applied", firstResponseAt: null }],
+  };
+  try {
+    const [rows, total] = await Promise.all([
+      db.application.findMany({
+        where,
+        orderBy: [{ appliedAt: { sort: "asc", nulls: "last" } }, { id: "asc" }],
+        take: PANEL_LIMIT,
+        select: { ...APPLICATION_NAME, appliedAt: true, followUp: true },
+      }),
+      db.application.count({ where }),
+    ]);
+    return {
+      failed: false,
+      total,
+      items: rows.map((row) => ({ application: refOf(row), sentOn: row.appliedAt, note: row.followUp })),
+    };
+  } catch (err) {
+    return failed("awaiting", err);
+  }
+}
+
+export type HappenedItem = {
+  id: string;
+  at: Date;
+  type: string;
+  toStage: FunnelStage | null;
+  subject: string | null;
+  application: ApplicationRef;
+};
+export type OverviewHappened = { failed: false; items: HappenedItem[] };
+
+/** The latest events of the applications in the period. One query, with the application's name. */
+export async function loadHappened(scope: OverviewScope): Promise<OverviewHappened | Failed> {
+  if (!dbConfigured) return { failed: true };
+  try {
+    const rows = await db.applicationEvent.findMany({
+      where: {
+        occurredAt: { gte: scope.periodStart },
+        ...(scope.route ? { application: routeWhere(scope.route) } : {}),
+      },
+      orderBy: [{ occurredAt: "desc" }, { createdAt: "desc" }],
+      take: PANEL_LIMIT,
+      select: {
+        id: true,
+        occurredAt: true,
+        type: true,
+        toStage: true,
+        subject: true,
+        application: { select: APPLICATION_NAME },
+      },
+    });
+    return {
+      failed: false,
+      items: rows.map((row) => ({
+        id: row.id,
+        at: row.occurredAt,
+        type: row.type,
+        toStage: row.toStage,
+        subject: row.subject,
+        application: refOf(row.application),
+      })),
+    };
+  } catch (err) {
+    return failed("happened", err);
+  }
+}

@@ -50,6 +50,17 @@ export const TINTS: Record<string, { ink: string; amounts: number[] }> = {
 /** The edges of a control: at rest, focused, checked and invalid. */
 const EDGES = ["input", "ring", "primary", "destructive"];
 
+/**
+ * The charts (src/components/admin/charts): where they are drawn, and the marks
+ * of their two series. A mark needs 3:1 (WCAG 1.4.11) against what is under it:
+ * the sheet and the panel a chart sits on, the wash under the first line, the
+ * band under the column the cursor is on, and the track of the meter.
+ */
+const CHART_SURFACES = ["background", "card"];
+const SERIES = ["c1", "c2"];
+/** The wash under the first line: `fillOpacity` in chart.tsx. */
+export const CHART_WASH = 10;
+
 /** The declarations of `body.admin-root`, by token name. */
 export function readAdminTokens(css = readFileSync(ADMIN_CSS, "utf8")): Tokens {
   const block = readBlocks(css).find(({ selector }) => selector === "body.admin-root");
@@ -80,5 +91,14 @@ export function auditAdmin(theme: SiteTheme, palette: Tokens, admin: Tokens): Me
     }
   }
   for (const [fill, ink] of FILLS) check(`${ink} on ${fill}`, color(ink), color(fill), TEXT);
+
+  for (const surface of CHART_SURFACES) {
+    const under = color(surface);
+    for (const series of SERIES) check(`${series} series on ${surface}`, color(series), under, EDGE);
+    const wash = blend(color("c1"), under, CHART_WASH / 100);
+    for (const series of SERIES) check(`${series} line over the c1 wash on ${surface}`, color(series), wash, EDGE);
+  }
+  check("c1 column on the band of the cursor (accent)", color("c1"), color("accent"), EDGE);
+  check("c1 tick of the meter beside its track (muted)", color("c1"), color("muted"), EDGE);
   return measures;
 }

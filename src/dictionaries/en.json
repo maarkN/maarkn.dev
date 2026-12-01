@@ -1715,6 +1715,32 @@
         "completed": "Completed",
         "cancelled": "Cancelled"
       },
+      "interviewKind": {
+        "screening": "Screening",
+        "technical": "Technical",
+        "system_design": "System design",
+        "culture": "Culture",
+        "final": "Final",
+        "hiring_manager": "Hiring manager",
+        "behavioral": "Behavioral"
+      },
+      "eventType": {
+        "stage_change": "Stage change",
+        "email_sent": "Email sent",
+        "email_received": "Email received",
+        "reply_received": "Reply received",
+        "application_sent": "Application sent",
+        "interview_scheduled": "Interview scheduled",
+        "interview_rescheduled": "Interview rescheduled",
+        "interview_unscheduled": "Interview unscheduled",
+        "package_ready": "Package ready",
+        "follow_up": "Follow-up",
+        "call": "Call",
+        "rejection_received": "Rejection received",
+        "offer_received": "Offer received",
+        "note": "Remark",
+        "other": "Other"
+      },
       "phase": {
         "pre_send": "Before sending",
         "sent": "Sent",
@@ -1785,6 +1811,7 @@
         "expirada": "Posting expired"
       },
       "link": {
+        "triage": "To triage",
         "unlinked": "Outside the funnel",
         "linked": "In the funnel"
       },
@@ -1941,36 +1968,10 @@
         "pending": "Waiting",
         "cancelled": "Cancelled"
       },
-      "interviewKind": {
-        "screening": "Screening",
-        "technical": "Technical",
-        "system_design": "System design",
-        "culture": "Culture",
-        "final": "Final",
-        "hiring_manager": "Hiring manager",
-        "behavioral": "Behavioural"
-      },
       "interviewMode": {
         "video": "Video",
         "phone": "Phone",
         "onsite": "On site"
-      },
-      "eventType": {
-        "stage_change": "Stage change",
-        "email_sent": "E-mail sent",
-        "email_received": "E-mail received",
-        "reply_received": "Reply received",
-        "application_sent": "Application sent",
-        "interview_scheduled": "Interview scheduled",
-        "interview_rescheduled": "Interview rescheduled",
-        "interview_unscheduled": "Interview unscheduled",
-        "package_ready": "Package ready",
-        "follow_up": "Follow-up",
-        "call": "Call",
-        "rejection_received": "Rejection received",
-        "offer_received": "Offer received",
-        "note": "Note",
-        "other": "Other"
       },
       "eventDirection": {
         "inbound": "Received",
@@ -2078,6 +2079,7 @@
         "allPhases": "All phases",
         "wholePhase": "The whole “{phase}” phase",
         "phaseOnly": "Phase",
+        "columns": "Board columns",
         "route": "Route",
         "allRoutes": "All routes",
         "visa": "Visa",
@@ -2086,6 +2088,8 @@
         "allMarkets": "All markets",
         "source": "Source",
         "allSources": "All sources",
+        "sentFrom": "Only those sent since {date}.",
+        "anyDate": "Show any send date",
         "apply": "Filter"
       }
     },
@@ -2540,6 +2544,150 @@
     },
     "figures": {
       "label": "Figures"
+    },
+    "overview": {
+      "title": "Overview",
+      "description": "Where each application stands, what is waiting for you and what is coming this week.",
+      "filters": {
+        "period": "Period",
+        "weeks": "{count} weeks",
+        "route": "Route",
+        "allRoutes": "All",
+        "routes": {
+          "remote_b2b": "Remote",
+          "relocation": "Relocation"
+        },
+        "note": "The period applies to what happened: sends, replies, reach, questions to the assistant and events. What is open now shows in full, on the chosen route."
+      },
+      "figures": {
+        "toTriage": "Jobs to triage",
+        "ready": "Ready",
+        "sent": "Sent",
+        "interviews": "Interviews",
+        "interviewsHint": "this week",
+        "rate": "Reply rate",
+        "rateOf": "{replied} of {sent} sent",
+        "rateNone": "no sends in the period",
+        "failed": "The figures did not load: the database did not answer. Nothing was lost."
+      },
+      "chart": {
+        "table": "Show the table"
+      },
+      "weekly": {
+        "title": "Sends and replies per week",
+        "sends": "Sends",
+        "replies": "Replies",
+        "week": "Week",
+        "sendsCount": {
+          "one": "1 send",
+          "many": "{count} sends"
+        },
+        "repliesCount": {
+          "one": "1 reply",
+          "many": "{count} replies"
+        },
+        "readout": "Week of {date}: {sends}, {replies}",
+        "keys": "Point at it or use ← → to read each week.",
+        "empty": "No sends or replies in the period.",
+        "failed": "The sends and replies did not load: the database did not answer."
+      },
+      "reach": {
+        "title": "How far they got",
+        "help": "The applications that moved in the period, by what is proven: the stage they are in, or the send and reply dates of the closed ones. Beside each number, how many got past the previous stage; with no base, “—”.",
+        "stage": "Stage",
+        "reached": "Reached",
+        "conversion": "From the previous stage",
+        "reachedCount": {
+          "one": "1 reached",
+          "many": "{count} reached"
+        },
+        "readout": "{stage}: {reached}, {conversion} from the previous stage",
+        "readoutTop": "{stage}: {reached}",
+        "keys": "Point at it or use ↑ ↓ to read each stage.",
+        "empty": "No application moved in the period.",
+        "failed": "The reach did not load: the database did not answer."
+      },
+      "assistant": {
+        "title": "Conversations with the assistant",
+        "open": "See the questions",
+        "day": "Day",
+        "questions": "Questions",
+        "questionsCount": {
+          "one": "1 question",
+          "many": "{count} questions"
+        },
+        "readout": "{date}: {questions}",
+        "keys": "Point at it or use ← → to read each day.",
+        "empty": "No questions to the assistant in the period.",
+        "noRoute": "Conversations with the assistant do not belong to an application, so they have no route. Choose “All” to see them.",
+        "allRoutes": "See every route",
+        "failed": "The questions did not load: the database did not answer."
+      },
+      "today": {
+        "title": "Needs you today",
+        "clear": "All caught up: nothing is waiting for you.",
+        "kinds": {
+          "calendar": "Appointment pending in Google",
+          "prep": "Interview without preparation",
+          "ready": "Ready to send",
+          "followUp": "Follow up"
+        },
+        "pending": {
+          "create": "Google has not received this interview's appointment yet.",
+          "update": "Google has not received the change to this interview's appointment yet.",
+          "delete": "This interview's appointment has not left Google yet."
+        },
+        "interview": "{kind}, {day} at {time}",
+        "noDate": "{kind}, no date",
+        "more": {
+          "one": "and 1 more",
+          "many": "and {count} more"
+        },
+        "seeReady": "See every ready application",
+        "retry": "Try again",
+        "retryFor": "Try again: appointment of {name}",
+        "retrying": "Trying…",
+        "retried": "Appointment up to date in Google.",
+        "removed": "Appointment removed from “Entrevistas”.",
+        "nothing": "Nothing to send to Google.",
+        "stillPending": "Google still has not received the appointment. The reason stays in the list.",
+        "gone": "This interview no longer exists.",
+        "retryFailed": "Sending to Google again was not possible. The interview stays saved.",
+        "failed": "What needs you did not load: the database did not answer."
+      },
+      "next": {
+        "title": "Next steps",
+        "tabs": {
+          "agenda": "Agenda",
+          "awaiting": "Follow up",
+          "happened": "Happened"
+        },
+        "agenda": {
+          "empty": "No interviews this week.",
+          "google": {
+            "disconnected": "Google Calendar is not connected: these are the interviews the backoffice knows.",
+            "reconnect": "Google Calendar asks for a new connection: these are the interviews the backoffice knows.",
+            "off": "The Google Calendar integration is off: these are the interviews the backoffice knows."
+          },
+          "connect": "Connect Google in Settings",
+          "failed": "The agenda did not load: the database did not answer."
+        },
+        "awaiting": {
+          "empty": "No sent application waiting for a reply.",
+          "sentOn": "Sent on {date}",
+          "notSent": "No send date",
+          "more": {
+            "one": "and 1 more waiting for a reply",
+            "many": "and {count} more waiting for a reply"
+          },
+          "failed": "Who to follow up did not load: the database did not answer."
+        },
+        "happened": {
+          "empty": "Nothing happened in the period.",
+          "toStage": "to {stage}",
+          "failed": "The events did not load: the database did not answer."
+        }
+      }
     },
     "chat": {
       "title": "Assistant",

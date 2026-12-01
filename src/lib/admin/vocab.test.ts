@@ -22,8 +22,10 @@ import { AUDIT_REASONS } from "@/app/admin/audit/audit-status";
 import {
   APPLICATION_SOURCES,
   CLOSURE_REASON_LABELS,
+  EVENT_TYPES,
   FUNNEL_STAGES,
   FUNNEL_STAGE_PHASES,
+  INTERVIEW_KIND_LABELS,
   INTERVIEW_STATUS_LABELS,
   SPONSORSHIP_ROUTE_KEYS,
   SPONSORSHIP_SIGNALS,
@@ -36,6 +38,9 @@ const SETS: [keyof typeof en.admin.vocab, readonly string[]][] = [
   ["stage", FUNNEL_STAGES],
   ["closureReason", Object.values(ClosureReason)],
   ["interviewStatus", Object.values(InterviewStatus)],
+  // Free text in the database: the curated lists, and the event the calendar writes when it moves one.
+  ["interviewKind", Object.keys(INTERVIEW_KIND_LABELS)],
+  ["eventType", EVENT_TYPES],
   ["phase", FUNNEL_STAGE_PHASES.map((phase) => phase.key)],
   ["column", BOARD_COLUMNS.map((column) => column.key)],
   ["visa", SPONSORSHIP_SIGNALS],

@@ -105,7 +105,7 @@ export type JobFilters = {
   /** Faixa de pontuação, 0–100. String porque vem crua da URL. */
   scoreMin: string;
   scoreMax: string;
-  /** `unlinked` | `linked` — já virou candidatura? */
+  /** `triage` | `unlinked` | `linked` — já virou candidatura? `triage`: ainda não, e o radar não a eliminou. */
   link: string;
 };
 
@@ -225,6 +225,9 @@ export function buildJobWhere(filters: JobFilters): Prisma.JobWhereInput {
   }
 
   if (filters.link === "unlinked") and.push({ applications: { none: {} } });
+  if (filters.link === "triage") {
+    and.push({ applications: { none: {} } }, { radarHits: { none: { verdict: "eliminated" } } });
+  }
   if (filters.link === "linked") and.push({ applications: { some: {} } });
 
   if (filters.q) {
