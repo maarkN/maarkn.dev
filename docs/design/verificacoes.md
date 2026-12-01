@@ -177,3 +177,11 @@ O que `scripts/e2e-site.mjs` precisa cobrir ao fim do rebranding. Cada change `r
 117. Com a projeção parada numa seção, no meio da passagem para a seguinte e chegando a cada uma, todo texto da home atinge 4.5:1 contra os pixels atrás dele, nos três temas.
 118. Nada da projeção recebe o ponteiro, e rolar tocando sobre ela rola a página.
 119. Com a projeção no ar, o JavaScript próprio da home soma menos de 60 kB comprimidos (lê o `.next/build-manifest.json` do checkout).
+
+**Identidade e indexação** (`rebrand-12-cutover`, em `scripts/e2e-seo.mjs`)
+
+126. A barra do navegador tem a cor da página em cada tema, também depois de trocar o tema pelo topo, e a da Versão CLI no endereço dela, nas duas paletas, indo e voltando pelo topo sem recarregar.
+127. O título da home traz o nome e o cargo no idioma da rota; todo ícone que a página declara e todo ícone do manifest responde com uma imagem; o manifest abre em `/` e tem um ícone recortável.
+128. O sitemap lista home, projetos, carreira, resumo, notas e links nos dois idiomas, com o `hreflang` de cada endereço, sem `/chat` nem a Versão CLI, e todo endereço dele responde 200; o `robots.txt` aponta o sitemap e fecha o backoffice.
+129. Cada tipo de página pública, nos dois idiomas e a Versão CLI incluída, entrega ao robô no `<head>`: um endereço canônico, o próprio; `hreflang` dos dois idiomas e o padrão; nada de `noindex`; a prévia com o próprio endereço, título, idioma e imagem de 1200×630 com texto alternativo, a mesma no X; e os dados estruturados de pessoa e site do schema.org, com o cargo no idioma da rota. No navegador, um único `h1`.
+130. Os endereços de antes do rebranding chegam: a raiz e os sem idioma pelo idioma do navegador, `?cmd=` na Versão CLI com o mesmo comando, `/chat` na home com a assistente, filtros dos projetos, experiências e notas, todos por redirecionamento temporário; o que não existe responde 404.
