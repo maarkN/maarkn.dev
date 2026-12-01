@@ -313,6 +313,24 @@ export function interviewStatusLabel(
   return INTERVIEW_STATUS_LABELS[value][locale];
 }
 
+/**
+ * The kind of an interview is free text (`kind`): what the vault writes. These
+ * are the ones already known; anything else shows as written.
+ */
+export const INTERVIEW_KIND_LABELS: Record<string, string> = {
+  screening: "Triagem",
+  technical: "Técnica",
+  system_design: "System design",
+  culture: "Cultural",
+  final: "Final",
+  hiring_manager: "Gestor",
+  behavioral: "Comportamental",
+};
+
+export function interviewKindLabel(value: string): string {
+  return INTERVIEW_KIND_LABELS[value] ?? value;
+}
+
 /* ── duas rotas: patrocinio de visto NAO e um booleano ────────────────────
  *
  * O tracker antigo tinha `sponsorsVisa Boolean`, e isso era um erro de modelo,

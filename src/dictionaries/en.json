@@ -1886,7 +1886,9 @@
         "content:read": "Read experiences, career projects, skills and posts",
         "content:write": "Create and update experiences and projects",
         "profile:read": "Read profile facts (salary target, references, rules R1 to R8)",
-        "resume:generate": "Generate a resume and a cover letter from a job"
+        "resume:generate": "Generate a resume and a cover letter from a job",
+        "calendar:read": "See the Google Calendar week (a personal appointment only as “busy”)",
+        "calendar:write": "Schedule and unschedule interviews, with the appointment in “Entrevistas”"
       },
       "expiry": {
         "7": "7 days",
@@ -1932,6 +1934,10 @@
         "folder": "Vault folder: {key}.",
         "confirm": "Delete application",
         "done": "Application “{name}” deleted.",
+        "calendarLeft": {
+          "one": "The appointment of one of its interviews stays in the “Entrevistas” calendar in Google: delete it there if it is no longer needed.",
+          "many": "The appointments of {count} of its interviews stay in the “Entrevistas” calendar in Google: delete them there if they are no longer needed."
+        },
         "failed": "The application could not be deleted. It is still in the funnel."
       },
       "states": {
@@ -2564,7 +2570,7 @@
     },
     "settings": {
       "title": "Settings",
-      "description": "The account of the backoffice. Access is for one person only: the account the seed created.",
+      "description": "The account of the backoffice and the connection to Google Calendar. Access is for one person only: the account the seed created.",
       "account": {
         "title": "Account",
         "description": "Which identity you sign in to the backoffice with.",
@@ -2594,6 +2600,74 @@
         "noEmail": "The session has no email: sign in again to change the password.",
         "noUser": "The backoffice account was not found.",
         "failed": "The password could not be changed. The current one still works."
+      },
+      "google": {
+        "title": "Google Calendar",
+        "description": "The backoffice's week reads the appointments live, without copying them, and writes only to the \"Entrevistas\" calendar: no guests, and no invitation to anyone.",
+        "config": {
+          "off": "Integration off: set GOOGLE_CALENDAR_CLIENT_ID and GOOGLE_CALENDAR_CLIENT_SECRET in the environment to connect an account.",
+          "key_missing": "Connection unavailable: the encryption key GOOGLE_CALENDAR_TOKEN_KEY is missing (32 bytes, generate it with `openssl rand -base64 32`). Without it the credential is not stored, not even in plain text."
+        },
+        "noDatabase": "Database unavailable: the connection to Google is off.",
+        "readFailed": "The connection to Google could not be read.",
+        "reconnectReason": {
+          "revoked": "Google refused the access of this connection: connect the account again.",
+          "key": "The encryption key changed since the connection: connect the account again.",
+          "scopes": "This connection was made with the permissions of before: connect the account again so the backoffice can create \"Entrevistas\" and write only to it."
+        },
+        "asks": "No account connected. Connecting asks Google to:",
+        "scopes": {
+          "calendarList": "see the list of calendars",
+          "eventsRead": "read the appointments, without being able to change them",
+          "appCreated": "create the \"Entrevistas\" calendar and write only to the calendars it created itself"
+        },
+        "handMade": "An \"Entrevistas\" calendar made by hand will not do: Google only lets the backoffice write to the one it created.",
+        "waiting": "The interviews stay in the backoffice; only the week and new appointments wait for the reconnection.",
+        "account": "Account",
+        "since": "Since",
+        "reload": "Reload the page to try again.",
+        "connect": "Connect Google account",
+        "reconnect": "Reconnect Google account",
+        "opening": "Opening Google…",
+        "connectFailed": "The connection could not be started.",
+        "connectNoDatabase": "Database unavailable: the connection would have nowhere to be stored.",
+        "noEmail": "The session has no email: sign in again to connect.",
+        "disconnect": "Disconnect Google account",
+        "disconnectTitle": "Disconnect the Google account",
+        "disconnectBody": {
+          "account": "The access of {account} is revoked at Google and the credential is deleted from here. The interviews and the appointments already created in \"Entrevistas\" stay where they are.",
+          "noAccount": "The access is revoked at Google and the credential is deleted from here. The interviews and the appointments already created in \"Entrevistas\" stay where they are."
+        },
+        "disconnecting": "Disconnecting…",
+        "disconnected": "Google account disconnected: the access was revoked at Google and the credential deleted.",
+        "disconnectedUnconfirmed": "Google account disconnected and credential deleted. Google did not confirm the revocation: remove the app at myaccount.google.com/permissions.",
+        "disconnectFailed": "The Google account could not be disconnected.",
+        "findAgain": "Search again",
+        "finding": "Searching…",
+        "found": "\"Entrevistas\" calendar found.",
+        "created": "\"Entrevistas\" calendar created in Google.",
+        "notFound": "\"Entrevistas\" calendar not found.",
+        "calendars": "Calendars shown in the week",
+        "primary": "primary",
+        "interviewsNote": "always shown; the only one the backoffice writes to",
+        "calendarsHelp": "Only reading goes through here: nothing from these calendars is stored in the database, and agents see a personal appointment only as \"busy\".",
+        "save": "Save calendars",
+        "saved": {
+          "one": "1 calendar in the week, besides Entrevistas.",
+          "many": "{count} calendars in the week, besides Entrevistas."
+        },
+        "saveFailed": "The choice of calendars could not be saved.",
+        "outcome": {
+          "connected": "Google account connected. Choose below the calendars the week shows.",
+          "connected_no_interviews": "Google account connected, but Google did not create the \"Entrevistas\" calendar just now: click search again for the backoffice to try once more.",
+          "denied": "You refused the access on Google's screen. Nothing was connected; the rest of the backoffice is unchanged.",
+          "invalid_state": "Google's return does not match a connection started in this session (or it expired). Nothing was connected: start again.",
+          "scopes": "Google granted only part of the three permissions asked. Nothing was connected: connect again and tick every box.",
+          "no_refresh": "Google did not send the long-term credential. Remove the app's access in your Google account and connect again.",
+          "off": "The Google Calendar integration is off in this environment.",
+          "key_missing": "The encryption key GOOGLE_CALENDAR_TOKEN_KEY is missing: without it the credential is not stored, not even in plain text.",
+          "error": "Google did not complete the connection. Nothing was connected: try again."
+        }
       }
     }
   }

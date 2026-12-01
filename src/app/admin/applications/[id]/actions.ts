@@ -1,13 +1,14 @@
 "use server";
 
 /**
- * Ações do DOSSIÊ de uma candidatura — as três decisões que se toma com o
+ * Ações do DOSSIÊ de uma candidatura — as decisões que se toma com o
  * registro aberto na frente, sem sair da página:
  *
  *   1. `moveApplicationStage`      — mover o funil (e deixar rastro disso);
  *   2. `logApplicationEvent`       — registrar o que aconteceu;
  *   3. `updateApplicationKeyFields`— corrigir os campos de decisão;
- *   4. `setChecklistItemDone`      — marcar item do pacote.
+ *   4. `setChecklistItemDone`      — marcar item do pacote;
+ *   5. `retryInterviewCalendar`    — repetir o envio de um compromisso pendente.
  *
  * ── Por que este arquivo existe, se já há `src/app/_actions/applications.ts` ─
  * Aquele arquivo é o CRUD do formulário de página inteira: valida o cadastro
@@ -41,6 +42,8 @@ import {
   closureReasonRemovedNote,
   isFunnelStage,
 } from "@/lib/applications";
+import { syncInterviewCalendar } from "@/lib/google-calendar/interview-sync";
+import { safeDbError } from "@/lib/safe-error";
 import type { ActionResult } from "@/app/_actions/action-result";
 
 /**
@@ -408,5 +411,45 @@ export async function setChecklistItemDone(
   return {
     ok: true,
     message: done ? "Item concluído." : "Item reaberto.",
+  };
+}
+
+/* ── 5. compromisso pendente no Google ───────────────────────────────────── */
+
+/**
+ * "Tentar de novo" de uma entrevista cujo compromisso não chegou ao Google.
+ * A entrevista já está marcada: aqui só se repete o envio (ADR 0004).
+ */
+export async function retryInterviewCalendar(interviewId: string): Promise<ActionResult> {
+  await requireAdmin(); // A2
+  if (!dbConfigured) {
+    return { ok: false, message: "Banco indisponível. Configure DATABASE_URL." };
+  }
+
+  let applicationId: string;
+  let outcome: Awaited<ReturnType<typeof syncInterviewCalendar>>;
+  try {
+    const interview = await db.interview.findUnique({
+      where: { id: interviewId },
+      select: { applicationId: true },
+    });
+    if (!interview) return { ok: false, message: "Entrevista não encontrada." };
+    applicationId = interview.applicationId;
+    outcome = await syncInterviewCalendar(interviewId);
+  } catch (err) {
+    console.error("[admin] retry interview calendar failed", safeDbError(err));
+    return { ok: false, message: "Não foi possível repetir o envio ao Google." };
+  }
+
+  revalidateApplication(applicationId);
+  if (outcome.status === "pending") return { ok: false, message: outcome.message };
+  return {
+    ok: true,
+    message:
+      outcome.status === "synced"
+        ? outcome.action === "deleted"
+          ? "Compromisso removido de Entrevistas."
+          : "Compromisso em dia no Google."
+        : (outcome.message ?? "Nada a enviar ao Google."),
   };
 }

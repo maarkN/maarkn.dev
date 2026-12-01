@@ -15,5 +15,6 @@ Marco já organiza o dia no Google Calendar, inclusive pelo celular, então uma 
 
 - Nenhum participante é adicionado e nenhum convite sai do sistema, para que marcar uma entrevista jamais avise o recrutador sem querer.
 - Agentes veem compromissos pessoais apenas como "ocupado".
-- O app OAuth fica em produção sem verificação do Google: no modo de teste o acesso expiraria a cada sete dias.
+- O próprio Google prende a escrita: o app cria "Entrevistas" e só tem permissão de escrever nos calendários que criou; os outros, ele só lê.
+- O app OAuth é interno ao Google Workspace de maarkn.dev (público Internal), e a conta conectada é a `@maarkn.dev`: sem verificação do Google e sem a expiração de sete dias do modo de teste.
 - Uma entrevista só percebe a mudança quando alguém abre a agenda, o dossiê ou consulta pelo MCP.

@@ -954,6 +954,9 @@ model Interview {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
+  /// O compromisso desta entrevista em "Entrevistas" (ADR 0004).
+  calendarLink InterviewCalendarLink?
+
   @@index([applicationId])
   @@index([scheduledAt])
 }
@@ -1710,4 +1713,72 @@ model McpRateLimit {
 
   @@unique([bucket, windowStart])
   @@index([expiresAt])
+}
+
+// --------------------------- agenda (ADR 0004) -----------------------------
+//
+// O Google Calendar e a fonte dos compromissos. Nada da agenda pessoal e
+// gravado aqui: so a credencial cifrada, as escolhas de exibicao e a ligacao
+// de cada entrevista com o compromisso que o backoffice criou em "Entrevistas".
+
+/// O que o Google ainda nao recebeu de uma entrevista.
+enum CalendarPendingAction {
+  create
+  update
+  delete
+
+  @@map("calendar_pending_action")
+}
+
+/// A conta Google ligada ao backoffice. Uma linha so (`id` = "google"): o
+/// backoffice tem uma pessoa usuaria. Desconectar apaga a linha.
+model GoogleCalendarConnection {
+  id                   String    @id @default("google")
+  /// Id do calendario principal, que e o e-mail da conta.
+  accountEmail         String?
+  /// Token de atualizacao cifrado (AES-256-GCM, GOOGLE_CALENDAR_TOKEN_KEY).
+  /// Nunca em claro. Nulo depois que o Google recusou o token.
+  refreshTokenCipher   String?
+  /// Escopos que o Google concedeu.
+  scopes               String[]
+  /// Calendarios exibidos na semana, alem de "Entrevistas".
+  selectedCalendarIds  String[]
+  /// O calendario "Entrevistas", o unico em que o backoffice escreve.
+  interviewsCalendarId String?
+  /// Origem do backoffice (`https://maarkn.dev`), para o endereco do dossie.
+  appOrigin            String
+  connectedAt          DateTime  @default(now())
+  /// O Google recusou o token: o backoffice pede para reconectar.
+  revokedAt            DateTime?
+  createdAt            DateTime  @default(now())
+  updatedAt            DateTime  @updatedAt
+}
+
+/// A ligacao entre uma entrevista e o compromisso dela em "Entrevistas".
+model InterviewCalendarLink {
+  id           String                 @id @default(cuid())
+  interviewId  String                 @unique
+  interview    Interview              @relation(fields: [interviewId], references: [id], onDelete: Cascade)
+  /// Calendario "Entrevistas" em que o compromisso vive.
+  calendarId   String?
+  /// Nulo enquanto o compromisso nao foi criado.
+  eventId      String?
+  /// Marca de versao do compromisso na ultima leitura ou escrita.
+  etag         String?
+  /// Horario do compromisso na ultima leitura ou escrita.
+  eventStart   DateTime?
+  eventEnd     DateTime?
+  /// O compromisso foi apagado no Google (a entrevista voltou a prevista).
+  goneAt       DateTime?
+  /// O que falta o Google receber. Nulo: em dia.
+  pending      CalendarPendingAction?
+  /// Motivo da ultima falha, pronto para a tela. Nunca resposta crua do Google.
+  pendingError String?
+  pendingSince DateTime?
+  attempts     Int                    @default(0)
+  createdAt    DateTime               @default(now())
+  updatedAt    DateTime               @updatedAt
+
+  @@index([pending])
+  @@index([calendarId, eventId])
 }

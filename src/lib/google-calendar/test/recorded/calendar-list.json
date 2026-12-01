@@ -1,0 +1,39 @@
+{
+  "kind": "calendar#calendarList",
+  "etag": "\"p32g8vcrl6q3ve0o\"",
+  "nextSyncToken": "CKCQ0dmh4YkDEhNtYXJjb0BleGFtcGxlLmNvbQ==",
+  "items": [
+    {
+      "kind": "calendar#calendarListEntry",
+      "etag": "\"1700000000000000\"",
+      "id": "marco@example.com",
+      "summary": "marco@example.com",
+      "timeZone": "America/Sao_Paulo",
+      "colorId": "14",
+      "backgroundColor": "#9fe1e7",
+      "foregroundColor": "#000000",
+      "selected": true,
+      "accessRole": "owner",
+      "defaultReminders": [{ "method": "popup", "minutes": 30 }],
+      "conferenceProperties": { "allowedConferenceSolutionTypes": ["hangoutsMeet"] },
+      "primary": true
+    },
+    {
+      "kind": "calendar#calendarListEntry",
+      "etag": "\"1700000000000001\"",
+      "id": "c_personal0000000000000000@group.calendar.google.com",
+      "summary": "Pessoal",
+      "timeZone": "America/Sao_Paulo",
+      "accessRole": "owner",
+      "selected": true
+    },
+    {
+      "kind": "calendar#calendarListEntry",
+      "etag": "\"1700000000000002\"",
+      "id": "pt.brazilian#holiday@group.v.calendar.google.com",
+      "summary": "Feriados no Brasil",
+      "timeZone": "America/Sao_Paulo",
+      "accessRole": "reader"
+    }
+  ]
+}
