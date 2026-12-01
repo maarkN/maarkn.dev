@@ -46,7 +46,18 @@ Every inner route survived the redesign with the same URLs, metadata and content
 
 It speaks the same visual language as the public terminal, which is a decision, not decoration: a tmux-style status bar, a directory tree, a breadcrumb written as the command that opened the screen, `cd ..` in the footer, listings painted as `ls` output (bracket tags like `[applied]`, a decorative `001` index column, monospaced columns measured in `ch`), field errors printed as `stderr:` and toasts as a single output line. It is **not** a terminal: there is no prompt to type into and no command engine — the screens stay forms and tables. Every colour value is derived from the Dracula palette in `src/app/admin/admin.css`, where each deviation carries its measured contrast ratio.
 
-Accessibility is held to AA on the private surface too, and measured rather than assumed. `scripts/a11y-admin-axe.mjs` drives headless Chrome over all 18 routes plus the five overlays that only exist after a click (the `Sheet` stays out while it is mounted on no route; `A11Y_SHEET_PATH=` brings it back): axe-core by default, `--keyboard` for the focus walk (focus always visible, no focus trap escape, Escape returns focus to the trigger), `--motion` for `prefers-reduced-motion: reduce` (with `--motion no-preference` as the negative control), and `--width 390` for the narrow sweep. Lighthouse accessibility is 100 on `/admin/login` and `/admin/applications`. Because the shadcn token vocabulary only resolves inside `.admin-root`, `scripts/check-admin-utilities.ts` runs as part of `pnpm lint` and fails the build if one of those utilities leaks into the public site.
+Accessibility is held to AA on the private surface too, and measured rather than assumed. `scripts/a11y-admin-axe.mjs` drives headless Chrome over all 18 routes plus the six overlays that only exist after a click (the `Sheet` stays out while it is mounted on no route; `A11Y_SHEET_PATH=` brings it back): axe-core by default, `--keyboard` for the focus walk (focus always visible, no focus trap escape, Escape returns focus to the trigger), `--motion` for `prefers-reduced-motion: reduce` (with `--motion no-preference` as the negative control), and `--width 390` for the narrow sweep. Lighthouse accessibility is 100 on `/admin/login` and `/admin/applications`. Because the shadcn token vocabulary only resolves inside `.admin-root`, `scripts/check-admin-utilities.ts` runs as part of `pnpm lint` and fails the build if one of those utilities leaks into the public site.
+
+### Agent skills (Claude Code plugin)
+
+The backoffice is also operated by talking to an agent. `plugins/maarkn-dev` is a Claude Code plugin with thirteen skills (register, update, list and show applications, log an event and attach the PDF sent, schedule interviews and show the week, triage and save jobs, generate a resume, propose and publish drafts of the projects of the site) that only call tools of the MCP server, which checks scopes, limits and audits every call. The repository is its marketplace:
+
+```
+/plugin marketplace add maarkN/maarkn.dev
+/plugin install maarkn-dev@maarkn-dev
+```
+
+The plugin reads the address and the key from the environment: `MAARKN_MCP_URL` (`https://<domain>/api/mcp`) and `MAARKN_MCP_KEY`. There are two keys, created at `/admin/api-keys` from its templates: the daily key (`[ dia a dia ]`, plus `calendar:read` and `calendar:write` checked by name for the agenda), which never publishes, and the publishing key (`[ publicação ]`), kept out of the shell profile and used only in a session opened to run `/maarkn-dev:review-and-publish`. Setup, the skills and their rules are in [`plugins/maarkn-dev/README.md`](./plugins/maarkn-dev/README.md).
 
 ### SEO and performance
 
@@ -231,6 +242,8 @@ src/
 ├── dictionaries/en.json · pt-BR.json
 ├── i18n/config.ts
 └── proxy.ts                        # locale routing (Next 16's middleware)
+.claude-plugin/marketplace.json     # the repository as a Claude Code marketplace
+plugins/maarkn-dev/                 # the plugin: agent skills over the MCP server (see its README)
 prisma/                             # schema, migrations, seed
 scripts/                            # check-dictionaries, check-admin-utilities (lint), ingest-knowledge,
                                     # sync-projects, fill-project-text, align-english-text, check-commands-doc,
