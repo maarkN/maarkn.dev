@@ -1,6 +1,6 @@
 ## 1. Pré-condições
 
-- [ ] 1.1 Trazer a `main` com as dependências e aplicar as migrações no banco de desenvolvimento; `pnpm db:seed:demo` sem erro
+- [x] 1.1 Trazer a `main` com as dependências e aplicar as migrações no banco de desenvolvimento; `pnpm db:seed:demo` sem erro
 
 ## 2. Dossiê
 
