@@ -32,3 +32,14 @@ A imagem OG/Twitter da home e das páginas internas SHALL usar a identidade nova
 #### Scenario: Prévia no compartilhamento
 - **WHEN** `/pt-BR` é compartilhado em uma rede social
 - **THEN** a prévia mostra a imagem da identidade nova com texto em português
+
+### Requirement: Medição local da home
+Em auditoria contra `localhost`, onde o modelo simulado (Lantern) trata os scripts como pré-requisito do paint e infla o LCP por construção, a pontuação de desempenho e o LCP MUST ser lidos com o mesmo throttling aplicado às requisições (`--throttling-method=devtools`). No modo simulado, a pontuação e o LCP SHALL ser registrados sem limite; CLS e o elemento LCP MUST valer nos dois modos. A auditoria de produção ("Core Web Vitals da home") mantém todos os limites no modo padrão.
+
+#### Scenario: Auditoria local antes do merge
+- **WHEN** a home é auditada contra `localhost` a partir de `pnpm build && next start`
+- **THEN** CLS ≤ 0.02 e o elemento LCP é texto do HTML em ambos os modos, e com throttling aplicado o desempenho é ≥ 95 e o LCP é ≤ 2.0s
+
+#### Scenario: Nota simulada contra localhost
+- **WHEN** a mesma auditoria roda no modo simulado
+- **THEN** a pontuação e o LCP são registrados ao lado dos do modo `devtools`, sem limite
