@@ -3,6 +3,9 @@
  * Two applications at the same company (one per market) have the same name,
  * and the name is what is typed to delete one: the window says which of them
  * it is, in what it reads with it (its description), and deletes that one.
+ *
+ * An application that holds a sent document does not leave (`ON DELETE
+ * RESTRICT`, Marco on 2026-11-29): the window says why and offers no deletion.
  */
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
@@ -35,7 +38,7 @@ afterEach(() => {
   container.remove();
 });
 
-function open(locale: "pt-BR" | "en", place: string | null) {
+function open(locale: "pt-BR" | "en", place: string | null, sentDocuments?: number) {
   act(() =>
     root.render(
       <WithAdminWords locale={locale}>
@@ -45,12 +48,19 @@ function open(locale: "pt-BR" | "en", place: string | null) {
           folderName="acme--backend-engineer-ca"
           role="Backend Engineer"
           place={place}
+          sentDocuments={sentDocuments}
           words={ADMIN_WORDS[locale].applications.delete}
         />
       </WithAdminWords>,
     ),
   );
-  act(() => container.querySelector("button")!.click());
+  // A programmatic click does not move the focus in jsdom, and the focus on the
+  // opener is what Radix keeps to give back.
+  act(() => {
+    const trigger = container.querySelector("button")!;
+    trigger.focus();
+    trigger.click();
+  });
   const dialog = document.querySelector<HTMLElement>('[role="alertdialog"]')!;
   const description = document.getElementById(dialog.getAttribute("aria-describedby")!)!;
   return { dialog, description: description.textContent!.replace(/\s+/g, " ") };
@@ -82,5 +92,49 @@ describe("DeleteApplication", () => {
     });
     await act(async () => document.querySelector<HTMLButtonElement>('[data-slot="alert-dialog-action"]')!.click());
     expect(deleteApplication).toHaveBeenCalledWith("app-ca", "Acme");
+  });
+
+  it("says what goes with it without promising that a document leaves: events and checklist go, documents do not", () => {
+    const { description } = open("pt-BR", null);
+    expect(description).toContain("Eventos, entrevistas e checklist desta candidatura vão junto");
+    expect(description).toContain("a empresa, a vaga, os contatos e os textos do vault permanecem");
+    expect(description).not.toMatch(/Documentos[^.]*vão junto/);
+  });
+});
+
+describe("DeleteApplication with a sent document", () => {
+  const cancel = () => document.querySelector<HTMLButtonElement>('[data-slot="alert-dialog-cancel"]')!;
+
+  it("says the application has a sent document and that this is why it cannot be deleted", () => {
+    const { description } = open("pt-BR", null, 1);
+    expect(description).toContain(
+      "Esta candidatura tem 1 documento enviado e por isso não pode ser excluída: documento enviado não se apaga, nem a candidatura que o guarda.",
+    );
+    expect(description).toContain("Pasta no vault: acme--backend-engineer-ca.");
+    expect(description).not.toContain("Não dá para desfazer.");
+  });
+
+  it("offers no deletion: no field, no button that deletes, only close", () => {
+    const { dialog, description } = open("pt-BR", null, 2);
+    expect(description).toContain("tem 2 documentos enviados");
+    expect(dialog.querySelector("input")).toBeNull();
+    expect(document.querySelector('[data-slot="alert-dialog-action"]')).toBeNull();
+    expect(dialog.querySelectorAll("button")).toHaveLength(1);
+    expect(cancel().textContent).toBe("Fechar");
+    expect(dialog.textContent).not.toContain("Tentar de novo");
+    expect(deleteApplication).not.toHaveBeenCalled();
+  });
+
+  it("the default is still to leave: the focus is on close", () => {
+    open("pt-BR", null, 1);
+    expect(document.activeElement).toBe(cancel());
+  });
+
+  it("in English, with the number", () => {
+    const { description } = open("en", null, 3);
+    expect(description).toContain(
+      "This application has 3 sent documents, so it cannot be deleted: a sent document is never deleted, and neither is the application that holds it.",
+    );
+    expect(cancel().textContent).toBe("Close");
   });
 });

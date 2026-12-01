@@ -271,6 +271,7 @@ async function ApplicationsRows({
                       folderName={row.folderName}
                       role={roleTitle === EMPTY ? null : roleTitle}
                       place={place || null}
+                      sentDocuments={row._count.sentDocuments}
                       words={words.delete}
                     />
                   </div>
