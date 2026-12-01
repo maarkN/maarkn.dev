@@ -17,6 +17,14 @@ As skills SHALL ser instaláveis a partir deste repositório, com o endereço e 
 - **WHEN** a chave não está definida
 - **THEN** a skill explica qual variável falta, sem tentar a chamada
 
+#### Scenario: Chave recusada
+- **WHEN** as duas variáveis estão definidas, mas o servidor recusa a chave (vencida, revogada ou desconhecida) ou o endereço não responde
+- **THEN** a skill não tenta a chamada e indica `claude mcp list`, que mostra o motivo, e a validade das chaves em `/admin/api-keys`
+
+#### Scenario: Sessão aberta com a chave de publicação
+- **WHEN** Marco segue a documentação e abre uma sessão com a chave de publicação na linha de comando
+- **THEN** a sessão conecta com a chave de publicação, e não com a do dia a dia
+
 ### Requirement: Candidaturas
 As skills SHALL registrar, atualizar, listar e mostrar candidaturas, registrar eventos e anexar o documento enviado.
 
