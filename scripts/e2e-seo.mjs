@@ -203,6 +203,7 @@ async function pages(base) {
 }
 
 async function everyPage(page, t, base) {
+  const personImages = new Set();
   for (const { locale, path } of await pages(base)) {
     const at = `/${locale}${path}`;
     const response = await get(base, at, { headers: { "user-agent": CRAWLER } });
@@ -244,6 +245,14 @@ async function everyPage(page, t, base) {
     const person = ld.find((item) => item["@type"] === "Person");
     t.ok(ld.some((item) => item["@type"] === "WebSite"), `${at}: dados estruturados do site`);
     t.equal(person?.jobTitle, DICT[locale].site.meta.jobTitle, `${at}: e da pessoa, no idioma da rota`);
+    /* A imagem da pessoa é o único endereço de imagem escrito à mão (src/lib/seo.ts):
+       o card da home. O das outras páginas leva um sufixo que o Next dá ao grupo. */
+    if (person?.image && !personImages.has(person.image)) {
+      personImages.add(person.image);
+      const png = await get(base, local(person.image));
+      const size = png.status === 200 ? pngSize(Buffer.from(await png.arrayBuffer())) : null;
+      t.equal(size, { width: 1200, height: 630 }, `${at}: a imagem da pessoa, ${local(person.image)}, abre com 1200×630`);
+    }
     t.ok(
       ld.every((item) => item["@context"] === "https://schema.org"),
       `${at}: no vocabulário do schema.org`,

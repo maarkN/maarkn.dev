@@ -6,8 +6,11 @@ import { site } from "@/lib/site";
  * What an `opengraph-image.tsx` of the site exports, built from one function
  * that says what its card shows. The alternative text is in the language of
  * the address and names what the card says (`site.meta.imageAlt`), so the
- * image has one id, `card`: the address of the image is
- * `/<lang>/<page>/opengraph-image/card`.
+ * image has one id, `card`. The home's image is `/<lang>/opengraph-image/card`,
+ * the one address written by hand (the JSON-LD's, `src/lib/seo.ts`). A page
+ * inside a route group (`(site)`, `(terminal)`) gets a suffix Next derives
+ * from the group, as in `/<lang>/projects/opengraph-image-1mzz6y/card`:
+ * take its address from the page's `og:image`, never by hand.
  */
 export const OG_IMAGE_ID = "card";
 
