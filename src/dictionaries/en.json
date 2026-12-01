@@ -3128,6 +3128,101 @@
       },
       "editFull": "Full form",
       "notFound": "This application no longer exists."
+    },
+    "agenda": {
+      "title": "Calendar",
+      "description": "The week of the calendars you chose, read live from Google. Only the appointments of “Entrevistas” change from here.",
+      "week": "Week of {from} to {to}",
+      "timeZone": "Times in the {timeZone} time zone.",
+      "previous": "Previous week",
+      "next": "Next week",
+      "today": "This week",
+      "days": "Days of the week",
+      "showDay": "Show {day}",
+      "allDay": "All day",
+      "now": "Now, {time}",
+      "grid": "Times of {day}",
+      "slot": "Schedule on {day}, at {time}",
+      "slotHint": "Use the arrows to move through the times and Enter to schedule.",
+      "empty": "No appointment this week. Choose a free time to schedule an interview.",
+      "continues": "continues",
+      "busy": "Busy",
+      "untitled": "No title",
+      "calendar": "Calendar",
+      "when": "When",
+      "where": "Place",
+      "open": "Open {title}",
+      "interview": "Interview: {company} ({stage})",
+      "pendingMark": "not on Google yet",
+      "readOnly": "This appointment is in “{calendar}”: the backoffice only reads it. To change it, open it on Google.",
+      "openInGoogle": "Open in Google Calendar",
+      "openDossier": "Open the dossier",
+      "skipped": {
+        "one": "One chosen calendar could not be read: {names}.",
+        "many": "{count} chosen calendars could not be read: {names}."
+      },
+      "connection": {
+        "disconnected": "Google Calendar is not connected. Connect the account in Settings to see the week and schedule from here.",
+        "reconnect": "Google refused the access of this connection. Connect the account again in Settings.",
+        "off": "The Google Calendar integration is off in this environment.",
+        "unavailable": "Google did not answer just now. Reload to try again.",
+        "noDatabase": "The database is not configured, so the calendar is unavailable. Set DATABASE_URL and reload.",
+        "settings": "Open Settings",
+        "retry": "Try again",
+        "detail": "What Google said:"
+      },
+      "known": {
+        "title": "Interviews scheduled this week",
+        "description": "The ones the backoffice knows, even without Google.",
+        "empty": "No interview scheduled this week."
+      },
+      "form": {
+        "create": "Schedule appointment",
+        "title": "Schedule appointment",
+        "description": "The appointment goes into “Entrevistas”, with no guests: nobody is notified.",
+        "link": "What it is",
+        "interview": "A planned interview",
+        "loose": "A standalone appointment",
+        "choose": "Interview",
+        "chooseHelp": "The planned ones, of every application. It becomes scheduled, at this time.",
+        "noPlanned": "No planned interview. Record the steps in the dossier, or schedule a standalone appointment.",
+        "subject": "Title",
+        "subjectHelp": "What shows on Google.",
+        "when": "Date and time",
+        "whenHelp": "In the {timeZone} time zone.",
+        "duration": "Duration in minutes",
+        "submit": "Schedule appointment",
+        "created": "Appointment scheduled in “Entrevistas”.",
+        "scheduled": "Interview scheduled, with its appointment in “Entrevistas”.",
+        "errors": {
+          "interview": "Choose the planned interview.",
+          "subject": "Write the title of the appointment, up to 200 characters.",
+          "when": "Write the date and time.",
+          "duration": "The duration goes from 5 to 1,440 minutes."
+        }
+      },
+      "move": {
+        "title": "Change the time",
+        "submit": "Move appointment",
+        "done": "Appointment moved.",
+        "interviewDone": "Interview rescheduled, with its appointment."
+      },
+      "remove": {
+        "trigger": "Remove appointment",
+        "title": "Remove {title}?",
+        "description": "The appointment leaves “Entrevistas”, and Google keeps it in its trash. Nobody is notified.",
+        "interviewDescription": "The interview goes back to planned, with its notes, and its appointment leaves “Entrevistas”. Nothing is deleted.",
+        "submit": "Remove appointment",
+        "done": "Appointment removed from “Entrevistas”.",
+        "interviewDone": "Interview unscheduled; its appointment left “Entrevistas”."
+      },
+      "failed": {
+        "not_connected": "Google Calendar is not connected: nothing was scheduled.",
+        "no_calendar": "The “Entrevistas” calendar is not in the account. Look for it again in Settings.",
+        "refused": "Only the appointments of “Entrevistas” change from here.",
+        "google": "Google did not accept the change: {reason}",
+        "generic": "The calendar could not be changed. Nothing changed."
+      }
     }
   }
 }

@@ -3127,6 +3127,101 @@
       },
       "editFull": "Formulário completo",
       "notFound": "Esta candidatura não existe mais."
+    },
+    "agenda": {
+      "title": "Agenda",
+      "description": "A semana dos calendários que você escolheu, lida ao vivo do Google. Só os compromissos de “Entrevistas” mudam por aqui.",
+      "week": "Semana de {from} a {to}",
+      "timeZone": "Horários no fuso {timeZone}.",
+      "previous": "Semana anterior",
+      "next": "Próxima semana",
+      "today": "Esta semana",
+      "days": "Dias da semana",
+      "showDay": "Mostrar {day}",
+      "allDay": "Dia inteiro",
+      "now": "Agora, {time}",
+      "grid": "Horários de {day}",
+      "slot": "Marcar em {day}, às {time}",
+      "slotHint": "Use as setas para andar pelos horários e Enter para marcar.",
+      "empty": "Nenhum compromisso nesta semana. Escolha um horário livre para marcar uma entrevista.",
+      "continues": "continua",
+      "busy": "Ocupado",
+      "untitled": "Sem título",
+      "calendar": "Calendário",
+      "when": "Quando",
+      "where": "Local",
+      "open": "Abrir {title}",
+      "interview": "Entrevista: {company} ({stage})",
+      "pendingMark": "ainda não está no Google",
+      "readOnly": "Este compromisso é de “{calendar}”: o backoffice só lê. Para mudá-lo, abra no Google.",
+      "openInGoogle": "Abrir no Google Calendar",
+      "openDossier": "Abrir o dossiê",
+      "skipped": {
+        "one": "Um calendário escolhido não pôde ser lido: {names}.",
+        "many": "{count} calendários escolhidos não puderam ser lidos: {names}."
+      },
+      "connection": {
+        "disconnected": "O Google Calendar não está conectado. Conecte a conta em Configurações para ver a semana e marcar por aqui.",
+        "reconnect": "O Google recusou o acesso desta conexão. Conecte a conta de novo em Configurações.",
+        "off": "A integração com o Google Calendar está desligada neste ambiente.",
+        "unavailable": "O Google não respondeu agora. Recarregue para tentar de novo.",
+        "noDatabase": "O banco não está configurado: a agenda fica indisponível. Defina DATABASE_URL e recarregue.",
+        "settings": "Abrir Configurações",
+        "retry": "Tentar de novo",
+        "detail": "O que o Google disse:"
+      },
+      "known": {
+        "title": "Entrevistas marcadas nesta semana",
+        "description": "As que o backoffice conhece, mesmo sem o Google.",
+        "empty": "Nenhuma entrevista marcada nesta semana."
+      },
+      "form": {
+        "create": "Marcar compromisso",
+        "title": "Marcar compromisso",
+        "description": "O compromisso entra em “Entrevistas”, sem convidados: ninguém é avisado.",
+        "link": "O que é",
+        "interview": "Uma entrevista prevista",
+        "loose": "Um compromisso avulso",
+        "choose": "Entrevista",
+        "chooseHelp": "As previstas, de todas as candidaturas. Ela passa a marcada, com este horário.",
+        "noPlanned": "Nenhuma entrevista prevista. Registre as etapas no dossiê, ou marque um compromisso avulso.",
+        "subject": "Título",
+        "subjectHelp": "O que aparece no Google.",
+        "when": "Data e hora",
+        "whenHelp": "No fuso {timeZone}.",
+        "duration": "Duração em minutos",
+        "submit": "Marcar compromisso",
+        "created": "Compromisso marcado em “Entrevistas”.",
+        "scheduled": "Entrevista marcada, com o compromisso em “Entrevistas”.",
+        "errors": {
+          "interview": "Escolha a entrevista prevista.",
+          "subject": "Escreva o título do compromisso, até 200 caracteres.",
+          "when": "Escreva a data e a hora.",
+          "duration": "A duração vai de 5 a 1.440 minutos."
+        }
+      },
+      "move": {
+        "title": "Mudar o horário",
+        "submit": "Mover compromisso",
+        "done": "Compromisso movido.",
+        "interviewDone": "Entrevista remarcada, com o compromisso."
+      },
+      "remove": {
+        "trigger": "Remover compromisso",
+        "title": "Remover {title}?",
+        "description": "O compromisso sai de “Entrevistas”, e o Google o guarda na lixeira. Ninguém é avisado.",
+        "interviewDescription": "A entrevista volta a prevista, com as anotações, e o compromisso sai de “Entrevistas”. Nada é excluído.",
+        "submit": "Remover compromisso",
+        "done": "Compromisso removido de “Entrevistas”.",
+        "interviewDone": "Entrevista desmarcada; o compromisso saiu de “Entrevistas”."
+      },
+      "failed": {
+        "not_connected": "O Google Calendar não está conectado: nada foi marcado.",
+        "no_calendar": "O calendário “Entrevistas” não está na conta. Procure de novo em Configurações.",
+        "refused": "Só os compromissos de “Entrevistas” mudam por aqui.",
+        "google": "O Google não aceitou a mudança: {reason}",
+        "generic": "Não foi possível mudar a agenda. Nada mudou."
+      }
     }
   }
 }

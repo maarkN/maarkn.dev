@@ -51,6 +51,11 @@ export type Format = {
   formatDate: (value?: DateLike) => string;
   /** Instant, in the configured zone: `04/08/2026, 14:32`, `Aug 4, 2026, 14:32`. */
   formatDateTime: (value?: DateLike) => string;
+  /**
+   * A day of the calendar with its weekday (UTC, like `formatDate`): `segunda-feira, 30/11`,
+   * `Monday, Nov 30`. `short`: `seg., 30/11`, `Mon, Nov 30`. For the columns of a week.
+   */
+  formatWeekday: (value?: DateLike, width?: "long" | "short") => string;
   /** `R$ 1.500,00`, `R$1,500.00`. Accepts decimal strings (Prisma `Decimal`). */
   formatMoney: (value?: NumberLike, currency?: string) => string;
   /** `1.062`, `1,062`: plain grouped integer or decimal. */
@@ -95,6 +100,14 @@ function build({ locale, timeZone }: FormatSettings): Format {
     timeZone: resolveTimeZone(timeZone),
   });
   const number = new Intl.NumberFormat(tag);
+  const weekday = {
+    long: new Intl.DateTimeFormat(tag, { weekday: "long", timeZone: CALENDAR_ZONE }),
+    short: new Intl.DateTimeFormat(tag, { weekday: "short", timeZone: CALENDAR_ZONE }),
+  };
+  const monthDay = new Intl.DateTimeFormat(tag, {
+    ...(locale === "en" ? { month: "short", day: "numeric" } : { month: "2-digit", day: "2-digit" }),
+    timeZone: CALENDAR_ZONE,
+  });
 
   const parts = (format: Intl.DateTimeFormat, date: Date) =>
     Object.fromEntries(format.formatToParts(date).map(({ type, value }) => [type, value]));
@@ -120,6 +133,12 @@ function build({ locale, timeZone }: FormatSettings): Format {
       if (!date) return EMPTY;
       const at = parts(instant, date);
       return `${day(at)}, ${at.hour}:${at.minute}`;
+    },
+    formatWeekday(value, width = "long") {
+      const date = toDate(value);
+      if (!date) return EMPTY;
+      const { month, day: dd } = parts(monthDay, date);
+      return `${weekday[width].format(date)}, ${locale === "en" ? `${month} ${dd}` : `${dd}/${month}`}`;
     },
     formatMoney(value, code = "BRL") {
       const n = toNumber(value);
