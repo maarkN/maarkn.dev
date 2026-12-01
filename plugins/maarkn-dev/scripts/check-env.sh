@@ -1,5 +1,6 @@
 #!/bin/sh
-# Says which connection variables of the maarkn-dev plugin are set.
+# Says which connection variables of the maarkn-dev plugin are set and, when
+# both are, how to see why the server did not connect.
 # It never prints the key: only "set" or "missing", and the kind of key.
 missing=0
 
@@ -22,6 +23,13 @@ else
 fi
 
 if [ "$missing" -eq 1 ]; then
-  echo "Set the missing variable in the shell that starts Claude Code (or in the env block of its settings) and start a new session."
+  echo "Set the missing variable in the shell that starts Claude Code and start a new session, since Claude Code reads it when a session starts: the address and the daily key in the shell profile (such as ~/.zshrc), the publishing key only on the command that opens the session to publish."
+  exit 1
 fi
-exit "$missing"
+
+cat <<'EOF'
+Both variables are set, so the server did not accept the connection when this session started. Run `claude mcp list` in a terminal and read the line of plugin:maarkn-dev:maarkn:
+- "HTTP 401": the server rejected the key, and the error detail says why. "Chave expirada." is a key past its validity (90 days unless another one was chosen when it was created), "Chave revogada." a revoked one, "Credencial invalida." a key this server does not know. /admin/api-keys shows the validity of each key; create a new one there and start a new session with it.
+- "ECONNREFUSED" or "MCP endpoint not found": nothing answers at MAARKN_MCP_URL, or its path is not /api/mcp.
+EOF
+exit 0

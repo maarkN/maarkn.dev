@@ -22,7 +22,15 @@ The plugin has one MCP server, `maarkn`, that reads two variables when a session
 | `MAARKN_MCP_URL` | The endpoint of the site, such as `https://maarkn.dev/api/mcp` |
 | `MAARKN_MCP_KEY` | A key created in the backoffice, at `/admin/api-keys` |
 
-Set them in the shell that starts Claude Code, or in the `env` block of `~/.claude/settings.json`, and start a new session. `claude mcp list` shows `plugin:maarkn-dev:maarkn` connected, or names the variable that is missing. A skill that finds no connection runs `scripts/check-env.sh`, which says which variable is missing and never prints a value.
+Set them in the shell profile (such as `~/.zshrc`) and start a new session. Keep the key out of the `env` block of the Claude Code settings: the block of `~/.claude/settings.json` wins over the shell, so a session opened with the publishing key, as below, would still get the daily one.
+
+`claude mcp list` shows `plugin:maarkn-dev:maarkn` connected, or "Failed to connect" and why:
+
+- "Missing environment variables: MAARKN_MCP_URL": the address is not set.
+- "HTTP 401": the server rejected the key, and the error detail says why. "Chave expirada." is a key past its validity (90 days unless another one was chosen when it was created), "Chave revogada." a revoked one, and "Credencial invalida." a key that is not set or that this server does not know. `/admin/api-keys` shows the validity of each key.
+- "ECONNREFUSED" or "MCP endpoint not found": nothing answers at `MAARKN_MCP_URL`, or its path is not `/api/mcp`.
+
+A skill that finds no connection runs `scripts/check-env.sh`, which says which variable is not set or, with both set, points to these lines. It never prints the key.
 
 ### Two keys
 
@@ -69,4 +77,4 @@ An application created by a skill gets the name its folder has in the Obsidian v
 
 ## Writing a skill
 
-Instructions are in English. In a `SKILL.md`, a snake_case word between backticks is a tool of the server, and a value goes between single quotes ('withdrawn'). `src/lib/mcp/plugin-skills.test.ts` checks that every tool cited exists, that its scopes fit the key the skill runs with, that only `review-and-publish` publishes, and that no skill reverts a sync.
+Instructions are in English. In a `SKILL.md`, the `## Tools` section lists every tool the skill calls, one-word names such as `whoami` included; elsewhere, a snake_case word between backticks is a tool of the server, and a value goes between single quotes ('withdrawn'). `src/lib/mcp/plugin-skills.test.ts` checks that every tool cited exists and is listed under `## Tools`, that its scopes fit the key the skill runs with, that only `review-and-publish` publishes, and that no skill reverts a sync.
