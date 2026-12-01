@@ -8,6 +8,8 @@ import {
   resolveSiteTheme,
   SITE_THEME_ATTR,
   SITE_THEME_KEY,
+  THEME_COLOR_ATTR,
+  themeColor,
   type SiteTheme,
 } from "@/lib/site-theme";
 
@@ -43,7 +45,27 @@ function currentTheme(): SiteTheme {
 
 function apply(theme: SiteTheme) {
   document.documentElement.setAttribute(SITE_THEME_ATTR, theme);
+  paintThemeColor();
   listeners.forEach((notify) => notify());
+}
+
+/**
+ * The browser's bar takes the colour of the page: the theme's, or the CLI
+ * version's when it is the one on screen. The boot script did it on the load;
+ * this follows a change of theme and a client navigation between the site and
+ * the CLI version. The meta is created again if a navigation took it away.
+ */
+export function paintThemeColor() {
+  const head = document.head;
+  let meta = head.querySelector<HTMLMetaElement>(`meta[${THEME_COLOR_ATTR}]`);
+  if (!meta) {
+    meta = document.createElement("meta");
+    meta.name = "theme-color";
+    meta.setAttribute(THEME_COLOR_ATTR, "");
+    head.insertBefore(meta, head.firstChild);
+  }
+  const cli = document.querySelector("[data-terminal-route]") !== null;
+  meta.content = themeColor(currentTheme(), cli);
 }
 
 /**
@@ -84,12 +106,16 @@ export function useSiteTheme(): SiteTheme | null {
 /**
  * Mounted once by each layout that renders `.site-root`. Puts the attribute
  * back when a client navigation replaced <html> (the boot script only runs on
- * a full load), and follows the system while there is no saved choice.
+ * a full load), gives the browser's bar the page's colour again when the
+ * visitor comes back from the CLI version, and follows the system while there
+ * is no saved choice.
  */
 export function SiteThemeSync() {
   useLayoutEffect(() => {
     if (!isSiteTheme(document.documentElement.getAttribute(SITE_THEME_ATTR))) {
       apply(currentTheme());
+    } else {
+      paintThemeColor();
     }
   }, []);
 
@@ -103,5 +129,16 @@ export function SiteThemeSync() {
     return () => media.removeEventListener("change", follow);
   }, []);
 
+  return null;
+}
+
+/**
+ * Mounted by the CLI version's layout: on a client navigation from the site,
+ * the bar takes its colour. Going back, `SiteThemeSync` gives the site's.
+ */
+export function CliThemeColor() {
+  useLayoutEffect(() => {
+    paintThemeColor();
+  }, []);
   return null;
 }

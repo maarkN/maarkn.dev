@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Define o comportamento da página da Versão CLI: o que é entregue pelo servidor, o que acontece sem JavaScript, a metadata da página e o endereço próprio em que ela abre.
+Define o comportamento da página da Versão CLI: o que é entregue pelo servidor, o que acontece sem JavaScript e o endereço próprio em que ela abre. A identidade e a metadata são as do site (`site-seo-performance`).
 
 ## Requirements
 
@@ -23,13 +23,6 @@ Ao hidratar, o terminal MUST tratar a saída renderizada pelo servidor como o pr
 #### Scenario: Primeira interação
 - **WHEN** o visitante executa `help` logo após a hidratação
 - **THEN** a saída de `whoami` inicial continua acima e aparece uma única vez
-
-### Requirement: Identidade e metadata
-O título da home SHALL ser `Marco Filho — maarkn@dev` (com equivalente pt-BR), a cor de tema do navegador `#282A36`, o favicon o glifo `>_` sobre fundo escuro e o manifest coerente com essas cores. O JSON-LD de pessoa e site MUST continuar presente.
-
-#### Scenario: Aba do navegador
-- **WHEN** a home é aberta
-- **THEN** a aba exibe o novo favicon e o título definido
 
 ### Requirement: Versão CLI em endereço próprio
 As rotas `/en/terminal` e `/pt-BR/terminal` SHALL exibir o terminal (boot, barra, menu, prompt) e um caminho de volta ao site. As rotas `/`, `/en` e `/pt-BR` MUST NOT exibir o terminal.

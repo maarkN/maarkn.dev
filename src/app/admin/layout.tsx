@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import "../globals.css";
 import "../site.css";
 import "./admin.css";
@@ -9,13 +9,19 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { getAdminDictionary } from "@/i18n/config";
 import { UNTRANSLATED } from "@/lib/admin/locale";
 import { getAdminLabels, getAdminSettings } from "@/lib/admin/request";
-import { siteThemeBootScript } from "@/lib/site-theme";
+import { SITE_ICONS } from "@/lib/seo";
+import { siteThemeBootScript, THEME_COLOR_FALLBACK } from "@/lib/site-theme";
 import { caskaydia } from "../fonts";
 import { siteFontVars } from "../site-fonts";
 
+/** The browser's bar follows the theme, as on the site (see `src/app/[lang]/layout.tsx`). */
+export const viewport: Viewport = {
+  themeColor: THEME_COLOR_FALLBACK,
+};
+
 export async function generateMetadata(): Promise<Metadata> {
   const { meta } = await getAdminLabels();
-  return { title: meta.title, robots: { index: false, follow: false } };
+  return { title: meta.title, icons: SITE_ICONS, robots: { index: false, follow: false } };
 }
 
 /**

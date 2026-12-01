@@ -1,32 +1,16 @@
-import { getDictionary, hasLocale, defaultLocale, type Locale } from "@/i18n/config";
-import { OG_CONTENT_TYPE, OG_SIZE, terminalOgImage } from "@/lib/og";
-import { site } from "@/lib/site";
+import { siteCard } from "@/lib/og-route";
 
-// Social card of the home (LinkedIn, X, Slack previews), per locale: the
-// terminal running `whoami`. Inner pages ship their own card next to them.
-export const alt = "Marco Filho — Senior AI/LLM & Backend Engineer";
-export const size = OG_SIZE;
-export const contentType = OG_CONTENT_TYPE;
+/**
+ * The home's card (LinkedIn, X, Slack previews), per language: the
+ * availability and the opening's line; who and what he does are at the foot of
+ * every card. Every other page has its own card next to it.
+ */
+const { generateImageMetadata, Image } = siteCard(({ dict }) => ({
+  path: "",
+  label: dict.site.pages.home,
+  status: dict.site.opening.available,
+  title: dict.site.opening.title,
+}));
 
-export default async function OpengraphImage({ params }: { params: Promise<{ lang: string }> }) {
-  const { lang } = await params;
-  const l: Locale = hasLocale(lang) ? lang : defaultLocale;
-  const dict = await getDictionary(l);
-  const { motd, whoami } = dict.terminal;
-  const numbers = dict.bigNumbers.items;
-
-  return terminalOgImage({
-    locale: l,
-    path: "~",
-    command: "whoami",
-    title: site.name,
-    subtitle: whoami.role,
-    lines: [
-      motd.location,
-      motd.summary
-        .replace("{years}", numbers.years.value)
-        .replace("{products}", numbers.projects.value),
-    ],
-    status: motd.status,
-  });
-}
+export { generateImageMetadata };
+export default Image;

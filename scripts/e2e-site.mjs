@@ -26,6 +26,10 @@
  *   … --only cmd-deeplink                 # `cd ~` depois de carregar `?cmd=`
  *   … --only home:                        # a home: seções, trilho, contato, assistente
  *   … --only projeção:                    # a projeção: formas, tags, voo, alternativas, orçamento
+ *   … --only identidade:                  # a cor da barra por tema, o título e os ícones
+ *   … --only indexação:                   # sitemap, canônico, hreflang, prévia e dados estruturados
+ *   … --only endereços:                   # os endereços de antes do rebranding
+ *   … --only auditoria:                   # axe em cada página, nos dois idiomas e nos três temas
  *   … --holo                              # só a referência do holograma, que
  *                                         # não vai para produção: precisa de
  *                                         # HOLO_REFERENCE=1 pnpm build
@@ -51,6 +55,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { adminCases } from "./e2e-admin.mjs";
+import { auditCases } from "./e2e-audit.mjs";
 import { chromeCases } from "./e2e-chrome.mjs";
 import { cliLookCases } from "./e2e-cli-look.mjs";
 import { holoCases } from "./e2e-holo.mjs";
@@ -58,6 +63,7 @@ import { homeCases } from "./e2e-home.mjs";
 import { pageCases } from "./e2e-pages.mjs";
 import { projectionCases } from "./e2e-projection.mjs";
 import { projectCases } from "./e2e-projects.mjs";
+import { seoCases } from "./e2e-seo.mjs";
 import { techCases } from "./e2e-tech.mjs";
 import { themeCases } from "./e2e-theme.mjs";
 
@@ -344,6 +350,8 @@ const CASES = HOLO
       ...homeCases({ width: WIDTH }),
       ...projectionCases({ width: WIDTH, height: HEIGHT }),
       ...cliLookCases,
+      ...seoCases({ base: BASE, width: WIDTH }),
+      ...auditCases,
     ];
 
 /* ── asserções ───────────────────────────────────────────────────────────── */

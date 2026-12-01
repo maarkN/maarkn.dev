@@ -1,7 +1,16 @@
 // @vitest-environment jsdom
 import { readFileSync } from "node:fs";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { isSiteTheme, resolveSiteTheme, SITE_THEME_KEY, SITE_THEME_SWATCH, SITE_THEMES } from "./site-theme";
+import { paintThemeColor, setSiteTheme } from "@/components/site-theme";
+import {
+  CLI_PAGE,
+  isSiteTheme,
+  resolveSiteTheme,
+  SITE_THEME_KEY,
+  SITE_THEME_SWATCH,
+  SITE_THEMES,
+  THEME_COLOR_FALLBACK,
+} from "./site-theme";
 import { paletteBlocks, readBlocks, readPalettes, type Tokens } from "./site-tokens";
 import { themeBootScript } from "./theme-boot";
 
@@ -180,5 +189,87 @@ describe("boot script", () => {
     // next/script's `beforeInteractive` queues inline code for after the first paint.
     expect(layout).not.toMatch(/from "next\/script"/);
     expect(layout.match(/<script\s/g)?.length).toBe(2); // this one and the JSON-LD data
+  });
+});
+
+describe("browser bar", () => {
+  /** The colour the browser takes: the first `theme-color` whose media matches (here, the one without media). */
+  const bar = () =>
+    [...document.head.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]')].find((m) => !m.media)?.content;
+
+  beforeEach(() => {
+    document.head.innerHTML = "";
+    document.body.innerHTML = "";
+    window.history.replaceState(null, "", "/en");
+  });
+
+  it("is the page of the theme, before the first paint, ahead of what the server rendered", () => {
+    const fallback = document.createElement("meta");
+    fallback.name = "theme-color";
+    fallback.media = THEME_COLOR_FALLBACK[0].media;
+    fallback.content = THEME_COLOR_FALLBACK[0].color;
+    document.head.append(fallback);
+    for (const theme of SITE_THEMES) {
+      localStorage.setItem(SITE_THEME_KEY, theme);
+      boot();
+      expect(bar()).toBe(SITE_THEME_SWATCH[theme][1]);
+      expect(document.head.firstElementChild?.getAttribute("content")).toBe(SITE_THEME_SWATCH[theme][1]);
+    }
+    expect(document.head.querySelectorAll("meta[data-theme-color]")).toHaveLength(1);
+  });
+
+  it("follows the system on a first visit, light included", () => {
+    system({ light: true });
+    boot();
+    expect(bar()).toBe("#dfe4ee");
+  });
+
+  it("is the CLI version's page there, whatever the theme of the site", () => {
+    window.history.replaceState(null, "", "/pt-BR/terminal");
+    for (const theme of SITE_THEMES) {
+      localStorage.setItem(SITE_THEME_KEY, theme);
+      boot();
+      expect(bar()).toBe(CLI_PAGE);
+    }
+    // A page of the site whose address only contains the word is the site's.
+    window.history.replaceState(null, "", "/en/projects/terminal-app");
+    localStorage.setItem(SITE_THEME_KEY, "light");
+    boot();
+    expect(bar()).toBe("#dfe4ee");
+  });
+
+  it("the CLI version's colour is the page of both palettes", () => {
+    const cli = readBlocks(readFileSync("src/app/globals.css", "utf8"));
+    expect(cli.find(({ selector }) => selector === ":root")?.tokens["--bg"]?.toLowerCase()).toBe(CLI_PAGE);
+    expect(cli.find(({ selector }) => selector.includes("classic"))?.tokens["--bg"]).toBeUndefined();
+  });
+
+  it("without JavaScript, follows the system with the pages of dusk and light", () => {
+    expect(THEME_COLOR_FALLBACK).toEqual([
+      { media: "(prefers-color-scheme: dark)", color: readPalettes().dusk["--bg"] },
+      { media: "(prefers-color-scheme: light)", color: readPalettes().light["--bg"] },
+    ]);
+  });
+
+  it("changes with the theme, and with a navigation between the site and the CLI version", () => {
+    boot();
+    setSiteTheme("light");
+    expect(bar()).toBe("#dfe4ee");
+    setSiteTheme("dracula");
+    expect(bar()).toBe("#282a36");
+
+    document.body.innerHTML = '<div data-terminal-route=""></div>';
+    setSiteTheme("light");
+    expect(bar()).toBe(CLI_PAGE);
+    document.body.innerHTML = "";
+    paintThemeColor();
+    expect(bar()).toBe("#dfe4ee");
+  });
+
+  it("comes back when a navigation took the meta away", () => {
+    boot();
+    document.head.innerHTML = "";
+    paintThemeColor();
+    expect(bar()).toBe(SITE_THEME_SWATCH.dusk[1]);
   });
 });

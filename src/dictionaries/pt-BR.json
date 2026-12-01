@@ -872,6 +872,14 @@
     }
   },
   "site": {
+    "meta": {
+      "title": "Marco Filho — Engenheiro Fullstack Sênior e Tech Lead",
+      "description": "Marco Filho — Engenheiro Fullstack Sênior e Tech Lead: backends em Go e TypeScript, apps web e mobile e funcionalidades com LLM. 6+ anos, 20+ produtos construídos. Aberto a vagas sênior, remotas ou com mudança de país.",
+      "jobTitle": "Engenheiro Fullstack Sênior · Tech Lead",
+      "links": "Todos os jeitos de achar e falar com Marco Filho: e-mail, LinkedIn, GitHub, WhatsApp, o CV e a disponibilidade.",
+      "experience": "{company} — Carreira",
+      "imageAlt": "{title} — maarkn.dev"
+    },
     "skip": "Pular para o conteúdo",
     "brand": "maarkn.dev, início",
     "pagesLabel": "Páginas",

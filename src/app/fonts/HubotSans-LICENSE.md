@@ -2,6 +2,8 @@ Copyright 2021 The Hubot Sans Project Authors (https://github.com/github/hubot-s
 
 `HubotSans-latin.woff2` is the Latin subset of Hubot Sans, unchanged from the `@fontsource-variable/hubot-sans` 5.3.0 package (one file with the width and weight axes).
 
+`HubotSans-Title.og.ttf` is a static instance of that file at width 108 and weight 560 (the site's `h2`), made with `fonttools varLib.instancer HubotSans-latin.woff2 wdth=108 wght=560` (fontTools 4.69.1) and saved as TrueType, because the renderer of the share cards (`src/lib/og.tsx`) reads neither WOFF2 nor variable fonts.
+
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:
 http://scripts.sil.org/OFL

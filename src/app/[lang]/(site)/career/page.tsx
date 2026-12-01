@@ -9,7 +9,7 @@ import pageStyles from "@/components/site/page.module.css";
 import { getDictionary, hasLocale } from "@/i18n/config";
 import { TechList } from "@/components/tech/tech-name";
 import { timelineAxis } from "@/lib/site/career";
-import { routeAlternates } from "@/lib/seo";
+import { pageMetadata } from "@/lib/seo";
 import { timeline } from "@/lib/timeline";
 
 // The experience that goes on is drawn up to this month: built once a day.
@@ -18,12 +18,8 @@ export const revalidate = 86400;
 export async function generateMetadata({ params }: PageProps<"/[lang]/career">): Promise<Metadata> {
   const { lang } = await params;
   if (!hasLocale(lang)) return {};
-  return {
-    title: "Career — every role at a glance",
-    description:
-      "Every role Marco Filho has shipped from, in chronological order — open any position for the full case.",
-    alternates: routeAlternates(lang, "/career"),
-  };
+  const { site } = await getDictionary(lang);
+  return pageMetadata(lang, "/career", { title: site.pages.career, description: site.career.lead });
 }
 
 /**

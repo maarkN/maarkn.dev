@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { personLd, routeAlternates, websiteLd } from "./seo";
+import en from "@/dictionaries/en.json";
+import pt from "@/dictionaries/pt-BR.json";
+import { pageMetadata, personLd, routeAlternates, websiteLd } from "./seo";
 
 // Mirrors `locales` in i18n/config (server-only, so not importable here).
 const locales = ["en", "pt-BR"] as const;
@@ -28,13 +30,58 @@ describe("routeAlternates", () => {
   });
 });
 
+describe("pageMetadata", () => {
+  it("gives a page its own title, description and address in the previews, not the home's", () => {
+    const meta = pageMetadata("pt-BR", "/projects/x", { title: "X", description: "Um projeto." });
+    expect(meta.title).toBe("X");
+    expect(meta.alternates).toEqual(routeAlternates("pt-BR", "/projects/x"));
+    expect(meta.openGraph).toMatchObject({
+      title: "X",
+      description: "Um projeto.",
+      url: "/pt-BR/projects/x",
+      locale: "pt_BR",
+      alternateLocale: ["en_US"],
+      siteName: "maarkn.dev",
+    });
+    expect(meta.twitter).toMatchObject({ card: "summary_large_image", title: "X", description: "Um projeto." });
+  });
+
+  it("keeps a page without a description valid", () => {
+    const meta = pageMetadata("en", "/career", { title: "Career" });
+    expect(meta.description).toBeUndefined();
+    expect(meta.openGraph).toMatchObject({ url: "/en/career", locale: "en_US", alternateLocale: ["pt_BR"] });
+  });
+});
+
 describe("JSON-LD", () => {
-  it("localises the Person job title and points at the route's OG image", () => {
-    const en = personLd("en");
-    const pt = personLd("pt-BR");
-    expect(en["@type"]).toBe("Person");
-    expect(en.jobTitle).not.toBe(pt.jobTitle);
-    expect(pt.image).toBe("https://maarkn.dev/pt-BR/opengraph-image");
+  it("takes the Person's job title and description from the dictionary of the route", () => {
+    const enLd = personLd("en", en.site.meta);
+    const ptLd = personLd("pt-BR", pt.site.meta);
+    expect(enLd["@type"]).toBe("Person");
+    expect(enLd.jobTitle).toBe(en.site.meta.jobTitle);
+    expect(ptLd.jobTitle).toBe(pt.site.meta.jobTitle);
+    expect(ptLd.description).toBe(pt.site.meta.description);
+    expect(enLd.jobTitle).not.toBe(ptLd.jobTitle);
     expect(websiteLd()["@type"]).toBe("WebSite");
+  });
+
+  it("is what schema.org asks of a Person and a WebSite: absolute addresses, no empty field", () => {
+    for (const ld of [personLd("pt-BR", pt.site.meta), websiteLd()]) {
+      expect(ld["@context"]).toBe("https://schema.org");
+      const walk = (value: unknown): void => {
+        if (typeof value === "string") {
+          expect(value.trim()).not.toBe("");
+          if (/^(https?:|\/)/.test(value)) expect(value).toMatch(/^https:\/\/|^mailto:/);
+        } else if (Array.isArray(value)) value.forEach(walk);
+        else if (value && typeof value === "object") Object.values(value).forEach(walk);
+        else expect(value).not.toBeUndefined();
+      };
+      walk(ld);
+    }
+    expect(personLd("en", en.site.meta).url).toBe("https://maarkn.dev/en");
+  });
+
+  it("points the Person's image at the card of the route's home", () => {
+    expect(personLd("pt-BR", pt.site.meta).image).toBe("https://maarkn.dev/pt-BR/opengraph-image/card");
   });
 });

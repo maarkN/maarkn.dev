@@ -26,6 +26,8 @@ Independentes das demais; entram quando aprovadas. Depois de cada merge, trazer 
 
 ## Trilha B: `feat/rebranding`
 
+Encerrada: `rebrand-12-cutover` leva a branch à `main` de uma vez, e a branch deixa de receber changes. Daqui em diante toda change vai para a `main`.
+
 | Ordem | Change | Depende de |
 |---|---|---|
 | 8 | `rebrand-01-foundation` | infra-01 |

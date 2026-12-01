@@ -11,7 +11,7 @@ import { getDictionary, hasLocale } from "@/i18n/config";
 import { counted, fill } from "@/lib/admin/text";
 import { langAttr } from "@/lib/project-text";
 import { getAllProjects, type RepoProject } from "@/lib/projects-repo";
-import { routeAlternates } from "@/lib/seo";
+import { pageMetadata } from "@/lib/seo";
 import {
   filterCounts,
   filterProjects,
@@ -28,13 +28,9 @@ import {
 export async function generateMetadata({ params }: PageProps<"/[lang]/projects">): Promise<Metadata> {
   const { lang } = await params;
   if (!hasLocale(lang)) return {};
-  return {
-    title: "Selected work",
-    description:
-      "Every product Marco Filho is willing to put his name on — filtered by category.",
-    // `?cat=` and `?q=` are views of the same page: one canonical, one hreflang set.
-    alternates: routeAlternates(lang, "/projects"),
-  };
+  const dict = await getDictionary(lang);
+  // `?cat=` and `?q=` are views of the same page: one canonical, one hreflang set.
+  return pageMetadata(lang, "/projects", { title: dict.site.pages.projects, description: dict.projects.page.sub });
 }
 
 export const dynamic = "force-dynamic";

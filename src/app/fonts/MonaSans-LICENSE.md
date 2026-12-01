@@ -2,6 +2,8 @@ Copyright 2022 The Mona Sans Project Authors (https://github.com/github/mona-san
 
 `MonaSans-latin.woff2` is the Latin subset of Mona Sans, unchanged from the `@fontsource-variable/mona-sans` 5.3.0 package (weight axis).
 
+`MonaSans-Regular.og.ttf` is a static instance of that file at weight 400, made with `fonttools varLib.instancer MonaSans-latin.woff2 wght=400` (fontTools 4.69.1) and saved as TrueType, because the renderer of the share cards (`src/lib/og.tsx`) reads neither WOFF2 nor variable fonts.
+
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:
 http://scripts.sil.org/OFL

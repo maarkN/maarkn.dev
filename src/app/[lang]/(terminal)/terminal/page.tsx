@@ -1,7 +1,8 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
 import { getDictionary, hasLocale, defaultLocale } from "@/i18n/config";
-import { routeAlternates } from "@/lib/seo";
+import { pageMetadata } from "@/lib/seo";
+import { CLI_PAGE } from "@/lib/site-theme";
 import { TERMINAL_SEGMENT } from "@/lib/terminal/address";
 import { loadTerminalData } from "@/lib/terminal/data";
 import { initialOutput } from "@/components/terminal/initial-output";
@@ -13,6 +14,9 @@ import { TerminalApp } from "@/components/terminal/terminal-app";
 // the CMS is unavailable (e.g. at build time), so prerendering is safe.
 export const revalidate = 3600;
 
+/** Both palettes share the page colour; the boot script says the same with JavaScript. */
+export const viewport: Viewport = { themeColor: CLI_PAGE };
+
 /** Indexable, with an address of its own, and out of the sitemap (docs/design/site.md). */
 export async function generateMetadata({
   params,
@@ -20,11 +24,7 @@ export async function generateMetadata({
   const { lang } = await params;
   const l = hasLocale(lang) ? lang : defaultLocale;
   const { title, description } = (await getDictionary(l)).terminal.meta;
-  return {
-    title,
-    description,
-    alternates: routeAlternates(l, `/${TERMINAL_SEGMENT}`),
-  };
+  return pageMetadata(l, `/${TERMINAL_SEGMENT}`, { title, description });
 }
 
 /**

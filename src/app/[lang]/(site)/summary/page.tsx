@@ -10,7 +10,7 @@ import { TechList } from "@/components/tech/tech-name";
 import { getDictionary, hasLocale } from "@/i18n/config";
 import { langAttr } from "@/lib/project-text";
 import { getSuccessCases } from "@/lib/projects-repo";
-import { SITE_URL, routeAlternates } from "@/lib/seo";
+import { SITE_URL, pageMetadata } from "@/lib/seo";
 import { site } from "@/lib/site";
 import { RECENT_EXPERIENCES } from "@/lib/site/home";
 import { pageHref } from "@/lib/site/pages";
@@ -25,11 +25,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/summary">)
   const { lang } = await params;
   if (!hasLocale(lang)) return {};
   const dict = await getDictionary(lang);
-  return {
-    title: dict.site.summary.title,
-    description: dict.site.summary.lead,
-    alternates: routeAlternates(lang, "/summary"),
-  };
+  return pageMetadata(lang, "/summary", { title: dict.site.summary.title, description: dict.site.summary.lead });
 }
 
 const strip = (url: string) => url.replace(/^https?:\/\//i, "");

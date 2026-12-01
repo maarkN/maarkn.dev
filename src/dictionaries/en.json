@@ -872,6 +872,14 @@
     }
   },
   "site": {
+    "meta": {
+      "title": "Marco Filho — Senior Fullstack Engineer and Tech Lead",
+      "description": "Marco Filho — Senior Fullstack Engineer and Tech Lead building Go and TypeScript backends, web and mobile apps, and LLM features. 6+ years, 20+ products built. Open to senior roles, remote or with relocation.",
+      "jobTitle": "Senior Fullstack Engineer · Tech Lead",
+      "links": "Every way to find and reach Marco Filho: email, LinkedIn, GitHub, WhatsApp, the CV and the availability.",
+      "experience": "{company} — Career",
+      "imageAlt": "{title} — maarkn.dev"
+    },
     "skip": "Skip to content",
     "brand": "maarkn.dev, home",
     "pagesLabel": "Pages",

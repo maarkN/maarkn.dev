@@ -8,7 +8,7 @@ import { getDictionary, hasLocale } from "@/i18n/config";
 import { getPostBySlug } from "@/lib/ghost";
 import { sanitizePostHtml } from "@/lib/sanitize-post-html";
 import { pageHref } from "@/lib/site/pages";
-import { routeAlternates } from "@/lib/seo";
+import { pageMetadata } from "@/lib/seo";
 
 export const revalidate = 300;
 export const dynamicParams = true;
@@ -25,17 +25,12 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/blog/[slug
   if (!hasLocale(lang)) return {};
   const post = await getPostBySlug(slug);
   if (!post) return {};
-  return {
+  const metadata = pageMetadata(lang, `/blog/${slug}`, {
     title: post.title,
     description: post.excerpt,
-    alternates: routeAlternates(lang, `/blog/${slug}`),
-    openGraph: {
-      title: post.title,
-      description: post.excerpt,
-      type: "article",
-      publishedTime: post.publishedAt,
-    },
-  };
+    type: "article",
+  });
+  return { ...metadata, openGraph: { ...metadata.openGraph, type: "article", publishedTime: post.publishedAt } };
 }
 
 /**

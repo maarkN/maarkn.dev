@@ -8,7 +8,7 @@ import pageStyles from "@/components/site/page.module.css";
 import { getDictionary, hasLocale, locales } from "@/i18n/config";
 import { neighbours } from "@/lib/site/career";
 import { pageHref } from "@/lib/site/pages";
-import { routeAlternates } from "@/lib/seo";
+import { pageMetadata } from "@/lib/seo";
 import { timeline, timelineBySlug } from "@/lib/timeline";
 
 export function generateStaticParams() {
@@ -20,11 +20,10 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/career/[sl
   const entry = timelineBySlug(slug);
   if (!entry || !hasLocale(lang)) return {};
   const dict = await getDictionary(lang);
-  return {
-    title: `${entry.company} — Career`,
+  return pageMetadata(lang, `/career/${slug}`, {
+    title: dict.site.meta.experience.replace("{company}", entry.company),
     description: dict.career.details[entry.slug as keyof typeof dict.career.details]?.tagline,
-    alternates: routeAlternates(lang, `/career/${slug}`),
-  };
+  });
 }
 
 /**

@@ -13,26 +13,27 @@ context: |
   Termo novo entra no glossário na mesma change.
 
   Decisões: docs/adr/. Uma change que contrarie um ADR precisa dizer qual e por quê.
-  Design: docs/design/ é a fonte de verdade visual e de comportamento do rebranding.
+  Design: docs/design/ é a fonte de verdade visual e de comportamento do site e do backoffice.
   Os rascunhos locais (pasta ignorada pelo git) não são fonte: nunca os cite.
   Instruções por área: AGENTS.md (raiz), src/app/admin/AGENTS.md, src/lib/terminal/AGENTS.md.
 
   Restrições que não aparecem no código:
   - O repositório é PÚBLICO e pode ser forkado. Nada de segredo, dado pessoal de
     terceiros, nome de cliente sob NDA ou imagem de terceiros.
-  - Push na `main` faz o deploy em produção. O rebranding vive em `feat/rebranding`
-    e só chega à `main` na change `rebrand-12-cutover`.
+  - Push na `main` faz o deploy em produção. Toda change chega à `main` por pull
+    request.
   - `next build` e o site público funcionam sem DATABASE_URL.
   - Toda página sob /admin começa com a checagem de sessão; toda Server Action,
     com requireAdmin(). Não há middleware protegendo /admin.
-  - Migrações são aditivas: duas branches mexem no schema ao mesmo tempo.
+  - Migrações são aditivas: o deploy migra antes de reiniciar o app, e voltar é
+    reverter o código sobre o schema mais novo.
   - Tudo que o MCP grava nasce privado. Nenhuma tool nova apaga registros (a única
     que apaga é revert_sync_run), e agente só publica nos termos do ADR 0005.
 
 rules:
   proposal:
     - Termine "What Changes" com um parágrafo "Fora do escopo".
-    - Em "Impact", declare "Branch" (main ou feat/rebranding) e "Depende de" (changes, por nome, ou nenhuma).
+    - Em "Impact", declare "Branch" (main) e "Depende de" (changes, por nome, ou nenhuma).
     - Marque com **BREAKING** toda mudança de URL pública, contrato de tool MCP ou schema.
     - Cada requisito existente é alterado por uma única change aberta; se outra já o altera, ajuste lá.
   specs:
