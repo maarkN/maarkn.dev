@@ -28,6 +28,8 @@ vi.mock("next/navigation", () => ({
 vi.mock("next/headers", () => ({
   headers: async () => new Headers({ host: "maarkn.dev", "x-forwarded-proto": "https" }),
   cookies: async () => ({
+    // The messages are written in the language of the request (A4).
+    get: (name: string) => (name === "admin-locale" ? { name, value: "pt-BR" } : undefined),
     set: (name: string, value: string, options: Record<string, unknown>) => held.cookies.push({ name, value, options }),
   }),
 }));

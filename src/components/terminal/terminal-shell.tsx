@@ -2,7 +2,6 @@
 
 import { usePathname } from "next/navigation";
 import { Suspense, useEffect, type ReactNode } from "react";
-import { anchorRedirect } from "@/lib/terminal/anchors";
 import { rich } from "@/lib/terminal/rich";
 import type { Fallback } from "@/lib/terminal/run";
 import type { Command, TerminalData } from "@/lib/terminal/types";
@@ -82,27 +81,6 @@ export function TerminalShell({
     onReboot: boot.reboot,
   });
 
-  // Old `/#contact`-style links become `?cmd=contact` in place — on arrival
-  // and on a later fragment change of this same document; the router picks
-  // the change up and `DeepLink` runs it like any other deep-link. Deferred a
-  // task: Next patches `history.replaceState` (so `useSearchParams` follows
-  // it) in an effect of the app router, which runs after this one.
-  useEffect(() => {
-    let timer: ReturnType<typeof setTimeout> | undefined;
-    const convert = () => {
-      const target = anchorRedirect(window.location.href);
-      if (!target) return;
-      clearTimeout(timer);
-      timer = setTimeout(() => window.history.replaceState(null, "", target), 0);
-    };
-    convert();
-    window.addEventListener("hashchange", convert);
-    return () => {
-      clearTimeout(timer);
-      window.removeEventListener("hashchange", convert);
-    };
-  }, []);
-
   // Once the shell is usable, hand it the keyboard — but only where there is
   // a real one: focusing on a touch device would pop the virtual keyboard.
   useEffect(() => {
@@ -110,7 +88,7 @@ export function TerminalShell({
     inputRef.current?.focus({ preventScroll: true });
   }, [boot.interactive, inputRef]);
 
-  // So an inner page opened from here knows it was navigated to (focus → h1).
+  // So a page of the site opened from here knows it was navigated to (focus → h1).
   const pathname = usePathname();
   useEffect(() => {
     rememberRoute(pathname);
@@ -137,6 +115,7 @@ export function TerminalShell({
         <StatusBar
           labels={labels.bar}
           locale={locale}
+          withSite
           onLang={() => run("lang")}
           onActivate={focusPrompt}
         />

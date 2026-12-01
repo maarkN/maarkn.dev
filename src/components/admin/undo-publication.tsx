@@ -2,9 +2,10 @@
 
 /**
  * Undoing the last publication of a project by draft (ADR 0005), on the
- * project's edit page. The page renders it only when `undoablePublication`
- * (`@/lib/project-drafts`) says there is one: with nothing to undo there is
- * nothing here. The review screen of `rebrand-11-admin-screens` takes it over.
+ * project's edit page and on the review of its drafts. The page renders it
+ * only when `undoablePublication` (`@/lib/project-drafts`) says there is one:
+ * with nothing to undo there is nothing here. Its words are the screen's
+ * (`admin.drafts.undo`); the field names are the keys the library gives.
  *
  * The confirmation says which publication it undoes and what undoing costs.
  * The publication travels with the call, so one published after this screen
@@ -16,18 +17,21 @@
  * control by the publication).
  *
  * Undoing a publication that created the project deletes it, so that
- * confirmation is a delete's (AGENTS.md §6, A11): the project's exact name
- * typed, and the command echoed. A publication that created the project, whose
- * project then gained images, a cover, a case position or a career link, is
- * not offered: removing the project would take them along.
+ * confirmation has a delete's brake (AGENTS.md §6, A11): the project's exact
+ * name typed, as `ConfirmDelete` asks it. A publication that created the
+ * project, whose project then gained images, a cover, a case position or a
+ * career link, is not offered: removing the project would take them along.
  */
 
 import { useRouter } from "next/navigation";
+import type { AdminDictionary } from "@/i18n/config";
+import { fill } from "@/lib/admin/text";
 import { useState, useTransition } from "react";
 import { Undo2 } from "lucide-react";
-import { toast } from "sonner";
+import type { ActionResult } from "@/app/_actions/action-result";
 import { undoProjectPublication } from "@/app/_actions/project-drafts";
-import { DestructiveEcho } from "@/components/admin/destructive-echo";
+import { useCommonLabels } from "@/components/admin/admin-locale";
+import { useNotify } from "@/components/admin/notify";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -57,15 +61,21 @@ export type UndoablePublicationView = {
   addedAfter: string[];
 };
 
+type Undone = ActionResult<{ slug: string; removed: boolean }>;
+
 export function UndoPublication({
   project,
   publication,
+  words,
 }: {
-  /** The name is what has to be typed when undoing deletes the project; the slug goes in the echo. */
+  /** The name is what has to be typed when undoing deletes the project. */
   project: { id: string; name: string; slug: string };
   publication: UndoablePublicationView;
+  words: AdminDictionary["drafts"]["undo"];
 }) {
   const router = useRouter();
+  const notify = useNotify();
+  const common = useCommonLabels();
   const [open, setOpen] = useState(false);
   const [typed, setTyped] = useState("");
   const [isPending, startTransition] = useTransition();
@@ -74,12 +84,15 @@ export function UndoPublication({
   // Undoing a creation deletes the project: the brake of a delete (§6).
   const confirmed = !created || typed.trim() === project.name.trim();
   const inputId = `confirm-undo-${project.id}`;
+  const [before, after] = common.confirm.type.split("{name}");
 
   function undo() {
     startTransition(async () => {
-      const res = await undoProjectPublication(project.id, publication.id, editedAfter);
+      const res = await undoProjectPublication(project.id, publication.id, editedAfter).catch(
+        (): Undone => ({ ok: false, message: common.failed }),
+      );
       if (!res.ok) {
-        toast.error(res.message);
+        notify.error(res.message);
         // A refusal means this screen is behind the database (an edit, another
         // publication, an undo in another tab): draw it again, so the next
         // confirmation is about what is there now.
@@ -87,7 +100,7 @@ export function UndoPublication({
         return;
       }
       setOpen(false);
-      toast.success(res.message ?? "Publicação desfeita.");
+      notify.success(res.message ?? words.done);
       if (res.data?.removed) router.push("/admin/projects");
       else router.refresh();
     });
@@ -96,18 +109,18 @@ export function UndoPublication({
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Última publicação por rascunho</CardTitle>
+        <CardTitle>{words.title}</CardTitle>
       </CardHeader>
       <CardContent className="space-y-3 text-sm">
         <p>
-          Publicada por {publication.publishedBy} em {publication.publishedAt}
-          {created ? ", criando o projeto" : ""}.
-          {fields.length > 0 ? <> Mudou: {fields.join(", ")}.</> : null}
+          {fill(words.summary, { who: publication.publishedBy, when: publication.publishedAt })}
+          {created ? ` ${words.created}` : ""}
+          {fields.length > 0 ? ` ${fill(words.changed, { fields: fields.join(", ") })}` : null}
         </p>
         {addedAfter.length > 0 ? (
-          <p className="text-muted-foreground">
-            Não dá para desfazer aqui: depois da publicação o projeto ganhou {addedAfter.join(", ")}, que
-            sairiam junto com ele. Para tirar o projeto do site mesmo assim, exclua-o na lista de projetos.
+          <p>
+            {/* What the project gained is the library's, in Portuguese. */}
+            {fill(words.blocked, { what: addedAfter.join(", ") })}
           </p>
         ) : (
           <AlertDialog
@@ -119,52 +132,44 @@ export function UndoPublication({
           >
             <AlertDialogTrigger asChild>
               <Button variant="outline" size="sm">
-                <Undo2 className="size-4" />
-                [ desfazer publicação ]
+                <Undo2 aria-hidden="true" />
+                {words.trigger}
               </Button>
             </AlertDialogTrigger>
             <AlertDialogContent>
               <AlertDialogHeader>
-                <AlertDialogTitle>Desfazer a publicação</AlertDialogTitle>
+                <AlertDialogTitle>{words.dialogTitle}</AlertDialogTitle>
                 <AlertDialogDescription>
-                  A publicada por {publication.publishedBy} em {publication.publishedAt}
-                  {fields.length > 0 ? `, que mudou ${fields.join(", ")}` : ""}.{" "}
-                  {created
-                    ? "O projeto é excluído e sai do site, que volta a não tê-lo."
-                    : "Os campos que a publicação mudou voltam ao que eram antes dela."}{" "}
-                  A publicação fica no histórico, com quem a desfez.
-                  {created ? (
-                    <>
-                      {" "}
-                      Para confirmar, digite <strong>{project.name}</strong> abaixo.
-                    </>
-                  ) : null}
+                  {fill(words.summary, { who: publication.publishedBy, when: publication.publishedAt })}{" "}
+                  {fields.length > 0 ? `${fill(words.changed, { fields: fields.join(", ") })} ` : ""}
+                  {created ? words.remove : words.restore} {words.kept}
                 </AlertDialogDescription>
               </AlertDialogHeader>
               {created ? (
-                <>
-                  {/* A11: undoing a creation is a delete, and echoes one. */}
-                  <DestructiveEcho command={`rm -rf projects/${project.slug}`} />
-                  <div className="space-y-1.5 py-2">
-                    <Label htmlFor={inputId}>Nome do projeto</Label>
-                    <Input
-                      id={inputId}
-                      value={typed}
-                      onChange={(event) => setTyped(event.target.value)}
-                      autoComplete="off"
-                      placeholder={project.name}
-                    />
-                  </div>
-                </>
+                <div className="space-y-2">
+                  <Label htmlFor={inputId} className="block">
+                    {before}
+                    <strong className="font-semibold break-all">{project.name}</strong>
+                    {after}
+                  </Label>
+                  <Input
+                    id={inputId}
+                    value={typed}
+                    onChange={(event) => setTyped(event.target.value)}
+                    autoComplete="off"
+                    autoCapitalize="none"
+                    spellCheck={false}
+                    disabled={isPending}
+                  />
+                </div>
               ) : null}
               {editedAfter.length > 0 ? (
                 <p className="text-sm">
-                  Editados depois da publicação, perdem essa edição:{" "}
-                  <strong>{editedAfter.join(", ")}</strong>.
+                  <strong>{fill(words.lose, { fields: editedAfter.join(", ") })}</strong>
                 </p>
               ) : null}
               <AlertDialogFooter>
-                <AlertDialogCancel disabled={isPending}>[ cancelar ]</AlertDialogCancel>
+                <AlertDialogCancel disabled={isPending}>{common.cancel}</AlertDialogCancel>
                 <AlertDialogAction
                   variant={costly ? "destructive" : "default"}
                   disabled={!confirmed || isPending}
@@ -175,7 +180,8 @@ export function UndoPublication({
                     undo();
                   }}
                 >
-                  {isPending ? "[ desfazendo… ]" : created ? "[ desfazer e excluir o projeto ]" : "[ desfazer ]"}
+                  <Undo2 aria-hidden="true" />
+                  {isPending ? words.pending : created ? words.confirmRemove : words.confirm}
                 </AlertDialogAction>
               </AlertDialogFooter>
             </AlertDialogContent>

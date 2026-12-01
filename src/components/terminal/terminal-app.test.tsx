@@ -15,7 +15,7 @@ const push = vi.fn();
 let search = "";
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push }),
-  usePathname: () => "/en",
+  usePathname: () => "/en/terminal",
   useSearchParams: () => new URLSearchParams(search),
 }));
 
@@ -289,16 +289,16 @@ describe("TerminalApp", () => {
 
     it("cd and cd ~ go home only when somewhere else", async () => {
       const pushState = vi.spyOn(window.history, "pushState");
-      window.history.replaceState(null, "", "/en");
+      window.history.replaceState(null, "", "/en/terminal");
       await enter("cd");
       expect(push).not.toHaveBeenCalled();
       expect(pushState).not.toHaveBeenCalled();
       // Same page, only the query string goes: the router-integrated History
       // API, not `router.push` (which would resolve back to `?cmd=skills`).
-      window.history.replaceState(null, "", "/en?cmd=skills");
+      window.history.replaceState(null, "", "/en/terminal?cmd=skills");
       await enter("cd ~");
-      expect(pushState).toHaveBeenCalledWith(null, "", "/en");
-      expect(window.location.pathname + window.location.search).toBe("/en");
+      expect(pushState).toHaveBeenCalledWith(null, "", "/en/terminal");
+      expect(window.location.pathname + window.location.search).toBe("/en/terminal");
       expect(push).not.toHaveBeenCalled();
       pushState.mockRestore();
     });
@@ -312,14 +312,14 @@ describe("TerminalApp", () => {
     });
 
     it("lang remembers the cookie and moves to the same screen in the other locale", async () => {
-      window.history.replaceState(null, "", "/en?cmd=skills");
+      window.history.replaceState(null, "", "/en/terminal?cmd=skills");
       await enter("lang pt");
       expect(document.cookie).toContain("locale=pt-BR");
-      expect(push).toHaveBeenCalledWith("/pt-BR?cmd=skills");
+      expect(push).toHaveBeenCalledWith("/pt-BR/terminal?cmd=skills");
       expect(screenText()).toContain("lang → pt-BR");
 
       await enter("lang");
-      expect(push).toHaveBeenLastCalledWith("/pt-BR?cmd=skills");
+      expect(push).toHaveBeenLastCalledWith("/pt-BR/terminal?cmd=skills");
       expect(push).toHaveBeenCalledTimes(2);
 
       await enter("lang en");
@@ -422,31 +422,13 @@ describe("TerminalApp", () => {
       await enter("theme soft");
     });
 
-    it("an old #contact anchor becomes ?cmd=contact in place", async () => {
-      window.history.replaceState(null, "", "/en#contact");
+    it("leaves an old anchor alone: it belongs to the sections of the site's home", async () => {
+      window.history.replaceState(null, "", "/en/terminal#contact");
       remount();
       await settle();
-      expect(window.location.hash).toBe("");
-      expect(window.location.search).toBe("?cmd=contact");
-      expect(window.location.pathname).toBe("/en");
-
-      window.history.replaceState(null, "", "/en?cmd=skills#about");
-      remount();
-      await settle();
-      expect(window.location.search).toBe("?cmd=skills");
-      window.history.replaceState(null, "", "/en#team");
-      remount();
-      await settle();
-      expect(window.location.hash).toBe("#team");
-
-      // A fragment change on the already mounted page converts too.
-      window.history.replaceState(null, "", "/en");
-      await act(async () => {
-        window.location.hash = "#projects";
-      });
-      await settle();
-      expect(window.location.hash).toBe("");
-      expect(window.location.search).toBe("?cmd=projects");
+      expect(window.location.hash).toBe("#contact");
+      expect(window.location.search).toBe("");
+      expect(outputText()).not.toContain("maarkn@dev:~$ contact");
     });
   });
 
@@ -570,7 +552,7 @@ describe("TerminalApp", () => {
       expect(JSON.parse(window.sessionStorage.getItem("maarkn-term")!).cmd).toBe("projects");
 
       // …and the back button after `whoami` + `open 1` lands on that same
-      // `/en?cmd=projects` entry: the screen is rebuilt, the link not re-run.
+      // `/en/terminal?cmd=projects` entry: the screen is rebuilt, the link not re-run.
       await enter("whoami");
       await enter("open 1");
       remount();

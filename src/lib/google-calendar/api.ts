@@ -265,6 +265,28 @@ export async function patchEvent(
   return result.data;
 }
 
+/**
+ * Moves a compromisso that belongs to no interview: only its start and end.
+ * Its text stays as it was typed in Google.
+ */
+export async function patchEventTime(
+  access: CalendarAccess,
+  calendar: WritableCalendar,
+  eventId: string,
+  time: { start: Date; end: Date },
+): Promise<GoogleEvent> {
+  const result = await googleRequest({
+    ...base(access),
+    method: "PATCH",
+    url: `${GOOGLE_CALENDAR_API}/calendars/${enc(calendar.id)}/events/${enc(eventId)}`,
+    query: { sendUpdates: "none" },
+    json: { start: { dateTime: time.start.toISOString() }, end: { dateTime: time.end.toISOString() } },
+    schema: eventSchema,
+  });
+  if (result.notModified) throw new Error("unreachable");
+  return result.data;
+}
+
 /** Deleting what is already gone is not a failure. */
 export async function deleteEvent(
   access: CalendarAccess,

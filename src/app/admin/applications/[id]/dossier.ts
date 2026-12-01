@@ -1,6 +1,7 @@
 import "server-only";
 import type { Prisma } from "@prisma/client";
 import { db, dbConfigured } from "@/lib/db";
+import { safeDbError } from "@/lib/safe-error";
 import { SENT_DOCUMENT_META_SELECT } from "@/lib/sent-documents-store";
 
 /**
@@ -23,8 +24,10 @@ import { SENT_DOCUMENT_META_SELECT } from "@/lib/sent-documents-store";
  * entram onde a tela realmente as mostra: `Job.descriptionMd`,
  * `Company.aboutMd` e `projectInfoMd`, no bloco de contexto. O documento
  * enviado vem só com metadados (`SENT_DOCUMENT_META_SELECT`): o PDF sai pela
- * rota `./sent-documents/[documentId]`, nunca pelo payload da página. A tela
- * que os lista é da `rebrand-11-admin-screens`.
+ * rota `./sent-documents/[documentId]`, nunca pelo payload da página.
+ *
+ * A página e o painel (a rota interceptada em `../@panel/(.)[id]`) leem
+ * daqui, da mesma forma: o endereço é um só, e o que um mostra o outro também.
  *
  * ── Ordenação ──────────────────────────────────────────────────────────────
  * Fixada aqui, não na tela: `events` em ordem CRONOLÓGICA ascendente (a
@@ -256,7 +259,14 @@ export type ApplicationDossier = Prisma.ApplicationGetPayload<{
  * "nenhum registro", que mentiria dizendo que a candidatura não existe.
  */
 export type DossierResult =
-  | { status: "ok"; application: ApplicationDossier }
+  | {
+      status: "ok";
+      application: ApplicationDossier;
+      /** Em quantas candidaturas o texto da empresa aparece (esta inclusa). */
+      companyApplications: number;
+      /** Quando foi lido: a "próxima entrevista" é a partir daqui. */
+      readAt: Date;
+    }
   | { status: "not_found" }
   | { status: "unavailable" };
 
@@ -270,11 +280,13 @@ export async function getApplicationDossier(
       where: { id },
       select: DOSSIER_SELECT,
     });
-    return application
-      ? { status: "ok", application }
-      : { status: "not_found" };
+    if (!application) return { status: "not_found" };
+    const companyApplications = application.company
+      ? await db.application.count({ where: { companyId: application.company.id } })
+      : 0;
+    return { status: "ok", application, companyApplications, readAt: new Date() };
   } catch (err) {
-    console.error("[admin] load application dossier failed", err);
+    console.error("[admin] load application dossier failed", safeDbError(err));
     return { status: "unavailable" };
   }
 }

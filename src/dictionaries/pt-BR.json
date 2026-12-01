@@ -315,16 +315,125 @@
       }
     },
     "noLinks": "Sem links públicos",
-    "roleHeading": "Meu papel",
-    "featuresHeading": "Funcionalidades-chave",
     "page": {
       "title": "Todo produto que eu botaria meu nome.",
       "sub": "Todo o trabalho numa página só, filtrável por categoria — apostas pequenas, plataformas grandes e algumas que me dão orgulho de verdade.",
       "empty": "Nada nessa categoria ainda."
     },
     "gallery": {},
-    "galleryHeading": "Do projeto",
-    "privateNote": "O código é privado — feliz em apresentar ao vivo pra recrutador ou painel técnico numa call."
+    "privateNote": "O código é privado — feliz em apresentar ao vivo pra recrutador ou painel técnico numa call.",
+    "list": {
+      "statuses": "Projetos por situação",
+      "total": {
+        "one": "1 projeto",
+        "many": "{count} projetos"
+      },
+      "highlights": {
+        "label": "Destaques",
+        "roledescription": "carrossel",
+        "slide": "destaque",
+        "position": "{current} de {total}",
+        "chosen": "{name}, destaque {current} de {total}",
+        "choose": "Escolher um destaque",
+        "pause": "Pausar destaques",
+        "play": "Retomar destaques",
+        "view": "Ver projeto"
+      },
+      "filters": "Categorias",
+      "all": "Todos",
+      "own": "Meus",
+      "search": "Buscar por nome ou tecnologia",
+      "submit": "Buscar",
+      "results": {
+        "all": {
+          "one": "1 projeto",
+          "many": "{count} projetos"
+        },
+        "some": "{count} de {total} projetos"
+      },
+      "none": "Nada aqui corresponde a “{query}”.",
+      "clear": "Limpar filtros"
+    },
+    "detail": {
+      "trail": "Caminho",
+      "code": {
+        "open": "Código aberto",
+        "unpublished": "Código não publicado",
+        "private": "Código privado"
+      },
+      "actions": {
+        "open": "Abrir {host}",
+        "openSite": "Abrir o site",
+        "code": "Ver o código",
+        "demo": "Pedir uma demonstração",
+        "newTab": "(abre em nova aba)",
+        "copy": "Copiar link",
+        "copied": "Link copiado.",
+        "copyFailed": "O navegador não deixou copiar o link. Selecione o endereço abaixo e copie.",
+        "address": "Endereço desta página",
+        "dismiss": "Fechar aviso"
+      },
+      "sections": {
+        "what": "O que é",
+        "role": "Qual foi a minha função",
+        "delivered": "O que entreguei",
+        "gallery": "Galeria",
+        "questions": "Perguntas rápidas"
+      },
+      "facts": {
+        "title": "Ficha técnica",
+        "status": "Situação",
+        "year": "Ano",
+        "category": "Categoria",
+        "code": "Código",
+        "stack": "Tecnologias"
+      },
+      "links": {
+        "title": "Links",
+        "site": "Site",
+        "code": "Código"
+      },
+      "contact": {
+        "title": "Quer algo parecido?"
+      },
+      "questions": {
+        "live": {
+          "question": "Está no ar?",
+          "at": "Sim, em {host}.",
+          "yes": "Sim, está no ar.",
+          "internal": "Não para o público: é de uso interno.",
+          "nda": "Está sob NDA, então não pode ser mostrado em público.",
+          "archived": "Não. O projeto foi encerrado."
+        },
+        "role": {
+          "question": "Qual foi a sua função?"
+        },
+        "code": {
+          "question": "O código é aberto?",
+          "at": "Sim, no {host}.",
+          "yes": "Sim.",
+          "unpublished": "Não está publicado."
+        },
+        "stack": {
+          "question": "Com o que foi feito?"
+        }
+      },
+      "gallery": {
+        "image": "Imagem {n}",
+        "alt": "{name}, imagem {n}",
+        "position": "{current} de {total}",
+        "previous": "Imagem anterior",
+        "next": "Próxima imagem",
+        "close": "Fechar"
+      },
+      "similar": "Projetos parecidos",
+      "next": "Próximo projeto",
+      "notFound": {
+        "title": "Este projeto não está aqui.",
+        "text": "O endereço pode ter mudado, ou o projeto saiu do portfólio.",
+        "list": "Ver todos os projetos"
+      }
+    }
   },
   "links": {
     "name": "Marco Filho",
@@ -522,6 +631,10 @@
     }
   },
   "terminal": {
+    "meta": {
+      "title": "Versão CLI",
+      "description": "O portfólio de Marco Filho como um terminal: digite um comando para ler sobre a carreira, os projetos e a stack, ou pergunte à assistente."
+    },
     "bar": {
       "title": "engenheiro sênior de ia/llm & backend · 6a",
       "theme": "tema",
@@ -529,7 +642,8 @@
       "themeTitle": "trocar paleta",
       "fontTitle": "trocar fonte",
       "lang": "idioma",
-      "langTitle": "trocar idioma"
+      "langTitle": "trocar idioma",
+      "site": "voltar ao site"
     },
     "menu": {
       "title": "comandos",
@@ -734,60 +848,2829 @@
       "seeWriting": "· veja `writing`"
     },
     "pages": {
-      "back": "cd ..",
-      "footer": "links",
-      "projects": {
-        "header": "projects.db · {count} projects · alguns ficam sob NDA",
-        "headerFiltered": "projects.db · {count} de {total} · {category}",
-        "filter": "filtro",
-        "all": "todos",
-        "labels": {
-          "year": "ano",
-          "category": "categoria",
-          "status": "status",
-          "stack": "stack",
-          "links": "links"
-        },
-        "openLive": "abrir site ↗",
-        "viewRepo": "ver repo ↗",
-        "privateRepo": "repo privado",
-        "gallery": "galeria"
-      },
       "career": {
-        "title": "Carreira",
-        "sub": "Seis anos construindo software, função por função. Abra qualquer posição pra ver o caso completo.",
         "header": "experience.log · mais recente primeiro",
-        "readCase": "ler caso completo ↗",
-        "labels": {
-          "period": "período",
-          "company": "empresa",
-          "role": "cargo",
-          "tech": "tech"
-        },
-        "current": "atual"
+        "readCase": "ler caso completo ↗"
       },
       "writing": {
-        "header": "writing.md · notas de campo, mais recente primeiro",
-        "count": "{count} posts"
+        "header": "writing.md · notas de campo, mais recente primeiro"
       },
       "links": {
-        "header": "links.sh",
         "labels": {
           "email": "email",
           "linkedin": "linkedin",
           "github": "github",
           "whatsapp": "whatsapp",
           "cv": "cv",
-          "instagram": "instagram",
           "status": "status"
         }
       }
     },
     "a11y": {
       "skipToPrompt": "pular para a linha de comando",
-      "skipToContent": "pular para o conteúdo",
-      "outputOf": "saída de {cmd}",
-      "breadcrumb": "caminho"
+      "outputOf": "saída de {cmd}"
+    }
+  },
+  "site": {
+    "meta": {
+      "title": "Marco Filho — Engenheiro Fullstack Sênior e Tech Lead",
+      "description": "Marco Filho — Engenheiro Fullstack Sênior e Tech Lead: backends em Go e TypeScript, apps web e mobile e funcionalidades com LLM. 6+ anos, 20+ produtos construídos. Aberto a vagas sênior, remotas ou com mudança de país.",
+      "jobTitle": "Engenheiro Fullstack Sênior · Tech Lead",
+      "links": "Todos os jeitos de achar e falar com Marco Filho: e-mail, LinkedIn, GitHub, WhatsApp, o CV e a disponibilidade.",
+      "experience": "{company} — Carreira",
+      "imageAlt": "{title} — maarkn.dev"
+    },
+    "skip": "Pular para o conteúdo",
+    "brand": "maarkn.dev, início",
+    "pagesLabel": "Páginas",
+    "pages": {
+      "home": "Início",
+      "career": "Carreira",
+      "projects": "Projetos",
+      "summary": "Resumo em 1 min",
+      "blog": "Notas",
+      "links": "Links"
+    },
+    "sections": {
+      "about": "Sobre mim",
+      "experience": "Experiências",
+      "cases": "Casos de sucesso",
+      "solve": "O que resolvo",
+      "process": "O processo",
+      "tech": "Tecnologias",
+      "projects": "Projetos pessoais",
+      "contact": "Contato"
+    },
+    "contact": "Falar comigo",
+    "cli": "Versão CLI",
+    "language": {
+      "names": {
+        "en": "English",
+        "pt-BR": "Português"
+      },
+      "switch": {
+        "en": "EN: mudar para inglês",
+        "pt-BR": "PT: mudar para português"
+      }
+    },
+    "theme": {
+      "label": "Tema",
+      "names": {
+        "dusk": "Escuro suave",
+        "light": "Claro suave",
+        "dracula": "Dracula"
+      },
+      "next": "Tema: {current}. Trocar para {next}"
+    },
+    "status": {
+      "available": "aberto a vagas sênior",
+      "clock": "Goiânia {time} UTC−3"
+    },
+    "menu": "Menu",
+    "search": {
+      "open": "Buscar",
+      "title": "Buscar no site",
+      "label": "Uma página, um projeto, uma empresa ou uma tecnologia",
+      "close": "Fechar a busca",
+      "results": "Resultados",
+      "count": {
+        "one": "1 resultado",
+        "many": "{count} resultados"
+      },
+      "none": "Nada aqui corresponde a “{query}”.",
+      "ask": "Perguntar à assistente: “{query}”",
+      "loading": "Carregando o índice…",
+      "failed": "O índice da busca não carregou.",
+      "retry": "Tentar de novo",
+      "kinds": {
+        "section": "Seção",
+        "page": "Página",
+        "cli": "CLI",
+        "project": "Projeto",
+        "experience": "Experiência",
+        "theme": "Tema",
+        "language": "Idioma",
+        "cv": "PDF"
+      },
+      "terms": {
+        "pages": {
+          "home": [
+            "home",
+            "Marco Filho",
+            "maarkn"
+          ],
+          "career": [
+            "experiência",
+            "trabalhos",
+            "empresas"
+          ],
+          "projects": [
+            "portfólio",
+            "trabalhos",
+            "produtos"
+          ],
+          "summary": [
+            "resumo",
+            "visão geral",
+            "recrutador",
+            "um minuto",
+            "de relance"
+          ],
+          "blog": [
+            "blog",
+            "posts",
+            "artigos",
+            "textos"
+          ],
+          "links": [
+            "LinkedIn",
+            "GitHub",
+            "Instagram",
+            "WhatsApp",
+            "e-mail"
+          ]
+        },
+        "sections": {
+          "about": [
+            "bio",
+            "quem",
+            "Goiânia",
+            "mudança",
+            "idiomas"
+          ],
+          "experience": [
+            "empregos",
+            "empresas",
+            "cargos",
+            "trajetória"
+          ],
+          "cases": [
+            "estudos de caso",
+            "resultados",
+            "Dermagenix",
+            "DoctorX",
+            "SenseVox"
+          ],
+          "solve": [
+            "problemas",
+            "serviços",
+            "ajuda",
+            "dor"
+          ],
+          "process": [
+            "como trabalho",
+            "método",
+            "etapas",
+            "protótipo"
+          ],
+          "tech": [
+            "stack",
+            "competências",
+            "ferramentas",
+            "linguagens"
+          ],
+          "projects": [
+            "projetos próprios",
+            "código aberto",
+            "código",
+            "GitHub"
+          ],
+          "contact": [
+            "falar",
+            "contratar",
+            "e-mail",
+            "WhatsApp",
+            "mensagem"
+          ]
+        },
+        "cli": [
+          "terminal",
+          "linha de comando",
+          "prompt",
+          "console"
+        ],
+        "themes": {
+          "dusk": [
+            "tema",
+            "cor",
+            "noturno"
+          ],
+          "light": [
+            "tema",
+            "cor",
+            "branco"
+          ],
+          "dracula": [
+            "tema",
+            "cor",
+            "escuro"
+          ]
+        },
+        "languages": {
+          "en": [
+            "idioma",
+            "língua",
+            "inglês"
+          ],
+          "pt-BR": [
+            "idioma",
+            "língua",
+            "português"
+          ]
+        },
+        "cv": [
+          "CV",
+          "currículo",
+          "PDF",
+          "baixar"
+        ]
+      }
+    },
+    "footer": {
+      "label": "Site",
+      "contact": "Leio todas as mensagens e respondo em uns dois dias úteis."
+    },
+    "opening": {
+      "title": "Do briefing vago ao produto no ar.",
+      "available": "aberto a vagas sênior, remoto ou com mudança",
+      "numbers": "Em números",
+      "summary": "Resumo em 1 minuto"
+    },
+    "home": {
+      "about": {
+        "title": "Uma pessoa, o ciclo inteiro.",
+        "paragraphs": [
+          "Levo produtos de um briefing vago até um sistema funcionando: arquitetura, APIs, deploy e os dados bagunçados no meio do caminho. Já construí {products} produtos em proptech, healthtech, govtech, fintech e SaaS, quase sempre como único engenheiro ou líder técnico.",
+          "Hoje sou Tech Lead na Imobitech, onde liderei a reescrita em Go do backend do CRM e escrevo o backend da plataforma fiscal. A maior parte do meu trabalho é backend em Go e TypeScript e funcionalidades com LLM dentro de produtos: RAG, agentes no WhatsApp, pipelines de extração com avaliação. Escolho a arquitetura mais simples que resolve o problema e não surpreende quem mantiver depois.",
+          "Trabalho com agentes de código com IA (Claude Code, Codex): eles escrevem a maior parte do código; eu fico com a especificação, a arquitetura, a revisão e o que vai para produção."
+        ],
+        "facts": {
+          "base": "Base",
+          "baseValue": "Goiânia, Brasil · UTC−3",
+          "languages": "Idiomas",
+          "languagesValue": "Português (nativo) · Inglês, todo dia no trabalho",
+          "sectors": "Setores",
+          "sectorsValue": "Proptech, healthtech, govtech, fintech e SaaS"
+        },
+        "destinations": {
+          "title": "De onde posso trabalhar",
+          "lead": "Remoto de qualquer lugar, ou com mudança para um destes países. Escolha um para traçar a rota a partir de {home}.",
+          "home": "Goiânia",
+          "names": {
+            "canada": "Canadá",
+            "ireland": "Irlanda",
+            "germany": "Alemanha",
+            "spain": "Espanha",
+            "netherlands": "Holanda"
+          }
+        }
+      },
+      "experience": {
+        "title": "Onde trabalhei por último.",
+        "now": "hoje",
+        "details": "Detalhes",
+        "all": "Carreira completa",
+        "page": "Abrir como página",
+        "close": "Fechar",
+        "figures": {
+          "imobitech": {
+            "value": "2.419 → 18,8 ms",
+            "label": "na consulta mais pesada da caixa de entrada (base sintética de 200 mil conversas)"
+          },
+          "freelance": {
+            "value": "11.744",
+            "label": "medicamentos estruturados da ANVISA, junto com 6.780 bulas"
+          },
+          "nectar": {
+            "value": "~60%",
+            "label": "de custo a menos por serviço que o Twilio, num piloto com 4 clientes"
+          }
+        }
+      },
+      "cases": {
+        "title": "Do problema ao resultado.",
+        "problem": "O problema",
+        "work": "O que fiz",
+        "result": "O resultado",
+        "all": "Todos os projetos",
+        "empty": "Os casos aparecem aqui em breve. Enquanto isso, todos os projetos estão na página de projetos."
+      },
+      "solve": {
+        "title": "Você conta a dor. Eu devolvo funcionando.",
+        "lead": "Escolha a que parece com a sua.",
+        "items": {
+          "team": {
+            "pain": "Tenho a ideia, mas não tenho time técnico.",
+            "solution": "Assumo da arquitetura ao deploy: desenho o produto, construo web, mobile e backend, e publico nas lojas. O Dermagenix nasceu assim, com uma pessoa só na engenharia."
+          },
+          "vendor": {
+            "pain": "Pago caro por uma ferramenta de terceiros.",
+            "solution": "Construo o substituto próprio e coloco em produção. No Nectar CRM, o SenseVox entrou no lugar do Twilio com custo por serviço cerca de 60% menor."
+          },
+          "handover": {
+            "pain": "Quem fez o sistema saiu, e ninguém mexe nele.",
+            "solution": "Assumo sem passagem de bastão: protejo a produção, documento, estabilizo e só então evoluo. Foi o que fiz no app de visitas de campo do agro."
+          },
+          "whatsapp": {
+            "pain": "Meu atendimento no WhatsApp não dá conta.",
+            "solution": "Assistentes que respondem com o conteúdo da sua empresa, por texto e voz, e avisam quando uma pessoa precisa entrar."
+          },
+          "scattered": {
+            "pain": "A informação existe, mas está espalhada e bagunçada.",
+            "solution": "Coleto, estruturo e deixo pesquisável. O Bula Digital estruturou 11.744 medicamentos e 6.780 bulas da ANVISA e reescreve tudo em linguagem simples."
+          },
+          "slow": {
+            "pain": "O sistema ficou lento e difícil de mudar.",
+            "solution": "Reescrevo a parte certa sem parar o que funciona. No CRM da Imobitech, uma consulta crítica caiu de 2.419 ms para 18,8 ms numa base sintética de 200 mil conversas."
+          }
+        }
+      },
+      "process": {
+        "title": "Da conversa à entrega, com você dentro.",
+        "label": "Etapas do processo",
+        "step": "Etapa {n}",
+        "happens": "O que acontece",
+        "part": "Sua parte",
+        "get": "Você recebe",
+        "loops": {
+          "adjust": "ajusta até fazer sentido",
+          "next": "próximo ciclo",
+          "between": "da etapa {from} de volta à etapa {to}"
+        },
+        "steps": [
+          {
+            "name": "Escuto a dor",
+            "happens": "Conversa direta com quem sente o problema. Sem intermediário e sem jargão: quero entender o que trava o seu dia, não só a funcionalidade pedida.",
+            "part": "Conta como é hoje e o que já tentou.",
+            "get": "O problema escrito em uma página, para você confirmar."
+          },
+          {
+            "name": "Proponho caminhos",
+            "happens": "Trago opções com prós, contras e esforço. Recomendo uma e digo o que eu não faria agora.",
+            "part": "Escolhe o caminho e o que fica de fora.",
+            "get": "Escopo fechado e a arquitetura mais simples que resolve."
+          },
+          {
+            "name": "Prototipo",
+            "happens": "Antes de construir, você clica. O protótipo mostra o fluxo inteiro, e mudar de ideia aqui custa horas, não semanas.",
+            "part": "Usa, aponta o que incomoda e aprova.",
+            "get": "Um protótipo navegável da sua solução."
+          },
+          {
+            "name": "Desenvolvo",
+            "happens": "Entregas curtas, com algo funcionando para ver a cada ciclo. Web, mobile, backend e IA com a mesma pessoa, então nada se perde entre times.",
+            "part": "Acompanha e prioriza o próximo ciclo.",
+            "get": "Versões reais, testadas, a cada ciclo."
+          },
+          {
+            "name": "Entrego no ar",
+            "happens": "Infraestrutura, deploy, lojas de apps e documentação. Entrego rodando e explico como manter.",
+            "part": "Usa com seus clientes e me conta o que viu.",
+            "get": "Produto no ar, código e documentação seus."
+          }
+        ]
+      },
+      "tech": {
+        "title": "Ferramentas, e onde usei cada uma.",
+        "lead": "Escolha uma tecnologia para ver em que projetos e empresas ela entrou.",
+        "groupsLabel": "Grupos de tecnologias",
+        "groups": {
+          "frontend": {
+            "name": "Interfaces web",
+            "caption": "Interfaces que as pessoas querem usar."
+          },
+          "backend": {
+            "name": "Backend",
+            "caption": "O encanamento que precisa funcionar sempre."
+          },
+          "mobile": {
+            "name": "Apps de celular",
+            "caption": "Apps que chegam às lojas de verdade."
+          },
+          "data": {
+            "name": "Dados e IA",
+            "caption": "Onde as coisas vivem e como são achadas."
+          },
+          "infra": {
+            "name": "Infraestrutura",
+            "caption": "Colocar código na frente do usuário, com segurança."
+          },
+          "practices": {
+            "name": "Práticas",
+            "caption": "Como trabalho com código e com pessoas."
+          }
+        },
+        "years": {
+          "one": "{n} ano",
+          "many": "{n} anos"
+        },
+        "projects": "Projetos",
+        "companies": "Em empresas",
+        "daily": "Uso do dia a dia: entra em todo o trabalho, não em um projeto em particular."
+      },
+      "projects": {
+        "title": "O que construo por conta própria.",
+        "featured": "Em destaque",
+        "site": "Site",
+        "code": "Código",
+        "all": "Todos os projetos",
+        "empty": "Meus projetos próprios aparecem aqui em breve. Enquanto isso, todos os projetos estão na página de projetos."
+      },
+      "contact": {
+        "title": "O que está travando hoje?",
+        "lead": "Leio todas as mensagens e respondo em uns dois dias úteis.",
+        "form": "Escreva para mim",
+        "name": "Seu nome",
+        "email": "E-mail",
+        "company": "Empresa (opcional)",
+        "message": "Conte o que está acontecendo",
+        "send": "Enviar mensagem",
+        "sending": "Enviando…",
+        "errors": {
+          "name": "Escreva seu nome, com 2 a 80 caracteres.",
+          "email": "Escreva um e-mail como nome@empresa.com.",
+          "company": "Encurte o nome da empresa para até 120 caracteres.",
+          "message": "Escreva pelo menos 10 caracteres, e no máximo 4.000."
+        },
+        "sent": {
+          "title": "Mensagem enviada.",
+          "body": "Leio todas as mensagens e respondo em uns dois dias úteis."
+        },
+        "failed": {
+          "title": "A mensagem não saiu.",
+          "body": "O que você escreveu continua aqui. Tente de novo, ou escreva para {email}."
+        },
+        "retry": "Tentar de novo",
+        "wait": "Aguarde {seconds}s para mandar outra mensagem.",
+        "direct": "Ou fale direto",
+        "dismiss": "Fechar o aviso"
+      }
+    },
+    "rail": {
+      "label": "Seções da home",
+      "progress": "{count}/{total}",
+      "showAll": "Mostrar todas"
+    },
+    "assistant": {
+      "open": "Perguntar à assistente",
+      "title": "Assistente",
+      "close": "Fechar a assistente",
+      "intro": "Respondo com base no CV e nos projetos de Marco, e posso errar: para o que for importante, escreva para ele.",
+      "suggestionsLabel": "Perguntas sugeridas",
+      "suggestions": [
+        "O que você construiu com LLMs?",
+        "Você está aberto a mudar de país?",
+        "Qual é a sua stack principal?",
+        "Como você trabalha com um cliente?"
+      ],
+      "label": "Sua pergunta",
+      "send": "Enviar",
+      "stop": "Interromper",
+      "stopped": "Interrompida aqui.",
+      "you": "Você",
+      "answer": "Assistente",
+      "thinking": "Pensando…",
+      "reset": "Nova conversa",
+      "limit": {
+        "title": "Você chegou ao limite de mensagens.",
+        "body": "Pode perguntar de novo às {time}. Enquanto isso, escreva para {email}."
+      },
+      "unavailable": {
+        "title": "A assistente está indisponível agora.",
+        "body": "Tente de novo em instantes, ou escreva para {email}."
+      },
+      "cut": {
+        "title": "A resposta foi cortada.",
+        "body": "O que chegou está acima. Tente de novo, ou escreva para {email}."
+      },
+      "retry": "Tentar de novo"
+    },
+    "career": {
+      "title": "Carreira",
+      "lead": "Seis anos construindo software, função por função. Escolha uma para ler o caso inteiro.",
+      "timeline": "Linha do tempo, de {from} a {to}",
+      "bar": "{company}, {role}, {period}",
+      "list": "Todas as funções, da mais recente",
+      "now": "hoje",
+      "trail": "Caminho",
+      "stack": "Stack",
+      "window": {
+        "close": "Fechar",
+        "newer": "Função mais recente",
+        "older": "Função mais antiga",
+        "newest": "Não há função mais recente",
+        "oldest": "Não há função mais antiga"
+      },
+      "notFound": {
+        "title": "Esta função não está aqui",
+        "text": "O endereço não corresponde a nenhuma função. Todas estão na carreira.",
+        "list": "Ver a carreira"
+      }
+    },
+    "summary": {
+      "title": "Resumo em 1 minuto",
+      "lead": "Para quem tria currículos: o que eu faço, o que procuro e por onde passei, em uma página.",
+      "facts": "De relance",
+      "labels": {
+        "role": "Cargo",
+        "seniority": "Senioridade",
+        "now": "Hoje",
+        "seeking": "Procura",
+        "format": "Formato",
+        "place": "Local e fuso",
+        "languages": "Idiomas",
+        "stack": "Stack",
+        "ai": "IA"
+      },
+      "values": {
+        "seniority": "Sênior e liderança técnica, {years} anos",
+        "now": "Tech Lead na Imobitech, com consultoria própria em paralelo",
+        "seeking": "Vagas sênior de backend, fullstack, Tech Lead e IA/LLM",
+        "unavailable": "Não estou procurando vaga agora",
+        "format": "Remoto de qualquer lugar, ou com mudança: {countries}",
+        "stack": ["Go", "TypeScript", "Node.js", "NestJS", "React", "Next.js", "Flutter", "PostgreSQL", "Kafka", "Docker"],
+        "ai": "RAG, agentes no WhatsApp e pipelines de extração com avaliação; construo com agentes de código (Claude Code, Codex)"
+      },
+      "deliveries": {
+        "title": "Cinco entregas",
+        "items": [
+          "Reescrevi em Go o backend do CRM da Imobitech em menos de dois meses, sem quebrar o front-end em produção.",
+          "Troquei o Twilio por um VoIP próprio com custo por serviço cerca de 60% menor (Nectar CRM).",
+          "Coloquei no ar um SaaS de dermatologia com IA como único engenheiro (Dermagenix).",
+          "Estruturei 11.744 medicamentos e 6.780 bulas da ANVISA, com ingestão diária (Bula Digital).",
+          "Faço mentoria de quatro desenvolvedores e defino os padrões de arquitetura do time atual."
+        ]
+      },
+      "experiences": "Últimas experiências",
+      "allExperiences": "Carreira completa",
+      "cases": "Casos de sucesso",
+      "contacts": "Contatos",
+      "actions": {
+        "label": "Levar o resumo",
+        "copy": "Copiar em texto",
+        "copied": "Resumo copiado em texto simples.",
+        "copyFailed": "O navegador não deixou copiar o resumo. Ele está selecionado abaixo: copie à mão.",
+        "field": "O resumo em texto",
+        "dismiss": "Fechar aviso",
+        "cv": "Baixar CV",
+        "email": "Mande email",
+        "print": "Imprimir"
+      }
+    },
+    "notes": {
+      "count": {
+        "one": "1 nota",
+        "many": "{count} notas"
+      },
+      "topics": "Assuntos",
+      "language": {
+        "en": "Em inglês",
+        "pt-BR": "Em português"
+      },
+      "trail": "Caminho",
+      "back": "Todas as notas",
+      "notFound": {
+        "title": "Esta nota não está aqui",
+        "text": "O endereço não corresponde a nenhuma nota. Todas estão na lista.",
+        "list": "Ver todas as notas"
+      }
+    },
+    "channels": {
+      "label": "Canais",
+      "newTab": "(abre em nova aba)"
+    }
+  },
+  "admin": {
+    "meta": {
+      "title": "Backoffice · maarkn.dev",
+      "login": "Entrar · backoffice · maarkn.dev"
+    },
+    "shell": {
+      "skip": "Pular para o conteúdo",
+      "brand": "maarkn.dev, visão geral",
+      "menu": "Menu do backoffice",
+      "collapse": "Recolher o menu",
+      "expand": "Expandir o menu",
+      "soon": "em breve",
+      "trail": "Caminho desta tela",
+      "shortcuts": "Atalhos",
+      "more": "Mais",
+      "everything": "Todas as telas",
+      "close": "Fechar",
+      "notices": "Avisos"
+    },
+    "nav": {
+      "groups": {
+        "panel": "Painel",
+        "career": "Carreira",
+        "site": "Site",
+        "system": "Sistema"
+      },
+      "items": {
+        "overview": "Visão geral",
+        "agenda": "Agenda",
+        "applications": "Candidaturas",
+        "jobs": "Vagas",
+        "contacts": "Contatos",
+        "generator": "Gerador de CV",
+        "projects": "Projetos",
+        "experiences": "Experiências",
+        "notes": "Notas",
+        "assistant": "Assistente",
+        "apiKeys": "MCP e chaves",
+        "audit": "Auditoria",
+        "settings": "Configurações"
+      },
+      "screens": {
+        "board": "Quadro",
+        "newApplication": "Nova candidatura",
+        "application": "Candidatura",
+        "newProject": "Novo projeto",
+        "project": "Projeto",
+        "generation": "Geração",
+        "edit": "Editar"
+      }
+    },
+    "create": {
+      "label": "Criar",
+      "items": {
+        "application": "Candidatura",
+        "appointment": "Compromisso",
+        "project": "Projeto",
+        "resume": "Currículo"
+      }
+    },
+    "account": {
+      "label": "{initials}: menu da conta",
+      "theme": "Tema",
+      "themes": {
+        "dusk": "Escuro suave",
+        "light": "Claro suave",
+        "dracula": "Dracula"
+      },
+      "language": "Idioma",
+      "languages": {
+        "pt-BR": "Português",
+        "en": "English"
+      },
+      "settings": "Configurações",
+      "site": "Ver o site",
+      "signOut": "Sair"
+    },
+    "search": {
+      "open": "Buscar ou executar",
+      "title": "Buscar no backoffice",
+      "label": "Uma tela, uma candidatura ou uma ação",
+      "close": "Fechar a busca",
+      "results": "Resultados",
+      "count": {
+        "one": "1 resultado",
+        "many": "{count} resultados"
+      },
+      "none": "Nada aqui corresponde a “{query}”.",
+      "loading": "Carregando as candidaturas…",
+      "failed": "As candidaturas não carregaram. Telas e ações continuam na busca.",
+      "retry": "Tentar de novo",
+      "kinds": {
+        "screen": "Tela",
+        "application": "Candidatura",
+        "action": "Ação"
+      },
+      "actions": {
+        "create": "Criar: {what}",
+        "theme": "Tema: {what}",
+        "language": "Mudar o idioma para {what}",
+        "site": "Ver o site",
+        "signOut": "Sair"
+      },
+      "terms": {
+        "overview": [
+          "início",
+          "painel",
+          "funil"
+        ],
+        "applications": [
+          "funil",
+          "processo"
+        ],
+        "board": [
+          "kanban",
+          "candidaturas"
+        ],
+        "jobs": [
+          "radar",
+          "anúncios"
+        ],
+        "contacts": [
+          "recrutadores",
+          "referências"
+        ],
+        "generator": [
+          "currículo",
+          "carta"
+        ],
+        "projects": [
+          "vitrine",
+          "portfólio"
+        ],
+        "assistant": [
+          "perguntas",
+          "respostas"
+        ],
+        "apiKeys": [
+          "API",
+          "agentes",
+          "skills"
+        ],
+        "audit": [
+          "chamadas",
+          "log"
+        ],
+        "settings": [
+          "senha",
+          "fuso",
+          "conta"
+        ],
+        "create": [
+          "nova",
+          "novo"
+        ],
+        "theme": [
+          "cor",
+          "aparência"
+        ],
+        "language": [
+          "idioma",
+          "língua",
+          "português",
+          "inglês"
+        ],
+        "site": [
+          "público",
+          "home"
+        ],
+        "signOut": [
+          "encerrar",
+          "logout"
+        ]
+      }
+    },
+    "login": {
+      "title": "Entrar no backoffice",
+      "lead": "Área privada. Só a conta de administração entra.",
+      "email": "E-mail",
+      "password": "Senha",
+      "submit": "Entrar",
+      "pending": "Entrando…",
+      "invalid": "E-mail ou senha incorretos.",
+      "failed": "Não foi possível entrar. Tente de novo.",
+      "noDatabase": "DATABASE_URL não está definida. Configure o Postgres antes de entrar."
+    },
+    "timeZone": {
+      "title": "Fuso",
+      "description": "Vale para as horas mostradas no backoffice. Datas sem hora, como a de envio de uma candidatura, não mudam com o fuso.",
+      "label": "Fuso horário",
+      "help": "Um nome da base IANA, como America/Sao_Paulo.",
+      "save": "Salvar fuso",
+      "saving": "Salvando…",
+      "saved": "Fuso salvo.",
+      "unknown": "Fuso desconhecido. Use um nome da lista.",
+      "failed": "Não foi possível salvar o fuso."
+    },
+    "common": {
+      "close": "Fechar",
+      "cancel": "Cancelar",
+      "required": "obrigatório",
+      "retry": "Tentar de novo",
+      "undo": "Desfazer",
+      "dismiss": "Dispensar o aviso",
+      "saving": "Salvando…",
+      "failed": "Algo deu errado do nosso lado. Nada foi perdido do que você digitou.",
+      "checkFields": "Confira os campos destacados: cada um diz o que falta.",
+      "noDatabase": "O banco não está configurado. Defina DATABASE_URL e tente de novo.",
+      "pager": {
+        "label": "Paginação",
+        "position": "Página {page} de {pages}",
+        "total": {
+          "one": "1 registro",
+          "many": "{count} registros"
+        },
+        "previous": "Anterior",
+        "next": "Próxima"
+      },
+      "states": {
+        "loading": "Carregando…",
+        "clear": "Limpar filtros",
+        "noDatabase": "O banco não está configurado, então não há o que listar. Defina DATABASE_URL e recarregue."
+      },
+      "sort": {
+        "by": "Ordenar por {column}"
+      },
+      "confirm": {
+        "type": "Para confirmar, digite o nome: {name}",
+        "pending": "Excluindo…",
+        "lost": "Não dá para desfazer."
+      },
+      "filters": {
+        "label": "Filtros",
+        "applied": {
+          "one": "1 aplicado",
+          "many": "{count} aplicados"
+        }
+      }
+    },
+    "vocab": {
+      "stage": {
+        "radar": "Radar",
+        "shortlisted": "Selecionada",
+        "package_drafting": "Pacote em redação",
+        "package_ready": "Pacote pronto",
+        "awaiting_my_send": "Aguardando meu envio",
+        "ready": "Pronta para enviar",
+        "applied": "Enviada",
+        "recruiter_contact": "Contato do recrutador",
+        "screening": "Triagem",
+        "assessment": "Avaliação",
+        "technical_challenge": "Desafio técnico",
+        "interview": "Entrevista",
+        "final_interview": "Entrevista final",
+        "reference_check": "Checagem de referências",
+        "offer": "Oferta",
+        "accepted": "Aceita",
+        "rejected": "Recusada",
+        "withdrawn": "Retirada",
+        "no_response": "Sem resposta",
+        "ghosted": "Ghosting",
+        "skipped": "Descartada"
+      },
+      "closureReason": {
+        "salary": "Salário",
+        "visa": "Visto",
+        "technical_fit": "Aderência técnica",
+        "seniority": "Senioridade",
+        "language": "Idioma",
+        "location": "Local",
+        "job_closed": "Vaga fechada",
+        "internal_candidate": "Candidato interno",
+        "withdrawal": "Desistência",
+        "not_informed": "Não informado",
+        "other": "Outro"
+      },
+      "interviewStatus": {
+        "planned": "Prevista",
+        "scheduled": "Marcada",
+        "completed": "Realizada",
+        "cancelled": "Cancelada"
+      },
+      "interviewKind": {
+        "screening": "Triagem",
+        "technical": "Técnica",
+        "system_design": "System design",
+        "culture": "Cultural",
+        "final": "Final",
+        "hiring_manager": "Gestor",
+        "behavioral": "Comportamental"
+      },
+      "eventType": {
+        "stage_change": "Mudança de estágio",
+        "email_sent": "E-mail enviado",
+        "email_received": "E-mail recebido",
+        "reply_received": "Resposta recebida",
+        "application_sent": "Candidatura enviada",
+        "interview_scheduled": "Entrevista marcada",
+        "interview_rescheduled": "Entrevista remarcada",
+        "interview_unscheduled": "Entrevista desmarcada",
+        "package_ready": "Pacote pronto",
+        "follow_up": "Cobrança",
+        "call": "Ligação",
+        "rejection_received": "Recusa recebida",
+        "offer_received": "Oferta recebida",
+        "note": "Observação",
+        "other": "Outro"
+      },
+      "phase": {
+        "pre_send": "Antes do envio",
+        "sent": "Enviada",
+        "evaluation": "Em avaliação",
+        "outcome": "Desfecho"
+      },
+      "column": {
+        "selected": "Selecionadas",
+        "ready": "Prontas",
+        "sent": "Enviadas",
+        "talking": "Em conversa",
+        "evaluation": "Avaliação e entrevistas",
+        "offer": "Ofertas"
+      },
+      "visa": {
+        "not_applicable_b2b": "Não se aplica (B2B/contractor)",
+        "explicit_support": "Patrocina explicitamente",
+        "newcomer_friendly": "Amigável a recém-chegados",
+        "silent": "Não informa",
+        "requires_authorization": "Exige autorização prévia",
+        "country_residency_required": "Exige residência no país",
+        "explicit_no_sponsorship": "Não patrocina (explícito)",
+        "requires_citizenship": "Exige cidadania"
+      },
+      "visaHint": {
+        "not_applicable_b2b": "Vaga remota contratada como contractor ou B2B: o visto não entra na conta.",
+        "explicit_support": "A vaga diz que patrocina visto de trabalho.",
+        "newcomer_friendly": "A empresa costuma contratar recém-chegados, sem promessa explícita de patrocínio.",
+        "silent": "A vaga não diz nada sobre patrocínio: precisa ser verificado.",
+        "requires_authorization": "Exige autorização de trabalho no país. Elimina a vaga na rota de relocação.",
+        "country_residency_required": "Exige residência no país. Elimina a vaga na rota de relocação.",
+        "explicit_no_sponsorship": "A vaga diz que não patrocina. Elimina a vaga na rota de relocação.",
+        "requires_citizenship": "Exige cidadania. Elimina a vaga na rota de relocação."
+      },
+      "route": {
+        "remote_b2b": "Remota (B2B/contractor)",
+        "relocation": "Relocação"
+      },
+      "routeHint": {
+        "remote_b2b": "Foco atual: trabalho remoto pago em moeda forte, sem visto.",
+        "relocation": "Plano de fundo: mudar de país, e aí o patrocínio decide."
+      },
+      "source": {
+        "vanhack": "VanHack",
+        "linkedin": "LinkedIn",
+        "company_site": "Site da empresa",
+        "indeed": "Indeed",
+        "glassdoor": "Glassdoor",
+        "recruiter": "Recrutador",
+        "referral": "Indicação",
+        "radar": "Radar de vagas",
+        "other": "Outra"
+      },
+      "verdict": {
+        "top_find": "Achado top",
+        "shortlisted": "Selecionada",
+        "approved": "Aprovada",
+        "kept": "Mantida",
+        "stretch": "Acima do perfil",
+        "eliminated": "Eliminada",
+        "not_verified": "Não verificada",
+        "none": "Sem veredito"
+      },
+      "verification": {
+        "confirmado": "Descrição confirmada",
+        "divergente": "Descrição divergente",
+        "inacessível": "Descrição inacessível",
+        "expirada": "Anúncio expirado"
+      },
+      "link": {
+        "triage": "A triar",
+        "unlinked": "Fora do funil",
+        "linked": "No funil"
+      },
+      "workMode": {
+        "remote": "Remoto",
+        "hybrid": "Híbrido",
+        "onsite": "Presencial"
+      },
+      "employmentType": {
+        "full_time": "CLT/full-time",
+        "contract": "Contrato",
+        "b2b": "B2B",
+        "freelance": "Freelance"
+      },
+      "channel": {
+        "linkedin": "LinkedIn",
+        "email": "E-mail",
+        "vanhack": "VanHack",
+        "referral": "Indicação",
+        "portal": "Portal da vaga",
+        "phone": "Telefone",
+        "event": "Evento",
+        "other": "Outro"
+      },
+      "referenceLanguage": {
+        "pt-BR": "Português",
+        "en-US": "Inglês",
+        "es-ES": "Espanhol",
+        "de-DE": "Alemão"
+      },
+      "projectStatus": {
+        "live": "No ar",
+        "internal": "Interno",
+        "nda": "Sob NDA",
+        "archived": "Arquivado"
+      },
+      "projectCategory": {
+        "web": "Web",
+        "mobile": "Mobile",
+        "ai": "IA",
+        "backend": "Backend",
+        "client": "Cliente"
+      },
+      "visibility": {
+        "public": "Público",
+        "private": "Privado"
+      },
+      "generatorLanguage": {
+        "en": "Inglês",
+        "pt-BR": "Português"
+      },
+      "chatStatus": {
+        "ok": "Respondida",
+        "mock": "Simulada",
+        "pending": "Interrompida",
+        "error": "Erro"
+      },
+      "auditStatus": {
+        "ok": "Concluída",
+        "running": "Em curso",
+        "denied": "Recusada",
+        "error": "Erro"
+      },
+      "auditReason": {
+        "missing_header": "sem o cabeçalho Authorization",
+        "malformed_header": "Authorization malformado",
+        "malformed_key": "chave fora do formato",
+        "unknown_key": "chave inexistente",
+        "revoked": "chave revogada",
+        "expired": "chave expirada",
+        "no_scopes": "chave sem escopos válidos",
+        "server_misconfigured": "servidor mal configurado (sem o pepper)",
+        "unavailable": "servidor indisponível",
+        "missing_scope": "escopo insuficiente",
+        "unknown_tool": "tool inexistente",
+        "invalid_arguments": "argumentos inválidos",
+        "forbidden_argument": "argumento proibido (visibility)",
+        "payload_too_large": "pedido grande demais",
+        "invalid_json": "JSON inválido",
+        "bad_origin": "origem de navegador recusada",
+        "method_not_allowed": "método HTTP não permitido",
+        "rate_limited": "limite de chamadas atingido",
+        "audit_unavailable": "auditoria indisponível",
+        "tool_error": "erro da própria tool",
+        "revision_conflict": "revisão desatualizada",
+        "internal_error": "erro interno"
+      },
+      "keyStatus": {
+        "active": "Ativa",
+        "expired": "Expirada",
+        "revoked": "Revogada"
+      },
+      "scope": {
+        "sync:read": "Consultar o estado da sincronização (quais arquivos mudaram)",
+        "sync:write": "Abrir e fechar rodadas de sincronização e gravar o estado",
+        "applications:read": "Ler candidaturas, eventos e checklists",
+        "applications:write": "Criar e atualizar candidaturas",
+        "jobs:read": "Ler vagas e o radar",
+        "jobs:write": "Criar e atualizar vagas",
+        "content:read": "Ler experiências, projetos de carreira, competências e posts",
+        "content:write": "Criar e atualizar experiências e projetos",
+        "profile:read": "Ler fatos de perfil (pretensão, referências, regras R1 a R8)",
+        "resume:generate": "Gerar currículo e carta a partir de uma vaga",
+        "portfolio:write": "Ler os projetos do site e propor rascunhos (upsert por slug); nada vai ao ar",
+        "portfolio:publish": "Publicar no site a revisão exata de um rascunho. Só numa chave separada, fora do dia a dia",
+        "calendar:read": "Ver a semana do Google Calendar (compromisso pessoal só como “ocupado”)",
+        "calendar:write": "Marcar e desmarcar entrevistas, com o compromisso em “Entrevistas”"
+      },
+      "expiry": {
+        "7": "7 dias",
+        "30": "30 dias",
+        "90": "90 dias",
+        "180": "180 dias",
+        "365": "1 ano",
+        "never": "Sem expiração"
+      },
+      "coverage": {
+        "strong": "Forte",
+        "has": "Atende",
+        "shallow": "Superficial",
+        "gap": "Lacuna",
+        "advantage": "Diferencial"
+      },
+      "docKind": {
+        "cv": "Currículo",
+        "cover_letter": "Carta de apresentação",
+        "job_data": "Dados da vaga",
+        "job_info": "Informações da vaga",
+        "notes": "Notas",
+        "email": "E-mail",
+        "screening_answers": "Respostas de triagem",
+        "recruiter_reply": "Resposta do recrutador",
+        "challenge_prep": "Preparação do desafio",
+        "practice": "Prática",
+        "english_eval_script": "Roteiro de avaliação de inglês",
+        "mini_spec": "Mini-spec"
+      },
+      "docStatus": {
+        "draft": "Rascunho",
+        "ready": "Pronto",
+        "final": "Final",
+        "sent": "Enviado",
+        "pending": "Pendente",
+        "archived": "Arquivado"
+      },
+      "severity": {
+        "blocking": "Bloqueante",
+        "warning": "Atenção",
+        "info": "Informativo"
+      },
+      "interviewOutcome": {
+        "passed": "Aprovado",
+        "failed": "Reprovado",
+        "pending": "Aguardando",
+        "cancelled": "Cancelada"
+      },
+      "interviewMode": {
+        "video": "Vídeo",
+        "phone": "Telefone",
+        "onsite": "Presencial"
+      },
+      "eventDirection": {
+        "inbound": "Recebido",
+        "outbound": "Enviado"
+      },
+      "eventChannel": {
+        "email": "E-mail",
+        "linkedin": "LinkedIn",
+        "phone": "Telefone",
+        "portal": "Portal da vaga",
+        "whatsapp": "WhatsApp",
+        "google_calendar": "Google Calendar",
+        "other": "Outro"
+      },
+      "sentDocumentKind": {
+        "cv": "Currículo",
+        "cover_letter": "Carta de apresentação"
+      },
+      "draftChange": {
+        "novo": "Novo",
+        "alterado": "Alterado",
+        "removido": "Removido",
+        "igual": "Igual"
+      },
+      "draftStatus": {
+        "open": "Aberto",
+        "published": "Publicado",
+        "discarded": "Descartado"
+      },
+      "projectField": {
+        "name": "Nome",
+        "year": "Ano",
+        "category": "Categoria",
+        "status": "Situação",
+        "featured": "Destaque",
+        "monogram": "Monograma",
+        "accentFrom": "Cor inicial do ícone",
+        "accentTo": "Cor final do ícone",
+        "stack": "Stack",
+        "repoUrl": "Repositório",
+        "demoUrl": "Site",
+        "caseUrl": "Case externo",
+        "sourceVisibility": "Código",
+        "tagline": "Resumo",
+        "description": "Descrição",
+        "role": "Função",
+        "features": "Entregas",
+        "caseProblem": "Problema do caso",
+        "caseWork": "Trabalho do caso",
+        "caseResult": "Resultado do caso"
+      }
+    },
+    "applications": {
+      "title": "Candidaturas",
+      "description": "O funil inteiro. Abra uma linha para ver o dossiê, ou arraste no quadro para mudar o estágio.",
+      "views": {
+        "label": "Ver como",
+        "list": "Lista",
+        "board": "Quadro"
+      },
+      "create": "Nova candidatura",
+      "created": "Candidatura “{name}” criada.",
+      "saved": "Candidatura “{name}” salva.",
+      "columns": {
+        "company": "Empresa",
+        "role": "Vaga",
+        "stage": "Estágio",
+        "visa": "Visto",
+        "sent": "Enviada",
+        "updated": "Atualizada",
+        "actions": "Ações"
+      },
+      "inherited": "da vaga",
+      "priority": "Prioridade {n} (1 é a maior)",
+      "openJob": "Abrir o anúncio da vaga em {name}",
+      "edit": "Editar a candidatura {name}",
+      "delete": {
+        "trigger": "Excluir a candidatura {name}",
+        "title": "Excluir a candidatura {name}?",
+        "lost": "Eventos, entrevistas e checklist desta candidatura vão junto; a empresa, a vaga, os contatos e os textos do vault permanecem.",
+        "blocked": {
+          "one": "Esta candidatura tem 1 documento enviado e por isso não pode ser excluída: documento enviado não se apaga, nem a candidatura que o guarda.",
+          "many": "Esta candidatura tem {count} documentos enviados e por isso não pode ser excluída: documento enviado não se apaga, nem a candidatura que o guarda."
+        },
+        "folder": "Pasta no vault: {key}.",
+        "confirm": "Excluir candidatura",
+        "done": "Candidatura “{name}” excluída.",
+        "calendarLeft": {
+          "one": "O compromisso de uma entrevista dela continua no calendário “Entrevistas” do Google: apague-o lá se não for mais preciso.",
+          "many": "Os compromissos de {count} entrevistas dela continuam no calendário “Entrevistas” do Google: apague-os lá se não forem mais precisos."
+        },
+        "failed": "Não foi possível excluir a candidatura. Ela continua no funil."
+      },
+      "states": {
+        "loading": "Carregando as candidaturas…",
+        "empty": "Nenhuma candidatura ainda. A primeira pode ser uma vaga que você só está mirando.",
+        "filtered": "Nenhuma candidatura com estes filtros.",
+        "failed": "As candidaturas não carregaram: o banco não respondeu. Nada foi perdido."
+      },
+      "filters": {
+        "label": "Filtrar candidaturas",
+        "search": "Busca",
+        "searchPlaceholder": "Empresa, vaga ou pasta",
+        "phase": "Fase ou estágio",
+        "allPhases": "Todas as fases",
+        "wholePhase": "Toda a fase “{phase}”",
+        "phaseOnly": "Fase",
+        "columns": "Colunas do quadro",
+        "route": "Rota",
+        "allRoutes": "Todas as rotas",
+        "visa": "Visto",
+        "anyVisa": "Qualquer sinal",
+        "market": "Mercado",
+        "allMarkets": "Todos os mercados",
+        "source": "Origem",
+        "allSources": "Todas as origens",
+        "sentFrom": "Só as enviadas desde {date}.",
+        "anyDate": "Mostrar qualquer data de envio",
+        "apply": "Filtrar"
+      }
+    },
+    "board": {
+      "title": "Quadro de candidaturas",
+      "description": "As candidaturas abertas, por coluna. Arraste um cartão para outra coluna, ou use as setas com ele em foco.",
+      "keys": "Com um cartão em foco, ← e → o levam para a coluna ao lado.",
+      "total": {
+        "one": "1 candidatura aberta neste recorte.",
+        "many": "{count} candidaturas abertas neste recorte."
+      },
+      "cap": "Até {cap} cartões por coluna; o resto está na lista.",
+      "column": "{name}: {count}",
+      "hidden": {
+        "one": "Mais 1 não aparece aqui.",
+        "many": "Mais {count} não aparecem aqui."
+      },
+      "none": "Nenhuma",
+      "moved": "“{name}” foi para {column}.",
+      "unmoved": "“{name}” voltou para {column}.",
+      "reopened": "Ela estava em {stage}, e o motivo de encerramento ({reason}) foi removido.",
+      "restored": "“{name}” voltou para {stage}, com o motivo de encerramento ({reason}).",
+      "already": "“{name}” já está em {column}.",
+      "failed": "Não foi possível mover “{name}”. Ela continua em {column}.",
+      "states": {
+        "loading": "Carregando o quadro…",
+        "empty": "Nenhuma candidatura aberta ainda.",
+        "filtered": "Nenhuma candidatura aberta com estes filtros.",
+        "failed": "O quadro não carregou: o banco não respondeu."
+      }
+    },
+    "applicationForm": {
+      "newTitle": "Nova candidatura",
+      "newDescription": "Registre uma vaga que você mira, mesmo antes de enviar.",
+      "editDescription": "Editar a candidatura",
+      "sections": {
+        "job": "Vaga e empresa",
+        "jobHelp": "Quem contrata e para qual posição.",
+        "funnel": "Funil",
+        "funnelHelp": "Em que ponto ela está e por qual rota passa.",
+        "dates": "Datas e alvo",
+        "datesHelp": "O que alimenta a taxa de resposta.",
+        "links": "Links",
+        "linksHelp": "A URL da vaga identifica a vaga: sem ela, nenhuma vaga é criada.",
+        "notes": "Notas",
+        "notesHelp": "Markdown. O que você precisa lembrar antes de falar com eles."
+      },
+      "fields": {
+        "company": "Empresa",
+        "companyHelp": "Cria a empresa, ou usa a que já existe com o mesmo nome.",
+        "roleTitle": "Vaga",
+        "market": "Mercado",
+        "marketHelp": "Por exemplo: CA, IE, DE, EU-remoto, BR-B2B.",
+        "locationText": "Local",
+        "locationHelp": "Por exemplo: Toronto, ON · Remoto (EU).",
+        "folderName": "Pasta no vault",
+        "folderHelp": "É o que impede o agente de duplicar esta candidatura. Use o nome exato da pasta em “04 - Candidaturas”.",
+        "stage": "Estágio",
+        "sponsorship": "Visto",
+        "sponsorshipHelp": "“Não se aplica (B2B/contractor)” é a rota remota: o visto não conta nela.",
+        "inherit": "O da vaga",
+        "source": "Origem",
+        "fit": "Aderência",
+        "fitHelp": "Por exemplo: ⭐, ⭐ Go, Bom.",
+        "priority": "Prioridade",
+        "priorityHelp": "De 1 a 99; 1 é a maior.",
+        "appliedAt": "Enviada em",
+        "followUp": "Cobrar",
+        "followUpHelp": "Uma data ou uma nota curta.",
+        "targetSalary": "Salário alvo",
+        "jobUrl": "URL da vaga",
+        "careersUrl": "URL da página de carreiras",
+        "careersHelp": "Fica na empresa, não na vaga.",
+        "notesMd": "Notas"
+      },
+      "errors": {
+        "company": "Escreva o nome da empresa, com até 160 caracteres.",
+        "roleTitle": "O nome da vaga passa de 160 caracteres: encurte.",
+        "folderName": "Use só minúsculas, números e hífen, com “--” entre empresa e vaga.",
+        "market": "O mercado passa de 60 caracteres: encurte.",
+        "locationText": "O local passa de 120 caracteres: encurte.",
+        "stage": "Escolha um estágio da lista.",
+        "sponsorship": "Escolha um sinal de visto da lista.",
+        "source": "Escolha uma origem da lista.",
+        "fit": "A aderência passa de 60 caracteres: encurte.",
+        "priority": "A prioridade é um número inteiro de 1 a 99.",
+        "careersUrl": "Escreva o endereço completo, começando com https://.",
+        "jobUrl": "Escreva o endereço completo, começando com https://.",
+        "targetSalary": "O salário alvo passa de 200 caracteres: encurte.",
+        "appliedAt": "Escolha uma data válida.",
+        "followUp": "O texto de cobrança passa de 200 caracteres: encurte.",
+        "notesMd": "As notas passam de 20.000 caracteres: encurte.",
+        "invalid": "Este valor não foi aceito: confira.",
+        "duplicateFolder": "Já existe uma candidatura com esta pasta. Mude a pasta, ou abra a candidatura que já existe.",
+        "duplicateJob": "Esta URL já é de outra vaga. Confira o endereço.",
+        "duplicate": "Este valor já está em uso."
+      },
+      "failed": "Não foi possível salvar a candidatura. O que você digitou continua aqui.",
+      "noDatabase": "O banco não está configurado: nada foi salvo. Defina DATABASE_URL.",
+      "create": "Criar candidatura",
+      "save": "Salvar candidatura",
+      "cancel": "Voltar à lista"
+    },
+    "moves": {
+      "missing": "Esta candidatura não existe mais. Recarregue a página.",
+      "badStage": "Esse estágio não existe. Recarregue a página.",
+      "already": "“{name}” já está em {stage}.",
+      "failed": "O banco não gravou a mudança. Tente de novo.",
+      "moved": "“{name}” foi para {stage}.",
+      "changed": "“{name}” mudou de estágio depois disso e está em {stage}. Recarregue a página."
+    },
+    "jobs": {
+      "title": "Vagas",
+      "description": "O que existe lá fora, antes de virar candidatura: nota, veredito do radar e visto.",
+      "applications": "Ver candidaturas",
+      "columns": {
+        "job": "Vaga",
+        "score": "Nota",
+        "verdict": "Veredito",
+        "visa": "Visto",
+        "posted": "Publicada",
+        "funnel": "Funil",
+        "actions": "Ações"
+      },
+      "unknownCompany": "Empresa não identificada",
+      "closed": "Encerrada",
+      "radarScore": "radar {score}",
+      "rank": "#{rank} no radar",
+      "scoreHint": "Nota da vaga; a do radar aparece embaixo quando as duas existem.",
+      "reason": "Motivo: {reason}",
+      "verifiedOn": "em {date}",
+      "scannedOn": "radar de {date}",
+      "outside": "Fora do funil",
+      "openPosting": "Abrir o anúncio de {job}",
+      "promote": "Criar candidatura a partir de {job}",
+      "promoted": "Candidatura “{name}” criada a partir da vaga.",
+      "existing": "Esta vaga já tinha candidatura: abrindo a que existe.",
+      "promoteFailed": "Não foi possível criar a candidatura. A vaga continua aqui.",
+      "missing": "Esta vaga não existe mais. Recarregue a página.",
+      "unmapped": {
+        "one": "1 linha de varredura do radar ainda não virou vaga, e por isso não aparece aqui.",
+        "many": "{count} linhas de varredura do radar ainda não viraram vaga, e por isso não aparecem aqui."
+      },
+      "unmappedHelp": "Uma linha entra na lista quando a sincronização grava a vaga, com o endereço do anúncio.",
+      "states": {
+        "loading": "Carregando as vagas…",
+        "empty": "Nenhuma vaga no radar ainda. Elas chegam pela sincronização do agente.",
+        "filtered": "Nenhuma vaga com estes filtros.",
+        "failed": "As vagas não carregaram: o banco não respondeu."
+      },
+      "filters": {
+        "label": "Filtrar vagas",
+        "search": "Busca",
+        "searchPlaceholder": "Vaga, empresa ou endereço",
+        "verdict": "Veredito",
+        "allVerdicts": "Todos os vereditos",
+        "market": "Mercado",
+        "allMarkets": "Todos os mercados",
+        "route": "Rota",
+        "allRoutes": "Todas as rotas",
+        "visa": "Visto",
+        "anyVisa": "Qualquer sinal",
+        "link": "Funil",
+        "anyLink": "Dentro e fora",
+        "scoreMin": "Nota mínima",
+        "scoreMax": "Nota máxima",
+        "scoreHelp": "De 0 a 100.",
+        "apply": "Filtrar"
+      }
+    },
+    "contacts": {
+      "title": "Contatos",
+      "description": "Recrutadores e referências profissionais. São dados pessoais de outras pessoas: ficam privados, e nenhuma página pública os lê.",
+      "tabs": {
+        "label": "Tipo de contato",
+        "contacts": "Recrutadores e contatos",
+        "references": "Referências profissionais"
+      },
+      "privacy": "Esta tela é a única que lê estas tabelas. Os contatos de uma candidatura chegam também pelo agente.",
+      "columns": {
+        "name": "Nome",
+        "company": "Empresa",
+        "contact": "Contato",
+        "channel": "Canal",
+        "relationship": "Relação",
+        "consent": "Autorização",
+        "actions": "Ações"
+      },
+      "events": {
+        "one": "1 evento",
+        "many": "{count} eventos"
+      },
+      "interviews": {
+        "one": "1 entrevista",
+        "many": "{count} entrevistas"
+      },
+      "canContact": "Pode ser contatada",
+      "noConsent": "Sem autorização",
+      "noConsentHint": "Ainda não pode ser passada a um recrutador.",
+      "linkedin": "LinkedIn",
+      "states": {
+        "loadingContacts": "Carregando os contatos…",
+        "loadingReferences": "Carregando as referências…",
+        "emptyContacts": "Nenhum contato ainda.",
+        "emptyReferences": "Nenhuma referência ainda.",
+        "filteredContacts": "Nenhum contato com estes filtros.",
+        "filteredReferences": "Nenhuma referência com esta busca.",
+        "failedContacts": "Os contatos não carregaram: o banco não respondeu.",
+        "failedReferences": "As referências não carregaram: o banco não respondeu."
+      },
+      "filters": {
+        "label": "Filtrar contatos",
+        "search": "Busca",
+        "searchContacts": "Nome, cargo, e-mail ou empresa",
+        "searchReferences": "Nome, empresa ou chave",
+        "channel": "Canal",
+        "allChannels": "Todos os canais",
+        "company": "Empresa",
+        "allCompanies": "Todas as empresas",
+        "apply": "Filtrar"
+      },
+      "contact": {
+        "create": "Novo contato",
+        "edit": "Editar o contato {name}",
+        "newTitle": "Novo contato",
+        "editTitle": "Editar o contato",
+        "description": "Dados pessoais de outra pessoa. Ficam privados: nenhuma página pública lê esta tabela.",
+        "fields": {
+          "name": "Nome",
+          "roleTitle": "Cargo",
+          "rolePlaceholder": "Technical Recruiter",
+          "company": "Empresa",
+          "noCompany": "Sem empresa",
+          "companyHelp": "Só empresas que já existem: a lista é a mesma das vagas e candidaturas.",
+          "channel": "Canal",
+          "noChannel": "Não informado",
+          "email": "E-mail",
+          "emailPlaceholder": "nome@empresa.com",
+          "phone": "Telefone",
+          "linkedinUrl": "LinkedIn",
+          "timezone": "Fuso horário",
+          "notesMd": "Notas",
+          "notesPlaceholder": "Contexto da conversa, preferências, o que ficou combinado…"
+        },
+        "errors": {
+          "name": "Escreva o nome, com até 160 caracteres.",
+          "roleTitle": "O cargo passa de 160 caracteres: encurte.",
+          "companyId": "Essa empresa não existe mais: escolha outra.",
+          "email": "Escreva um e-mail completo, como nome@empresa.com.",
+          "phone": "O telefone passa de 60 caracteres: encurte.",
+          "linkedinUrl": "Escreva o endereço completo, começando com https://.",
+          "timezone": "O fuso passa de 60 caracteres: encurte.",
+          "channel": "Escolha um canal da lista.",
+          "notesMd": "As notas passam de 20.000 caracteres: encurte.",
+          "invalid": "Este valor não foi aceito: confira.",
+          "duplicate": "Já existe um contato com esse nome nesta empresa."
+        },
+        "save": "Salvar contato",
+        "saved": "Contato salvo.",
+        "failed": "Não foi possível salvar o contato. O que você digitou continua aqui.",
+        "delete": {
+          "trigger": "Excluir o contato {name}",
+          "title": "Excluir o contato {name}?",
+          "lost": "Os eventos e entrevistas em que ele aparece continuam, sem o contato.",
+          "confirm": "Excluir contato",
+          "done": "Contato “{name}” excluído.",
+          "failed": "Não foi possível excluir o contato. Ele continua na lista."
+        }
+      },
+      "reference": {
+        "create": "Nova referência",
+        "edit": "Editar a referência {name}",
+        "newTitle": "Nova referência",
+        "editTitle": "Editar a referência",
+        "description": "Quem pode falar do seu trabalho. Dados pessoais de outra pessoa: ficam privados.",
+        "fields": {
+          "name": "Nome",
+          "slug": "Chave",
+          "slugPlaceholder": "Vem do nome",
+          "slugHelp": "Identifica a referência na sincronização. Em branco, vem do nome.",
+          "relationship": "Relação",
+          "relationshipPlaceholder": "Gestor direto, par, cliente…",
+          "companyName": "Empresa",
+          "roleTitle": "Cargo",
+          "language": "Idioma",
+          "noLanguage": "Não informado",
+          "email": "E-mail",
+          "phone": "Telefone",
+          "linkedinUrl": "LinkedIn",
+          "canContact": "Pode ser contatada",
+          "canContactHelp": "Marque só quando a pessoa autorizou que o contato dela seja passado a um recrutador.",
+          "noteMd": "Notas",
+          "notePlaceholder": "Quando trabalharam juntos, o que essa pessoa pode atestar…"
+        },
+        "errors": {
+          "slug": "Use só minúsculas, números e hífen.",
+          "name": "Escreva o nome, com até 160 caracteres.",
+          "relationship": "A relação passa de 160 caracteres: encurte.",
+          "companyName": "A empresa passa de 160 caracteres: encurte.",
+          "roleTitle": "O cargo passa de 160 caracteres: encurte.",
+          "email": "Escreva um e-mail completo, como nome@empresa.com.",
+          "phone": "O telefone passa de 60 caracteres: encurte.",
+          "linkedinUrl": "Escreva o endereço completo, começando com https://.",
+          "language": "Escolha um idioma da lista.",
+          "noteMd": "As notas passam de 20.000 caracteres: encurte.",
+          "invalid": "Este valor não foi aceito: confira.",
+          "duplicate": "A chave “{slug}” já é de outra referência. Escolha outra."
+        },
+        "save": "Salvar referência",
+        "saved": "Referência salva.",
+        "failed": "Não foi possível salvar a referência. O que você digitou continua aqui.",
+        "delete": {
+          "trigger": "Excluir a referência {name}",
+          "title": "Excluir a referência {name}?",
+          "lost": "Ela sai do painel; nenhuma candidatura muda.",
+          "confirm": "Excluir referência",
+          "done": "Referência “{name}” excluída.",
+          "failed": "Não foi possível excluir a referência. Ela continua na lista."
+        }
+      }
+    },
+    "projects": {
+      "title": "Projetos",
+      "description": "A vitrine do site público. O endereço de cada um vem do slug, em /projects.",
+      "create": "Novo projeto",
+      "columns": {
+        "project": "Projeto",
+        "category": "Categoria",
+        "status": "Situação",
+        "source": "Código",
+        "featured": "Destaque",
+        "updated": "Atualizado",
+        "actions": "Ações"
+      },
+      "featured": "Em destaque",
+      "edit": "Editar o projeto {name}",
+      "delete": {
+        "trigger": "Excluir o projeto {name}",
+        "title": "Excluir o projeto {name}?",
+        "lost": "Ele sai do site e do backoffice: a página /projects/{slug} deixa de existir.",
+        "confirm": "Excluir projeto",
+        "done": "Projeto “{name}” excluído.",
+        "failed": "Não foi possível excluir o projeto. Ele continua no site."
+      },
+      "states": {
+        "loading": "Carregando os projetos…",
+        "empty": "Nenhum projeto ainda.",
+        "filtered": "Nenhum projeto com estes filtros.",
+        "failed": "Os projetos não carregaram: o banco não respondeu."
+      },
+      "filters": {
+        "label": "Filtrar projetos",
+        "search": "Busca",
+        "searchPlaceholder": "Nome ou slug",
+        "category": "Categoria",
+        "allCategories": "Todas as categorias",
+        "status": "Situação",
+        "allStatuses": "Todas as situações",
+        "apply": "Filtrar"
+      },
+      "draft": "Rascunho",
+      "reviewDraft": "Revisar o rascunho de {name}",
+      "drafts": {
+        "title": "Rascunhos para revisar",
+        "description": "Propostas de agentes que ainda não estão no site. Abra para comparar, publicar ou descartar.",
+        "newProject": "Projeto novo: {slug}",
+        "open": "Revisar"
+      },
+      "cases": {
+        "title": "Casos na home",
+        "description": "Até três projetos abrem a home, contados como problema, trabalho e resultado. A ordem daqui é a da home.",
+        "empty": "Nenhum caso escolhido. Marque “Caso na home” em um projeto com o texto do caso nos dois idiomas.",
+        "column": "Caso na home",
+        "toggle": "Caso na home: {name}",
+        "position": "{n}º caso",
+        "up": "Subir {name} entre os casos",
+        "down": "Descer {name} entre os casos",
+        "added": "{name} entrou nos casos da home, na posição {n}.",
+        "removed": "{name} saiu dos casos da home.",
+        "moved": "Ordem dos casos salva.",
+        "full": "Já há três casos na home ({names}). Desmarque um antes de marcar {name}.",
+        "missing": "Para {name} ser caso de sucesso falta o texto: {fields}. Escreva-o no editor do projeto.",
+        "failed": "Não foi possível mudar os casos. Eles continuam como estavam."
+      }
+    },
+    "generator": {
+      "title": "Gerador de CV",
+      "description": "Cole a descrição de uma vaga: a busca traz os trechos mais próximos do seu CV e dos dossiês, e o gerador redige currículo, carta e respostas de triagem.",
+      "form": {
+        "label": "Gerar materiais para uma vaga",
+        "roleTitle": "Vaga",
+        "company": "Empresa",
+        "language": "Idioma do texto",
+        "jobDescription": "Descrição da vaga",
+        "jobPlaceholder": "Cole aqui a descrição completa da vaga…",
+        "jobHelp": "A vaga inteira, não só o título: pelo menos 40 caracteres.",
+        "grounded": "O texto se apoia no seu CV e nos dossiês: não inventa fatos nem diploma.",
+        "submit": "Gerar materiais",
+        "pending": "Gerando…",
+        "done": "Materiais gerados."
+      },
+      "errors": {
+        "unauthorized": "A sessão expirou. Entre de novo.",
+        "short": "Cole uma descrição mais completa: pelo menos 40 caracteres.",
+        "noKey": "O servidor não tem OPENAI_API_KEY. Configure e tente de novo.",
+        "noContext": "A base de conhecimento está vazia. Rode pnpm db:ingest e tente de novo.",
+        "failed": "A geração falhou. O texto colado continua aqui.",
+        "framingDown": "O validador de enquadramento não rodou: nada foi gerado nem salvo.",
+        "blocked": "O validador de enquadramento bloqueou o texto ({codes}). Nada foi salvo."
+      },
+      "result": {
+        "sources": "Fontes: {sources}",
+        "open": "Abrir a versão de impressão",
+        "resume": "Currículo",
+        "coverLetter": "Carta de apresentação",
+        "screening": "Respostas de triagem",
+        "copy": "Copiar {what}",
+        "copied": "{what}: copiado.",
+        "copyFailed": "O navegador não deixou copiar. Selecione o texto e copie à mão.",
+        "download": "Baixar {what} em Markdown",
+        "empty": "(vazio)"
+      },
+      "recent": {
+        "title": "Gerações recentes",
+        "help": "Cada uma abre na versão de impressão, de onde sai o PDF.",
+        "columns": {
+          "role": "Vaga",
+          "company": "Empresa",
+          "language": "Idioma",
+          "created": "Criada",
+          "actions": "Ações"
+        },
+        "untitled": "Vaga sem título",
+        "open": "Abrir a geração {name}",
+        "states": {
+          "loading": "Carregando as gerações…",
+          "empty": "Nada gerado ainda.",
+          "filtered": "Nenhuma geração com esta busca.",
+          "failed": "As gerações não carregaram: o banco não respondeu."
+        },
+        "filters": {
+          "label": "Buscar gerações",
+          "search": "Busca",
+          "searchPlaceholder": "Vaga ou empresa",
+          "apply": "Buscar"
+        }
+      },
+      "detail": {
+        "print": "Imprimir ou salvar em PDF",
+        "empty": "Esta geração está vazia."
+      }
+    },
+    "figures": {
+      "label": "Números"
+    },
+    "overview": {
+      "title": "Visão geral",
+      "description": "Onde cada candidatura está, o que espera por você e o que vem nesta semana.",
+      "filters": {
+        "period": "Período",
+        "weeks": "{count} semanas",
+        "route": "Rota",
+        "allRoutes": "Todas",
+        "routes": {
+          "remote_b2b": "Remota",
+          "relocation": "Relocação"
+        },
+        "note": "O período vale para o que aconteceu: envios, respostas, alcance, perguntas à assistente e acontecimentos. O que está em aberto agora aparece inteiro, na rota escolhida."
+      },
+      "figures": {
+        "toTriage": "Vagas a triar",
+        "ready": "Prontas",
+        "sent": "Enviadas",
+        "interviews": "Entrevistas",
+        "interviewsHint": "nesta semana",
+        "rate": "Taxa de resposta",
+        "rateOf": "{replied} de {sent} enviadas",
+        "rateNone": "nenhum envio no período",
+        "failed": "Os números não carregaram: o banco não respondeu. Nada foi perdido."
+      },
+      "chart": {
+        "table": "Mostrar a tabela"
+      },
+      "weekly": {
+        "title": "Envios e respostas por semana",
+        "sends": "Envios",
+        "replies": "Respostas",
+        "week": "Semana",
+        "sendsCount": {
+          "one": "1 envio",
+          "many": "{count} envios"
+        },
+        "repliesCount": {
+          "one": "1 resposta",
+          "many": "{count} respostas"
+        },
+        "readout": "Semana de {date}: {sends}, {replies}",
+        "keys": "Aponte ou use ← → para ler cada semana.",
+        "empty": "Nenhum envio nem resposta no período.",
+        "failed": "Os envios e as respostas não carregaram: o banco não respondeu."
+      },
+      "reach": {
+        "title": "Até onde chegaram",
+        "help": "As candidaturas que se mexeram no período, pelo que está provado: o estágio em que estão, ou as datas de envio e de resposta das encerradas. Ao lado de cada número, quantas passaram do estágio anterior; sem base, “—”.",
+        "stage": "Estágio",
+        "reached": "Chegaram",
+        "conversion": "Do estágio anterior",
+        "reachedCount": {
+          "one": "1 chegou",
+          "many": "{count} chegaram"
+        },
+        "readout": "{stage}: {reached}, {conversion} do estágio anterior",
+        "readoutTop": "{stage}: {reached}",
+        "keys": "Aponte ou use ↑ ↓ para ler cada estágio.",
+        "empty": "Nenhuma candidatura se mexeu no período.",
+        "failed": "O alcance não carregou: o banco não respondeu."
+      },
+      "assistant": {
+        "title": "Conversas com a assistente",
+        "open": "Ver as perguntas",
+        "day": "Dia",
+        "questions": "Perguntas",
+        "questionsCount": {
+          "one": "1 pergunta",
+          "many": "{count} perguntas"
+        },
+        "readout": "{date}: {questions}",
+        "keys": "Aponte ou use ← → para ler cada dia.",
+        "empty": "Nenhuma pergunta à assistente no período.",
+        "noRoute": "As conversas com a assistente não são de uma candidatura, então não têm rota. Escolha “Todas” para vê-las.",
+        "allRoutes": "Ver em todas as rotas",
+        "failed": "As perguntas não carregaram: o banco não respondeu."
+      },
+      "today": {
+        "title": "Precisa de você hoje",
+        "clear": "Tudo em dia: nada espera por você.",
+        "kinds": {
+          "calendar": "Compromisso pendente no Google",
+          "prep": "Entrevista sem preparação",
+          "ready": "Pronta para enviar",
+          "followUp": "Cobrar"
+        },
+        "pending": {
+          "create": "O Google ainda não recebeu o compromisso desta entrevista.",
+          "update": "O Google ainda não recebeu a mudança do compromisso desta entrevista.",
+          "delete": "O compromisso desta entrevista ainda não saiu do Google."
+        },
+        "interview": "{kind}, {day} às {time}",
+        "noDate": "{kind}, sem data",
+        "more": {
+          "one": "e mais 1",
+          "many": "e mais {count}"
+        },
+        "seeReady": "Ver todas as prontas",
+        "retry": "Tentar de novo",
+        "retryFor": "Tentar de novo: compromisso de {name}",
+        "retrying": "Tentando…",
+        "retried": "Compromisso em dia no Google.",
+        "removed": "Compromisso removido de “Entrevistas”.",
+        "nothing": "Nada a enviar ao Google.",
+        "stillPending": "O Google ainda não recebeu o compromisso. O motivo continua na lista.",
+        "gone": "Esta entrevista não existe mais.",
+        "retryFailed": "Não foi possível repetir o envio ao Google. A entrevista continua salva.",
+        "failed": "O que precisa de você não carregou: o banco não respondeu."
+      },
+      "next": {
+        "title": "Próximos passos",
+        "tabs": {
+          "agenda": "Agenda",
+          "awaiting": "Cobrar",
+          "happened": "Aconteceu"
+        },
+        "agenda": {
+          "empty": "Nenhuma entrevista nesta semana.",
+          "google": {
+            "disconnected": "O Google Calendar não está conectado: estas são as entrevistas que o backoffice conhece.",
+            "reconnect": "O Google Calendar pede uma nova conexão: estas são as entrevistas que o backoffice conhece.",
+            "off": "A integração com o Google Calendar está desligada: estas são as entrevistas que o backoffice conhece."
+          },
+          "connect": "Conectar o Google em Configurações",
+          "failed": "A agenda não carregou: o banco não respondeu."
+        },
+        "awaiting": {
+          "empty": "Nenhuma candidatura enviada esperando resposta.",
+          "sentOn": "Enviada em {date}",
+          "notSent": "Sem data de envio",
+          "more": {
+            "one": "e mais 1 esperando resposta",
+            "many": "e mais {count} esperando resposta"
+          },
+          "failed": "Quem cobrar não carregou: o banco não respondeu."
+        },
+        "happened": {
+          "empty": "Nada aconteceu no período.",
+          "toStage": "para {stage}",
+          "failed": "Os acontecimentos não carregaram: o banco não respondeu."
+        }
+      }
+    },
+    "chat": {
+      "title": "Assistente",
+      "description": "Cada pergunta de visitante que chegou ao modelo, com a resposta e uma estimativa de tokens. Limites: {perIp} mensagens por visitante a cada {minutes} min, e {daily} por dia no total.",
+      "figures": {
+        "messages": "Mensagens",
+        "today": "Hoje",
+        "visitors": "Visitantes",
+        "tokens": "Tokens (estimados)",
+        "tokensToday": "Tokens hoje",
+        "budget": "Orçamento do dia",
+        "budgetHint": "{used} de {max}"
+      },
+      "columns": {
+        "when": "Quando",
+        "question": "Pergunta",
+        "visitor": "Visitante",
+        "status": "Situação",
+        "tokens": "Tokens",
+        "latency": "Latência"
+      },
+      "showAnswer": "Ver a resposta",
+      "noAnswer": "(nenhuma resposta registrada)",
+      "model": "Modelo: {model}",
+      "split": "{prompt} na pergunta, {answer} na resposta",
+      "states": {
+        "loading": "Carregando as perguntas…",
+        "empty": "Nenhuma pergunta ainda.",
+        "filtered": "Nenhuma pergunta com estes filtros.",
+        "failed": "As perguntas não carregaram: o banco não respondeu."
+      },
+      "filters": {
+        "label": "Filtrar perguntas",
+        "search": "Busca",
+        "searchPlaceholder": "Palavras da pergunta",
+        "status": "Situação",
+        "allStatuses": "Todas as situações",
+        "apply": "Filtrar"
+      }
+    },
+    "audit": {
+      "title": "Auditoria",
+      "description": "Uma linha por chamada ao servidor MCP, inclusive as recusadas. Argumentos e resultados já chegam aqui resumidos e sem segredos; nenhuma chave em claro é gravada.",
+      "keys": "Ver as chaves",
+      "figures": {
+        "calls": "Chamadas",
+        "day": "Últimas 24 h",
+        "denied": "Recusadas (24 h)",
+        "deniedHint": "varredura, escopo ou limite",
+        "errors": "Erros (24 h)",
+        "running": "Em curso",
+        "runningHint": "não fechadas: travaram ou derrubaram o processo"
+      },
+      "columns": {
+        "when": "Quando",
+        "tool": "Tool",
+        "key": "Chave",
+        "status": "Situação",
+        "latency": "Latência",
+        "origin": "Origem"
+      },
+      "details": "Ver os detalhes",
+      "arguments": "Argumentos",
+      "result": "Resultado",
+      "unknownKey": "Chave não identificada",
+      "callsOf": "Só as chamadas da chave {name}",
+      "ms": "{ms} ms",
+      "states": {
+        "loading": "Carregando as chamadas…",
+        "empty": "Nenhuma chamada registrada ainda.",
+        "filtered": "Nenhuma chamada com estes filtros.",
+        "failed": "As chamadas não carregaram: o banco não respondeu."
+      },
+      "filters": {
+        "label": "Filtrar chamadas",
+        "search": "Busca",
+        "searchPlaceholder": "Nome da tool",
+        "status": "Situação",
+        "allStatuses": "Todas as situações",
+        "key": "Chave",
+        "allKeys": "Todas as chaves",
+        "noKey": "Sem chave identificada",
+        "apply": "Filtrar"
+      }
+    },
+    "apiKeys": {
+      "title": "MCP e chaves",
+      "description": "As credenciais do servidor MCP. A chave em claro aparece uma única vez, ao ser criada; o banco guarda só um HMAC dela.",
+      "audit": "Ver a auditoria",
+      "noPepper": "MCP_KEY_PEPPER não está configurada. Sem ela o servidor recusa toda chamada ao MCP e nenhuma chave pode ser criada. Gere uma com openssl rand -base64 48 e reinicie o processo.",
+      "columns": {
+        "name": "Nome",
+        "prefix": "Prefixo",
+        "scopes": "Escopos",
+        "lastUsed": "Último uso",
+        "expires": "Expira",
+        "status": "Situação",
+        "actions": "Ações"
+      },
+      "createdOn": "criada em {date}",
+      "never": "Nunca",
+      "noExpiry": "Não expira",
+      "write": "escrita",
+      "writeHint": "Escopo de escrita",
+      "readHint": "Escopo de leitura",
+      "calls": "Ver as chamadas da chave {name}",
+      "states": {
+        "loading": "Carregando as chaves…",
+        "empty": "Nenhuma chave ainda. Crie a primeira para conectar o agente.",
+        "filtered": "Nenhuma chave com estes filtros.",
+        "failed": "As chaves não carregaram: o banco não respondeu."
+      },
+      "filters": {
+        "label": "Filtrar chaves",
+        "search": "Busca",
+        "searchPlaceholder": "Nome ou prefixo",
+        "status": "Situação",
+        "allStatuses": "Todas as situações",
+        "apply": "Filtrar"
+      },
+      "create": {
+        "trigger": "Nova chave",
+        "title": "Nova chave de API",
+        "description": "Uma credencial do servidor MCP. Os escopos valem por tool, no servidor: dê só o que a chave precisa.",
+        "name": "Nome",
+        "namePlaceholder": "agente do Obsidian, macbook",
+        "nameHelp": "É este nome que você vai digitar para revogar a chave depois.",
+        "scopes": "Escopos",
+        "scopesHelp": "Não há herança: applications:write não dá applications:read. Marque os dois quando precisar dos dois.",
+        "templates": {
+          "read": "Só leitura",
+          "daily": "Dia a dia",
+          "publish": "Publicação"
+        },
+        "clearScopes": "Desmarcar todos",
+        "templatesHelp": "Modelos: Dia a dia é a chave das skills de agente; Publicação é a chave à parte que só publica rascunhos revisados. A agenda (calendar:read, calendar:write) não entra em modelo nenhum: marque pelo nome.",
+        "writeWarning": {
+          "one": "1 escopo de escrita: esta chave poderá mudar dados do funil pelo MCP.",
+          "many": "{count} escopos de escrita: esta chave poderá mudar dados do funil pelo MCP."
+        },
+        "publishWarning": "portfolio:publish publica no site. Use esta chave só para publicar rascunhos revisados, separada da chave do dia a dia: um agente que lê vagas e mensagens não deve poder publicar.",
+        "expires": "Expiração",
+        "submit": "Criar chave",
+        "pending": "Criando…",
+        "created": "Chave criada. Copie agora: ela não aparece de novo.",
+        "shownTitle": "Chave criada: copie agora",
+        "shownDescription": "Esta é a única vez que a chave aparece. O servidor guarda só um HMAC dela: nem o painel, nem a API, nem o banco conseguem mostrá-la de novo. Se perder, revogue e crie outra.",
+        "secretWarning": "Guarde num gerenciador de segredos. Não a coloque num repositório (este é público), nem em chat, issue ou log.",
+        "token": "Chave",
+        "copy": "Copiar a chave",
+        "copied": "Chave copiada.",
+        "copyFailed": "O navegador não deixou copiar. Selecione o texto e copie à mão.",
+        "summary": {
+          "name": "Nome",
+          "prefix": "Prefixo",
+          "expires": "Expira em",
+          "scopes": "Escopos"
+        },
+        "acknowledge": "Guardei a chave num lugar seguro e sei que ela não aparece de novo.",
+        "done": "Concluir",
+        "errors": {
+          "name": "Dê um nome à chave, com até 80 caracteres.",
+          "scopes": "Marque ao menos um escopo.",
+          "expiresIn": "Escolha um prazo da lista.",
+          "invalid": "Este valor não foi aceito: confira."
+        },
+        "noPepper": "MCP_KEY_PEPPER não está configurada no servidor: nenhuma chave pode ser criada.",
+        "failed": "Não foi possível criar a chave. Nada foi gravado."
+      },
+      "revoke": {
+        "trigger": "Revogar a chave {name}",
+        "title": "Revogar a chave {name}?",
+        "lost": "A chave {prefix}… passa a ser recusada na próxima chamada ao MCP. Não há como reativá-la: só criar outra.",
+        "confirm": "Revogar chave",
+        "pending": "Revogando…",
+        "done": "Chave “{name}” revogada.",
+        "missing": "Esta chave não existe mais. Recarregue a página.",
+        "already": "Esta chave já estava revogada.",
+        "mismatch": "O nome digitado não é o da chave.",
+        "failed": "Não foi possível revogar a chave. Ela continua ativa."
+      }
+    },
+    "settings": {
+      "title": "Configurações",
+      "description": "A conta do backoffice e a conexão com o Google Calendar. O acesso é de uma pessoa só: a conta criada pelo seed.",
+      "account": {
+        "title": "Conta",
+        "description": "Com que identidade você entra no backoffice.",
+        "email": "E-mail",
+        "role": "Papel"
+      },
+      "password": {
+        "title": "Trocar a senha",
+        "description": "A senha atual é conferida no servidor antes da troca: uma sessão aberta sozinha não basta. A nova é gravada com bcrypt de custo 12, como no seed.",
+        "noDatabase": "O banco não está configurado: a troca de senha fica indisponível.",
+        "current": "Senha atual",
+        "new": "Nova senha",
+        "newHelp": "Pelo menos 12 caracteres, diferente da atual.",
+        "confirm": "Repita a nova senha",
+        "submit": "Trocar senha",
+        "pending": "Trocando…",
+        "done": "Senha trocada.",
+        "errors": {
+          "currentPassword": "Escreva a senha atual.",
+          "newPassword": "A nova senha precisa ter de 12 a 128 caracteres.",
+          "confirmPassword": "Repita a nova senha, exatamente igual.",
+          "mismatch": "A repetição não é igual à nova senha.",
+          "same": "A nova senha precisa ser diferente da atual.",
+          "wrong": "A senha atual não confere.",
+          "invalid": "Este valor não foi aceito: confira."
+        },
+        "noEmail": "A sessão não tem e-mail: entre de novo para trocar a senha.",
+        "noUser": "A conta do backoffice não foi encontrada.",
+        "failed": "Não foi possível trocar a senha. A atual continua valendo."
+      },
+      "google": {
+        "title": "Google Calendar",
+        "description": "A semana do backoffice lê os compromissos ao vivo, sem copiá-los, e só escreve no calendário \"Entrevistas\": sem participantes e sem convite para ninguém.",
+        "config": {
+          "off": "Integração desligada: defina GOOGLE_CALENDAR_CLIENT_ID e GOOGLE_CALENDAR_CLIENT_SECRET no ambiente para conectar uma conta.",
+          "key_missing": "Conexão indisponível: falta a chave de cifra GOOGLE_CALENDAR_TOKEN_KEY (32 bytes, gere com `openssl rand -base64 32`). Sem ela a credencial não é guardada, nem em claro."
+        },
+        "noDatabase": "Banco indisponível: a conexão com o Google fica desligada.",
+        "readFailed": "Não foi possível ler a conexão com o Google.",
+        "reconnectReason": {
+          "revoked": "O Google recusou o acesso desta conexão: conecte a conta de novo.",
+          "key": "A chave de cifra mudou desde a conexão: conecte a conta de novo.",
+          "scopes": "Esta conexão foi feita com permissões de antes: conecte a conta de novo para o backoffice poder criar \"Entrevistas\" e escrever só nele."
+        },
+        "asks": "Nenhuma conta conectada. A conexão pede ao Google para:",
+        "scopes": {
+          "calendarList": "ver a lista de calendários",
+          "eventsRead": "ler os compromissos, sem poder alterá-los",
+          "appCreated": "criar o calendário \"Entrevistas\" e escrever só nos calendários que ele mesmo criou"
+        },
+        "handMade": "Um calendário \"Entrevistas\" criado à mão não serve: o Google só deixa o backoffice escrever no que ele criou.",
+        "waiting": "As entrevistas continuam no backoffice; só a semana e os compromissos novos esperam a reconexão.",
+        "account": "Conta",
+        "since": "Desde",
+        "reload": "Recarregue a página para tentar de novo.",
+        "connect": "Conectar conta Google",
+        "reconnect": "Reconectar conta Google",
+        "opening": "Abrindo o Google…",
+        "connectFailed": "Não foi possível iniciar a conexão.",
+        "connectNoDatabase": "Banco indisponível: a conexão não teria onde ser guardada.",
+        "noEmail": "Sessão sem e-mail: entre de novo para conectar.",
+        "disconnect": "Desconectar conta Google",
+        "disconnectTitle": "Desconectar a conta Google",
+        "disconnectBody": {
+          "account": "O acesso de {account} é revogado no Google e a credencial é apagada daqui. As entrevistas e os compromissos já criados em \"Entrevistas\" continuam onde estão.",
+          "noAccount": "O acesso é revogado no Google e a credencial é apagada daqui. As entrevistas e os compromissos já criados em \"Entrevistas\" continuam onde estão."
+        },
+        "disconnecting": "Desconectando…",
+        "disconnected": "Conta Google desconectada: o acesso foi revogado no Google e a credencial apagada.",
+        "disconnectedUnconfirmed": "Conta Google desconectada e credencial apagada. O Google não confirmou a revogação: remova o app em myaccount.google.com/permissions.",
+        "disconnectFailed": "Não foi possível desconectar a conta Google.",
+        "findAgain": "Procurar de novo",
+        "finding": "Procurando…",
+        "found": "Calendário \"Entrevistas\" encontrado.",
+        "created": "Calendário \"Entrevistas\" criado no Google.",
+        "notFound": "Calendário \"Entrevistas\" não encontrado.",
+        "calendars": "Calendários exibidos na semana",
+        "primary": "principal",
+        "interviewsNote": "sempre exibido; o único em que o backoffice escreve",
+        "calendarsHelp": "Só a leitura passa por aqui: nada destes calendários é gravado no banco, e os agentes veem um compromisso pessoal apenas como \"ocupado\".",
+        "save": "Salvar calendários",
+        "saved": {
+          "one": "1 calendário na semana, além de Entrevistas.",
+          "many": "{count} calendários na semana, além de Entrevistas."
+        },
+        "saveFailed": "Não foi possível salvar a escolha dos calendários.",
+        "outcome": {
+          "connected": "Conta Google conectada. Escolha abaixo os calendários que a semana mostra.",
+          "connected_no_interviews": "Conta Google conectada, mas o Google não criou o calendário \"Entrevistas\" agora: clique em procurar de novo para o backoffice tentar outra vez.",
+          "denied": "Você recusou o acesso na tela do Google. Nada foi conectado; o resto do backoffice segue igual.",
+          "invalid_state": "O retorno do Google não corresponde a uma conexão iniciada nesta sessão (ou expirou). Nada foi conectado: comece de novo.",
+          "scopes": "O Google concedeu só parte das três permissões pedidas. Nada foi conectado: conecte de novo e marque todas as caixas.",
+          "no_refresh": "O Google não enviou a credencial de longo prazo. Remova o acesso do app na sua conta Google e conecte de novo.",
+          "off": "A integração com o Google Calendar está desligada neste ambiente.",
+          "key_missing": "Falta a chave de cifra GOOGLE_CALENDAR_TOKEN_KEY: sem ela a credencial não é guardada, nem em claro.",
+          "error": "O Google não completou a conexão. Nada foi conectado: tente de novo."
+        }
+      }
+    },
+    "dossier": {
+      "title": "Dossiê",
+      "role": "{role} · {market}",
+      "noRole": "Sem vaga definida",
+      "unavailable": "O dossiê não carregou: o banco não respondeu. Nada foi perdido.",
+      "noDatabase": "O banco não está configurado: o dossiê fica indisponível. Defina DATABASE_URL e recarregue.",
+      "tabs": {
+        "label": "Partes do dossiê",
+        "summary": "Resumo",
+        "jobCompany": "Vaga e empresa",
+        "interviews": "Entrevistas",
+        "history": "Histórico",
+        "documents": "Documentos",
+        "requirements": "Requisitos",
+        "screening": "Triagem",
+        "honesty": "Observações de honestidade",
+        "checklist": "Checklist",
+        "count": "{label} ({count})"
+      },
+      "panel": {
+        "label": "Resumo da candidatura {name}",
+        "open": "Abrir o dossiê completo",
+        "close": "Fechar o resumo"
+      },
+      "facts": {
+        "title": "Situação",
+        "stage": "Estágio",
+        "visa": "Visto",
+        "inherited": "da vaga",
+        "market": "Mercado",
+        "priority": "Prioridade",
+        "source": "Origem",
+        "fit": "Aderência",
+        "appliedAt": "Enviada em",
+        "firstResponse": "Primeira resposta",
+        "closedAt": "Encerrada em",
+        "closureReason": "Motivo de encerramento",
+        "outcomeReason": "Motivo do desfecho",
+        "followUp": "Follow-up",
+        "targetSalary": "Salário-alvo",
+        "salaryRange": "Faixa da vaga",
+        "template": "Modelo de currículo",
+        "verification": "Verificação da vaga",
+        "nda": "Empresa sob NDA: o nome real não vai para o site.",
+        "folder": "Pasta no vault",
+        "sourcePath": "Origem no vault",
+        "lastWrite": "Última escrita",
+        "canonical": "O banco é a fonte: nada editado aqui volta para o vault."
+      },
+      "summary": {
+        "nextInterview": "Próxima entrevista",
+        "noInterview": "Nenhuma entrevista marcada. As previstas e as marcadas ficam em Entrevistas.",
+        "sent": "Documento enviado",
+        "noSent": "Nenhum documento enviado anexado. Anexe o PDF que o recrutador recebeu em Documentos.",
+        "contacts": "Contatos",
+        "noContacts": "Nenhum contato ligado a esta candidatura. O MCP liga o recrutador quando sincroniza o vault.",
+        "summaryMd": "Resumo",
+        "notesMd": "Notas",
+        "noNotes": "Sem resumo nem notas. Escreva as notas em Editar campos."
+      },
+      "closure": {
+        "label": "Motivo de encerramento",
+        "none": "Sem motivo",
+        "save": "Salvar motivo",
+        "saved": "Motivo de encerramento salvo.",
+        "onlyClosed": "Só uma candidatura recusada ou retirada tem motivo de encerramento. Mude o estágio antes.",
+        "invalid": "Escolha um dos motivos da lista.",
+        "failed": "Não foi possível salvar o motivo. O anterior continua."
+      },
+      "jobCompany": {
+        "job": "Vaga",
+        "noJob": "Não há vaga ligada a esta candidatura. Ligue uma no formulário completo da candidatura.",
+        "openJob": "Abrir o anúncio",
+        "location": "Local",
+        "workMode": "Modalidade",
+        "employment": "Contratação",
+        "seniority": "Senioridade",
+        "description": "Descrição da vaga",
+        "noDescription": "A vaga ligada não tem descrição. O MCP a grava quando sincroniza a vaga.",
+        "company": "Sobre a empresa",
+        "noCompany": "Não há empresa ligada a esta candidatura. Ligue uma no formulário completo da candidatura.",
+        "noAbout": "Ainda não há informação sobre a empresa. Escreva o que se sabe dela.",
+        "website": "Site",
+        "careers": "Carreiras",
+        "linkedin": "LinkedIn",
+        "project": "Contexto do projeto",
+        "noProject": "Ainda não há informação sobre o projeto. Escreva em que produto ou time você trabalharia."
+      },
+      "text": {
+        "editCompany": "Editar o texto da empresa",
+        "editProject": "Editar o contexto do projeto",
+        "companyTitle": "Sobre a empresa {name}",
+        "projectTitle": "Contexto do projeto",
+        "companyDescription": "O que se sabe da empresa: produto, tamanho, cultura, como contrata.",
+        "projectDescription": "O produto ou o time em que você trabalharia se esta candidatura desse certo.",
+        "shared": {
+          "one": "Este texto é da empresa e só aparece nesta candidatura.",
+          "many": "Este texto é da empresa: a mudança vale para as {count} candidaturas dela."
+        },
+        "field": "Texto",
+        "fieldHelp": "Em branco, apaga o texto. Até 20 mil caracteres.",
+        "tooLong": "O texto passa de 20 mil caracteres. Encurte-o e salve de novo.",
+        "saveCompany": "Salvar texto da empresa",
+        "saveProject": "Salvar contexto do projeto",
+        "companySaved": "Texto da empresa salvo.",
+        "companySavedMany": "Texto da empresa salvo nas {count} candidaturas dela.",
+        "projectSaved": "Contexto do projeto salvo.",
+        "noCompany": "Esta candidatura não tem empresa ligada: não há texto da empresa para salvar.",
+        "failed": "Não foi possível salvar o texto. O anterior continua."
+      },
+      "interviews": {
+        "title": "Entrevistas",
+        "description": "Na ordem do processo. Uma prevista ainda não tem data; marcar cria o compromisso em “Entrevistas” no Google, sem convidados.",
+        "empty": "Nenhuma entrevista ainda. Registre as etapas que o recrutador anunciou, mesmo sem data.",
+        "position": "Etapa {n}",
+        "round": "rodada {n}",
+        "columns": {
+          "order": "Ordem",
+          "stage": "Etapa",
+          "status": "Situação",
+          "when": "Quando",
+          "google": "Google",
+          "actions": "Ações"
+        },
+        "noDate": "Sem data",
+        "duration": "{minutes} min",
+        "inGoogle": "Em “Entrevistas”",
+        "notLinked": "Sem compromisso",
+        "pending": {
+          "create": "Falta criar o compromisso no Google.",
+          "update": "Falta atualizar o compromisso no Google.",
+          "delete": "Falta remover o compromisso no Google."
+        },
+        "retry": "Enviar de novo ao Google",
+        "retrying": "Enviando…",
+        "googleNotice": "O Google não respondeu agora: as entrevistas abaixo são as que o backoffice conhece.",
+        "moveUp": "Subir a etapa {name}",
+        "moveDown": "Descer a etapa {name}",
+        "moved": "Ordem das entrevistas salva.",
+        "moveFailed": "Não foi possível mudar a ordem. Ela continua como estava.",
+        "add": "Registrar entrevista",
+        "addTitle": "Registrar entrevista",
+        "addDescription": "Uma etapa que o recrutador anunciou. Sem data, ela fica prevista; com data, já fica marcada.",
+        "kind": "Tipo",
+        "roundField": "Rodada",
+        "roundHelp": "Só quando a empresa numera as rodadas.",
+        "when": "Data e hora",
+        "whenHelp": "No fuso {timeZone}. Em branco, a entrevista fica prevista.",
+        "durationField": "Duração em minutos",
+        "added": "Entrevista registrada.",
+        "addedScheduled": "Entrevista registrada e marcada.",
+        "schedule": "Marcar a etapa {name}",
+        "reschedule": "Remarcar a etapa {name}",
+        "scheduleTitle": "Marcar {name}",
+        "rescheduleTitle": "Remarcar {name}",
+        "scheduleDescription": "A data e a hora entram na entrevista e no compromisso dela em “Entrevistas”. Ninguém é avisado.",
+        "scheduleSubmit": "Marcar entrevista",
+        "rescheduleSubmit": "Remarcar entrevista",
+        "scheduled": "Entrevista marcada.",
+        "rescheduled": "Entrevista remarcada.",
+        "unschedule": "Desmarcar a etapa {name}",
+        "unscheduleTitle": "Desmarcar {name}?",
+        "unscheduleDescription": "A entrevista volta a prevista, com as anotações, e o compromisso sai de “Entrevistas”. Nada é excluído.",
+        "unscheduleSubmit": "Desmarcar entrevista",
+        "unscheduled": "Entrevista desmarcada.",
+        "pendingAfter": "{done} O Google ainda não recebeu: {reason}",
+        "closed": "Uma entrevista realizada ou cancelada não se marca de novo.",
+        "completedDate": "Uma entrevista realizada guarda a data: ela não se desmarca.",
+        "errors": {
+          "kind": "Escolha o tipo da entrevista.",
+          "round": "A rodada é um número de 1 a 99.",
+          "when": "Escreva a data e a hora da entrevista.",
+          "duration": "A duração vai de 5 a 1.440 minutos."
+        },
+        "notFound": "Esta entrevista não existe mais. Recarregue o dossiê.",
+        "failed": "Não foi possível salvar a entrevista. Nada mudou.",
+        "googleSynced": "Compromisso em dia no Google.",
+        "googleRemoved": "Compromisso removido de “Entrevistas”.",
+        "googleNothing": "Nada a enviar ao Google.",
+        "googleFailed": "Não foi possível repetir o envio ao Google."
+      },
+      "history": {
+        "title": "Histórico",
+        "empty": "Nada registrado ainda. Mover o estágio, marcar uma entrevista ou registrar um evento cria a primeira linha.",
+        "columns": {
+          "when": "Quando",
+          "event": "Evento",
+          "channel": "Canal",
+          "detail": "Detalhe"
+        }
+      },
+      "documents": {
+        "sentTitle": "Documento enviado",
+        "sentDescription": "O PDF exato que o recrutador recebeu. Não muda nem é apagado: um arquivo novo vira a versão atual, e o anterior fica no histórico.",
+        "noSent": "Nenhum documento enviado. Anexe o currículo ou a carta que foi enviada, em PDF.",
+        "current": "Atual",
+        "previous": "Anterior",
+        "open": "Abrir {name}",
+        "sentAt": "Enviado em {date}",
+        "size": "{size}",
+        "columns": {
+          "kind": "Tipo",
+          "file": "Arquivo",
+          "sentAt": "Enviado em",
+          "size": "Tamanho",
+          "version": "Versão"
+        },
+        "attach": "Anexar documento enviado",
+        "attachTitle": "Anexar documento enviado",
+        "attachDescription": "Só PDF, até {limit}. O mesmo arquivo anexado de novo não cria outra versão.",
+        "kind": "Tipo",
+        "file": "Arquivo PDF",
+        "fileHelp": "O arquivo exato que foi enviado, até {limit}.",
+        "sentAtField": "Data do envio",
+        "sentAtHelp": "Quando o recrutador recebeu o arquivo.",
+        "attachSubmit": "Anexar documento",
+        "attaching": "Anexando…",
+        "attached": "Documento anexado: {name}.",
+        "already": "Este arquivo já estava anexado: {name}. Nada foi gravado de novo.",
+        "errors": {
+          "file": "Escolha o arquivo PDF que foi enviado.",
+          "empty": "O arquivo está vazio. Escolha o PDF que foi enviado.",
+          "too_large": "O arquivo tem {size} e o limite é {limit}. Comprima o PDF e anexe de novo.",
+          "bad_name": "O nome do arquivo precisa terminar em .pdf. Só PDF é aceito.",
+          "not_pdf": "O conteúdo não é um PDF, mesmo com a extensão .pdf. Só PDF é aceito.",
+          "cap": "Esta candidatura já tem {max} documentos enviados, o limite. Nada foi gravado.",
+          "kind": "Escolha se é o currículo ou a carta.",
+          "sentAt": "Escreva a data do envio."
+        },
+        "failed": "Não foi possível anexar o documento. Nada foi gravado.",
+        "packageTitle": "Documentos do pacote",
+        "packageEmpty": "Nenhum documento do pacote. O MCP os grava quando sincroniza a pasta da candidatura.",
+        "packageColumns": {
+          "file": "Arquivo",
+          "kind": "Tipo",
+          "language": "Idioma",
+          "status": "Situação",
+          "words": "Palavras",
+          "sentAt": "Enviado em"
+        },
+        "artifactsTitle": "Arquivos gerados",
+        "artifactsEmpty": "Nenhum arquivo gerado registrado. O MCP só registra o caminho, nunca o arquivo.",
+        "artifactColumns": {
+          "path": "Caminho",
+          "format": "Formato",
+          "size": "Tamanho",
+          "document": "Documento",
+          "generatedAt": "Gerado em"
+        }
+      },
+      "requirements": {
+        "title": "Requisitos",
+        "empty": "Nenhum requisito avaliado. O MCP grava a matriz quando sincroniza a análise da vaga.",
+        "columns": {
+          "order": "#",
+          "requirement": "Requisito",
+          "level": "Nível",
+          "evidence": "Evidência"
+        }
+      },
+      "screening": {
+        "title": "Triagem",
+        "empty": "Nenhuma pergunta de triagem registrada. O MCP as grava quando sincroniza as respostas.",
+        "columns": {
+          "order": "#",
+          "question": "Pergunta",
+          "answer": "Resposta usada",
+          "language": "Idioma"
+        },
+        "required": "Obrigatória",
+        "unanswered": "Ainda sem resposta."
+      },
+      "honesty": {
+        "title": "Observações de honestidade",
+        "description": "As regras de enquadramento que o gerador de currículo obedece. Bloqueante quer dizer que um texto que as viole é recusado, não corrigido.",
+        "empty": "Nenhuma observação de honestidade para esta candidatura.",
+        "columns": {
+          "severity": "Severidade",
+          "rule": "Regra",
+          "scope": "Escopo",
+          "note": "Observação"
+        }
+      },
+      "checklist": {
+        "title": "Checklist",
+        "empty": "Nenhum item de checklist. O MCP os grava quando sincroniza o pacote da candidatura.",
+        "progress": "{done} de {total} concluídos.",
+        "columns": {
+          "done": "Feito",
+          "item": "Item",
+          "group": "Grupo",
+          "doneAt": "Concluído em"
+        },
+        "complete": "Concluir “{label}”",
+        "reopen": "Reabrir “{label}”",
+        "completed": "Item concluído.",
+        "reopened": "Item reaberto.",
+        "failed": "Não foi possível atualizar o item. Ele continua como estava."
+      },
+      "stage": {
+        "label": "Estágio",
+        "move": "Mover estágio",
+        "moving": "Movendo…",
+        "moved": "Estágio movido para “{stage}”. O histórico registrou a mudança.",
+        "same": "A candidatura já está em “{stage}”.",
+        "invalid": "Escolha um estágio da lista.",
+        "failed": "Não foi possível mover o estágio. Ele continua como estava."
+      },
+      "event": {
+        "open": "Registrar evento",
+        "title": "Registrar evento",
+        "description": "Algo que já aconteceu: um e-mail, uma ligação, uma resposta. Para mudar o estágio, use o seletor de estágio.",
+        "type": "Tipo",
+        "when": "Quando",
+        "whenHelp": "No fuso {timeZone}. Em branco, agora.",
+        "direction": "Direção",
+        "noDirection": "Não se aplica",
+        "channel": "Canal",
+        "noChannel": "Sem canal",
+        "contact": "Contato",
+        "noContact": "Sem contato",
+        "subject": "Assunto",
+        "body": "Conteúdo",
+        "submit": "Registrar evento",
+        "done": "Evento registrado no histórico.",
+        "errors": {
+          "type": "Escolha o tipo do evento.",
+          "occurredAt": "Escreva uma data e hora válidas, ou deixe em branco para agora.",
+          "contactId": "Este contato não é desta candidatura. Escolha outro.",
+          "subject": "O assunto tem até 300 caracteres.",
+          "bodyMd": "O conteúdo tem até 20 mil caracteres.",
+          "invalid": "Este valor não foi aceito: confira."
+        },
+        "failed": "Não foi possível registrar o evento."
+      },
+      "fields": {
+        "open": "Editar campos",
+        "title": "Editar campos",
+        "description": "O que é decisão sua. Empresa, pasta e endereço da vaga ficam no formulário completo, porque o MCP os usa como chave. Campo em branco apaga o valor.",
+        "role": "Cargo",
+        "market": "Mercado",
+        "source": "Origem",
+        "noSource": "Sem origem",
+        "visa": "Visto",
+        "inherit": "Seguir a vaga",
+        "inheritFrom": "Seguir a vaga ({value})",
+        "visaHelp": "O sinal da candidatura vale sobre o da vaga. “Seguir a vaga” apaga o daqui.",
+        "priority": "Prioridade",
+        "priorityHelp": "De 1 a 99; 1 é a maior.",
+        "fit": "Aderência",
+        "appliedAt": "Enviada em",
+        "targetSalary": "Salário-alvo",
+        "followUp": "Follow-up",
+        "outcomeReason": "Motivo do desfecho",
+        "notes": "Notas",
+        "submit": "Salvar campos",
+        "done": "Campos da candidatura salvos.",
+        "errors": {
+          "priority": "A prioridade é um número inteiro de 1 a 99.",
+          "appliedAt": "Escreva uma data válida, ou deixe em branco.",
+          "invalid": "Este valor não foi aceito: confira."
+        },
+        "failed": "Não foi possível salvar os campos. Os anteriores continuam."
+      },
+      "editFull": "Formulário completo",
+      "notFound": "Esta candidatura não existe mais."
+    },
+    "agenda": {
+      "title": "Agenda",
+      "description": "A semana dos calendários que você escolheu, lida ao vivo do Google. Só os compromissos de “Entrevistas” mudam por aqui.",
+      "week": "Semana de {from} a {to}",
+      "timeZone": "Horários no fuso {timeZone}.",
+      "previous": "Semana anterior",
+      "next": "Próxima semana",
+      "today": "Esta semana",
+      "days": "Dias da semana",
+      "showDay": "Mostrar {day}",
+      "allDay": "Dia inteiro",
+      "now": "Agora, {time}",
+      "grid": "Horários de {day}",
+      "slot": "Marcar em {day}, às {time}",
+      "slotHint": "Use as setas para andar pelos horários e Enter para marcar.",
+      "empty": "Nenhum compromisso nesta semana. Escolha um horário livre para marcar uma entrevista.",
+      "continues": "continua",
+      "busy": "Ocupado",
+      "untitled": "Sem título",
+      "calendar": "Calendário",
+      "when": "Quando",
+      "where": "Local",
+      "open": "Abrir {title}",
+      "interview": "Entrevista: {company} ({stage})",
+      "pendingMark": "ainda não está no Google",
+      "readOnly": "Este compromisso é de “{calendar}”: o backoffice só lê. Para mudá-lo, abra no Google.",
+      "openInGoogle": "Abrir no Google Calendar",
+      "openDossier": "Abrir o dossiê",
+      "skipped": {
+        "one": "Um calendário escolhido não pôde ser lido: {names}.",
+        "many": "{count} calendários escolhidos não puderam ser lidos: {names}."
+      },
+      "connection": {
+        "disconnected": "O Google Calendar não está conectado. Conecte a conta em Configurações para ver a semana e marcar por aqui.",
+        "reconnect": "O Google recusou o acesso desta conexão. Conecte a conta de novo em Configurações.",
+        "off": "A integração com o Google Calendar está desligada neste ambiente.",
+        "unavailable": "O Google não respondeu agora. Recarregue para tentar de novo.",
+        "noDatabase": "O banco não está configurado: a agenda fica indisponível. Defina DATABASE_URL e recarregue.",
+        "settings": "Abrir Configurações",
+        "retry": "Tentar de novo",
+        "detail": "O que o Google disse:"
+      },
+      "known": {
+        "title": "Entrevistas marcadas nesta semana",
+        "description": "As que o backoffice conhece, mesmo sem o Google.",
+        "empty": "Nenhuma entrevista marcada nesta semana."
+      },
+      "form": {
+        "create": "Marcar compromisso",
+        "title": "Marcar compromisso",
+        "description": "O compromisso entra em “Entrevistas”, sem convidados: ninguém é avisado.",
+        "link": "O que é",
+        "interview": "Uma entrevista prevista",
+        "loose": "Um compromisso avulso",
+        "choose": "Entrevista",
+        "chooseHelp": "As previstas, de todas as candidaturas. Ela passa a marcada, com este horário.",
+        "noPlanned": "Nenhuma entrevista prevista. Registre as etapas no dossiê, ou marque um compromisso avulso.",
+        "subject": "Título",
+        "subjectHelp": "O que aparece no Google.",
+        "when": "Data e hora",
+        "whenHelp": "No fuso {timeZone}.",
+        "duration": "Duração em minutos",
+        "submit": "Marcar compromisso",
+        "created": "Compromisso marcado em “Entrevistas”.",
+        "scheduled": "Entrevista marcada, com o compromisso em “Entrevistas”.",
+        "errors": {
+          "interview": "Escolha a entrevista prevista.",
+          "subject": "Escreva o título do compromisso, até 200 caracteres.",
+          "when": "Escreva a data e a hora.",
+          "duration": "A duração vai de 5 a 1.440 minutos."
+        }
+      },
+      "move": {
+        "title": "Mudar o horário",
+        "submit": "Mover compromisso",
+        "done": "Compromisso movido.",
+        "interviewDone": "Entrevista remarcada, com o compromisso."
+      },
+      "remove": {
+        "trigger": "Remover compromisso",
+        "title": "Remover {title}?",
+        "description": "O compromisso sai de “Entrevistas”, e o Google o guarda na lixeira. Ninguém é avisado.",
+        "interviewDescription": "A entrevista volta a prevista, com as anotações, e o compromisso sai de “Entrevistas”. Nada é excluído.",
+        "submit": "Remover compromisso",
+        "done": "Compromisso removido de “Entrevistas”.",
+        "interviewDone": "Entrevista desmarcada; o compromisso saiu de “Entrevistas”."
+      },
+      "failed": {
+        "not_connected": "O Google Calendar não está conectado: nada foi marcado.",
+        "no_calendar": "O calendário “Entrevistas” não está na conta. Procure de novo em Configurações.",
+        "refused": "Só os compromissos de “Entrevistas” mudam por aqui.",
+        "google": "O Google não aceitou a mudança: {reason}",
+        "generic": "Não foi possível mudar a agenda. Nada mudou."
+      }
+    },
+    "projectEditor": {
+      "newTitle": "Novo projeto",
+      "editTitle": "Editar {name}",
+      "description": "O que o site mostra, em português e em inglês. A prévia ao lado muda enquanto você digita, e nada vai ao ar antes de salvar.",
+      "draftBanner": "Este projeto tem um rascunho aberto, proposto por {who}.",
+      "draftReview": "Revisar o rascunho",
+      "sections": {
+        "identity": "Identidade",
+        "icon": "Ícone",
+        "cover": "Capa",
+        "links": "Código e links",
+        "stack": "Stack",
+        "text": "Texto do site",
+        "case": "Caso de sucesso",
+        "gallery": "Galeria"
+      },
+      "languages": {
+        "label": "Idioma do texto",
+        "pt-BR": "Português",
+        "en": "Inglês"
+      },
+      "fields": {
+        "slug": "Slug",
+        "slugHelp": "Minúsculas, números e hífens. É o endereço em /projects/[slug].",
+        "name": "Nome do projeto",
+        "year": "Ano",
+        "yearHelp": "Texto livre: 2025, 2023–2024…",
+        "category": "Categoria",
+        "status": "Situação",
+        "featured": "Destaque na lista de projetos",
+        "featuredHelp": "Os destaques abrem a lista de projetos e passam sozinhos.",
+        "monogram": "Monograma",
+        "monogramHelp": "Até 4 letras, no ícone do projeto que não tem desenho próprio.",
+        "accentFrom": "Cor inicial do ícone",
+        "accentTo": "Cor final do ícone",
+        "accentHelp": "Hexadecimal, como #4f6ef7.",
+        "visibility": "Código",
+        "visibilityHelp": "Privado para trabalho de cliente ou interno: o site mostra “Projeto privado” no lugar do link do código.",
+        "public": "Público: mostra o link do repositório",
+        "private": "Privado: sem link de código",
+        "repoUrl": "Endereço do repositório",
+        "demoUrl": "Endereço do site",
+        "caseUrl": "Endereço do case externo",
+        "stack": "Stack",
+        "stackHelp": "Um item por linha, ou separados por vírgula.",
+        "tagline": "Resumo",
+        "taglineHelp": "Um parágrafo curto, usado nos cards.",
+        "description": "Descrição",
+        "descriptionHelp": "Linguagem simples, na página do projeto.",
+        "role": "Função",
+        "features": "Entregas",
+        "featuresHelp": "Uma por linha.",
+        "blankHelp": "Em branco, o site mostra o texto do outro idioma.",
+        "casePosition": "Posição na home",
+        "casePositionHelp": "No máximo três. Um caso precisa de problema, trabalho e resultado nos dois idiomas.",
+        "noCase": "Não é caso de sucesso",
+        "position": "{n}º caso",
+        "caseProblem": "Problema",
+        "caseWork": "Trabalho",
+        "caseResult": "Resultado",
+        "cover": "Imagem de capa",
+        "coverHelp": "Opcional. Substitui o ícone nos cards. Até 8 MB.",
+        "coverRemove": "Remover a imagem de capa",
+        "coverNone": "Nenhuma imagem de capa.",
+        "coverSending": "Enviando {name}…"
+      },
+      "preview": {
+        "title": "Prévia",
+        "description": "Como o site mostra o projeto, com o que está no formulário. A prévia não é clicável.",
+        "card": "Na lista",
+        "top": "No topo da página",
+        "delivered": "Entregas",
+        "empty": "Sem texto em nenhum idioma: o site mostra o texto da semente, quando houver."
+      },
+      "save": "Salvar projeto",
+      "create": "Criar projeto",
+      "cancel": "Voltar para a lista",
+      "saved": "Projeto “{name}” salvo.",
+      "created": "Projeto “{name}” criado.",
+      "leave": {
+        "title": "Sair sem salvar?",
+        "description": "As alterações deste projeto ainda não foram salvas e se perdem se você sair.",
+        "stay": "Continuar editando",
+        "discard": "Descartar alterações"
+      },
+      "errors": {
+        "slug": "Use de 2 a 80 letras minúsculas, números e hífens.",
+        "slugTaken": "Já existe um projeto com esse slug. Escolha outro.",
+        "name": "Escreva o nome do projeto, de 2 a 120 caracteres.",
+        "year": "Escreva o ano, de 2 a 40 caracteres.",
+        "category": "Escolha uma categoria.",
+        "status": "Escolha uma situação.",
+        "monogram": "Escreva o monograma, de 1 a 4 caracteres.",
+        "accentFrom": "Use um hexadecimal como #4f6ef7.",
+        "accentTo": "Use um hexadecimal como #22d3ee.",
+        "stack": "Escreva de 1 a 20 itens de stack, cada um com até 40 caracteres.",
+        "repoUrl": "Use um endereço que comece com http:// ou https://.",
+        "demoUrl": "Use um endereço que comece com http:// ou https://.",
+        "caseUrl": "Use um endereço que comece com http:// ou https://.",
+        "sourceVisibility": "Escolha se o código é público ou privado.",
+        "tagline": "O resumo tem até 280 caracteres.",
+        "description": "A descrição tem até 8.000 caracteres.",
+        "role": "A função tem até 2.000 caracteres.",
+        "features": "Até 20 entregas, cada uma com até 280 caracteres.",
+        "case": "Cada parte do caso tem até 2.000 caracteres.",
+        "caseMissing": "Obrigatório em um caso de sucesso.",
+        "casePosition": "Escolha uma posição de 1 a 3.",
+        "caseFull": "Já há três casos ({names}). Desmarque um antes de marcar outro.",
+        "caseTaken": "A posição {n} já é de {name}. Escolha outra ou desmarque-o.",
+        "caseRace": "Outro projeto acabou de ocupar essa posição. Recarregue e tente de novo.",
+        "caseText": "Para ser caso de sucesso, falta o texto: {fields}.",
+        "coverImage": "A imagem de capa não foi aceita. Envie outra.",
+        "invalid": "Este valor não foi aceito: confira."
+      },
+      "failed": "Não foi possível salvar o projeto. Nada mudou no site.",
+      "notFound": "Este projeto não existe mais.",
+      "noDatabase": "O banco não está configurado: o editor fica indisponível. Defina DATABASE_URL e recarregue."
+    },
+    "gallery": {
+      "title": "Galeria",
+      "description": "As imagens da página do projeto, na ordem daqui. Imagens públicas: nada com dado pessoal.",
+      "newProject": "Salve o projeto para enviar imagens.",
+      "empty": "Nenhuma imagem. Sem imagens, a página mostra a projeção do ícone.",
+      "upload": "Enviar imagens",
+      "uploadHelp": "PNG, JPG, WebP, GIF ou AVIF, até 8 MB cada. Pode escolher várias.",
+      "sending": "Enviando {count}…",
+      "image": "Imagem {n}",
+      "alt": "Imagem {n} da galeria",
+      "captionPt": "Legenda em português",
+      "captionEn": "Legenda em inglês",
+      "saveCaption": "Salvar legendas da imagem {n}",
+      "captionSaved": "Legendas da imagem {n} salvas.",
+      "up": "Subir a imagem {n}",
+      "down": "Descer a imagem {n}",
+      "moved": "Ordem da galeria salva.",
+      "remove": {
+        "trigger": "Remover a imagem {n}",
+        "title": "Remover a imagem {n}?",
+        "lost": "Ela sai da galeria do site. O arquivo continua no servidor, sem aparecer em lugar nenhum.",
+        "confirm": "Remover imagem",
+        "done": "Imagem removida da galeria."
+      },
+      "added": {
+        "one": "1 imagem entrou na galeria.",
+        "many": "{count} imagens entraram na galeria."
+      },
+      "refused": "{name} foi recusada: {reason}",
+      "reasons": {
+        "file_too_large": "passa de 8 MB.",
+        "bad_type": "não é uma imagem aceita (PNG, JPG, WebP, GIF ou AVIF).",
+        "failed": "o envio falhou. Tente de novo."
+      },
+      "full": "A galeria já tem 30 imagens, o limite.",
+      "errors": {
+        "caption": "Cada legenda tem até 280 caracteres.",
+        "path": "Esta imagem não foi enviada por aqui."
+      },
+      "failed": "Não foi possível mudar a galeria. Ela continua como estava."
+    },
+    "drafts": {
+      "title": "Rascunho de {name}",
+      "newTitle": "Rascunho do projeto novo {slug}",
+      "description": "Compare com o que está no ar antes de publicar. Publicar leva exatamente esta revisão ao site.",
+      "proposedBy": "Proposto por {who} em {when}.",
+      "changedBy": "Mudado por último por {who} em {when}.",
+      "revision": "Revisão {revision}",
+      "none": "Este projeto não tem rascunho aberto.",
+      "noneNew": "Não há rascunho aberto com o slug {slug}.",
+      "editProject": "Abrir o editor do projeto",
+      "comparison": {
+        "title": "Comparação",
+        "shared": "Campos sem idioma",
+        "live": "No ar",
+        "proposed": "Proposto",
+        "empty": "(vazio)",
+        "same": {
+          "one": "1 campo igual",
+          "many": "{count} campos iguais"
+        },
+        "nothing": "O rascunho é igual ao que está no ar: não há o que publicar.",
+        "yes": "Sim",
+        "no": "Não"
+      },
+      "publish": "Publicar rascunho",
+      "publishing": "Publicando…",
+      "published": "Publicado. O site já mostra a mudança em {path}.",
+      "discard": {
+        "trigger": "Descartar rascunho",
+        "title": "Descartar o rascunho?",
+        "description": "Ele sai da revisão e fica no histórico, com quem o descartou. O site não muda.",
+        "confirm": "Descartar rascunho",
+        "done": "Rascunho descartado. Ele fica no histórico."
+      },
+      "history": {
+        "title": "Histórico",
+        "empty": "Nada publicado nem descartado ainda.",
+        "draft": "Rascunho {status} por {who} em {when}.",
+        "publication": "Publicado por {who} em {when}.",
+        "undone": "Desfeito por {who} em {when}."
+      },
+      "conflict": {
+        "draft_changed": "O rascunho mudou enquanto você revisava. Nada foi publicado: a comparação foi atualizada, confira de novo.",
+        "project_changed": "O projeto no ar mudou enquanto você revisava. Nada foi publicado: a comparação foi atualizada, confira de novo."
+      },
+      "refused": {
+        "no_draft": "Não há mais rascunho aberto. Nada foi publicado.",
+        "nothing_to_publish": "O rascunho é igual ao que está no ar: não há o que publicar.",
+        "invalid": "O rascunho tem um campo que o site recusaria: {detail}"
+      },
+      "failed": "Não foi possível publicar. Nada mudou no site.",
+      "discardFailed": "Não foi possível descartar o rascunho. Ele continua aberto.",
+      "undo": {
+        "title": "Última publicação por rascunho",
+        "summary": "Publicada por {who} em {when}.",
+        "created": "Ela criou o projeto.",
+        "changed": "Mudou: {fields}.",
+        "blocked": "Não dá para desfazer aqui: depois da publicação o projeto ganhou {what}, que sairiam junto com ele. Para tirar o projeto do site mesmo assim, exclua-o na lista de projetos.",
+        "trigger": "Desfazer publicação",
+        "dialogTitle": "Desfazer a publicação?",
+        "restore": "Os campos que a publicação mudou voltam ao que eram antes dela.",
+        "remove": "O projeto é excluído e sai do site, que volta a não tê-lo.",
+        "kept": "A publicação fica no histórico, com quem a desfez.",
+        "lose": "Editados depois da publicação, perdem essa edição: {fields}.",
+        "confirm": "Desfazer publicação",
+        "confirmRemove": "Desfazer e excluir o projeto",
+        "pending": "Desfazendo…",
+        "done": "Publicação desfeita. O site voltou ao conteúdo anterior.",
+        "removed": "Publicação desfeita. O projeto saiu do site.",
+        "failed": "Não foi possível desfazer a publicação."
+      }
     }
   }
 }

@@ -1,0 +1,123 @@
+/* ════════════════════════════════════════════════
+   What the pages of the site share, besides the projects (which have their
+   own, projects.module.css): the career, the summary, the notes and the
+   links. The frame of the `main`, the title and its lead, the path back, what
+   is read and not seen, and the page that is not there.
+
+   Everything here is solid and written with the tokens of site.css; what is
+   clickable is a hologram (src/components/holo). Widths, from docs/design: one
+   column below 980px; 16px of gutter below 560px.
+   ════════════════════════════════════════════════ */
+
+/* From 1180px the rail is fixed on the left, over the page: the page leaves it
+   `--site-rail` (site.css) of room, as the home and the projects do. */
+main.page {
+  display: block;
+  max-width: calc(1180px + var(--site-rail));
+  margin: 0 auto;
+  padding: 40px 28px 96px calc(28px + var(--site-rail));
+  outline: none;
+}
+.page h1:focus-visible {
+  outline: 2px solid var(--beam-3);
+  outline-offset: 8px;
+}
+.page h1:focus:not(:focus-visible) {
+  outline: none;
+}
+
+/* Read, not seen. */
+.hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ── the title of a page and what it is about ───────────────────────────── */
+
+.head {
+  display: grid;
+  gap: 14px;
+  margin-bottom: 36px;
+}
+.head h1 {
+  max-width: 22ch;
+  margin: 0;
+  font-size: clamp(2rem, 4.6vw, 3.25rem);
+  letter-spacing: -.02em;
+}
+.lead {
+  max-width: 62ch;
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 1.0625rem;
+}
+
+/* ── the path back ───────────────────────────────────────────────────────── */
+
+.trail ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  margin: 0 0 28px;
+  padding: 0;
+  list-style: none;
+  color: var(--ink-2);
+}
+.trail li + li::before {
+  /* Seen, not read; an engine without alternative text still shows it. */
+  content: "/";
+  content: "/" / "";
+  margin-right: 10px;
+  color: var(--ink-3);
+}
+.trail [aria-current] {
+  color: var(--ink);
+}
+
+/* ── a dot: the experience that goes on, the availability ───────────────── */
+
+.now {
+  flex: none;
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--ok);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ok) 25%, transparent);
+}
+
+/* ── the page that is not there ──────────────────────────────────────────── */
+
+.missing {
+  display: grid;
+  justify-items: start;
+  gap: 18px;
+  padding: 48px 0;
+}
+.missing h1 {
+  margin: 0;
+  font-size: clamp(2rem, 5vw, 3.25rem);
+}
+.missing p {
+  max-width: 52ch;
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 1.125rem;
+}
+
+/* ── narrow ──────────────────────────────────────────────────────────────── */
+
+@media (max-width: 979.98px) {
+  main.page {
+    padding: 28px 20px 88px;
+  }
+}
+@media (max-width: 559.98px) {
+  main.page {
+    padding-inline: 16px;
+  }
+}

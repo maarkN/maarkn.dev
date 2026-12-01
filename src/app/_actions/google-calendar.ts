@@ -7,16 +7,21 @@
  * cookie and returns Google's address; the client navigates there itself, so
  * the redirect is a navigation and never meets `form-action 'self'`. The
  * return is `src/app/api/admin/google-calendar/callback/route.ts`.
+ *
+ * The settings screen is translated: each message is written with the admin's
+ * labels (A4). What Google or the connection says (`listed.message`) arrives
+ * from the library as it is, in Portuguese, the language the agent reads too.
  */
 
 import { revalidatePath } from "next/cache";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { getAdminLabels } from "@/lib/admin/request";
+import { counted } from "@/lib/admin/text";
 import { auth } from "@/lib/auth";
 import { dbConfigured } from "@/lib/db";
 import { safeDbError } from "@/lib/safe-error";
 import {
-  CONFIG_EXPLANATION,
   GOOGLE_CALLBACK_PATH,
   readGoogleCalendarConfig,
   redirectUriFor,
@@ -39,6 +44,11 @@ async function requireAdmin() {
   return session;
 }
 
+/** The words of the Google Calendar part of the settings, in the language of the screen. */
+async function googleWords() {
+  return (await getAdminLabels()).settings.google;
+}
+
 /** The origin the browser used, behind the proxy. */
 function requestOrigin(h: Headers): string {
   const host = h.get("x-forwarded-host") ?? h.get("host") ?? "localhost:5050";
@@ -49,11 +59,12 @@ function requestOrigin(h: Headers): string {
 
 export async function startGoogleCalendarConnection(): Promise<ActionResult<{ url: string }>> {
   const session = await requireAdmin();
+  const words = await googleWords();
   const config = readGoogleCalendarConfig();
-  if (config.status !== "ready") return { ok: false, message: CONFIG_EXPLANATION[config.status] };
-  if (!dbConfigured) return { ok: false, message: "Banco indisponível: a conexão não teria onde ser guardada." };
+  if (config.status !== "ready") return { ok: false, message: words.config[config.status] };
+  if (!dbConfigured) return { ok: false, message: words.connectNoDatabase };
   const email = session.user?.email;
-  if (!email) return { ok: false, message: "Sessão sem e-mail: entre de novo para conectar." };
+  if (!email) return { ok: false, message: words.noEmail };
 
   const redirectUri = redirectUriFor(config, requestOrigin(await headers()));
   const state = newState();
@@ -77,26 +88,25 @@ export async function startGoogleCalendarConnection(): Promise<ActionResult<{ ur
 
 export async function disconnectGoogleCalendar(): Promise<ActionResult> {
   await requireAdmin();
-  if (!dbConfigured) return { ok: false, message: "Banco indisponível." };
+  const { settings, common } = await getAdminLabels();
+  const words = settings.google;
+  if (!dbConfigured) return { ok: false, message: common.noDatabase };
   try {
     const { revoked } = await disconnect();
     revalidatePath("/admin/settings");
-    return {
-      ok: true,
-      message: revoked
-        ? "Conta Google desconectada: o acesso foi revogado no Google e a credencial apagada."
-        : "Conta Google desconectada e credencial apagada. O Google não confirmou a revogação: remova o app em myaccount.google.com/permissions.",
-    };
+    return { ok: true, message: revoked ? words.disconnected : words.disconnectedUnconfirmed };
   } catch (err) {
     console.error("[admin] disconnect google calendar failed", safeDbError(err));
-    return { ok: false, message: "Não foi possível desconectar a conta Google." };
+    return { ok: false, message: words.disconnectFailed };
   }
 }
 
 /** Which calendars the week shows. Only ids the account lists are accepted. */
 export async function saveGoogleCalendarSelection(formData: FormData): Promise<ActionResult> {
   await requireAdmin();
-  if (!dbConfigured) return { ok: false, message: "Banco indisponível." };
+  const { settings, common } = await getAdminLabels();
+  const words = settings.google;
+  if (!dbConfigured) return { ok: false, message: common.noDatabase };
   const wanted = new Set(formData.getAll("calendarId").map(String).filter((id) => id.length > 0 && id.length <= 300));
   const listed = await settingsCalendars();
   if (!listed.ok) return { ok: false, message: listed.message };
@@ -106,10 +116,10 @@ export async function saveGoogleCalendarSelection(formData: FormData): Promise<A
   try {
     await saveSelectedCalendars(ids);
     revalidatePath("/admin/settings");
-    return { ok: true, message: ids.length === 1 ? "1 calendário na semana, além de Entrevistas." : `${ids.length} calendários na semana, além de Entrevistas.` };
+    return { ok: true, message: counted(words.saved, ids.length) };
   } catch (err) {
     console.error("[admin] save calendar selection failed", safeDbError(err));
-    return { ok: false, message: "Não foi possível salvar a escolha dos calendários." };
+    return { ok: false, message: words.saveFailed };
   }
 }
 
@@ -120,17 +130,12 @@ export async function saveGoogleCalendarSelection(formData: FormData): Promise<A
  */
 export async function findInterviewsCalendarAgain(): Promise<ActionResult> {
   await requireAdmin();
+  const words = await googleWords();
   const listed = await settingsCalendars({ create: true });
   revalidatePath("/admin/settings");
   if (!listed.ok) return { ok: false, message: listed.message };
   if (!listed.interviewsCalendarId) {
-    return { ok: false, message: listed.interviewsMessage ?? 'Calendário "Entrevistas" não encontrado.' };
+    return { ok: false, message: listed.interviewsMessage ?? words.notFound };
   }
-  return {
-    ok: true,
-    message:
-      listed.interviewsStatus === "created"
-        ? 'Calendário "Entrevistas" criado no Google.'
-        : 'Calendário "Entrevistas" encontrado.',
-  };
+  return { ok: true, message: listed.interviewsStatus === "created" ? words.created : words.found };
 }

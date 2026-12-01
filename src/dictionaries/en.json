@@ -315,16 +315,125 @@
       }
     },
     "noLinks": "Public links unavailable",
-    "roleHeading": "What I did",
-    "featuresHeading": "Key features",
     "page": {
       "title": "Every product I'm willing to put my name on.",
       "sub": "All the work on one page, filtered by category — small bets, big platforms, and a few I'm genuinely proud of.",
       "empty": "Nothing in this category yet."
     },
     "gallery": {},
-    "galleryHeading": "From the project",
-    "privateNote": "Source code is private — happy to walk a recruiter or hiring panel through it, live, on a call."
+    "privateNote": "Source code is private — happy to walk a recruiter or hiring panel through it, live, on a call.",
+    "list": {
+      "statuses": "Projects by status",
+      "total": {
+        "one": "1 project",
+        "many": "{count} projects"
+      },
+      "highlights": {
+        "label": "Highlights",
+        "roledescription": "carousel",
+        "slide": "highlight",
+        "position": "{current} of {total}",
+        "chosen": "{name}, highlight {current} of {total}",
+        "choose": "Choose a highlight",
+        "pause": "Pause highlights",
+        "play": "Resume highlights",
+        "view": "View project"
+      },
+      "filters": "Categories",
+      "all": "All",
+      "own": "Mine",
+      "search": "Search by name or technology",
+      "submit": "Search",
+      "results": {
+        "all": {
+          "one": "1 project",
+          "many": "{count} projects"
+        },
+        "some": "{count} of {total} projects"
+      },
+      "none": "Nothing here matches “{query}”.",
+      "clear": "Clear filters"
+    },
+    "detail": {
+      "trail": "Path",
+      "code": {
+        "open": "Open source",
+        "unpublished": "Code not published",
+        "private": "Private code"
+      },
+      "actions": {
+        "open": "Open {host}",
+        "openSite": "Open the site",
+        "code": "View the code",
+        "demo": "Request a demo",
+        "newTab": "(opens in a new tab)",
+        "copy": "Copy link",
+        "copied": "Link copied.",
+        "copyFailed": "The browser did not let the link be copied. Select the address below and copy it.",
+        "address": "Address of this page",
+        "dismiss": "Close notice"
+      },
+      "sections": {
+        "what": "What it is",
+        "role": "My role",
+        "delivered": "What I delivered",
+        "gallery": "Gallery",
+        "questions": "Quick questions"
+      },
+      "facts": {
+        "title": "Fact sheet",
+        "status": "Status",
+        "year": "Year",
+        "category": "Category",
+        "code": "Code",
+        "stack": "Technologies"
+      },
+      "links": {
+        "title": "Links",
+        "site": "Site",
+        "code": "Code"
+      },
+      "contact": {
+        "title": "Want something like it?"
+      },
+      "questions": {
+        "live": {
+          "question": "Is it live?",
+          "at": "Yes, at {host}.",
+          "yes": "Yes, it is live.",
+          "internal": "Not to the public: it is used internally.",
+          "nda": "It is under an NDA, so it cannot be shown in public.",
+          "archived": "No. The project has been wound down."
+        },
+        "role": {
+          "question": "What was your role?"
+        },
+        "code": {
+          "question": "Is the code open?",
+          "at": "Yes, on {host}.",
+          "yes": "Yes.",
+          "unpublished": "It is not published."
+        },
+        "stack": {
+          "question": "What is it built with?"
+        }
+      },
+      "gallery": {
+        "image": "Image {n}",
+        "alt": "{name}, image {n}",
+        "position": "{current} of {total}",
+        "previous": "Previous image",
+        "next": "Next image",
+        "close": "Close"
+      },
+      "similar": "Similar projects",
+      "next": "Next project",
+      "notFound": {
+        "title": "This project is not here.",
+        "text": "The address may have changed, or the project left the portfolio.",
+        "list": "See all projects"
+      }
+    }
   },
   "links": {
     "name": "Marco Filho",
@@ -522,6 +631,10 @@
     }
   },
   "terminal": {
+    "meta": {
+      "title": "CLI version",
+      "description": "Marco Filho's portfolio as a terminal: type a command to read about the career, the projects and the stack, or ask the assistant."
+    },
     "bar": {
       "title": "senior ai/llm & backend engineer · 6y",
       "theme": "theme",
@@ -529,7 +642,8 @@
       "themeTitle": "switch palette",
       "fontTitle": "switch font",
       "lang": "lang",
-      "langTitle": "switch language"
+      "langTitle": "switch language",
+      "site": "back to the site"
     },
     "menu": {
       "title": "commands",
@@ -734,60 +848,2830 @@
       "seeWriting": "· see `writing`"
     },
     "pages": {
-      "back": "cd ..",
-      "footer": "links",
-      "projects": {
-        "header": "projects.db · {count} projects · some stay behind an NDA",
-        "headerFiltered": "projects.db · {count} of {total} · {category}",
-        "filter": "filter",
-        "all": "all",
-        "labels": {
-          "year": "year",
-          "category": "category",
-          "status": "status",
-          "stack": "stack",
-          "links": "links"
-        },
-        "openLive": "open live ↗",
-        "viewRepo": "view repo ↗",
-        "privateRepo": "private repo",
-        "gallery": "gallery"
-      },
       "career": {
-        "title": "Career",
-        "sub": "Six years of building software, role by role. Open any position for the full case.",
         "header": "experience.log · newest first",
-        "readCase": "read full case ↗",
-        "labels": {
-          "period": "period",
-          "company": "company",
-          "role": "role",
-          "tech": "tech"
-        },
-        "current": "current"
+        "readCase": "read full case ↗"
       },
       "writing": {
-        "header": "writing.md · field notes, newest first",
-        "count": "{count} posts"
+        "header": "writing.md · field notes, newest first"
       },
       "links": {
-        "header": "links.sh",
         "labels": {
           "email": "email",
           "linkedin": "linkedin",
           "github": "github",
           "whatsapp": "whatsapp",
           "cv": "cv",
-          "instagram": "instagram",
           "status": "status"
         }
       }
     },
     "a11y": {
       "skipToPrompt": "skip to command line",
-      "skipToContent": "skip to content",
-      "outputOf": "output of {cmd}",
-      "breadcrumb": "breadcrumb"
+      "outputOf": "output of {cmd}"
+    }
+  },
+  "site": {
+    "meta": {
+      "title": "Marco Filho — Senior Fullstack Engineer and Tech Lead",
+      "description": "Marco Filho — Senior Fullstack Engineer and Tech Lead building Go and TypeScript backends, web and mobile apps, and LLM features. 6+ years, 20+ products built. Open to senior roles, remote or with relocation.",
+      "jobTitle": "Senior Fullstack Engineer · Tech Lead",
+      "links": "Every way to find and reach Marco Filho: email, LinkedIn, GitHub, WhatsApp, the CV and the availability.",
+      "experience": "{company} — Career",
+      "imageAlt": "{title} — maarkn.dev"
+    },
+    "skip": "Skip to content",
+    "brand": "maarkn.dev, home",
+    "pagesLabel": "Pages",
+    "pages": {
+      "home": "Home",
+      "career": "Career",
+      "projects": "Projects",
+      "summary": "1-min summary",
+      "blog": "Notes",
+      "links": "Links"
+    },
+    "sections": {
+      "about": "About me",
+      "experience": "Experience",
+      "cases": "Success cases",
+      "solve": "What I solve",
+      "process": "The process",
+      "tech": "Technologies",
+      "projects": "Personal projects",
+      "contact": "Contact"
+    },
+    "contact": "Talk to me",
+    "cli": "CLI version",
+    "language": {
+      "names": {
+        "en": "English",
+        "pt-BR": "Português"
+      },
+      "switch": {
+        "en": "EN: switch to English",
+        "pt-BR": "PT: switch to Portuguese"
+      }
+    },
+    "theme": {
+      "label": "Theme",
+      "names": {
+        "dusk": "Soft dark",
+        "light": "Soft light",
+        "dracula": "Dracula"
+      },
+      "next": "Theme: {current}. Switch to {next}"
+    },
+    "status": {
+      "available": "open to senior roles",
+      "clock": "Goiânia {time} UTC−3"
+    },
+    "menu": "Menu",
+    "search": {
+      "open": "Search",
+      "title": "Search the site",
+      "label": "A page, a project, a company or a technology",
+      "close": "Close search",
+      "results": "Results",
+      "count": {
+        "one": "1 result",
+        "many": "{count} results"
+      },
+      "none": "Nothing here matches “{query}”.",
+      "ask": "Ask the assistant: “{query}”",
+      "loading": "Loading the index…",
+      "failed": "The search index did not load.",
+      "retry": "Try again",
+      "kinds": {
+        "section": "Section",
+        "page": "Page",
+        "cli": "CLI",
+        "project": "Project",
+        "experience": "Experience",
+        "theme": "Theme",
+        "language": "Language",
+        "cv": "PDF"
+      },
+      "terms": {
+        "pages": {
+          "home": [
+            "start",
+            "Marco Filho",
+            "maarkn"
+          ],
+          "career": [
+            "experience",
+            "jobs",
+            "companies"
+          ],
+          "projects": [
+            "portfolio",
+            "work",
+            "products"
+          ],
+          "summary": [
+            "summary",
+            "overview",
+            "recruiter",
+            "one minute",
+            "at a glance"
+          ],
+          "blog": [
+            "blog",
+            "posts",
+            "articles",
+            "writing"
+          ],
+          "links": [
+            "LinkedIn",
+            "GitHub",
+            "Instagram",
+            "WhatsApp",
+            "email"
+          ]
+        },
+        "sections": {
+          "about": [
+            "bio",
+            "who",
+            "Goiânia",
+            "relocation",
+            "languages"
+          ],
+          "experience": [
+            "jobs",
+            "companies",
+            "roles",
+            "work history"
+          ],
+          "cases": [
+            "case studies",
+            "results",
+            "Dermagenix",
+            "DoctorX",
+            "SenseVox"
+          ],
+          "solve": [
+            "problems",
+            "services",
+            "help",
+            "pain"
+          ],
+          "process": [
+            "how I work",
+            "method",
+            "steps",
+            "prototype"
+          ],
+          "tech": [
+            "stack",
+            "skills",
+            "tools",
+            "languages"
+          ],
+          "projects": [
+            "side projects",
+            "open source",
+            "code",
+            "GitHub"
+          ],
+          "contact": [
+            "talk",
+            "hire",
+            "email",
+            "WhatsApp",
+            "message"
+          ]
+        },
+        "cli": [
+          "terminal",
+          "command line",
+          "prompt",
+          "console"
+        ],
+        "themes": {
+          "dusk": [
+            "theme",
+            "dark",
+            "color"
+          ],
+          "light": [
+            "theme",
+            "color",
+            "bright"
+          ],
+          "dracula": [
+            "theme",
+            "dark",
+            "color"
+          ]
+        },
+        "languages": {
+          "en": [
+            "language",
+            "English",
+            "inglês"
+          ],
+          "pt-BR": [
+            "language",
+            "Portuguese",
+            "português"
+          ]
+        },
+        "cv": [
+          "CV",
+          "résumé",
+          "curriculum",
+          "PDF",
+          "download"
+        ]
+      }
+    },
+    "footer": {
+      "label": "Site",
+      "contact": "I read every message and reply within a couple of working days."
+    },
+    "opening": {
+      "title": "From a rough brief to a live product.",
+      "available": "open to senior roles, remote or with relocation",
+      "numbers": "In numbers",
+      "summary": "Summary in 1 minute"
+    },
+    "home": {
+      "about": {
+        "title": "One person, the whole cycle.",
+        "paragraphs": [
+          "I take products from a rough brief to a working system: architecture, APIs, deploy and the messy data in between. I've built {products} products across proptech, healthtech, govtech, fintech and SaaS, usually as the only engineer or the technical lead.",
+          "Today I'm Tech Lead at Imobitech, where I led the Go rewrite of the CRM backend and write the backend of its tax platform. Most of my work is backend in Go and TypeScript plus LLM features inside products: RAG, WhatsApp agents, extraction pipelines with evaluation. I pick the simplest architecture that solves the problem and won't surprise whoever maintains it next.",
+          "I work with AI coding agents (Claude Code, Codex): they write most of the code; I own the spec, the architecture, the review and what ships."
+        ],
+        "facts": {
+          "base": "Based in",
+          "baseValue": "Goiânia, Brazil · UTC−3",
+          "languages": "Languages",
+          "languagesValue": "Portuguese (native) · English, every day at work",
+          "sectors": "Sectors",
+          "sectorsValue": "Proptech, healthtech, govtech, fintech and SaaS"
+        },
+        "destinations": {
+          "title": "Where I can work from",
+          "lead": "Remote from anywhere, or relocating to one of these countries. Pick one to trace the route from {home}.",
+          "home": "Goiânia",
+          "names": {
+            "canada": "Canada",
+            "ireland": "Ireland",
+            "germany": "Germany",
+            "spain": "Spain",
+            "netherlands": "Netherlands"
+          }
+        }
+      },
+      "experience": {
+        "title": "Where I worked last.",
+        "now": "now",
+        "details": "Details",
+        "all": "Full career",
+        "page": "Open as a page",
+        "close": "Close",
+        "figures": {
+          "imobitech": {
+            "value": "2,419 → 18.8 ms",
+            "label": "on the heaviest inbox query (synthetic base of 200k conversations)"
+          },
+          "freelance": {
+            "value": "11,744",
+            "label": "drugs structured from ANVISA, along with 6,780 leaflets"
+          },
+          "nectar": {
+            "value": "~60%",
+            "label": "lower cost per service than Twilio, in a pilot with 4 clients"
+          }
+        }
+      },
+      "cases": {
+        "title": "From the problem to the result.",
+        "problem": "The problem",
+        "work": "What I did",
+        "result": "The result",
+        "all": "All projects",
+        "empty": "The cases will be here soon. Meanwhile, every project is on the projects page."
+      },
+      "solve": {
+        "title": "You bring the pain. I return it working.",
+        "lead": "Pick the one that sounds like yours.",
+        "items": {
+          "team": {
+            "pain": "I have the idea, but no technical team.",
+            "solution": "I take it from architecture to deploy: I design the product, build web, mobile and backend, and publish to the stores. Dermagenix was born that way, with a single person on engineering."
+          },
+          "vendor": {
+            "pain": "I pay a lot for a third-party tool.",
+            "solution": "I build your own replacement and put it in production. At Nectar CRM, SenseVox took Twilio's place at about 60% lower cost per service."
+          },
+          "handover": {
+            "pain": "Whoever built the system left, and nobody touches it.",
+            "solution": "I take it over without a hand-off: I protect production, document, stabilize, and only then evolve it. That's what I did with the field-visit app for agribusiness."
+          },
+          "whatsapp": {
+            "pain": "My WhatsApp support can't keep up.",
+            "solution": "Assistants that answer with your company's content, by text and voice, and say when a person needs to step in."
+          },
+          "scattered": {
+            "pain": "The information exists, but it's scattered and messy.",
+            "solution": "I collect it, structure it and make it searchable. Bula Digital structured 11,744 drugs and 6,780 ANVISA leaflets, and rewrites all of it in plain language."
+          },
+          "slow": {
+            "pain": "The system got slow and hard to change.",
+            "solution": "I rewrite the right part without stopping what works. In Imobitech's CRM, a critical query went from 2,419 ms to 18.8 ms on a synthetic base of 200k conversations."
+          }
+        }
+      },
+      "process": {
+        "title": "From conversation to delivery, with you in it.",
+        "label": "Steps of the process",
+        "step": "Step {n}",
+        "happens": "What happens",
+        "part": "Your part",
+        "get": "You receive",
+        "loops": {
+          "adjust": "adjusts until it makes sense",
+          "next": "next cycle",
+          "between": "from step {from} back to step {to}"
+        },
+        "steps": [
+          {
+            "name": "I listen to the pain",
+            "happens": "A direct conversation with whoever feels the problem. No middleman and no jargon: I want to understand what blocks your day, not just the feature you asked for.",
+            "part": "Tell me how it is today and what you've already tried.",
+            "get": "The problem written on one page, for you to confirm."
+          },
+          {
+            "name": "I propose paths",
+            "happens": "I bring options with pros, cons and effort. I recommend one and say what I wouldn't do now.",
+            "part": "Choose the path and what stays out.",
+            "get": "A closed scope and the simplest architecture that solves it."
+          },
+          {
+            "name": "I prototype",
+            "happens": "Before building, you click. The prototype shows the whole flow, and changing your mind here costs hours, not weeks.",
+            "part": "Use it, point out what bothers you and approve it.",
+            "get": "A clickable prototype of your solution."
+          },
+          {
+            "name": "I build",
+            "happens": "Short deliveries, with something working to see every cycle. Web, mobile, backend and AI with the same person, so nothing gets lost between teams.",
+            "part": "Follow along and set the priorities of the next cycle.",
+            "get": "Real, tested versions, every cycle."
+          },
+          {
+            "name": "I ship it live",
+            "happens": "Infrastructure, deploy, app stores and documentation. I deliver it running and explain how to maintain it.",
+            "part": "Use it with your customers and tell me what you saw.",
+            "get": "The product live, with the code and the documentation yours."
+          }
+        ]
+      },
+      "tech": {
+        "title": "Tools, and where I used each one.",
+        "lead": "Pick a technology to see the projects and companies it went into.",
+        "groupsLabel": "Groups of technologies",
+        "groups": {
+          "frontend": {
+            "name": "Web interfaces",
+            "caption": "Interfaces people actually want to use."
+          },
+          "backend": {
+            "name": "Backend",
+            "caption": "The plumbing that has to work every time."
+          },
+          "mobile": {
+            "name": "Mobile apps",
+            "caption": "Apps that ship to real stores."
+          },
+          "data": {
+            "name": "Data and AI",
+            "caption": "Where things live and how they're found."
+          },
+          "infra": {
+            "name": "Infrastructure",
+            "caption": "Putting code in front of users, safely."
+          },
+          "practices": {
+            "name": "Practices",
+            "caption": "How I work with code and with people."
+          }
+        },
+        "years": {
+          "one": "{n} year",
+          "many": "{n} years"
+        },
+        "projects": "Projects",
+        "companies": "At companies",
+        "daily": "Part of the day-to-day: it goes into all of the work, not into one project in particular."
+      },
+      "projects": {
+        "title": "What I build on my own.",
+        "featured": "Featured",
+        "site": "Site",
+        "code": "Code",
+        "all": "All projects",
+        "empty": "My own projects will be here soon. Meanwhile, every project is on the projects page."
+      },
+      "contact": {
+        "title": "What's holding you up today?",
+        "lead": "I read every message and reply within a couple of working days.",
+        "form": "Write to me",
+        "name": "Your name",
+        "email": "Email",
+        "company": "Company (optional)",
+        "message": "Tell me what's going on",
+        "send": "Send message",
+        "sending": "Sending…",
+        "errors": {
+          "name": "Write your name, with 2 to 80 characters.",
+          "email": "Write an email address like name@company.com.",
+          "company": "Shorten the company name to 120 characters.",
+          "message": "Write at least 10 characters, and at most 4,000."
+        },
+        "sent": {
+          "title": "Message sent.",
+          "body": "I read every message and reply within a couple of working days."
+        },
+        "failed": {
+          "title": "The message did not go out.",
+          "body": "What you wrote is still here. Try again, or write to {email}."
+        },
+        "retry": "Try again",
+        "wait": "Wait {seconds}s before sending another message.",
+        "direct": "Or talk to me directly",
+        "dismiss": "Close the notice"
+      }
+    },
+    "rail": {
+      "label": "Sections of the home",
+      "progress": "{count}/{total}",
+      "showAll": "Show all"
+    },
+    "assistant": {
+      "open": "Ask the assistant",
+      "title": "Assistant",
+      "close": "Close the assistant",
+      "intro": "I answer from Marco's CV and projects, and I can get things wrong: for anything important, write to him.",
+      "suggestionsLabel": "Suggested questions",
+      "suggestions": [
+        "What did you build with LLMs?",
+        "Are you open to relocation?",
+        "What is your main stack?",
+        "How do you work with a client?"
+      ],
+      "label": "Your question",
+      "send": "Send",
+      "stop": "Stop",
+      "stopped": "Stopped here.",
+      "you": "You",
+      "answer": "Assistant",
+      "thinking": "Thinking…",
+      "reset": "New conversation",
+      "limit": {
+        "title": "You reached the message limit.",
+        "body": "You can ask again at {time}. Meanwhile, write to {email}."
+      },
+      "unavailable": {
+        "title": "The assistant is unavailable right now.",
+        "body": "Try again in a moment, or write to {email}."
+      },
+      "cut": {
+        "title": "The answer was cut off.",
+        "body": "What arrived is above. Try again, or write to {email}."
+      },
+      "retry": "Try again"
+    },
+    "career": {
+      "title": "Career",
+      "lead": "Six years of building software, role by role. Choose one to read the whole case.",
+      "timeline": "Timeline, {from} to {to}",
+      "bar": "{company}, {role}, {period}",
+      "list": "Every role, newest first",
+      "now": "now",
+      "trail": "Path",
+      "stack": "Stack",
+      "window": {
+        "close": "Close",
+        "newer": "Newer role",
+        "older": "Older role",
+        "newest": "No newer role",
+        "oldest": "No older role"
+      },
+      "notFound": {
+        "title": "This role is not here",
+        "text": "The address does not match any role. Every one of them is in the career.",
+        "list": "See the career"
+      }
+    },
+    "summary": {
+      "title": "Summary in 1 minute",
+      "lead": "For whoever screens résumés: what I do, what I am looking for and where I have been, on one page.",
+      "facts": "At a glance",
+      "labels": {
+        "role": "Role",
+        "seniority": "Seniority",
+        "now": "Today",
+        "seeking": "Looking for",
+        "format": "Format",
+        "place": "Location and time zone",
+        "languages": "Languages",
+        "stack": "Stack",
+        "ai": "AI"
+      },
+      "values": {
+        "seniority": "Senior and technical lead, {years} years",
+        "now": "Tech Lead at Imobitech, with my own consultancy alongside",
+        "seeking": "Senior backend, fullstack, Tech Lead and AI/LLM roles",
+        "unavailable": "Not looking for a new role right now",
+        "format": "Remote from anywhere, or relocating to {countries}",
+        "stack": ["Go", "TypeScript", "Node.js", "NestJS", "React", "Next.js", "Flutter", "PostgreSQL", "Kafka", "Docker"],
+        "ai": "RAG, WhatsApp agents and extraction pipelines with evaluation; I build with AI coding agents (Claude Code, Codex)"
+      },
+      "deliveries": {
+        "title": "Five deliveries",
+        "items": [
+          "Rewrote Imobitech's CRM backend in Go in under two months, without breaking the front end in production.",
+          "Replaced Twilio with an in-house VoIP at about 60% lower cost per service (Nectar CRM).",
+          "Shipped an AI dermatology SaaS as the only engineer (Dermagenix).",
+          "Structured 11,744 drugs and 6,780 leaflets from ANVISA, with daily ingestion (Bula Digital).",
+          "Mentor four developers and set the architecture standards of my current team."
+        ]
+      },
+      "experiences": "Latest roles",
+      "allExperiences": "Full career",
+      "cases": "Success cases",
+      "contacts": "Contacts",
+      "actions": {
+        "label": "Take the summary",
+        "copy": "Copy as text",
+        "copied": "Summary copied as plain text.",
+        "copyFailed": "The browser did not let the summary be copied. It is selected below: copy it by hand.",
+        "field": "The summary as text",
+        "dismiss": "Close notice",
+        "cv": "Download CV",
+        "email": "Email me",
+        "print": "Print"
+      }
+    },
+    "notes": {
+      "count": {
+        "one": "1 note",
+        "many": "{count} notes"
+      },
+      "topics": "Topics",
+      "language": {
+        "en": "In English",
+        "pt-BR": "In Portuguese"
+      },
+      "trail": "Path",
+      "back": "Every note",
+      "notFound": {
+        "title": "This note is not here",
+        "text": "The address does not match any note. Every one of them is on the list.",
+        "list": "See every note"
+      }
+    },
+    "channels": {
+      "label": "Channels",
+      "newTab": "(opens in a new tab)"
+    }
+  },
+  "admin": {
+    "meta": {
+      "title": "Backoffice · maarkn.dev",
+      "login": "Sign in · backoffice · maarkn.dev"
+    },
+    "shell": {
+      "skip": "Skip to content",
+      "brand": "maarkn.dev, overview",
+      "menu": "Backoffice menu",
+      "collapse": "Collapse the menu",
+      "expand": "Expand the menu",
+      "soon": "coming soon",
+      "trail": "Path to this screen",
+      "shortcuts": "Shortcuts",
+      "more": "More",
+      "everything": "Every screen",
+      "close": "Close",
+      "notices": "Notices"
+    },
+    "nav": {
+      "groups": {
+        "panel": "Dashboard",
+        "career": "Career",
+        "site": "Site",
+        "system": "System"
+      },
+      "items": {
+        "overview": "Overview",
+        "agenda": "Calendar",
+        "applications": "Applications",
+        "jobs": "Jobs",
+        "contacts": "Contacts",
+        "generator": "Resume generator",
+        "projects": "Projects",
+        "experiences": "Experience",
+        "notes": "Notes",
+        "assistant": "Assistant",
+        "apiKeys": "MCP and keys",
+        "audit": "Audit",
+        "settings": "Settings"
+      },
+      "screens": {
+        "board": "Board",
+        "newApplication": "New application",
+        "application": "Application",
+        "newProject": "New project",
+        "project": "Project",
+        "generation": "Generation",
+        "edit": "Edit"
+      }
+    },
+    "create": {
+      "label": "Create",
+      "items": {
+        "application": "Application",
+        "appointment": "Appointment",
+        "project": "Project",
+        "resume": "Resume"
+      }
+    },
+    "account": {
+      "label": "{initials}: account menu",
+      "theme": "Theme",
+      "themes": {
+        "dusk": "Soft dark",
+        "light": "Soft light",
+        "dracula": "Dracula"
+      },
+      "language": "Language",
+      "languages": {
+        "pt-BR": "Português",
+        "en": "English"
+      },
+      "settings": "Settings",
+      "site": "View the site",
+      "signOut": "Sign out"
+    },
+    "search": {
+      "open": "Search or run",
+      "title": "Search the backoffice",
+      "label": "A screen, an application or an action",
+      "close": "Close the search",
+      "results": "Results",
+      "count": {
+        "one": "1 result",
+        "many": "{count} results"
+      },
+      "none": "Nothing here matches “{query}”.",
+      "loading": "Loading the applications…",
+      "failed": "The applications did not load. Screens and actions are still here.",
+      "retry": "Try again",
+      "kinds": {
+        "screen": "Screen",
+        "application": "Application",
+        "action": "Action"
+      },
+      "actions": {
+        "create": "Create: {what}",
+        "theme": "Theme: {what}",
+        "language": "Change the language to {what}",
+        "site": "View the site",
+        "signOut": "Sign out"
+      },
+      "terms": {
+        "overview": [
+          "home",
+          "dashboard",
+          "funnel"
+        ],
+        "applications": [
+          "funnel",
+          "process"
+        ],
+        "board": [
+          "kanban",
+          "applications"
+        ],
+        "jobs": [
+          "radar",
+          "listings"
+        ],
+        "contacts": [
+          "recruiters",
+          "references"
+        ],
+        "generator": [
+          "CV",
+          "cover letter"
+        ],
+        "projects": [
+          "showcase",
+          "portfolio"
+        ],
+        "assistant": [
+          "questions",
+          "answers"
+        ],
+        "apiKeys": [
+          "API",
+          "agents",
+          "skills"
+        ],
+        "audit": [
+          "calls",
+          "log"
+        ],
+        "settings": [
+          "password",
+          "time zone",
+          "account"
+        ],
+        "create": [
+          "new",
+          "add"
+        ],
+        "theme": [
+          "colour",
+          "color",
+          "appearance"
+        ],
+        "language": [
+          "language",
+          "portuguese",
+          "english"
+        ],
+        "site": [
+          "public",
+          "home"
+        ],
+        "signOut": [
+          "log out",
+          "logout"
+        ]
+      }
+    },
+    "login": {
+      "title": "Sign in to the backoffice",
+      "lead": "Private area. Only the administrator's account gets in.",
+      "email": "Email",
+      "password": "Password",
+      "submit": "Sign in",
+      "pending": "Signing in…",
+      "invalid": "Wrong email or password.",
+      "failed": "Could not sign in. Try again.",
+      "noDatabase": "DATABASE_URL is not set. Configure Postgres before signing in."
+    },
+    "timeZone": {
+      "title": "Time zone",
+      "description": "For the times shown in the backoffice. Dates without a time, such as when an application was sent, do not change with the time zone.",
+      "label": "Time zone",
+      "help": "A name from the IANA database, such as America/Sao_Paulo.",
+      "save": "Save time zone",
+      "saving": "Saving…",
+      "saved": "Time zone saved.",
+      "unknown": "Unknown time zone. Use a name from the list.",
+      "failed": "The time zone could not be saved."
+    },
+    "common": {
+      "close": "Close",
+      "cancel": "Cancel",
+      "required": "required",
+      "retry": "Try again",
+      "undo": "Undo",
+      "dismiss": "Dismiss the notice",
+      "saving": "Saving…",
+      "failed": "Something went wrong on our side. Nothing you typed was lost.",
+      "checkFields": "Check the highlighted fields: each one says what is missing.",
+      "noDatabase": "The database is not configured. Set DATABASE_URL and try again.",
+      "pager": {
+        "label": "Pagination",
+        "position": "Page {page} of {pages}",
+        "total": {
+          "one": "1 record",
+          "many": "{count} records"
+        },
+        "previous": "Previous",
+        "next": "Next"
+      },
+      "states": {
+        "loading": "Loading…",
+        "clear": "Clear filters",
+        "noDatabase": "The database is not configured, so there is nothing to list. Set DATABASE_URL and reload."
+      },
+      "sort": {
+        "by": "Sort by {column}"
+      },
+      "confirm": {
+        "type": "To confirm, type the name: {name}",
+        "pending": "Deleting…",
+        "lost": "This cannot be undone."
+      },
+      "filters": {
+        "label": "Filters",
+        "applied": {
+          "one": "1 applied",
+          "many": "{count} applied"
+        }
+      }
+    },
+    "vocab": {
+      "stage": {
+        "radar": "Radar",
+        "shortlisted": "Shortlisted",
+        "package_drafting": "Package in progress",
+        "package_ready": "Package ready",
+        "awaiting_my_send": "Waiting for me to send",
+        "ready": "Ready to send",
+        "applied": "Sent",
+        "recruiter_contact": "Recruiter contact",
+        "screening": "Screening",
+        "assessment": "Assessment",
+        "technical_challenge": "Technical challenge",
+        "interview": "Interview",
+        "final_interview": "Final interview",
+        "reference_check": "Reference check",
+        "offer": "Offer",
+        "accepted": "Accepted",
+        "rejected": "Rejected",
+        "withdrawn": "Withdrawn",
+        "no_response": "No response",
+        "ghosted": "Ghosted",
+        "skipped": "Discarded"
+      },
+      "closureReason": {
+        "salary": "Salary",
+        "visa": "Visa",
+        "technical_fit": "Technical fit",
+        "seniority": "Seniority",
+        "language": "Language",
+        "location": "Location",
+        "job_closed": "Job closed",
+        "internal_candidate": "Internal candidate",
+        "withdrawal": "Withdrawal",
+        "not_informed": "Not informed",
+        "other": "Other"
+      },
+      "interviewStatus": {
+        "planned": "Planned",
+        "scheduled": "Scheduled",
+        "completed": "Completed",
+        "cancelled": "Cancelled"
+      },
+      "interviewKind": {
+        "screening": "Screening",
+        "technical": "Technical",
+        "system_design": "System design",
+        "culture": "Culture",
+        "final": "Final",
+        "hiring_manager": "Hiring manager",
+        "behavioral": "Behavioral"
+      },
+      "eventType": {
+        "stage_change": "Stage change",
+        "email_sent": "Email sent",
+        "email_received": "Email received",
+        "reply_received": "Reply received",
+        "application_sent": "Application sent",
+        "interview_scheduled": "Interview scheduled",
+        "interview_rescheduled": "Interview rescheduled",
+        "interview_unscheduled": "Interview unscheduled",
+        "package_ready": "Package ready",
+        "follow_up": "Follow-up",
+        "call": "Call",
+        "rejection_received": "Rejection received",
+        "offer_received": "Offer received",
+        "note": "Remark",
+        "other": "Other"
+      },
+      "phase": {
+        "pre_send": "Before sending",
+        "sent": "Sent",
+        "evaluation": "In evaluation",
+        "outcome": "Outcome"
+      },
+      "column": {
+        "selected": "Shortlisted",
+        "ready": "Ready",
+        "sent": "Sent",
+        "talking": "In conversation",
+        "evaluation": "Assessment and interviews",
+        "offer": "Offers"
+      },
+      "visa": {
+        "not_applicable_b2b": "Not applicable (B2B/contractor)",
+        "explicit_support": "Sponsors explicitly",
+        "newcomer_friendly": "Newcomer friendly",
+        "silent": "Not stated",
+        "requires_authorization": "Requires prior authorization",
+        "country_residency_required": "Requires residency in the country",
+        "explicit_no_sponsorship": "Does not sponsor (explicit)",
+        "requires_citizenship": "Requires citizenship"
+      },
+      "visaHint": {
+        "not_applicable_b2b": "Remote job hired as a contractor or B2B: the visa does not come into it.",
+        "explicit_support": "The posting says it sponsors a work visa.",
+        "newcomer_friendly": "The company usually hires newcomers, without an explicit promise of sponsorship.",
+        "silent": "The posting says nothing about sponsorship: it has to be checked.",
+        "requires_authorization": "Requires work authorization in the country. Rules the job out on the relocation route.",
+        "country_residency_required": "Requires residency in the country. Rules the job out on the relocation route.",
+        "explicit_no_sponsorship": "The posting says it does not sponsor. Rules the job out on the relocation route.",
+        "requires_citizenship": "Requires citizenship. Rules the job out on the relocation route."
+      },
+      "route": {
+        "remote_b2b": "Remote (B2B/contractor)",
+        "relocation": "Relocation"
+      },
+      "routeHint": {
+        "remote_b2b": "Current focus: remote work paid in a strong currency, no visa.",
+        "relocation": "In the background: moving countries, where sponsorship decides."
+      },
+      "source": {
+        "vanhack": "VanHack",
+        "linkedin": "LinkedIn",
+        "company_site": "Company site",
+        "indeed": "Indeed",
+        "glassdoor": "Glassdoor",
+        "recruiter": "Recruiter",
+        "referral": "Referral",
+        "radar": "Job radar",
+        "other": "Other"
+      },
+      "verdict": {
+        "top_find": "Top find",
+        "shortlisted": "Shortlisted",
+        "approved": "Approved",
+        "kept": "Kept",
+        "stretch": "Stretch",
+        "eliminated": "Eliminated",
+        "not_verified": "Not verified",
+        "none": "No verdict"
+      },
+      "verification": {
+        "confirmado": "Description confirmed",
+        "divergente": "Description differs",
+        "inacessível": "Description unreachable",
+        "expirada": "Posting expired"
+      },
+      "link": {
+        "triage": "To triage",
+        "unlinked": "Outside the funnel",
+        "linked": "In the funnel"
+      },
+      "workMode": {
+        "remote": "Remote",
+        "hybrid": "Hybrid",
+        "onsite": "On site"
+      },
+      "employmentType": {
+        "full_time": "Full-time",
+        "contract": "Contract",
+        "b2b": "B2B",
+        "freelance": "Freelance"
+      },
+      "channel": {
+        "linkedin": "LinkedIn",
+        "email": "Email",
+        "vanhack": "VanHack",
+        "referral": "Referral",
+        "portal": "Job portal",
+        "phone": "Phone",
+        "event": "Event",
+        "other": "Other"
+      },
+      "referenceLanguage": {
+        "pt-BR": "Portuguese",
+        "en-US": "English",
+        "es-ES": "Spanish",
+        "de-DE": "German"
+      },
+      "projectStatus": {
+        "live": "Live",
+        "internal": "Internal",
+        "nda": "Under NDA",
+        "archived": "Archived"
+      },
+      "projectCategory": {
+        "web": "Web",
+        "mobile": "Mobile",
+        "ai": "AI",
+        "backend": "Backend",
+        "client": "Client"
+      },
+      "visibility": {
+        "public": "Public",
+        "private": "Private"
+      },
+      "generatorLanguage": {
+        "en": "English",
+        "pt-BR": "Portuguese"
+      },
+      "chatStatus": {
+        "ok": "Answered",
+        "mock": "Simulated",
+        "pending": "Interrupted",
+        "error": "Error"
+      },
+      "auditStatus": {
+        "ok": "Done",
+        "running": "Running",
+        "denied": "Denied",
+        "error": "Error"
+      },
+      "auditReason": {
+        "missing_header": "no Authorization header",
+        "malformed_header": "malformed Authorization",
+        "malformed_key": "key out of format",
+        "unknown_key": "unknown key",
+        "revoked": "revoked key",
+        "expired": "expired key",
+        "no_scopes": "key without valid scopes",
+        "server_misconfigured": "server misconfigured (no pepper)",
+        "unavailable": "server unavailable",
+        "missing_scope": "insufficient scope",
+        "unknown_tool": "unknown tool",
+        "invalid_arguments": "invalid arguments",
+        "forbidden_argument": "forbidden argument (visibility)",
+        "payload_too_large": "request too large",
+        "invalid_json": "invalid JSON",
+        "bad_origin": "browser origin refused",
+        "method_not_allowed": "HTTP method not allowed",
+        "rate_limited": "call limit reached",
+        "audit_unavailable": "audit unavailable",
+        "tool_error": "error of the tool itself",
+        "revision_conflict": "out-of-date revision",
+        "internal_error": "internal error"
+      },
+      "keyStatus": {
+        "active": "Active",
+        "expired": "Expired",
+        "revoked": "Revoked"
+      },
+      "scope": {
+        "sync:read": "Read the state of the sync (which files changed)",
+        "sync:write": "Open and close sync rounds and record the state",
+        "applications:read": "Read applications, events and checklists",
+        "applications:write": "Create and update applications",
+        "jobs:read": "Read jobs and the radar",
+        "jobs:write": "Create and update jobs",
+        "content:read": "Read experiences, career projects, skills and posts",
+        "content:write": "Create and update experiences and projects",
+        "profile:read": "Read profile facts (salary target, references, rules R1 to R8)",
+        "resume:generate": "Generate a resume and a cover letter from a job",
+        "portfolio:write": "Read the site's projects and propose drafts (upsert by slug); nothing goes live",
+        "portfolio:publish": "Publish on the site the exact revision of a draft. Only on a separate key, away from daily use",
+        "calendar:read": "See the Google Calendar week (a personal appointment only as “busy”)",
+        "calendar:write": "Schedule and unschedule interviews, with the appointment in “Entrevistas”"
+      },
+      "expiry": {
+        "7": "7 days",
+        "30": "30 days",
+        "90": "90 days",
+        "180": "180 days",
+        "365": "1 year",
+        "never": "Never expires"
+      },
+      "coverage": {
+        "strong": "Strong",
+        "has": "Meets",
+        "shallow": "Shallow",
+        "gap": "Gap",
+        "advantage": "Edge"
+      },
+      "docKind": {
+        "cv": "Resume",
+        "cover_letter": "Cover letter",
+        "job_data": "Job data",
+        "job_info": "Job information",
+        "notes": "Notes",
+        "email": "E-mail",
+        "screening_answers": "Screening answers",
+        "recruiter_reply": "Recruiter reply",
+        "challenge_prep": "Challenge preparation",
+        "practice": "Practice",
+        "english_eval_script": "English assessment script",
+        "mini_spec": "Mini spec"
+      },
+      "docStatus": {
+        "draft": "Draft",
+        "ready": "Ready",
+        "final": "Final",
+        "sent": "Sent",
+        "pending": "Pending",
+        "archived": "Archived"
+      },
+      "severity": {
+        "blocking": "Blocking",
+        "warning": "Warning",
+        "info": "Information"
+      },
+      "interviewOutcome": {
+        "passed": "Passed",
+        "failed": "Failed",
+        "pending": "Waiting",
+        "cancelled": "Cancelled"
+      },
+      "interviewMode": {
+        "video": "Video",
+        "phone": "Phone",
+        "onsite": "On site"
+      },
+      "eventDirection": {
+        "inbound": "Received",
+        "outbound": "Sent"
+      },
+      "eventChannel": {
+        "email": "E-mail",
+        "linkedin": "LinkedIn",
+        "phone": "Phone",
+        "portal": "Job portal",
+        "whatsapp": "WhatsApp",
+        "google_calendar": "Google Calendar",
+        "other": "Other"
+      },
+      "sentDocumentKind": {
+        "cv": "Resume",
+        "cover_letter": "Cover letter"
+      },
+      "draftChange": {
+        "novo": "New",
+        "alterado": "Changed",
+        "removido": "Removed",
+        "igual": "Same"
+      },
+      "draftStatus": {
+        "open": "Open",
+        "published": "Published",
+        "discarded": "Discarded"
+      },
+      "projectField": {
+        "name": "Name",
+        "year": "Year",
+        "category": "Category",
+        "status": "Status",
+        "featured": "Featured",
+        "monogram": "Monogram",
+        "accentFrom": "Icon start colour",
+        "accentTo": "Icon end colour",
+        "stack": "Stack",
+        "repoUrl": "Repository",
+        "demoUrl": "Website",
+        "caseUrl": "External case",
+        "sourceVisibility": "Code",
+        "tagline": "Summary",
+        "description": "Description",
+        "role": "Role",
+        "features": "Deliveries",
+        "caseProblem": "Case problem",
+        "caseWork": "Case work",
+        "caseResult": "Case result"
+      }
+    },
+    "applications": {
+      "title": "Applications",
+      "description": "The whole funnel. Open a row to see the dossier, or drag on the board to change the stage.",
+      "views": {
+        "label": "View as",
+        "list": "List",
+        "board": "Board"
+      },
+      "create": "New application",
+      "created": "Application “{name}” created.",
+      "saved": "Application “{name}” saved.",
+      "columns": {
+        "company": "Company",
+        "role": "Job",
+        "stage": "Stage",
+        "visa": "Visa",
+        "sent": "Sent",
+        "updated": "Updated",
+        "actions": "Actions"
+      },
+      "inherited": "from the job",
+      "priority": "Priority {n} (1 is the highest)",
+      "openJob": "Open the job posting at {name}",
+      "edit": "Edit the application {name}",
+      "delete": {
+        "trigger": "Delete the application {name}",
+        "title": "Delete the application {name}?",
+        "lost": "Its events, interviews and checklist go with it; the company, the job, the contacts and the texts from the vault stay.",
+        "blocked": {
+          "one": "This application has 1 sent document, so it cannot be deleted: a sent document is never deleted, and neither is the application that holds it.",
+          "many": "This application has {count} sent documents, so it cannot be deleted: a sent document is never deleted, and neither is the application that holds it."
+        },
+        "folder": "Vault folder: {key}.",
+        "confirm": "Delete application",
+        "done": "Application “{name}” deleted.",
+        "calendarLeft": {
+          "one": "The appointment of one of its interviews stays in the “Entrevistas” calendar in Google: delete it there if it is no longer needed.",
+          "many": "The appointments of {count} of its interviews stay in the “Entrevistas” calendar in Google: delete them there if they are no longer needed."
+        },
+        "failed": "The application could not be deleted. It is still in the funnel."
+      },
+      "states": {
+        "loading": "Loading the applications…",
+        "empty": "No applications yet. The first one can be a job you are only aiming at.",
+        "filtered": "No applications match these filters.",
+        "failed": "The applications did not load: the database did not answer. Nothing was lost."
+      },
+      "filters": {
+        "label": "Filter applications",
+        "search": "Search",
+        "searchPlaceholder": "Company, job or folder",
+        "phase": "Phase or stage",
+        "allPhases": "All phases",
+        "wholePhase": "The whole “{phase}” phase",
+        "phaseOnly": "Phase",
+        "columns": "Board columns",
+        "route": "Route",
+        "allRoutes": "All routes",
+        "visa": "Visa",
+        "anyVisa": "Any signal",
+        "market": "Market",
+        "allMarkets": "All markets",
+        "source": "Source",
+        "allSources": "All sources",
+        "sentFrom": "Only those sent since {date}.",
+        "anyDate": "Show any send date",
+        "apply": "Filter"
+      }
+    },
+    "board": {
+      "title": "Application board",
+      "description": "The open applications, by column. Drag a card to another column, or use the arrows with it in focus.",
+      "keys": "With a card in focus, ← and → take it to the next column.",
+      "total": {
+        "one": "1 open application in this view.",
+        "many": "{count} open applications in this view."
+      },
+      "cap": "Up to {cap} cards per column; the rest is on the list.",
+      "column": "{name}: {count}",
+      "hidden": {
+        "one": "1 more is not shown here.",
+        "many": "{count} more are not shown here."
+      },
+      "none": "None",
+      "moved": "“{name}” moved to {column}.",
+      "unmoved": "“{name}” went back to {column}.",
+      "reopened": "It was in {stage}, and its closure reason ({reason}) was removed.",
+      "restored": "“{name}” went back to {stage}, with its closure reason ({reason}).",
+      "already": "“{name}” is already in {column}.",
+      "failed": "“{name}” could not be moved. It is still in {column}.",
+      "states": {
+        "loading": "Loading the board…",
+        "empty": "No open applications yet.",
+        "filtered": "No open applications match these filters.",
+        "failed": "The board did not load: the database did not answer."
+      }
+    },
+    "applicationForm": {
+      "newTitle": "New application",
+      "newDescription": "Record a job you are aiming at, even before sending anything.",
+      "editDescription": "Edit the application",
+      "sections": {
+        "job": "Job and company",
+        "jobHelp": "Who is hiring, and for what position.",
+        "funnel": "Funnel",
+        "funnelHelp": "Where it stands, and which route it takes.",
+        "dates": "Dates and target",
+        "datesHelp": "What the response rate is made of.",
+        "links": "Links",
+        "linksHelp": "The job URL identifies the job: without it, no job is created.",
+        "notes": "Notes",
+        "notesHelp": "Markdown. What you need to remember before talking to them."
+      },
+      "fields": {
+        "company": "Company",
+        "companyHelp": "Creates the company, or uses the one that already has this name.",
+        "roleTitle": "Job",
+        "market": "Market",
+        "marketHelp": "For example: CA, IE, DE, EU-remote, BR-B2B.",
+        "locationText": "Location",
+        "locationHelp": "For example: Toronto, ON · Remote (EU).",
+        "folderName": "Vault folder",
+        "folderHelp": "It is what keeps the agent from duplicating this application. Use the exact name of the folder in “04 - Candidaturas”.",
+        "stage": "Stage",
+        "sponsorship": "Visa",
+        "sponsorshipHelp": "“Not applicable (B2B/contractor)” is the remote route: the visa does not count there.",
+        "inherit": "The job's",
+        "source": "Source",
+        "fit": "Fit",
+        "fitHelp": "For example: ⭐, ⭐ Go, Good.",
+        "priority": "Priority",
+        "priorityHelp": "From 1 to 99; 1 is the highest.",
+        "appliedAt": "Sent on",
+        "followUp": "Follow up",
+        "followUpHelp": "A date or a short note.",
+        "targetSalary": "Target salary",
+        "jobUrl": "Job URL",
+        "careersUrl": "Careers page URL",
+        "careersHelp": "It belongs to the company, not to the job.",
+        "notesMd": "Notes"
+      },
+      "errors": {
+        "company": "Write the company's name, up to 160 characters.",
+        "roleTitle": "The job's name is longer than 160 characters: shorten it.",
+        "folderName": "Use only lowercase letters, numbers and hyphens, with “--” between company and job.",
+        "market": "The market is longer than 60 characters: shorten it.",
+        "locationText": "The location is longer than 120 characters: shorten it.",
+        "stage": "Choose a stage from the list.",
+        "sponsorship": "Choose a visa signal from the list.",
+        "source": "Choose a source from the list.",
+        "fit": "The fit is longer than 60 characters: shorten it.",
+        "priority": "The priority is a whole number from 1 to 99.",
+        "careersUrl": "Write the full address, starting with https://.",
+        "jobUrl": "Write the full address, starting with https://.",
+        "targetSalary": "The target salary is longer than 200 characters: shorten it.",
+        "appliedAt": "Choose a valid date.",
+        "followUp": "The follow-up text is longer than 200 characters: shorten it.",
+        "notesMd": "The notes are longer than 20,000 characters: shorten them.",
+        "invalid": "This value was not accepted: check it.",
+        "duplicateFolder": "There is already an application with this folder. Change the folder, or open the application that exists.",
+        "duplicateJob": "This URL already belongs to another job. Check the address.",
+        "duplicate": "This value is already in use."
+      },
+      "failed": "The application could not be saved. What you typed is still here.",
+      "noDatabase": "The database is not configured: nothing was saved. Set DATABASE_URL.",
+      "create": "Create application",
+      "save": "Save application",
+      "cancel": "Back to the list"
+    },
+    "moves": {
+      "missing": "This application no longer exists. Reload the page.",
+      "badStage": "That stage does not exist. Reload the page.",
+      "already": "“{name}” is already in {stage}.",
+      "failed": "The database did not save the change. Try again.",
+      "moved": "“{name}” moved to {stage}.",
+      "changed": "“{name}” changed stage since then and is in {stage}. Reload the page."
+    },
+    "jobs": {
+      "title": "Jobs",
+      "description": "What is out there, before it becomes an application: score, radar verdict and visa.",
+      "applications": "See applications",
+      "columns": {
+        "job": "Job",
+        "score": "Score",
+        "verdict": "Verdict",
+        "visa": "Visa",
+        "posted": "Posted",
+        "funnel": "Funnel",
+        "actions": "Actions"
+      },
+      "unknownCompany": "Unknown company",
+      "closed": "Closed",
+      "radarScore": "radar {score}",
+      "rank": "#{rank} on the radar",
+      "scoreHint": "The job's score; the radar's shows below when both exist.",
+      "reason": "Reason: {reason}",
+      "verifiedOn": "on {date}",
+      "scannedOn": "radar of {date}",
+      "outside": "Outside the funnel",
+      "openPosting": "Open the posting of {job}",
+      "promote": "Create an application from {job}",
+      "promoted": "Application “{name}” created from the job.",
+      "existing": "This job already had an application: opening it.",
+      "promoteFailed": "The application could not be created. The job is still here.",
+      "missing": "This job no longer exists. Reload the page.",
+      "unmapped": {
+        "one": "1 radar scan line has not become a job yet, so it is not shown here.",
+        "many": "{count} radar scan lines have not become jobs yet, so they are not shown here."
+      },
+      "unmappedHelp": "A line enters the list when the sync records the job, with the address of the posting.",
+      "states": {
+        "loading": "Loading the jobs…",
+        "empty": "No jobs on the radar yet. They arrive through the agent's sync.",
+        "filtered": "No jobs match these filters.",
+        "failed": "The jobs did not load: the database did not answer."
+      },
+      "filters": {
+        "label": "Filter jobs",
+        "search": "Search",
+        "searchPlaceholder": "Job, company or address",
+        "verdict": "Verdict",
+        "allVerdicts": "All verdicts",
+        "market": "Market",
+        "allMarkets": "All markets",
+        "route": "Route",
+        "allRoutes": "All routes",
+        "visa": "Visa",
+        "anyVisa": "Any signal",
+        "link": "Funnel",
+        "anyLink": "In and out",
+        "scoreMin": "Minimum score",
+        "scoreMax": "Maximum score",
+        "scoreHelp": "From 0 to 100.",
+        "apply": "Filter"
+      }
+    },
+    "contacts": {
+      "title": "Contacts",
+      "description": "Recruiters and professional references. This is other people's personal data: it stays private, and no public page reads it.",
+      "tabs": {
+        "label": "Kind of contact",
+        "contacts": "Recruiters and contacts",
+        "references": "Professional references"
+      },
+      "privacy": "This screen is the only one that reads these tables. The contacts of an application also arrive through the agent.",
+      "columns": {
+        "name": "Name",
+        "company": "Company",
+        "contact": "Contact",
+        "channel": "Channel",
+        "relationship": "Relationship",
+        "consent": "Consent",
+        "actions": "Actions"
+      },
+      "events": {
+        "one": "1 event",
+        "many": "{count} events"
+      },
+      "interviews": {
+        "one": "1 interview",
+        "many": "{count} interviews"
+      },
+      "canContact": "May be contacted",
+      "noConsent": "No consent",
+      "noConsentHint": "Cannot be handed to a recruiter yet.",
+      "linkedin": "LinkedIn",
+      "states": {
+        "loadingContacts": "Loading the contacts…",
+        "loadingReferences": "Loading the references…",
+        "emptyContacts": "No contacts yet.",
+        "emptyReferences": "No references yet.",
+        "filteredContacts": "No contacts match these filters.",
+        "filteredReferences": "No references match this search.",
+        "failedContacts": "The contacts did not load: the database did not answer.",
+        "failedReferences": "The references did not load: the database did not answer."
+      },
+      "filters": {
+        "label": "Filter contacts",
+        "search": "Search",
+        "searchContacts": "Name, title, email or company",
+        "searchReferences": "Name, company or key",
+        "channel": "Channel",
+        "allChannels": "All channels",
+        "company": "Company",
+        "allCompanies": "All companies",
+        "apply": "Filter"
+      },
+      "contact": {
+        "create": "New contact",
+        "edit": "Edit the contact {name}",
+        "newTitle": "New contact",
+        "editTitle": "Edit the contact",
+        "description": "Someone else's personal data. It stays private: no public page reads this table.",
+        "fields": {
+          "name": "Name",
+          "roleTitle": "Title",
+          "rolePlaceholder": "Technical Recruiter",
+          "company": "Company",
+          "noCompany": "No company",
+          "companyHelp": "Only companies that exist: the list is the same as the jobs' and applications'.",
+          "channel": "Channel",
+          "noChannel": "Not stated",
+          "email": "Email",
+          "emailPlaceholder": "name@company.com",
+          "phone": "Phone",
+          "linkedinUrl": "LinkedIn",
+          "timezone": "Time zone",
+          "notesMd": "Notes",
+          "notesPlaceholder": "Context of the conversation, preferences, what was agreed…"
+        },
+        "errors": {
+          "name": "Write the name, up to 160 characters.",
+          "roleTitle": "The title is longer than 160 characters: shorten it.",
+          "companyId": "That company no longer exists: choose another.",
+          "email": "Write a full email, like name@company.com.",
+          "phone": "The phone is longer than 60 characters: shorten it.",
+          "linkedinUrl": "Write the full address, starting with https://.",
+          "timezone": "The time zone is longer than 60 characters: shorten it.",
+          "channel": "Choose a channel from the list.",
+          "notesMd": "The notes are longer than 20,000 characters: shorten them.",
+          "invalid": "This value was not accepted: check it.",
+          "duplicate": "There is already a contact with this name at this company."
+        },
+        "save": "Save contact",
+        "saved": "Contact saved.",
+        "failed": "The contact could not be saved. What you typed is still here.",
+        "delete": {
+          "trigger": "Delete the contact {name}",
+          "title": "Delete the contact {name}?",
+          "lost": "The events and interviews they appear in stay, without the contact.",
+          "confirm": "Delete contact",
+          "done": "Contact “{name}” deleted.",
+          "failed": "The contact could not be deleted. It is still on the list."
+        }
+      },
+      "reference": {
+        "create": "New reference",
+        "edit": "Edit the reference {name}",
+        "newTitle": "New reference",
+        "editTitle": "Edit the reference",
+        "description": "Who can speak about your work. Someone else's personal data: it stays private.",
+        "fields": {
+          "name": "Name",
+          "slug": "Key",
+          "slugPlaceholder": "Comes from the name",
+          "slugHelp": "Identifies the reference in the sync. Left empty, it comes from the name.",
+          "relationship": "Relationship",
+          "relationshipPlaceholder": "Direct manager, peer, client…",
+          "companyName": "Company",
+          "roleTitle": "Title",
+          "language": "Language",
+          "noLanguage": "Not stated",
+          "email": "Email",
+          "phone": "Phone",
+          "linkedinUrl": "LinkedIn",
+          "canContact": "May be contacted",
+          "canContactHelp": "Tick it only when the person agreed that their contact be handed to a recruiter.",
+          "noteMd": "Notes",
+          "notePlaceholder": "When you worked together, what this person can vouch for…"
+        },
+        "errors": {
+          "slug": "Use only lowercase letters, numbers and hyphens.",
+          "name": "Write the name, up to 160 characters.",
+          "relationship": "The relationship is longer than 160 characters: shorten it.",
+          "companyName": "The company is longer than 160 characters: shorten it.",
+          "roleTitle": "The title is longer than 160 characters: shorten it.",
+          "email": "Write a full email, like name@company.com.",
+          "phone": "The phone is longer than 60 characters: shorten it.",
+          "linkedinUrl": "Write the full address, starting with https://.",
+          "language": "Choose a language from the list.",
+          "noteMd": "The notes are longer than 20,000 characters: shorten them.",
+          "invalid": "This value was not accepted: check it.",
+          "duplicate": "The key “{slug}” already belongs to another reference. Choose another."
+        },
+        "save": "Save reference",
+        "saved": "Reference saved.",
+        "failed": "The reference could not be saved. What you typed is still here.",
+        "delete": {
+          "trigger": "Delete the reference {name}",
+          "title": "Delete the reference {name}?",
+          "lost": "It leaves the panel; no application changes.",
+          "confirm": "Delete reference",
+          "done": "Reference “{name}” deleted.",
+          "failed": "The reference could not be deleted. It is still on the list."
+        }
+      }
+    },
+    "projects": {
+      "title": "Projects",
+      "description": "The showcase of the public site. The address of each comes from its slug, under /projects.",
+      "create": "New project",
+      "columns": {
+        "project": "Project",
+        "category": "Category",
+        "status": "Status",
+        "source": "Code",
+        "featured": "Featured",
+        "updated": "Updated",
+        "actions": "Actions"
+      },
+      "featured": "Featured",
+      "edit": "Edit the project {name}",
+      "delete": {
+        "trigger": "Delete the project {name}",
+        "title": "Delete the project {name}?",
+        "lost": "It leaves the site and the backoffice: the page /projects/{slug} stops existing.",
+        "confirm": "Delete project",
+        "done": "Project “{name}” deleted.",
+        "failed": "The project could not be deleted. It is still on the site."
+      },
+      "states": {
+        "loading": "Loading the projects…",
+        "empty": "No projects yet.",
+        "filtered": "No projects match these filters.",
+        "failed": "The projects did not load: the database did not answer."
+      },
+      "filters": {
+        "label": "Filter projects",
+        "search": "Search",
+        "searchPlaceholder": "Name or slug",
+        "category": "Category",
+        "allCategories": "All categories",
+        "status": "Status",
+        "allStatuses": "All statuses",
+        "apply": "Filter"
+      },
+      "draft": "Draft",
+      "reviewDraft": "Review the draft of {name}",
+      "drafts": {
+        "title": "Drafts to review",
+        "description": "Proposals from agents that are not on the site yet. Open one to compare, publish or discard it.",
+        "newProject": "New project: {slug}",
+        "open": "Review"
+      },
+      "cases": {
+        "title": "Cases on the home page",
+        "description": "Up to three projects open the home page, told as problem, work and result. The order here is the home page's.",
+        "empty": "No case chosen. Turn on “Case on the home page” on a project with the case text in both languages.",
+        "column": "Case on the home page",
+        "toggle": "Case on the home page: {name}",
+        "position": "Case {n}",
+        "up": "Move {name} up among the cases",
+        "down": "Move {name} down among the cases",
+        "added": "{name} is now a case on the home page, in position {n}.",
+        "removed": "{name} is no longer a case on the home page.",
+        "moved": "Order of the cases saved.",
+        "full": "There are already three cases on the home page ({names}). Turn one off before turning on {name}.",
+        "missing": "For {name} to be a success case, its text is missing: {fields}. Write it in the project's editor.",
+        "failed": "The cases could not be changed. They stay as they were."
+      }
+    },
+    "generator": {
+      "title": "CV generator",
+      "description": "Paste the description of a job: the search brings the closest passages of your CV and dossiers, and the generator writes the resume, the cover letter and the screening answers.",
+      "form": {
+        "label": "Generate materials for a job",
+        "roleTitle": "Job",
+        "company": "Company",
+        "language": "Language of the text",
+        "jobDescription": "Job description",
+        "jobPlaceholder": "Paste the full job description here…",
+        "jobHelp": "The whole posting, not only the title: at least 40 characters.",
+        "grounded": "The text leans on your CV and dossiers: it does not make up facts or degrees.",
+        "submit": "Generate materials",
+        "pending": "Generating…",
+        "done": "Materials generated."
+      },
+      "errors": {
+        "unauthorized": "The session expired. Sign in again.",
+        "short": "Paste a fuller description: at least 40 characters.",
+        "noKey": "The server has no OPENAI_API_KEY. Set it and try again.",
+        "noContext": "The knowledge base is empty. Run pnpm db:ingest and try again.",
+        "failed": "The generation failed. The pasted text is still here.",
+        "framingDown": "The framing validator did not run: nothing was generated or saved.",
+        "blocked": "The framing validator blocked the text ({codes}). Nothing was saved."
+      },
+      "result": {
+        "sources": "Sources: {sources}",
+        "open": "Open the print version",
+        "resume": "Resume",
+        "coverLetter": "Cover letter",
+        "screening": "Screening answers",
+        "copy": "Copy {what}",
+        "copied": "{what}: copied.",
+        "copyFailed": "The browser did not allow copying. Select the text and copy it by hand.",
+        "download": "Download {what} as Markdown",
+        "empty": "(empty)"
+      },
+      "recent": {
+        "title": "Recent generations",
+        "help": "Each opens in its print version, where the PDF comes from.",
+        "columns": {
+          "role": "Job",
+          "company": "Company",
+          "language": "Language",
+          "created": "Created",
+          "actions": "Actions"
+        },
+        "untitled": "Untitled job",
+        "open": "Open the generation {name}",
+        "states": {
+          "loading": "Loading the generations…",
+          "empty": "Nothing generated yet.",
+          "filtered": "No generations match this search.",
+          "failed": "The generations did not load: the database did not answer."
+        },
+        "filters": {
+          "label": "Search generations",
+          "search": "Search",
+          "searchPlaceholder": "Job or company",
+          "apply": "Search"
+        }
+      },
+      "detail": {
+        "print": "Print or save as PDF",
+        "empty": "This generation is empty."
+      }
+    },
+    "figures": {
+      "label": "Figures"
+    },
+    "overview": {
+      "title": "Overview",
+      "description": "Where each application stands, what is waiting for you and what is coming this week.",
+      "filters": {
+        "period": "Period",
+        "weeks": "{count} weeks",
+        "route": "Route",
+        "allRoutes": "All",
+        "routes": {
+          "remote_b2b": "Remote",
+          "relocation": "Relocation"
+        },
+        "note": "The period applies to what happened: sends, replies, reach, questions to the assistant and events. What is open now shows in full, on the chosen route."
+      },
+      "figures": {
+        "toTriage": "Jobs to triage",
+        "ready": "Ready",
+        "sent": "Sent",
+        "interviews": "Interviews",
+        "interviewsHint": "this week",
+        "rate": "Reply rate",
+        "rateOf": "{replied} of {sent} sent",
+        "rateNone": "no sends in the period",
+        "failed": "The figures did not load: the database did not answer. Nothing was lost."
+      },
+      "chart": {
+        "table": "Show the table"
+      },
+      "weekly": {
+        "title": "Sends and replies per week",
+        "sends": "Sends",
+        "replies": "Replies",
+        "week": "Week",
+        "sendsCount": {
+          "one": "1 send",
+          "many": "{count} sends"
+        },
+        "repliesCount": {
+          "one": "1 reply",
+          "many": "{count} replies"
+        },
+        "readout": "Week of {date}: {sends}, {replies}",
+        "keys": "Point at it or use ← → to read each week.",
+        "empty": "No sends or replies in the period.",
+        "failed": "The sends and replies did not load: the database did not answer."
+      },
+      "reach": {
+        "title": "How far they got",
+        "help": "The applications that moved in the period, by what is proven: the stage they are in, or the send and reply dates of the closed ones. Beside each number, how many got past the previous stage; with no base, “—”.",
+        "stage": "Stage",
+        "reached": "Reached",
+        "conversion": "From the previous stage",
+        "reachedCount": {
+          "one": "1 reached",
+          "many": "{count} reached"
+        },
+        "readout": "{stage}: {reached}, {conversion} from the previous stage",
+        "readoutTop": "{stage}: {reached}",
+        "keys": "Point at it or use ↑ ↓ to read each stage.",
+        "empty": "No application moved in the period.",
+        "failed": "The reach did not load: the database did not answer."
+      },
+      "assistant": {
+        "title": "Conversations with the assistant",
+        "open": "See the questions",
+        "day": "Day",
+        "questions": "Questions",
+        "questionsCount": {
+          "one": "1 question",
+          "many": "{count} questions"
+        },
+        "readout": "{date}: {questions}",
+        "keys": "Point at it or use ← → to read each day.",
+        "empty": "No questions to the assistant in the period.",
+        "noRoute": "Conversations with the assistant do not belong to an application, so they have no route. Choose “All” to see them.",
+        "allRoutes": "See every route",
+        "failed": "The questions did not load: the database did not answer."
+      },
+      "today": {
+        "title": "Needs you today",
+        "clear": "All caught up: nothing is waiting for you.",
+        "kinds": {
+          "calendar": "Appointment pending in Google",
+          "prep": "Interview without preparation",
+          "ready": "Ready to send",
+          "followUp": "Follow up"
+        },
+        "pending": {
+          "create": "Google has not received this interview's appointment yet.",
+          "update": "Google has not received the change to this interview's appointment yet.",
+          "delete": "This interview's appointment has not left Google yet."
+        },
+        "interview": "{kind}, {day} at {time}",
+        "noDate": "{kind}, no date",
+        "more": {
+          "one": "and 1 more",
+          "many": "and {count} more"
+        },
+        "seeReady": "See every ready application",
+        "retry": "Try again",
+        "retryFor": "Try again: appointment of {name}",
+        "retrying": "Trying…",
+        "retried": "Appointment up to date in Google.",
+        "removed": "Appointment removed from “Entrevistas”.",
+        "nothing": "Nothing to send to Google.",
+        "stillPending": "Google still has not received the appointment. The reason stays in the list.",
+        "gone": "This interview no longer exists.",
+        "retryFailed": "Sending to Google again was not possible. The interview stays saved.",
+        "failed": "What needs you did not load: the database did not answer."
+      },
+      "next": {
+        "title": "Next steps",
+        "tabs": {
+          "agenda": "Agenda",
+          "awaiting": "Follow up",
+          "happened": "Happened"
+        },
+        "agenda": {
+          "empty": "No interviews this week.",
+          "google": {
+            "disconnected": "Google Calendar is not connected: these are the interviews the backoffice knows.",
+            "reconnect": "Google Calendar asks for a new connection: these are the interviews the backoffice knows.",
+            "off": "The Google Calendar integration is off: these are the interviews the backoffice knows."
+          },
+          "connect": "Connect Google in Settings",
+          "failed": "The agenda did not load: the database did not answer."
+        },
+        "awaiting": {
+          "empty": "No sent application waiting for a reply.",
+          "sentOn": "Sent on {date}",
+          "notSent": "No send date",
+          "more": {
+            "one": "and 1 more waiting for a reply",
+            "many": "and {count} more waiting for a reply"
+          },
+          "failed": "Who to follow up did not load: the database did not answer."
+        },
+        "happened": {
+          "empty": "Nothing happened in the period.",
+          "toStage": "to {stage}",
+          "failed": "The events did not load: the database did not answer."
+        }
+      }
+    },
+    "chat": {
+      "title": "Assistant",
+      "description": "Every visitor question that reached the model, with the answer and an estimate of tokens. Limits: {perIp} messages per visitor every {minutes} min, and {daily} a day in total.",
+      "figures": {
+        "messages": "Messages",
+        "today": "Today",
+        "visitors": "Visitors",
+        "tokens": "Tokens (estimated)",
+        "tokensToday": "Tokens today",
+        "budget": "Today's budget",
+        "budgetHint": "{used} of {max}"
+      },
+      "columns": {
+        "when": "When",
+        "question": "Question",
+        "visitor": "Visitor",
+        "status": "Status",
+        "tokens": "Tokens",
+        "latency": "Latency"
+      },
+      "showAnswer": "See the answer",
+      "noAnswer": "(no answer recorded)",
+      "model": "Model: {model}",
+      "split": "{prompt} in the question, {answer} in the answer",
+      "states": {
+        "loading": "Loading the questions…",
+        "empty": "No questions yet.",
+        "filtered": "No questions match these filters.",
+        "failed": "The questions did not load: the database did not answer."
+      },
+      "filters": {
+        "label": "Filter questions",
+        "search": "Search",
+        "searchPlaceholder": "Words of the question",
+        "status": "Status",
+        "allStatuses": "All statuses",
+        "apply": "Filter"
+      }
+    },
+    "audit": {
+      "title": "Audit",
+      "description": "One line per call to the MCP server, including the denied ones. Arguments and results arrive here summarised and without secrets; no key in the clear is recorded.",
+      "keys": "See the keys",
+      "figures": {
+        "calls": "Calls",
+        "day": "Last 24 h",
+        "denied": "Denied (24 h)",
+        "deniedHint": "probing, scope or limit",
+        "errors": "Errors (24 h)",
+        "running": "Running",
+        "runningHint": "never closed: they hung or brought the process down"
+      },
+      "columns": {
+        "when": "When",
+        "tool": "Tool",
+        "key": "Key",
+        "status": "Status",
+        "latency": "Latency",
+        "origin": "Origin"
+      },
+      "details": "See the details",
+      "arguments": "Arguments",
+      "result": "Result",
+      "unknownKey": "Unidentified key",
+      "callsOf": "Only the calls of the key {name}",
+      "ms": "{ms} ms",
+      "states": {
+        "loading": "Loading the calls…",
+        "empty": "No calls recorded yet.",
+        "filtered": "No calls match these filters.",
+        "failed": "The calls did not load: the database did not answer."
+      },
+      "filters": {
+        "label": "Filter calls",
+        "search": "Search",
+        "searchPlaceholder": "Name of the tool",
+        "status": "Status",
+        "allStatuses": "All statuses",
+        "key": "Key",
+        "allKeys": "All keys",
+        "noKey": "No identified key",
+        "apply": "Filter"
+      }
+    },
+    "apiKeys": {
+      "title": "MCP and keys",
+      "description": "The credentials of the MCP server. The key in the clear shows once, when it is created; the database keeps only an HMAC of it.",
+      "audit": "See the audit",
+      "noPepper": "MCP_KEY_PEPPER is not set. Without it the server refuses every call to the MCP and no key can be created. Generate one with openssl rand -base64 48 and restart the process.",
+      "columns": {
+        "name": "Name",
+        "prefix": "Prefix",
+        "scopes": "Scopes",
+        "lastUsed": "Last used",
+        "expires": "Expires",
+        "status": "Status",
+        "actions": "Actions"
+      },
+      "createdOn": "created on {date}",
+      "never": "Never",
+      "noExpiry": "Does not expire",
+      "write": "write",
+      "writeHint": "Write scope",
+      "readHint": "Read scope",
+      "calls": "See the calls of the key {name}",
+      "states": {
+        "loading": "Loading the keys…",
+        "empty": "No keys yet. Create the first one to connect the agent.",
+        "filtered": "No keys match these filters.",
+        "failed": "The keys did not load: the database did not answer."
+      },
+      "filters": {
+        "label": "Filter keys",
+        "search": "Search",
+        "searchPlaceholder": "Name or prefix",
+        "status": "Status",
+        "allStatuses": "All statuses",
+        "apply": "Filter"
+      },
+      "create": {
+        "trigger": "New key",
+        "title": "New API key",
+        "description": "A credential of the MCP server. Scopes apply per tool, on the server: give only what the key needs.",
+        "name": "Name",
+        "namePlaceholder": "Obsidian agent, macbook",
+        "nameHelp": "This is the name you will type to revoke the key later.",
+        "scopes": "Scopes",
+        "scopesHelp": "There is no inheritance: applications:write does not give applications:read. Tick both when you need both.",
+        "templates": {
+          "read": "Read only",
+          "daily": "Daily",
+          "publish": "Publishing"
+        },
+        "clearScopes": "Untick all",
+        "templatesHelp": "Templates: Daily is the key of the agent skills; Publishing is the key apart that only publishes reviewed drafts. The calendar (calendar:read, calendar:write) is in no template: tick it by name.",
+        "writeWarning": {
+          "one": "1 write scope: this key will be able to change funnel data through the MCP.",
+          "many": "{count} write scopes: this key will be able to change funnel data through the MCP."
+        },
+        "publishWarning": "portfolio:publish publishes on the site. Use this key only to publish reviewed drafts, apart from the daily key: an agent that reads jobs and messages must not be able to publish.",
+        "expires": "Expiry",
+        "submit": "Create key",
+        "pending": "Creating…",
+        "created": "Key created. Copy it now: it will not show again.",
+        "shownTitle": "Key created: copy it now",
+        "shownDescription": "This is the only time the key shows. The server keeps only an HMAC of it: neither the panel, the API nor the database can show it again. If you lose it, revoke it and create another.",
+        "secretWarning": "Keep it in a secret manager. Do not put it in a repository (this one is public), nor in a chat, an issue or a log.",
+        "token": "Key",
+        "copy": "Copy the key",
+        "copied": "Key copied.",
+        "copyFailed": "The browser did not allow copying. Select the text and copy it by hand.",
+        "summary": {
+          "name": "Name",
+          "prefix": "Prefix",
+          "expires": "Expires on",
+          "scopes": "Scopes"
+        },
+        "acknowledge": "I keep the key in a safe place and know it will not show again.",
+        "done": "Done",
+        "errors": {
+          "name": "Give the key a name, up to 80 characters.",
+          "scopes": "Tick at least one scope.",
+          "expiresIn": "Choose an expiry from the list.",
+          "invalid": "This value was not accepted: check it."
+        },
+        "noPepper": "MCP_KEY_PEPPER is not set on the server: no key can be created.",
+        "failed": "The key could not be created. Nothing was recorded."
+      },
+      "revoke": {
+        "trigger": "Revoke the key {name}",
+        "title": "Revoke the key {name}?",
+        "lost": "The key {prefix}… is refused on the next call to the MCP. It cannot be reactivated: only another one created.",
+        "confirm": "Revoke key",
+        "pending": "Revoking…",
+        "done": "Key “{name}” revoked.",
+        "missing": "This key no longer exists. Reload the page.",
+        "already": "This key was already revoked.",
+        "mismatch": "The name typed is not the key's.",
+        "failed": "The key could not be revoked. It is still active."
+      }
+    },
+    "settings": {
+      "title": "Settings",
+      "description": "The account of the backoffice and the connection to Google Calendar. Access is for one person only: the account the seed created.",
+      "account": {
+        "title": "Account",
+        "description": "Which identity you sign in to the backoffice with.",
+        "email": "Email",
+        "role": "Role"
+      },
+      "password": {
+        "title": "Change the password",
+        "description": "The current password is checked on the server before the change: an open session alone is not enough. The new one is stored with bcrypt at cost 12, as in the seed.",
+        "noDatabase": "The database is not configured: changing the password is unavailable.",
+        "current": "Current password",
+        "new": "New password",
+        "newHelp": "At least 12 characters, different from the current one.",
+        "confirm": "Repeat the new password",
+        "submit": "Change password",
+        "pending": "Changing…",
+        "done": "Password changed.",
+        "errors": {
+          "currentPassword": "Write the current password.",
+          "newPassword": "The new password needs 12 to 128 characters.",
+          "confirmPassword": "Repeat the new password, exactly the same.",
+          "mismatch": "The repetition is not the same as the new password.",
+          "same": "The new password has to be different from the current one.",
+          "wrong": "The current password does not match.",
+          "invalid": "This value was not accepted: check it."
+        },
+        "noEmail": "The session has no email: sign in again to change the password.",
+        "noUser": "The backoffice account was not found.",
+        "failed": "The password could not be changed. The current one still works."
+      },
+      "google": {
+        "title": "Google Calendar",
+        "description": "The backoffice's week reads the appointments live, without copying them, and writes only to the \"Entrevistas\" calendar: no guests, and no invitation to anyone.",
+        "config": {
+          "off": "Integration off: set GOOGLE_CALENDAR_CLIENT_ID and GOOGLE_CALENDAR_CLIENT_SECRET in the environment to connect an account.",
+          "key_missing": "Connection unavailable: the encryption key GOOGLE_CALENDAR_TOKEN_KEY is missing (32 bytes, generate it with `openssl rand -base64 32`). Without it the credential is not stored, not even in plain text."
+        },
+        "noDatabase": "Database unavailable: the connection to Google is off.",
+        "readFailed": "The connection to Google could not be read.",
+        "reconnectReason": {
+          "revoked": "Google refused the access of this connection: connect the account again.",
+          "key": "The encryption key changed since the connection: connect the account again.",
+          "scopes": "This connection was made with the permissions of before: connect the account again so the backoffice can create \"Entrevistas\" and write only to it."
+        },
+        "asks": "No account connected. Connecting asks Google to:",
+        "scopes": {
+          "calendarList": "see the list of calendars",
+          "eventsRead": "read the appointments, without being able to change them",
+          "appCreated": "create the \"Entrevistas\" calendar and write only to the calendars it created itself"
+        },
+        "handMade": "An \"Entrevistas\" calendar made by hand will not do: Google only lets the backoffice write to the one it created.",
+        "waiting": "The interviews stay in the backoffice; only the week and new appointments wait for the reconnection.",
+        "account": "Account",
+        "since": "Since",
+        "reload": "Reload the page to try again.",
+        "connect": "Connect Google account",
+        "reconnect": "Reconnect Google account",
+        "opening": "Opening Google…",
+        "connectFailed": "The connection could not be started.",
+        "connectNoDatabase": "Database unavailable: the connection would have nowhere to be stored.",
+        "noEmail": "The session has no email: sign in again to connect.",
+        "disconnect": "Disconnect Google account",
+        "disconnectTitle": "Disconnect the Google account",
+        "disconnectBody": {
+          "account": "The access of {account} is revoked at Google and the credential is deleted from here. The interviews and the appointments already created in \"Entrevistas\" stay where they are.",
+          "noAccount": "The access is revoked at Google and the credential is deleted from here. The interviews and the appointments already created in \"Entrevistas\" stay where they are."
+        },
+        "disconnecting": "Disconnecting…",
+        "disconnected": "Google account disconnected: the access was revoked at Google and the credential deleted.",
+        "disconnectedUnconfirmed": "Google account disconnected and credential deleted. Google did not confirm the revocation: remove the app at myaccount.google.com/permissions.",
+        "disconnectFailed": "The Google account could not be disconnected.",
+        "findAgain": "Search again",
+        "finding": "Searching…",
+        "found": "\"Entrevistas\" calendar found.",
+        "created": "\"Entrevistas\" calendar created in Google.",
+        "notFound": "\"Entrevistas\" calendar not found.",
+        "calendars": "Calendars shown in the week",
+        "primary": "primary",
+        "interviewsNote": "always shown; the only one the backoffice writes to",
+        "calendarsHelp": "Only reading goes through here: nothing from these calendars is stored in the database, and agents see a personal appointment only as \"busy\".",
+        "save": "Save calendars",
+        "saved": {
+          "one": "1 calendar in the week, besides Entrevistas.",
+          "many": "{count} calendars in the week, besides Entrevistas."
+        },
+        "saveFailed": "The choice of calendars could not be saved.",
+        "outcome": {
+          "connected": "Google account connected. Choose below the calendars the week shows.",
+          "connected_no_interviews": "Google account connected, but Google did not create the \"Entrevistas\" calendar just now: click search again for the backoffice to try once more.",
+          "denied": "You refused the access on Google's screen. Nothing was connected; the rest of the backoffice is unchanged.",
+          "invalid_state": "Google's return does not match a connection started in this session (or it expired). Nothing was connected: start again.",
+          "scopes": "Google granted only part of the three permissions asked. Nothing was connected: connect again and tick every box.",
+          "no_refresh": "Google did not send the long-term credential. Remove the app's access in your Google account and connect again.",
+          "off": "The Google Calendar integration is off in this environment.",
+          "key_missing": "The encryption key GOOGLE_CALENDAR_TOKEN_KEY is missing: without it the credential is not stored, not even in plain text.",
+          "error": "Google did not complete the connection. Nothing was connected: try again."
+        }
+      }
+    },
+    "dossier": {
+      "title": "Dossier",
+      "role": "{role} · {market}",
+      "noRole": "No role set",
+      "unavailable": "The dossier did not load: the database did not answer. Nothing was lost.",
+      "noDatabase": "The database is not configured, so the dossier is unavailable. Set DATABASE_URL and reload.",
+      "tabs": {
+        "label": "Parts of the dossier",
+        "summary": "Summary",
+        "jobCompany": "Job and company",
+        "interviews": "Interviews",
+        "history": "History",
+        "documents": "Documents",
+        "requirements": "Requirements",
+        "screening": "Screening",
+        "honesty": "Honesty notes",
+        "checklist": "Checklist",
+        "count": "{label} ({count})"
+      },
+      "panel": {
+        "label": "Summary of the application {name}",
+        "open": "Open the full dossier",
+        "close": "Close the summary"
+      },
+      "facts": {
+        "title": "Where it stands",
+        "stage": "Stage",
+        "visa": "Visa",
+        "inherited": "from the job",
+        "market": "Market",
+        "priority": "Priority",
+        "source": "Source",
+        "fit": "Fit",
+        "appliedAt": "Sent on",
+        "firstResponse": "First answer",
+        "closedAt": "Closed on",
+        "closureReason": "Closure reason",
+        "outcomeReason": "Why it ended",
+        "followUp": "Follow-up",
+        "targetSalary": "Target salary",
+        "salaryRange": "Job's range",
+        "template": "Resume template",
+        "verification": "Job check",
+        "nda": "Company under NDA: its real name never goes to the site.",
+        "folder": "Vault folder",
+        "sourcePath": "Vault source",
+        "lastWrite": "Last write",
+        "canonical": "The database is the source: nothing edited here goes back to the vault."
+      },
+      "summary": {
+        "nextInterview": "Next interview",
+        "noInterview": "No interview scheduled. Planned and scheduled ones are under Interviews.",
+        "sent": "Sent document",
+        "noSent": "No sent document attached. Attach the PDF the recruiter received under Documents.",
+        "contacts": "Contacts",
+        "noContacts": "No contact linked to this application. The MCP links the recruiter when it syncs the vault.",
+        "summaryMd": "Summary",
+        "notesMd": "Notes",
+        "noNotes": "No summary or notes. Write the notes in Edit fields."
+      },
+      "closure": {
+        "label": "Closure reason",
+        "none": "No reason",
+        "save": "Save reason",
+        "saved": "Closure reason saved.",
+        "onlyClosed": "Only a rejected or withdrawn application has a closure reason. Change the stage first.",
+        "invalid": "Choose one of the reasons in the list.",
+        "failed": "The reason could not be saved. The previous one stays."
+      },
+      "jobCompany": {
+        "job": "Job",
+        "noJob": "No job is linked to this application. Link one in the application's full form.",
+        "openJob": "Open the job ad",
+        "location": "Location",
+        "workMode": "Work mode",
+        "employment": "Contract",
+        "seniority": "Seniority",
+        "description": "Job description",
+        "noDescription": "The linked job has no description. The MCP writes it when it syncs the job.",
+        "company": "About the company",
+        "noCompany": "No company is linked to this application. Link one in the application's full form.",
+        "noAbout": "Nothing is known about the company yet. Write what you know.",
+        "website": "Website",
+        "careers": "Careers",
+        "linkedin": "LinkedIn",
+        "project": "Project context",
+        "noProject": "Nothing about the project yet. Write which product or team you would work on."
+      },
+      "text": {
+        "editCompany": "Edit the company text",
+        "editProject": "Edit the project context",
+        "companyTitle": "About {name}",
+        "projectTitle": "Project context",
+        "companyDescription": "What is known about the company: product, size, culture, how it hires.",
+        "projectDescription": "The product or the team you would work on if this application worked out.",
+        "shared": {
+          "one": "This text belongs to the company and only shows in this application.",
+          "many": "This text belongs to the company: the change applies to its {count} applications."
+        },
+        "field": "Text",
+        "fieldHelp": "Left blank, the text is removed. Up to 20 thousand characters.",
+        "tooLong": "The text is over 20 thousand characters. Shorten it and save again.",
+        "saveCompany": "Save company text",
+        "saveProject": "Save project context",
+        "companySaved": "Company text saved.",
+        "companySavedMany": "Company text saved for its {count} applications.",
+        "projectSaved": "Project context saved.",
+        "noCompany": "This application has no company linked: there is no company text to save.",
+        "failed": "The text could not be saved. The previous one stays."
+      },
+      "interviews": {
+        "title": "Interviews",
+        "description": "In the order of the process. A planned one has no date yet; scheduling creates its appointment in “Entrevistas” on Google, with no guests.",
+        "empty": "No interview yet. Record the steps the recruiter announced, even without a date.",
+        "position": "Step {n}",
+        "round": "round {n}",
+        "columns": {
+          "order": "Order",
+          "stage": "Step",
+          "status": "Status",
+          "when": "When",
+          "google": "Google",
+          "actions": "Actions"
+        },
+        "noDate": "No date",
+        "duration": "{minutes} min",
+        "inGoogle": "In “Entrevistas”",
+        "notLinked": "No appointment",
+        "pending": {
+          "create": "Google still has to get the new appointment.",
+          "update": "Google still has to get the updated appointment.",
+          "delete": "Google still has to remove the appointment."
+        },
+        "retry": "Send to Google again",
+        "retrying": "Sending…",
+        "googleNotice": "Google did not answer just now: the interviews below are the ones the backoffice knows.",
+        "moveUp": "Move the step {name} up",
+        "moveDown": "Move the step {name} down",
+        "moved": "Interview order saved.",
+        "moveFailed": "The order could not be changed. It stays as it was.",
+        "add": "Record interview",
+        "addTitle": "Record interview",
+        "addDescription": "A step the recruiter announced. Without a date it is planned; with one, it is already scheduled.",
+        "kind": "Type",
+        "roundField": "Round",
+        "roundHelp": "Only when the company numbers its rounds.",
+        "when": "Date and time",
+        "whenHelp": "In the {timeZone} time zone. Left blank, the interview is planned.",
+        "durationField": "Duration in minutes",
+        "added": "Interview recorded.",
+        "addedScheduled": "Interview recorded and scheduled.",
+        "schedule": "Schedule the step {name}",
+        "reschedule": "Reschedule the step {name}",
+        "scheduleTitle": "Schedule {name}",
+        "rescheduleTitle": "Reschedule {name}",
+        "scheduleDescription": "The date and time go into the interview and its appointment in “Entrevistas”. Nobody is notified.",
+        "scheduleSubmit": "Schedule interview",
+        "rescheduleSubmit": "Reschedule interview",
+        "scheduled": "Interview scheduled.",
+        "rescheduled": "Interview rescheduled.",
+        "unschedule": "Unschedule the step {name}",
+        "unscheduleTitle": "Unschedule {name}?",
+        "unscheduleDescription": "The interview goes back to planned, with its notes, and its appointment leaves “Entrevistas”. Nothing is deleted.",
+        "unscheduleSubmit": "Unschedule interview",
+        "unscheduled": "Interview unscheduled.",
+        "pendingAfter": "{done} Google has not got it yet: {reason}",
+        "closed": "A completed or cancelled interview is not scheduled again.",
+        "completedDate": "A completed interview keeps its date: it is not unscheduled.",
+        "errors": {
+          "kind": "Choose the type of interview.",
+          "round": "The round is a number from 1 to 99.",
+          "when": "Write the date and time of the interview.",
+          "duration": "The duration goes from 5 to 1,440 minutes."
+        },
+        "notFound": "This interview no longer exists. Reload the dossier.",
+        "failed": "The interview could not be saved. Nothing changed.",
+        "googleSynced": "Appointment up to date on Google.",
+        "googleRemoved": "Appointment removed from “Entrevistas”.",
+        "googleNothing": "Nothing to send to Google.",
+        "googleFailed": "Sending to Google again did not work."
+      },
+      "history": {
+        "title": "History",
+        "empty": "Nothing recorded yet. Moving the stage, scheduling an interview or recording an event writes the first line.",
+        "columns": {
+          "when": "When",
+          "event": "Event",
+          "channel": "Channel",
+          "detail": "Detail"
+        }
+      },
+      "documents": {
+        "sentTitle": "Sent document",
+        "sentDescription": "The exact PDF the recruiter received. It never changes nor is deleted: a new file becomes the current version, and the previous one stays in the history.",
+        "noSent": "No sent document. Attach the resume or the cover letter that was sent, as a PDF.",
+        "current": "Current",
+        "previous": "Previous",
+        "open": "Open {name}",
+        "sentAt": "Sent on {date}",
+        "size": "{size}",
+        "columns": {
+          "kind": "Type",
+          "file": "File",
+          "sentAt": "Sent on",
+          "size": "Size",
+          "version": "Version"
+        },
+        "attach": "Attach sent document",
+        "attachTitle": "Attach sent document",
+        "attachDescription": "PDF only, up to {limit}. The same file attached again does not make another version.",
+        "kind": "Type",
+        "file": "PDF file",
+        "fileHelp": "The exact file that was sent, up to {limit}.",
+        "sentAtField": "Date sent",
+        "sentAtHelp": "When the recruiter received the file.",
+        "attachSubmit": "Attach document",
+        "attaching": "Attaching…",
+        "attached": "Document attached: {name}.",
+        "already": "This file was already attached: {name}. Nothing was written again.",
+        "errors": {
+          "file": "Choose the PDF file that was sent.",
+          "empty": "The file is empty. Choose the PDF that was sent.",
+          "too_large": "The file is {size} and the limit is {limit}. Compress the PDF and attach it again.",
+          "bad_name": "The file name has to end in .pdf. Only PDF is accepted.",
+          "not_pdf": "The content is not a PDF, even with the .pdf extension. Only PDF is accepted.",
+          "cap": "This application already has {max} sent documents, the limit. Nothing was written.",
+          "kind": "Choose whether it is the resume or the cover letter.",
+          "sentAt": "Write the date it was sent."
+        },
+        "failed": "The document could not be attached. Nothing was written.",
+        "packageTitle": "Package documents",
+        "packageEmpty": "No package document. The MCP writes them when it syncs the application's folder.",
+        "packageColumns": {
+          "file": "File",
+          "kind": "Type",
+          "language": "Language",
+          "status": "Status",
+          "words": "Words",
+          "sentAt": "Sent on"
+        },
+        "artifactsTitle": "Generated files",
+        "artifactsEmpty": "No generated file recorded. The MCP only records the path, never the file.",
+        "artifactColumns": {
+          "path": "Path",
+          "format": "Format",
+          "size": "Size",
+          "document": "Document",
+          "generatedAt": "Generated on"
+        }
+      },
+      "requirements": {
+        "title": "Requirements",
+        "empty": "No requirement assessed. The MCP writes the matrix when it syncs the job analysis.",
+        "columns": {
+          "order": "#",
+          "requirement": "Requirement",
+          "level": "Level",
+          "evidence": "Evidence"
+        }
+      },
+      "screening": {
+        "title": "Screening",
+        "empty": "No screening question recorded. The MCP writes them when it syncs the answers.",
+        "columns": {
+          "order": "#",
+          "question": "Question",
+          "answer": "Answer used",
+          "language": "Language"
+        },
+        "required": "Required",
+        "unanswered": "No answer yet."
+      },
+      "honesty": {
+        "title": "Honesty notes",
+        "description": "The framing rules the resume generator obeys. Blocking means a text that breaks them is refused, not fixed.",
+        "empty": "No honesty note for this application.",
+        "columns": {
+          "severity": "Severity",
+          "rule": "Rule",
+          "scope": "Scope",
+          "note": "Note"
+        }
+      },
+      "checklist": {
+        "title": "Checklist",
+        "empty": "No checklist item. The MCP writes them when it syncs the application's package.",
+        "progress": "{done} of {total} done.",
+        "columns": {
+          "done": "Done",
+          "item": "Item",
+          "group": "Group",
+          "doneAt": "Done on"
+        },
+        "complete": "Complete “{label}”",
+        "reopen": "Reopen “{label}”",
+        "completed": "Item completed.",
+        "reopened": "Item reopened.",
+        "failed": "The item could not be updated. It stays as it was."
+      },
+      "stage": {
+        "label": "Stage",
+        "move": "Move stage",
+        "moving": "Moving…",
+        "moved": "Stage moved to “{stage}”. The history recorded the change.",
+        "same": "The application is already in “{stage}”.",
+        "invalid": "Choose a stage from the list.",
+        "failed": "The stage could not be moved. It stays as it was."
+      },
+      "event": {
+        "open": "Record event",
+        "title": "Record event",
+        "description": "Something that already happened: an e-mail, a call, an answer. To change the stage, use the stage selector.",
+        "type": "Type",
+        "when": "When",
+        "whenHelp": "In the {timeZone} time zone. Left blank, now.",
+        "direction": "Direction",
+        "noDirection": "Does not apply",
+        "channel": "Channel",
+        "noChannel": "No channel",
+        "contact": "Contact",
+        "noContact": "No contact",
+        "subject": "Subject",
+        "body": "Content",
+        "submit": "Record event",
+        "done": "Event recorded in the history.",
+        "errors": {
+          "type": "Choose the type of event.",
+          "occurredAt": "Write a valid date and time, or leave it blank for now.",
+          "contactId": "This contact does not belong to this application. Choose another.",
+          "subject": "The subject is up to 300 characters.",
+          "bodyMd": "The content is up to 20 thousand characters.",
+          "invalid": "This value was not accepted: check it."
+        },
+        "failed": "The event could not be recorded."
+      },
+      "fields": {
+        "open": "Edit fields",
+        "title": "Edit fields",
+        "description": "What is your decision. Company, folder and job address stay in the full form, because the MCP uses them as keys. A blank field removes the value.",
+        "role": "Role",
+        "market": "Market",
+        "source": "Source",
+        "noSource": "No source",
+        "visa": "Visa",
+        "inherit": "Follow the job",
+        "inheritFrom": "Follow the job ({value})",
+        "visaHelp": "The application's signal wins over the job's. “Follow the job” removes this one.",
+        "priority": "Priority",
+        "priorityHelp": "From 1 to 99; 1 is the highest.",
+        "fit": "Fit",
+        "appliedAt": "Sent on",
+        "targetSalary": "Target salary",
+        "followUp": "Follow-up",
+        "outcomeReason": "Why it ended",
+        "notes": "Notes",
+        "submit": "Save fields",
+        "done": "Application fields saved.",
+        "errors": {
+          "priority": "The priority is a whole number from 1 to 99.",
+          "appliedAt": "Write a valid date, or leave it blank.",
+          "invalid": "This value was not accepted: check it."
+        },
+        "failed": "The fields could not be saved. The previous ones stay."
+      },
+      "editFull": "Full form",
+      "notFound": "This application no longer exists."
+    },
+    "agenda": {
+      "title": "Calendar",
+      "description": "The week of the calendars you chose, read live from Google. Only the appointments of “Entrevistas” change from here.",
+      "week": "Week of {from} to {to}",
+      "timeZone": "Times in the {timeZone} time zone.",
+      "previous": "Previous week",
+      "next": "Next week",
+      "today": "This week",
+      "days": "Days of the week",
+      "showDay": "Show {day}",
+      "allDay": "All day",
+      "now": "Now, {time}",
+      "grid": "Times of {day}",
+      "slot": "Schedule on {day}, at {time}",
+      "slotHint": "Use the arrows to move through the times and Enter to schedule.",
+      "empty": "No appointment this week. Choose a free time to schedule an interview.",
+      "continues": "continues",
+      "busy": "Busy",
+      "untitled": "No title",
+      "calendar": "Calendar",
+      "when": "When",
+      "where": "Place",
+      "open": "Open {title}",
+      "interview": "Interview: {company} ({stage})",
+      "pendingMark": "not on Google yet",
+      "readOnly": "This appointment is in “{calendar}”: the backoffice only reads it. To change it, open it on Google.",
+      "openInGoogle": "Open in Google Calendar",
+      "openDossier": "Open the dossier",
+      "skipped": {
+        "one": "One chosen calendar could not be read: {names}.",
+        "many": "{count} chosen calendars could not be read: {names}."
+      },
+      "connection": {
+        "disconnected": "Google Calendar is not connected. Connect the account in Settings to see the week and schedule from here.",
+        "reconnect": "Google refused the access of this connection. Connect the account again in Settings.",
+        "off": "The Google Calendar integration is off in this environment.",
+        "unavailable": "Google did not answer just now. Reload to try again.",
+        "noDatabase": "The database is not configured, so the calendar is unavailable. Set DATABASE_URL and reload.",
+        "settings": "Open Settings",
+        "retry": "Try again",
+        "detail": "What Google said:"
+      },
+      "known": {
+        "title": "Interviews scheduled this week",
+        "description": "The ones the backoffice knows, even without Google.",
+        "empty": "No interview scheduled this week."
+      },
+      "form": {
+        "create": "Schedule appointment",
+        "title": "Schedule appointment",
+        "description": "The appointment goes into “Entrevistas”, with no guests: nobody is notified.",
+        "link": "What it is",
+        "interview": "A planned interview",
+        "loose": "A standalone appointment",
+        "choose": "Interview",
+        "chooseHelp": "The planned ones, of every application. It becomes scheduled, at this time.",
+        "noPlanned": "No planned interview. Record the steps in the dossier, or schedule a standalone appointment.",
+        "subject": "Title",
+        "subjectHelp": "What shows on Google.",
+        "when": "Date and time",
+        "whenHelp": "In the {timeZone} time zone.",
+        "duration": "Duration in minutes",
+        "submit": "Schedule appointment",
+        "created": "Appointment scheduled in “Entrevistas”.",
+        "scheduled": "Interview scheduled, with its appointment in “Entrevistas”.",
+        "errors": {
+          "interview": "Choose the planned interview.",
+          "subject": "Write the title of the appointment, up to 200 characters.",
+          "when": "Write the date and time.",
+          "duration": "The duration goes from 5 to 1,440 minutes."
+        }
+      },
+      "move": {
+        "title": "Change the time",
+        "submit": "Move appointment",
+        "done": "Appointment moved.",
+        "interviewDone": "Interview rescheduled, with its appointment."
+      },
+      "remove": {
+        "trigger": "Remove appointment",
+        "title": "Remove {title}?",
+        "description": "The appointment leaves “Entrevistas”, and Google keeps it in its trash. Nobody is notified.",
+        "interviewDescription": "The interview goes back to planned, with its notes, and its appointment leaves “Entrevistas”. Nothing is deleted.",
+        "submit": "Remove appointment",
+        "done": "Appointment removed from “Entrevistas”.",
+        "interviewDone": "Interview unscheduled; its appointment left “Entrevistas”."
+      },
+      "failed": {
+        "not_connected": "Google Calendar is not connected: nothing was scheduled.",
+        "no_calendar": "The “Entrevistas” calendar is not in the account. Look for it again in Settings.",
+        "refused": "Only the appointments of “Entrevistas” change from here.",
+        "google": "Google did not accept the change: {reason}",
+        "generic": "The calendar could not be changed. Nothing changed."
+      }
+    },
+    "projectEditor": {
+      "newTitle": "New project",
+      "editTitle": "Edit {name}",
+      "description": "What the site shows, in Portuguese and in English. The preview beside it changes as you type, and nothing goes live before saving.",
+      "draftBanner": "This project has an open draft, proposed by {who}.",
+      "draftReview": "Review the draft",
+      "sections": {
+        "identity": "Identity",
+        "icon": "Icon",
+        "cover": "Cover",
+        "links": "Code and links",
+        "stack": "Stack",
+        "text": "Text of the site",
+        "case": "Success case",
+        "gallery": "Gallery"
+      },
+      "languages": {
+        "label": "Language of the text",
+        "pt-BR": "Portuguese",
+        "en": "English"
+      },
+      "fields": {
+        "slug": "Slug",
+        "slugHelp": "Lowercase letters, numbers and hyphens. It is the address at /projects/[slug].",
+        "name": "Project name",
+        "year": "Year",
+        "yearHelp": "Free text: 2025, 2023–2024…",
+        "category": "Category",
+        "status": "Status",
+        "featured": "Featured on the projects list",
+        "featuredHelp": "Featured projects open the projects list and turn on their own.",
+        "monogram": "Monogram",
+        "monogramHelp": "Up to 4 letters, on the icon of a project with no drawing of its own.",
+        "accentFrom": "Icon start colour",
+        "accentTo": "Icon end colour",
+        "accentHelp": "Hexadecimal, such as #4f6ef7.",
+        "visibility": "Code",
+        "visibilityHelp": "Private for client or internal work: the site shows “Private project” instead of the code link.",
+        "public": "Public: shows the repository link",
+        "private": "Private: no code link",
+        "repoUrl": "Repository address",
+        "demoUrl": "Website address",
+        "caseUrl": "External case address",
+        "stack": "Stack",
+        "stackHelp": "One item per line, or separated by commas.",
+        "tagline": "Summary",
+        "taglineHelp": "A short paragraph, used on the cards.",
+        "description": "Description",
+        "descriptionHelp": "Plain language, on the project's page.",
+        "role": "Role",
+        "features": "Deliveries",
+        "featuresHelp": "One per line.",
+        "blankHelp": "Left blank, the site shows the text of the other language.",
+        "casePosition": "Position on the home page",
+        "casePositionHelp": "Three at most. A case needs problem, work and result in both languages.",
+        "noCase": "Not a success case",
+        "position": "Case {n}",
+        "caseProblem": "Problem",
+        "caseWork": "Work",
+        "caseResult": "Result",
+        "cover": "Cover image",
+        "coverHelp": "Optional. Replaces the icon on the cards. Up to 8 MB.",
+        "coverRemove": "Remove the cover image",
+        "coverNone": "No cover image.",
+        "coverSending": "Sending {name}…"
+      },
+      "preview": {
+        "title": "Preview",
+        "description": "How the site shows the project, with what is in the form. The preview is not clickable.",
+        "card": "On the list",
+        "top": "At the top of the page",
+        "delivered": "Deliveries",
+        "empty": "No text in either language: the site shows the seed's text, when there is one."
+      },
+      "save": "Save project",
+      "create": "Create project",
+      "cancel": "Back to the list",
+      "saved": "Project “{name}” saved.",
+      "created": "Project “{name}” created.",
+      "leave": {
+        "title": "Leave without saving?",
+        "description": "The changes to this project are not saved yet and are lost if you leave.",
+        "stay": "Keep editing",
+        "discard": "Discard changes"
+      },
+      "errors": {
+        "slug": "Use 2 to 80 lowercase letters, numbers and hyphens.",
+        "slugTaken": "There is already a project with this slug. Choose another.",
+        "name": "Write the project's name, 2 to 120 characters.",
+        "year": "Write the year, 2 to 40 characters.",
+        "category": "Choose a category.",
+        "status": "Choose a status.",
+        "monogram": "Write the monogram, 1 to 4 characters.",
+        "accentFrom": "Use a hexadecimal such as #4f6ef7.",
+        "accentTo": "Use a hexadecimal such as #22d3ee.",
+        "stack": "Write 1 to 20 stack items, each up to 40 characters.",
+        "repoUrl": "Use an address that starts with http:// or https://.",
+        "demoUrl": "Use an address that starts with http:// or https://.",
+        "caseUrl": "Use an address that starts with http:// or https://.",
+        "sourceVisibility": "Choose whether the code is public or private.",
+        "tagline": "The summary is up to 280 characters.",
+        "description": "The description is up to 8,000 characters.",
+        "role": "The role is up to 2,000 characters.",
+        "features": "Up to 20 deliveries, each up to 280 characters.",
+        "case": "Each part of the case is up to 2,000 characters.",
+        "caseMissing": "Required in a success case.",
+        "casePosition": "Choose a position from 1 to 3.",
+        "caseFull": "There are already three cases ({names}). Turn one off before turning on another.",
+        "caseTaken": "Position {n} already belongs to {name}. Choose another or turn it off.",
+        "caseRace": "Another project just took this position. Reload and try again.",
+        "caseText": "To be a success case, its text is missing: {fields}.",
+        "coverImage": "The cover image was not accepted. Send another.",
+        "invalid": "This value was not accepted: check it."
+      },
+      "failed": "The project could not be saved. Nothing changed on the site.",
+      "notFound": "This project no longer exists.",
+      "noDatabase": "The database is not configured, so the editor is unavailable. Set DATABASE_URL and reload."
+    },
+    "gallery": {
+      "title": "Gallery",
+      "description": "The images of the project's page, in the order here. Public images: nothing with personal data.",
+      "newProject": "Save the project to send images.",
+      "empty": "No image. Without images, the page shows the projection of the icon.",
+      "upload": "Send images",
+      "uploadHelp": "PNG, JPG, WebP, GIF or AVIF, up to 8 MB each. You can choose several.",
+      "sending": "Sending {count}…",
+      "image": "Image {n}",
+      "alt": "Image {n} of the gallery",
+      "captionPt": "Caption in Portuguese",
+      "captionEn": "Caption in English",
+      "saveCaption": "Save captions of image {n}",
+      "captionSaved": "Captions of image {n} saved.",
+      "up": "Move image {n} up",
+      "down": "Move image {n} down",
+      "moved": "Gallery order saved.",
+      "remove": {
+        "trigger": "Remove image {n}",
+        "title": "Remove image {n}?",
+        "lost": "It leaves the site's gallery. The file stays on the server, shown nowhere.",
+        "confirm": "Remove image",
+        "done": "Image removed from the gallery."
+      },
+      "added": {
+        "one": "1 image joined the gallery.",
+        "many": "{count} images joined the gallery."
+      },
+      "refused": "{name} was refused: {reason}",
+      "reasons": {
+        "file_too_large": "it is over 8 MB.",
+        "bad_type": "it is not an accepted image (PNG, JPG, WebP, GIF or AVIF).",
+        "failed": "the upload failed. Try again."
+      },
+      "full": "The gallery already has 30 images, the limit.",
+      "errors": {
+        "caption": "Each caption is up to 280 characters.",
+        "path": "This image was not sent from here."
+      },
+      "failed": "The gallery could not be changed. It stays as it was."
+    },
+    "drafts": {
+      "title": "Draft of {name}",
+      "newTitle": "Draft of the new project {slug}",
+      "description": "Compare it with what is live before publishing. Publishing takes exactly this revision to the site.",
+      "proposedBy": "Proposed by {who} on {when}.",
+      "changedBy": "Last changed by {who} on {when}.",
+      "revision": "Revision {revision}",
+      "none": "This project has no open draft.",
+      "noneNew": "There is no open draft with the slug {slug}.",
+      "editProject": "Open the project's editor",
+      "comparison": {
+        "title": "Comparison",
+        "shared": "Fields without language",
+        "live": "Live",
+        "proposed": "Proposed",
+        "empty": "(empty)",
+        "same": {
+          "one": "1 field unchanged",
+          "many": "{count} fields unchanged"
+        },
+        "nothing": "The draft is the same as what is live: there is nothing to publish.",
+        "yes": "Yes",
+        "no": "No"
+      },
+      "publish": "Publish draft",
+      "publishing": "Publishing…",
+      "published": "Published. The site already shows the change at {path}.",
+      "discard": {
+        "trigger": "Discard draft",
+        "title": "Discard the draft?",
+        "description": "It leaves the review and stays in the history, with who discarded it. The site does not change.",
+        "confirm": "Discard draft",
+        "done": "Draft discarded. It stays in the history."
+      },
+      "history": {
+        "title": "History",
+        "empty": "Nothing published or discarded yet.",
+        "draft": "Draft {status} by {who} on {when}.",
+        "publication": "Published by {who} on {when}.",
+        "undone": "Undone by {who} on {when}."
+      },
+      "conflict": {
+        "draft_changed": "The draft changed while you were reviewing it. Nothing was published: the comparison was updated, check it again.",
+        "project_changed": "The live project changed while you were reviewing it. Nothing was published: the comparison was updated, check it again."
+      },
+      "refused": {
+        "no_draft": "There is no open draft anymore. Nothing was published.",
+        "nothing_to_publish": "The draft is the same as what is live: there is nothing to publish.",
+        "invalid": "The draft has a field the site would refuse: {detail}"
+      },
+      "failed": "Publishing did not work. Nothing changed on the site.",
+      "discardFailed": "The draft could not be discarded. It stays open.",
+      "undo": {
+        "title": "Last publication by draft",
+        "summary": "Published by {who} on {when}.",
+        "created": "It created the project.",
+        "changed": "Changed: {fields}.",
+        "blocked": "It cannot be undone here: after the publication the project gained {what}, which would go with it. To take the project off the site anyway, delete it from the projects list.",
+        "trigger": "Undo publication",
+        "dialogTitle": "Undo the publication?",
+        "restore": "The fields the publication changed go back to what they were before it.",
+        "remove": "The project is deleted and leaves the site, which goes back to not having it.",
+        "kept": "The publication stays in the history, with who undid it.",
+        "lose": "Edited after the publication, these lose that edit: {fields}.",
+        "confirm": "Undo publication",
+        "confirmRemove": "Undo and delete the project",
+        "pending": "Undoing…",
+        "done": "Publication undone. The site is back to the previous content.",
+        "removed": "Publication undone. The project left the site.",
+        "failed": "The publication could not be undone."
+      }
     }
   }
 }

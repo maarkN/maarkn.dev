@@ -104,8 +104,8 @@ describe("the listings of applications", () => {
   });
 
   it("the board does not load the file", async () => {
-    const { loadKanbanBoard } = await import("./board/board-data");
-    await loadKanbanBoard(await (await import("@/lib/applications-query")).EMPTY_APPLICATION_FILTERS);
+    const { loadBoard } = await import("./board/board-data");
+    await loadBoard((await import("@/lib/applications-query")).EMPTY_APPLICATION_FILTERS);
     expect(applicationQueries().map((call) => call.method)).toContain("findMany");
     for (const call of applicationQueries()) expect(loadsSentContent(call.args), call.method).toBe(false);
   });

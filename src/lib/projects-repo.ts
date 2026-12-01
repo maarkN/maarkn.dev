@@ -2,48 +2,21 @@ import "server-only";
 import { cache } from "react";
 import type { Locale } from "@/i18n/config";
 import { db, dbConfigured } from "@/lib/db";
-import { httpHref } from "@/lib/http-url";
-import { decodeStringList } from "@/lib/json-list";
 import {
   MAX_SUCCESS_CASES,
   resolveCaption,
   resolveCase,
   resolveText,
   seedCaption,
+  seedCaseText,
   seedCasePosition,
-  storedCaseText,
-  storedText,
-  type Localized,
+  seedText,
   type ResolvedCase,
-  type ResolvedText,
 } from "@/lib/project-text";
-import {
-  projects as staticProjects,
-  projectCategories,
-  type Project,
-  type ProjectCategory,
-  type ProjectStatus,
-  type SourceVisibility,
-} from "@/lib/projects";
+import { projectView, type RepoProject } from "@/lib/project-view";
+import { projects as staticProjects, projectCategories, type Project } from "@/lib/projects";
 
-/** One image of the gallery. Without a `url` it is a stylized placeholder. */
-export type RepoImage = {
-  url: string;
-  caption: Localized<string> | null;
-  monogram?: string;
-};
-
-/**
- * A project with its text resolved for one language. Each piece carries the
- * language it is written in, because a project with text in one language only
- * is shown in that one.
- */
-export type RepoProject = Omit<Project, "gallery"> &
-  ResolvedText & {
-    gallery: RepoImage[];
-    /** Set when the project is a success case of the home. */
-    successCase: ResolvedCase | null;
-  };
+export type { RepoImage, RepoProject } from "@/lib/project-view";
 
 /** Deduped within a request; `null` means "use the seed". */
 const readRows = cache(async () => {
@@ -62,46 +35,8 @@ const readRows = cache(async () => {
 
 type ProjectRow = NonNullable<Awaited<ReturnType<typeof readRows>>>[number];
 
-/**
- * A path on this site, or nothing. Second lock, like `httpHref` below: next/image
- * throws on a host it does not know, and one bad row would take the page down.
- */
-function sitePath(path: string): string | null {
-  return /^\/(?![/\\])[^\s\\]*$/.test(path) && !path.includes("..") ? path : null;
-}
-
 function rowToProject(row: ProjectRow, lang: Locale): RepoProject {
-  return {
-    slug: row.slug,
-    name: row.name,
-    year: row.year,
-    category: row.category as ProjectCategory,
-    status: row.status as ProjectStatus,
-    featured: row.featured,
-    monogram: row.monogram,
-    accent: { from: row.accentFrom, to: row.accentTo },
-    stack: decodeStringList(row.stackJson),
-    sourceVisibility: (row.sourceVisibility as SourceVisibility) ?? "public",
-    // Second lock on the schemes, on the read side: these three columns become
-    // `href` on the public site, and rows written before `httpUrlSchema`
-    // existed (or written straight into the DB) were never checked. Anything
-    // that is not http(s) — `javascript:`, `data:`, `vbscript:` — is dropped
-    // here instead of reaching a renderer we have to trust.
-    links: {
-      repo: httpHref(row.repoUrl),
-      demo: httpHref(row.demoUrl),
-      case: httpHref(row.caseUrl),
-    },
-    coverImage: row.coverImage ?? null,
-    ...resolveText(lang, row.slug, storedText(row)),
-    gallery: row.images.flatMap((image) => {
-      const url = sitePath(image.path);
-      if (!url) return [];
-      const captions = { en: image.captionEn, "pt-BR": image.captionPt };
-      return [{ url, caption: resolveCaption(lang, captions) }];
-    }),
-    successCase: resolveCase(lang, row.slug, row.casePosition, storedCaseText(row)),
-  };
+  return projectView(row, lang, { text: seedText(row.slug), cases: seedCaseText(row.slug) });
 }
 
 function seedToProject({ gallery = [], ...project }: Project, lang: Locale): RepoProject {

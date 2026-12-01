@@ -11,24 +11,26 @@ const SAME_AS = [
   "https://github.com/maarkn",
 ];
 
-// The home title is the prompt's user@host, the same in both locales.
-type SeoCopy = { title: string; description: string; jobTitle: string; ogLocale: string };
+/**
+ * What the site says about itself, in the language of the route. The words come
+ * from the dictionaries (`site.meta`); only the Open Graph locale code lives here.
+ */
+export type SiteMeta = { title: string; description: string; jobTitle: string };
 
-export const seoByLocale: Record<Locale, SeoCopy> = {
-  en: {
-    title: "Marco Filho — maarkn@dev",
-    description:
-      "Marco Filho — Senior Fullstack Engineer and Tech Lead building Go and TypeScript backends, web and mobile apps, and LLM features. 6+ years, 20+ products built. Open to senior roles, remote or with relocation.",
-    jobTitle: "Senior Fullstack Engineer · Tech Lead",
-    ogLocale: "en_US",
-  },
-  "pt-BR": {
-    title: "Marco Filho — maarkn@dev",
-    description:
-      "Marco Filho — Engenheiro Fullstack Sênior e Tech Lead: backends em Go e TypeScript, apps web e mobile e funcionalidades com LLM. 6+ anos, 20+ produtos construídos. Aberto a vagas sênior, remotas ou com mudança de país.",
-    jobTitle: "Engenheiro Fullstack Sênior · Tech Lead",
-    ogLocale: "pt_BR",
-  },
+export const ogLocale: Record<Locale, string> = { en: "en_US", "pt-BR": "pt_BR" };
+
+/**
+ * The icons of every page, the site's and the backoffice's. Written from the
+ * mark by `scripts/favicons.tsx`; `/favicon.ico` is `src/app/favicon.ico`.
+ */
+export const SITE_ICONS: NonNullable<Metadata["icons"]> = {
+  icon: [
+    { url: "/favicon/favicon.ico", sizes: "48x48" },
+    { url: "/favicon/favicon.svg", type: "image/svg+xml" },
+    { url: "/favicon/favicon-16x16.png", type: "image/png", sizes: "16x16" },
+    { url: "/favicon/favicon-32x32.png", type: "image/png", sizes: "32x32" },
+  ],
+  apple: [{ url: "/favicon/apple-touch-icon.png", sizes: "180x180" }],
 };
 
 // Recruiter- and ATS-oriented keywords; also help topical relevance.
@@ -80,18 +82,47 @@ export function routeAlternates(locale: Locale, path = ""): NonNullable<Metadata
   };
 }
 
+/**
+ * The metadata of one public page: its title and description, canonical and
+ * `hreflang`, and the same title and description for the previews of social
+ * networks, with the page's own address. Without the last two, every page
+ * shared the home's `og:title` and `og:url`, inherited from the root layout.
+ * The image comes from the `opengraph-image.tsx` next to the page.
+ */
+export function pageMetadata(
+  locale: Locale,
+  path: string,
+  { title, description, type = "website" }: { title: string; description?: string; type?: "website" | "article" },
+): Metadata {
+  return {
+    title,
+    description,
+    alternates: routeAlternates(locale, path),
+    openGraph: {
+      type,
+      siteName: SITE_NAME,
+      title,
+      description,
+      url: `/${locale}${path}`,
+      locale: ogLocale[locale],
+      alternateLocale: Object.entries(ogLocale).flatMap(([l, code]) => (l === locale ? [] : [code])),
+    },
+    twitter: { card: "summary_large_image", title, description },
+  };
+}
+
 // --- JSON-LD (schema.org) ---
 
-export function personLd(locale: Locale) {
+export function personLd(locale: Locale, meta: SiteMeta) {
   return {
     "@context": "https://schema.org",
     "@type": "Person",
     name: AUTHOR,
     alternateName: "maarkn",
     url: `${SITE_URL}/${locale}`,
-    image: `${SITE_URL}/${locale}/opengraph-image`,
-    jobTitle: seoByLocale[locale].jobTitle,
-    description: seoByLocale[locale].description,
+    image: `${SITE_URL}/${locale}/opengraph-image/card`,
+    jobTitle: meta.jobTitle,
+    description: meta.description,
     email: "mailto:contact@maarkn.dev",
     address: {
       "@type": "PostalAddress",

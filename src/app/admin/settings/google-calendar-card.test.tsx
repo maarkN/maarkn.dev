@@ -1,6 +1,9 @@
 import { randomBytes } from "node:crypto";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import en from "@/dictionaries/en.json";
+import ptBR from "@/dictionaries/pt-BR.json";
+import { createFormat } from "@/lib/format";
 import { createFakeDb, type FakeDb } from "@/lib/mcp/test/fake-db";
 
 /**
@@ -31,11 +34,15 @@ beforeEach(() => {
 
 afterEach(() => vi.unstubAllEnvs());
 
-const text = async (outcome?: string) =>
-  renderToStaticMarkup(await GoogleCalendarCard({ outcome }))
+const pt = { words: ptBR.admin.settings.google, format: createFormat({ locale: "pt-BR", timeZone: "America/Sao_Paulo" }) };
+const english = { words: en.admin.settings.google, format: createFormat({ locale: "en", timeZone: "America/Sao_Paulo" }) };
+
+const text = async (outcome?: string, { words, format } = pt) =>
+  renderToStaticMarkup(await GoogleCalendarCard({ outcome, words, format }))
     .replace(/<!-- -->/g, "")
     .replace(/<[^>]+>/g, " ")
     .replace(/&quot;/g, '"')
+    .replace(/&#x27;/g, "'")
     .replace(/\s+/g, " ");
 
 function configure(withKey = true) {
@@ -50,7 +57,7 @@ describe("the Google Calendar card", () => {
     vi.stubEnv("GOOGLE_CALENDAR_CLIENT_SECRET", "");
     const card = await text();
     expect(card).toContain("Integração desligada");
-    expect(card).not.toContain("conectar conta google");
+    expect(card).not.toContain("Conectar conta Google");
     expect(db.rows.googleCalendarConnection()).toHaveLength(0);
   });
 
@@ -59,7 +66,7 @@ describe("the Google Calendar card", () => {
     const card = await text();
     expect(card).toContain("falta a chave de cifra GOOGLE_CALENDAR_TOKEN_KEY");
     expect(card).toContain("nem em claro");
-    expect(card).not.toContain("conectar conta google");
+    expect(card).not.toContain("Conectar conta Google");
   });
 
   it("configured and never connected, offers to connect and says what is asked", async () => {
@@ -72,7 +79,7 @@ describe("the Google Calendar card", () => {
     expect(card).toContain('criar o calendário "Entrevistas" e escrever só nos calendários que ele mesmo criou');
     expect(card).not.toContain("alterar compromissos");
     expect(card).toContain('Um calendário "Entrevistas" criado à mão não serve');
-    expect(card).toContain("[ conectar conta google ]");
+    expect(card).toContain("Conectar conta Google");
   });
 
   it("explains a refused consent on the way back", async () => {
@@ -80,8 +87,9 @@ describe("the Google Calendar card", () => {
     expect(await text("denied")).toContain("Você recusou o acesso na tela do Google. Nada foi conectado");
     expect(await text("invalid_state")).toContain("não corresponde a uma conexão iniciada nesta sessão");
     // An unknown value shows nothing.
-    expect(await text("<script>")).not.toContain("✗");
-    expect(await text("constructor")).not.toContain("✗");
+    const none = await text();
+    expect(await text("<script>")).toBe(none);
+    expect(await text("constructor")).toBe(none);
   });
 
   it("revoked at Google, asks to connect again", async () => {
@@ -91,7 +99,16 @@ describe("the Google Calendar card", () => {
     });
     const card = await text();
     expect(card).toContain("conecte a conta de novo");
-    expect(card).toContain("[ reconectar conta google ]");
+    expect(card).toContain("Reconectar conta Google");
     expect(card).toContain("As entrevistas continuam no backoffice");
+  });
+
+  it("speaks the language of the screen", async () => {
+    configure();
+    const card = await text("denied", english);
+    expect(card).toContain("No account connected. Connecting asks Google to:");
+    expect(card).toContain("Connect Google account");
+    expect(card).toContain("You refused the access on Google's screen");
+    expect(card).not.toContain("Nenhuma conta conectada");
   });
 });

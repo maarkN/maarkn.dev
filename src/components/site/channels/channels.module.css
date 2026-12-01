@@ -1,0 +1,79 @@
+/* ════════════════════════════════════════════════
+   The links: who, what he does, whether he is available, and every channel as
+   a button that fills the width of a phone, with the address written in it.
+   The frame of the page is page.module.css.
+   ════════════════════════════════════════════════ */
+
+main.links {
+  max-width: calc(720px + var(--site-rail));
+}
+.head {
+  display: grid;
+  gap: 12px;
+  margin-bottom: 32px;
+}
+.head h1 {
+  margin: 0;
+  font-size: clamp(2rem, 6vw, 3.25rem);
+  letter-spacing: -.02em;
+}
+.nick {
+  color: var(--ink-2);
+  font-family: var(--type-label);
+  font-size: .5em;
+  font-stretch: 100%;
+  letter-spacing: 0;
+}
+.role {
+  margin: 0;
+  font-size: 1.125rem;
+}
+.available {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  color: var(--ink);
+}
+.channels {
+  display: grid;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.channel {
+  width: 100%;
+  justify-content: flex-start;
+}
+.channel > span:last-child {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 16px;
+  width: 100%;
+  text-align: left;
+}
+/* Inside a hologram the text is ink (docs/design/fundamentos.md): the address
+   differs from the name by its face, not its colour. */
+.channelValue {
+  min-width: 0;
+  color: var(--ink);
+  font-family: var(--type-label);
+  font-size: .875rem;
+  font-weight: 400;
+  overflow-wrap: anywhere;
+}
+
+/* On a phone the address goes under the name, and the button grows with it,
+   clear of the inner line of the frame and its halo. */
+@media (max-width: 559.98px) {
+  .channel {
+    padding-block: 13px;
+  }
+  .channel > span:last-child {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+  }
+}

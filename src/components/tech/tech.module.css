@@ -1,0 +1,26 @@
+/*
+ * A technology: its logo, in the colour of the text, then its name. The logo
+ * is the size of the icons in the holograms (`.label svg` in holo.module.css)
+ * and sits on the middle of the name's first line, so a name that wraps keeps
+ * the logo beside its start, and a name without a logo lines up with the
+ * others: the line, not the logo, gives the height.
+ */
+.tech {
+  display: inline-flex;
+  align-items: center;
+  gap: .45em;
+}
+.logo {
+  flex: none;
+  width: 1.15em;
+  height: 1.15em;
+  fill: currentColor;
+}
+@supports (height: 1lh) {
+  .tech {
+    align-items: flex-start;
+  }
+  .logo {
+    margin-block: calc((1lh - 1.15em) / 2);
+  }
+}

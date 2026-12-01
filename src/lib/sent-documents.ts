@@ -92,18 +92,22 @@ export function tooLargeMessage(sizeBytes: number): string {
   );
 }
 
+/**
+ * O tamanho de quem passou do limite e o limite, para a frase do dossiê
+ * ("O arquivo tem {size} e o limite é {limit}"), com os números no formato da
+ * tela. Em MB com uma casa, enquanto a casa mostra que passou; perto da borda,
+ * onde 3 MiB e um byte arredondam para "3 MB", os dois em bytes.
+ */
+export function tooLargeSizes(sizeBytes: number, formatNumber: (value: number) => string): { size: string; limit: string } {
+  const mib = 1024 * 1024;
+  const mb = Math.round((sizeBytes / mib) * 10) / 10;
+  if (mb * mib > SENT_DOCUMENT_MAX_BYTES) return { size: `${formatNumber(mb)} MB`, limit: SENT_DOCUMENT_LIMIT_LABEL };
+  return { size: `${formatNumber(sizeBytes)} bytes`, limit: `${formatNumber(SENT_DOCUMENT_MAX_BYTES)} bytes` };
+}
+
 /** "1 documento enviado", "2 documentos enviados". */
 export function sentDocumentCount(count: number): string {
   return count === 1 ? "1 documento enviado" : `${count} documentos enviados`;
-}
-
-/**
- * Por que a candidatura não sai: a chave de `SentDocument` é `ON DELETE
- * RESTRICT` (Marco, 2026-11-29). A mesma frase no diálogo de exclusão e na
- * resposta de `deleteApplication`.
- */
-export function sentDocumentsBlockDeletion(count: number): string {
-  return `Esta candidatura tem ${sentDocumentCount(count)} e por isso não pode ser excluída: documento enviado não se apaga, nem a candidatura que o guarda.`;
 }
 
 /**

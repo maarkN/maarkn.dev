@@ -30,21 +30,21 @@ const CSP_ENFORCED = [
  * in the violation reports until they are fixed:
  *
  *  1. `script-src 'self'` — `src/app/[lang]/layout.tsx` renders the theme
- *     bootstrap (`themeBootScript`) as an inline `<Script strategy="before
- *     Interactive">` to avoid a flash of the wrong theme. Enforcing this needs
- *     a per-request nonce, which in Next means adding a `middleware.ts` that
- *     generates the nonce and rewrites the CSP header on every request. This
- *     repo has no middleware today, so that is a change of its own — not a
- *     drive-by in a headers pass. (The `application/ld+json` block in the same
- *     file is *not* a blocker: CSP does not apply to non-executable script
- *     types.) The alternative, `'unsafe-inline'`, would make `script-src`
- *     decorative, so it is not used here.
+ *     bootstrap (`themeBootScript`, the CLI version's palette and the site's
+ *     theme) as one inline `<script>`, to avoid a flash of the wrong theme.
+ *     Enforcing this needs a per-request nonce, which in Next means adding a
+ *     `middleware.ts` that generates the nonce and rewrites the CSP header on
+ *     every request. This repo has no middleware today, so that is a change of
+ *     its own — not a drive-by in a headers pass. (The `application/ld+json`
+ *     block in the same file is *not* a blocker: CSP does not apply to
+ *     non-executable script types.) The alternative, `'unsafe-inline'`, would
+ *     make `script-src` decorative, so it is not used here.
  *  2. `style-src 'self'` — Radix UI (admin) and Sonner (toasts) set inline
  *     `style` attributes and inject `<style>` elements at runtime. Those need
  *     the same nonce plumbing, or `'unsafe-inline'` scoped to styles.
  *
  * `img-src` keeps a broad `https:` on purpose: blog posts are raw Ghost HTML
- * (`src/app/[lang]/(pages)/blog/[slug]/page.tsx`) and the Ghost host comes from
+ * (`src/app/[lang]/(site)/blog/[slug]/page.tsx`) and the Ghost host comes from
  * the runtime `GHOST_URL` env var, while `headers()` is baked into the build
  * manifest at build time — the host simply is not known here.
  *
@@ -116,6 +116,48 @@ export const shortLinks = [
   },
 ];
 
+type Rewrite = NonNullable<Extract<Awaited<ReturnType<NonNullable<NextConfig["rewrites"]>>>, { beforeFiles?: unknown }>["beforeFiles"]>[number];
+
+/**
+ * The dossier opens as a panel from the list and from the board, and from
+ * nowhere else (spec application-dossier). The panel is the intercepted route
+ * `src/app/admin/applications/@panel/(.)[id]`, and the rewrite Next makes for
+ * it takes, on a client navigation from ANY screen of the applications (the
+ * `Next-Url` header the router sends), every address one segment below them:
+ * `[id]` matches `board` and `new` too, which opened a dossier called "board"
+ * or "new" (a 404) over the list, and the way back to a dossier from its own
+ * form opened the panel over the form.
+ *
+ * Next puts its rewrite after these and goes on through every `beforeFiles`
+ * rewrite after one matches, so a rewrite to the same address would not stop
+ * it. These send the navigations that must not open the panel one segment
+ * further, to `…/_page` (never a route: a `_` folder is private), where Next's
+ * rewrite does not reach; after the static files, the `afterFiles` one brings
+ * them back to their page. Only the path moves: the headers, which Next checks
+ * the request's `_rsc` against, stay as the router sent them. A load of the
+ * address sends no `Next-Url` and never comes here. Exported for
+ * `src/lib/dossier-panel-scope.test.ts`; `admin:caminhos` in
+ * `scripts/e2e-admin.mjs` clicks through it.
+ */
+export const dossierPanelScope: { beforeFiles: Rewrite[]; afterFiles: Rewrite[] } = {
+  beforeFiles: [
+    {
+      // The board and the new application's form are screens, from anywhere.
+      source: "/admin/applications/:segment(board|new)",
+      has: [{ type: "header", key: "next-url" }],
+      destination: "/admin/applications/:segment/_page",
+    },
+    {
+      // A dossier is its page when the navigation starts anywhere else among the applications.
+      source: "/admin/applications/:segment",
+      has: [{ type: "header", key: "next-url", value: "/admin/applications/.+" }],
+      missing: [{ type: "header", key: "next-url", value: "/admin/applications/board" }],
+      destination: "/admin/applications/:segment/_page",
+    },
+  ],
+  afterFiles: [{ source: "/admin/applications/:segment/_page", destination: "/admin/applications/:segment" }],
+};
+
 /**
  * Sent on every response. Exported for `src/lib/security-headers.test.ts`.
  */
@@ -135,6 +177,21 @@ export const securityHeaders: { key: string; value: string }[] = [
     ? [{ key: "Strict-Transport-Security", value: HSTS }]
     : []),
 ];
+
+/**
+ * `*.dev.tsx` are internal pages (today only `/[lang]/holo`, the hologram
+ * reference). They are routes in `next dev` and in a build that asks for them
+ * with `HOLO_REFERENCE=1`; in every other build they are not routes at all, so
+ * production ships neither the page nor its code. Exported for
+ * `src/lib/dev-pages.test.ts`.
+ */
+export function pageExtensions(env: {
+  NODE_ENV?: string;
+  HOLO_REFERENCE?: string;
+}): string[] {
+  const internal = env.NODE_ENV === "development" || env.HOLO_REFERENCE === "1";
+  return [...(internal ? ["dev.tsx"] : []), "tsx", "ts", "jsx", "js"];
+}
 
 /**
  * Keeps every response out of Cloudflare's cache except the content-hashed files
@@ -158,6 +215,7 @@ const cdnCacheRule = {
 };
 
 const nextConfig: NextConfig = {
+  pageExtensions: pageExtensions(process.env),
   // Self-host build: emit a standalone server bundle for the Docker image.
   output: "standalone",
   // Don't advertise the framework (and, via package.json, its exact version).
@@ -187,12 +245,24 @@ const nextConfig: NextConfig = {
   experimental: {
     // Tree-shake barrel imports from these heavy packages (smaller client JS).
     optimizePackageImports: ["lucide-react"],
+    serverActions: {
+      // The sent document (a PDF of up to 3 MB, `SENT_DOCUMENT_MAX_BYTES`) is
+      // attached from the dossier by a Server Action, and the multipart body
+      // adds its boundaries to the file. The default is 1 MB; the screen
+      // refuses a file over 3 MB before sending it. The limit is every Server
+      // Action's, the ones without a session too (the site's contact form,
+      // the sign-in): they read up to 4 MB before refusing.
+      bodySizeLimit: "4mb",
+    },
   },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }, cdnCacheRule];
   },
   async redirects() {
     return shortLinks;
+  },
+  async rewrites() {
+    return dossierPanelScope;
   },
 };
 

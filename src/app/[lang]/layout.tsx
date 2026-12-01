@@ -1,24 +1,23 @@
 import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
-import Script from "next/script";
 import "../globals.css";
 import { fontVars } from "../fonts";
-import { ThemeProvider, themeBootScript } from "@/components/theme-provider";
+import { ThemeProvider } from "@/components/theme-provider";
 import { ConsoleEgg } from "@/components/dev/console-egg";
-import { hasLocale, locales, defaultLocale, type Locale } from "@/i18n/config";
-import {
-  SITE_URL,
-  SITE_NAME,
-  AUTHOR,
-  KEYWORDS,
-  seoByLocale,
-  websiteLd,
-  personLd,
-} from "@/lib/seo";
+import { getDictionary, hasLocale, locales, defaultLocale, type Locale } from "@/i18n/config";
+import { THEME_COLOR_FALLBACK } from "@/lib/site-theme";
+import { themeBootScript } from "@/lib/theme-boot";
+import { SITE_URL, SITE_NAME, SITE_ICONS, AUTHOR, KEYWORDS, ogLocale, websiteLd, personLd } from "@/lib/seo";
 
+/**
+ * The browser's bar follows the theme: these are what it shows without
+ * JavaScript (the site then follows the system); the boot script puts the
+ * theme's colour, or the CLI version's, ahead of them before the first paint.
+ * No `colorScheme`: two of the three themes are dark and one is light, and the
+ * page paints its own background in each.
+ */
 export const viewport: Viewport = {
-  themeColor: "#282A36",
-  colorScheme: "dark",
+  themeColor: THEME_COLOR_FALLBACK,
 };
 
 export async function generateMetadata({
@@ -28,7 +27,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { lang } = await params;
   const l: Locale = hasLocale(lang) ? lang : defaultLocale;
-  const { title, description, ogLocale } = seoByLocale[l];
+  const { title, description } = (await getDictionary(l)).site.meta;
 
   return {
     metadataBase: new URL(SITE_URL),
@@ -41,23 +40,15 @@ export async function generateMetadata({
     keywords: KEYWORDS,
     category: "technology",
     formatDetection: { email: false, telephone: false, address: false },
-    icons: {
-      icon: [
-        { url: "/favicon/favicon.ico", sizes: "48x48" },
-        { url: "/favicon/favicon.svg", type: "image/svg+xml" },
-        { url: "/favicon/favicon-16x16.png", type: "image/png", sizes: "16x16" },
-        { url: "/favicon/favicon-32x32.png", type: "image/png", sizes: "32x32" },
-      ],
-      apple: [{ url: "/favicon/apple-touch-icon.png", sizes: "180x180" }],
-    },
+    icons: SITE_ICONS,
     openGraph: {
       type: "website",
       siteName: SITE_NAME,
       title,
       description,
       url: `/${l}`,
-      locale: ogLocale,
-      alternateLocale: l === "en" ? ["pt_BR"] : ["en_US"],
+      locale: ogLocale[l],
+      alternateLocale: locales.flatMap((other) => (other === l ? [] : [ogLocale[other]])),
     },
     twitter: {
       card: "summary_large_image",
@@ -89,10 +80,11 @@ export default async function LocaleLayout({
 }: LayoutProps<"/[lang]">) {
   const { lang } = await params;
   if (!hasLocale(lang)) notFound();
+  const { meta } = (await getDictionary(lang)).site;
 
   return (
     <html
-      lang={lang as Locale}
+      lang={lang}
       data-theme="soft"
       data-font="caskaydia"
       data-scroll-behavior="smooth"
@@ -100,13 +92,14 @@ export default async function LocaleLayout({
       className={fontVars}
     >
       <body className="min-h-dvh antialiased">
-        <Script id="theme-boot" strategy="beforeInteractive">
-          {themeBootScript}
-        </Script>
+        {/* A plain <script>, not next/script: `beforeInteractive` queues inline
+            code for the Next runtime, an async chunk that runs after the first
+            paint. The parser runs this one before painting anything. */}
+        <script id="theme-boot" dangerouslySetInnerHTML={{ __html: themeBootScript }} />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
-            __html: JSON.stringify([websiteLd(), personLd(lang as Locale)]),
+            __html: JSON.stringify([websiteLd(), personLd(lang, meta)]),
           }}
         />
         <ThemeProvider>

@@ -1,7 +1,8 @@
 import "server-only";
 import type { CalendarPendingAction, InterviewCalendarLink, InterviewStatus } from "@prisma/client";
 import { db } from "@/lib/db";
-import { formatDateTime } from "@/lib/format";
+import { UNTRANSLATED } from "@/lib/admin/locale";
+import { createFormat } from "@/lib/format";
 import { resolveInterviewState } from "@/lib/interviews";
 import { safeDbError } from "@/lib/safe-error";
 import {
@@ -33,6 +34,11 @@ import {
   type SessionOptions,
 } from "@/lib/google-calendar/session";
 import { INTERVIEW_PROPERTY, normalizeEvent } from "@/lib/google-calendar/week";
+
+// What this module writes (the dossier's events, the agent's answers) is in
+// Portuguese, at the default time zone: there is no request to take a
+// reader's settings from.
+const { formatDateTime } = createFormat({ locale: UNTRANSLATED, timeZone: DEFAULT_TIME_ZONE });
 
 /**
  * The link between an interview and its compromisso in "Entrevistas".

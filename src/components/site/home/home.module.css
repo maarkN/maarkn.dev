@@ -1,0 +1,980 @@
+/* ════════════════════════════════════════════════
+   The home (docs/design/site.md): the opening and the eight sections. What is
+   clickable is a hologram (src/components/holo); text, numbers and labels are
+   solid, in the tokens of site.css. Everything here sits on `--bg`.
+
+   Widths: from 1180px the rail is on the left and the sections make room for
+   it (`--site-rail`, in site.css); below 980px every section is one column,
+   its form above its text.
+   ════════════════════════════════════════════════ */
+
+.home {
+  --pad: 28px;
+  outline: none;
+}
+.home.home {
+  min-height: calc(100svh - var(--site-top));
+}
+@media (min-width: 1180px) {
+  .home {
+    --pad: 48px;
+  }
+}
+@media (max-width: 979.98px) {
+  .home {
+    --pad: 20px;
+  }
+}
+
+.home h2 {
+  max-width: 18ch;
+  margin: 0 0 24px;
+  font-size: clamp(2rem, 4vw, 3.25rem);
+  letter-spacing: -.02em;
+  line-height: 1.05;
+}
+.home h3 {
+  margin: 0;
+  font-size: 1.25rem;
+}
+.home p {
+  margin: 0;
+}
+
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ── the opening ─────────────────────────────────────────────────────────── */
+
+.opening {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  align-items: center;
+  gap: 32px 48px;
+  max-width: calc(1180px + var(--site-rail));
+  min-height: calc(100svh - var(--site-top));
+  margin: 0 auto;
+  padding: 56px var(--pad) 72px calc(var(--pad) + var(--site-rail));
+}
+.openingText {
+  display: grid;
+  gap: 22px;
+}
+.who {
+  color: var(--ink-2);
+}
+.who strong {
+  color: var(--ink);
+}
+.dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 14px;
+  border-radius: 50%;
+  background: var(--ok);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--ok) 25%, transparent);
+}
+.home .opening h1 {
+  max-width: 14ch;
+  margin: 0;
+  font-size: clamp(2.5rem, 6.4vw, 5.25rem);
+  letter-spacing: -.03em;
+  line-height: 1.02;
+}
+.opening h1:focus-visible {
+  outline: 2px solid var(--beam-3);
+  outline-offset: 8px;
+}
+.opening h1:focus:not(:focus-visible) {
+  outline: none;
+}
+.lead {
+  max-width: 56ch;
+  color: var(--ink-2);
+  font-size: 1.125rem;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 18px 28px;
+}
+.openingVisual {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 24px;
+}
+.numbers {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 20px 40px;
+  margin: 0;
+}
+.numbers div {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+}
+.numbers dt {
+  max-width: 18ch;
+  color: var(--ink-2);
+  font-size: .9375rem;
+}
+.numbers dd {
+  margin: 0;
+  font-size: 1.75rem;
+  font-weight: 640;
+  line-height: 1.2;
+}
+/* Wide enough, the figures stand beside the lens, one under the other, each led
+   from it by a line (src/components/site/stage). */
+@media (min-width: 1180px) {
+  .openingVisual {
+    grid-template-columns: minmax(0, 1fr) 9.5rem;
+    align-items: center;
+  }
+  .numbers {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    gap: 40px;
+  }
+}
+
+/* ── a section ───────────────────────────────────────────────────────────── */
+
+.section {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  align-items: start;
+  gap: 40px 64px;
+  max-width: calc(1180px + var(--site-rail));
+  margin: 0 auto;
+  padding: 96px var(--pad) 96px calc(var(--pad) + var(--site-rail));
+  outline: none;
+}
+.section:focus-visible {
+  outline: 2px solid var(--beam-3);
+  outline-offset: -8px;
+}
+.right {
+  grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+}
+.right .visual {
+  order: 1;
+}
+
+.visual {
+  position: sticky;
+  top: calc(var(--site-top) + 24px);
+  display: grid;
+  justify-items: center;
+  gap: 28px;
+}
+.left .tagSlot {
+  justify-self: start;
+}
+.right .tagSlot {
+  justify-self: end;
+}
+.projection {
+  position: relative;
+  width: 100%;
+  max-width: 380px;
+}
+.shape {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  overflow: visible;
+}
+.shape path,
+.shape circle {
+  fill: none;
+  stroke: var(--beam);
+  stroke-width: 2.4px;
+  stroke-linecap: round;
+  stroke-dasharray: 0 7;
+  opacity: .8;
+}
+.shape path:nth-child(even) {
+  stroke: var(--beam-2);
+}
+
+/* With the projection on, it draws the form; the still image steps aside and
+   leaves only what is drawn over the globe: its places, routes and home. */
+.shape > path {
+  transition: opacity 700ms var(--ease-in);
+}
+.home[data-projection="live"] .shape > path {
+  opacity: 0;
+}
+/* Goiânia is in the particles; a destination shows its place and route when chosen. */
+.shape > .home,
+.place circle {
+  transition: opacity 700ms var(--ease-in);
+}
+.home[data-projection="live"] .shape > .home,
+.home[data-projection="live"] .place:not([data-active]) circle {
+  opacity: 0;
+}
+
+/* ── the tag of a section (docs/design/projecao.md) ───────────────────────────
+   With JavaScript, a tag shows in its section while the section is being read
+   and not found yet (`data-tag="here"`, from home-tracker.tsx); otherwise it is
+   in the rail. Hidden, it still names its section. Without JavaScript all show. */
+@media (scripting: enabled) {
+  .tagSlot:not([data-tag="here"]) > a {
+    visibility: hidden;
+  }
+}
+
+/* Assembling, after the guide line: the strokes of the frame one after the
+   other, then the fill; the text decodes over it (src/components/site/stage). */
+.tagSlot[data-assembling] > a svg path {
+  stroke-dasharray: 1 1;
+  animation: draw 420ms var(--ease-in) 300ms both;
+}
+.tagSlot[data-assembling] > a svg path:nth-child(n + 5) {
+  animation-delay: 440ms;
+}
+.tagSlot[data-assembling] > a > span[aria-hidden] > span {
+  animation: appear 320ms var(--ease-in) 520ms both;
+}
+.tagSlot [data-decode] {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  white-space: pre;
+  pointer-events: none;
+}
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tagSlot[data-assembling] > a svg path,
+  .tagSlot[data-assembling] > a > span[aria-hidden] > span {
+    animation: none;
+    stroke-dasharray: none;
+  }
+}
+
+/* ── shards of the HUD at the corners of the form ────────────────────────── */
+
+.shard {
+  position: absolute;
+  pointer-events: none;
+  opacity: .5;
+}
+.bars {
+  top: 1%;
+  right: 0;
+  width: 72px;
+  height: 7px;
+  border-block: 1px solid var(--beam);
+}
+.slash {
+  bottom: 3%;
+  left: 0;
+  width: 22px;
+  height: 18px;
+  background:
+    linear-gradient(118deg, transparent 44%, var(--ink-3) 45% 53%, transparent 54%) 0 0 / 11px 18px no-repeat,
+    linear-gradient(118deg, transparent 44%, var(--ink-3) 45% 53%, transparent 54%) 11px 0 / 11px 18px no-repeat;
+}
+.right .bars {
+  right: auto;
+  left: 0;
+}
+.right .slash {
+  left: auto;
+  right: 0;
+}
+@media (max-width: 979.98px) {
+  .shard {
+    display: none;
+  }
+}
+
+.text {
+  display: grid;
+  align-content: start;
+  gap: 20px;
+  min-width: 0;
+}
+.prose {
+  max-width: 62ch;
+  color: var(--ink-2);
+  font-size: 1.0625rem;
+}
+.subtitle {
+  margin-top: 16px;
+}
+.after {
+  margin-top: 8px;
+}
+
+/* The process is read across the whole width: form and text one above the other. */
+.wide {
+  grid-template-columns: minmax(0, 1fr);
+}
+.wide .visual {
+  position: static;
+  order: 0;
+  grid-template-columns: auto minmax(0, 300px);
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+}
+.wide .projection {
+  max-width: 300px;
+}
+.wide.right .tagSlot {
+  order: 1;
+}
+
+@media (max-width: 979.98px) {
+  .opening,
+  .section,
+  .right {
+    grid-template-columns: minmax(0, 1fr);
+    padding-block: 64px;
+  }
+  .right .visual,
+  .wide .visual {
+    order: 0;
+  }
+  .visual {
+    position: static;
+    gap: 16px;
+  }
+  .right .tagSlot,
+  .left .tagSlot {
+    justify-self: start;
+  }
+  .wide.right .tagSlot {
+    order: 0;
+  }
+  .projection,
+  .wide .projection {
+    max-width: 240px;
+  }
+  .wide .visual {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+  }
+  .openingVisual {
+    order: 1;
+  }
+  .numbers {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    width: 100%;
+  }
+  .numbers dt {
+    font-size: .8125rem;
+  }
+  .numbers dd {
+    font-size: 1.5rem;
+  }
+  .lead {
+    font-size: 1.0625rem;
+  }
+}
+
+/* ── about me ────────────────────────────────────────────────────────────── */
+
+.facts {
+  display: grid;
+  gap: 10px;
+  margin: 4px 0 0;
+}
+.facts div {
+  display: grid;
+  grid-template-columns: 11ch minmax(0, 1fr);
+  gap: 16px;
+}
+.facts dt {
+  color: var(--ink-2);
+  font-family: var(--type-label);
+  font-size: .875rem;
+  line-height: 1.8;
+}
+.facts dd {
+  margin: 0;
+}
+
+.destinations {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.grid {
+  opacity: .45;
+}
+.shape .grid {
+  stroke-dasharray: 0 9;
+}
+.place circle {
+  stroke: var(--beam-2);
+  stroke-dasharray: none;
+  stroke-width: 2px;
+}
+.place .route {
+  opacity: 0;
+  stroke: var(--beam-3);
+  stroke-dasharray: 6 6;
+  stroke-width: 2px;
+  transition: opacity 160ms var(--ease-in);
+}
+.place[data-active] circle {
+  fill: var(--beam-3);
+  stroke: var(--beam-3);
+}
+.place[data-active] .route {
+  opacity: 1;
+}
+.shape .home {
+  fill: var(--beam-3);
+  stroke: var(--beam-3);
+  stroke-dasharray: none;
+}
+
+/* ── experience ──────────────────────────────────────────────────────────── */
+
+.experiences {
+  display: grid;
+  gap: 22px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.experience {
+  min-width: 0;
+}
+.role {
+  color: var(--ink);
+  font-weight: 500;
+}
+.period {
+  display: flex;
+  align-items: center;
+  color: var(--ink-2);
+  font-family: var(--type-label);
+  font-size: .8125rem;
+}
+.now {
+  width: 8px;
+  height: 8px;
+  margin-right: 10px;
+  border-radius: 50%;
+  background: var(--ok);
+}
+.summary {
+  margin-top: 10px;
+  color: var(--ink-2);
+}
+.figure {
+  display: grid;
+  gap: 2px;
+  margin-top: 14px;
+}
+.figure strong {
+  font-size: 1.375rem;
+  font-weight: 640;
+}
+.figure span {
+  color: var(--ink-2);
+  font-size: .9375rem;
+}
+.stack {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--ink-2);
+  font-family: var(--type-label);
+  font-size: .8125rem;
+}
+.more {
+  margin-top: 12px;
+  color: var(--ink);
+  font-weight: 500;
+  text-align: right;
+}
+
+.windowLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 28px;
+  margin-top: 26px;
+}
+
+/* ── success cases ───────────────────────────────────────────────────────── */
+
+.cases {
+  display: grid;
+  gap: 32px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.placeholder {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 3 / 1;
+  background: var(--sunk);
+  color: var(--ink-2);
+  font-family: var(--type-title);
+  font-size: 3rem;
+  font-weight: 560;
+}
+.meta {
+  margin-top: 4px;
+  color: var(--ink-2);
+  font-family: var(--type-label);
+  font-size: .8125rem;
+}
+.case {
+  display: grid;
+  gap: 14px;
+  margin: 16px 0 0;
+}
+.case div {
+  display: grid;
+  grid-template-columns: 12ch minmax(0, 1fr);
+  gap: 16px;
+  padding-top: 14px;
+  border-top: 1px solid color-mix(in srgb, var(--ink-3) 35%, transparent);
+}
+.case dt {
+  color: var(--ink-2);
+}
+.case dd {
+  margin: 0;
+}
+@media (max-width: 559.98px) {
+  .case div,
+  .facts div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+}
+
+/* ── what I solve ────────────────────────────────────────────────────────── */
+
+.pains {
+  display: grid;
+  gap: 12px;
+}
+.pain summary {
+  list-style: none;
+}
+.pain summary::-webkit-details-marker {
+  display: none;
+}
+.pains .painSummary {
+  display: flex;
+  justify-content: stretch;
+  width: 100%;
+  padding-block: 12px;
+  text-align: left;
+}
+.pain[open] > .painSummary {
+  --bridge: 1;
+  --fill: var(--fill-dense);
+}
+.painLabel {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  font-size: 1.0625rem;
+}
+.painLabel svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+}
+.whenOpen,
+.pain[open] .whenClosed {
+  display: none;
+}
+.pain[open] .whenOpen {
+  display: block;
+}
+.painBody {
+  display: grid;
+  gap: 14px;
+  padding: 18px 24px 10px;
+  color: var(--ink-2);
+}
+.proof {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.monogram {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  background: var(--plate);
+  color: var(--on-plate);
+  font-family: var(--type-label);
+  font-size: .75rem;
+}
+
+/* ── the process ─────────────────────────────────────────────────────────── */
+
+.process {
+  display: grid;
+  gap: 28px;
+}
+/* The flow is drawn to the pixel down (process-steps.tsx): two rows of 64,
+   the second 80 below the first, and the loops under them. */
+.flow {
+  position: relative;
+  height: 232px;
+}
+.flowLines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 232px;
+  overflow: visible;
+  pointer-events: none;
+}
+.flowLines path {
+  fill: none;
+  stroke: var(--ink-3);
+  stroke-width: 1.5px;
+  vector-effect: non-scaling-stroke;
+  opacity: .7;
+}
+.flowLines .loop {
+  stroke-dasharray: 5 6;
+}
+.steps {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 16px;
+}
+.steps .step {
+  width: 100%;
+  height: 64px;
+}
+.steps .step:nth-child(even) {
+  margin-top: 80px;
+}
+.stepNumber {
+  font-family: var(--type-label);
+  font-size: .8125rem;
+  font-weight: 400;
+}
+.loops {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--ink-2);
+  font-family: var(--type-label);
+  font-size: .8125rem;
+}
+.loops li {
+  position: absolute;
+  padding: 0 8px;
+  background: var(--bg);
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+.loops [data-loop="adjust"] {
+  top: 166px;
+  left: 40%;
+}
+.loops [data-loop="next"] {
+  top: 194px;
+  left: 50%;
+}
+.stepPanel {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr);
+  gap: 16px 40px;
+  padding-top: 28px;
+  border-top: 1px solid color-mix(in srgb, var(--ink-3) 35%, transparent);
+  outline: none;
+}
+.stepPanel:focus-visible {
+  outline: 2px solid var(--beam-3);
+  outline-offset: 6px;
+}
+@media (scripting: enabled) {
+  .stepPanel:not([data-selected]),
+  .group:not([data-selected]) {
+    display: none;
+  }
+  .stepTitle,
+  .groupName {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+.stepTitle {
+  grid-column: 1 / -1;
+}
+.happens {
+  color: var(--ink);
+  font-size: 1.1875rem;
+  line-height: 1.6;
+}
+.part h4 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 6px;
+  font-family: var(--type-title);
+  font-size: 1.125rem;
+  font-weight: 560;
+}
+.part h4 svg {
+  width: 18px;
+  height: 18px;
+  color: var(--beam);
+}
+.part p {
+  color: var(--ink-2);
+}
+@media (max-width: 979.98px) {
+  .flow {
+    height: auto;
+  }
+  .flowLines {
+    display: none;
+  }
+  .steps {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+  .steps .step:nth-child(even) {
+    margin-top: 0;
+  }
+  .steps .step {
+    justify-content: flex-start;
+    height: auto;
+    min-height: 48px;
+  }
+  .loops {
+    display: grid;
+    gap: 6px;
+    margin-top: 14px;
+  }
+  .loops li {
+    position: static;
+    padding: 0;
+    background: none;
+    transform: none;
+  }
+  .loops li::before {
+    content: "↺ ";
+  }
+  .stepPanel {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ── technologies ────────────────────────────────────────────────────────── */
+
+.tech {
+  display: grid;
+  gap: 22px;
+}
+.groups {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.group {
+  display: grid;
+  gap: 14px;
+}
+.caption {
+  color: var(--ink-2);
+}
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.years {
+  font-family: var(--type-label);
+  font-size: .75rem;
+  font-weight: 400;
+}
+.toolDetail {
+  display: grid;
+  gap: 10px;
+  padding-top: 22px;
+  border-top: 1px solid color-mix(in srgb, var(--ink-3) 35%, transparent);
+}
+.toolDetail h3 {
+  font-size: 1.5rem;
+}
+.toolDetail h4 {
+  margin: 6px 0 0;
+  color: var(--ink-2);
+  font-family: var(--type-text);
+  font-size: .9375rem;
+  font-weight: 500;
+}
+.toolDetail > p {
+  color: var(--ink-2);
+}
+.uses {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* ── personal projects ───────────────────────────────────────────────────── */
+
+.projects {
+  display: grid;
+  gap: 22px;
+}
+.otherProjects {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+  gap: 22px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.otherProjects > li {
+  display: grid;
+}
+.badge {
+  color: var(--ink-2);
+  font-family: var(--type-label);
+  font-size: .8125rem;
+}
+.featuredProject h3 {
+  font-size: 1.5rem;
+}
+.projectStack {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--ink-2);
+  font-family: var(--type-label);
+  font-size: .8125rem;
+}
+.projectLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 16px;
+}
+.projectLinks:empty {
+  display: none;
+}
+
+/* ── contact ─────────────────────────────────────────────────────────────── */
+
+.contactForm {
+  display: grid;
+  gap: 18px;
+}
+.fieldRow {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+@media (max-width: 559.98px) {
+  .fieldRow {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.trap {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+.formEnd {
+  display: flex;
+}
+.channels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Without JavaScript the controls that would not answer are text, without a frame.
+   Last, so it wins over the rules above. */
+@media (scripting: none) {
+  .destinations [data-holo],
+  .groups,
+  .tools [data-holo] {
+    pointer-events: none;
+    cursor: default;
+  }
+  .destinations [data-holo] > span:first-child,
+  .tools [data-holo] > span:first-child {
+    display: none;
+  }
+  .groups,
+  .steps,
+  .flowLines,
+  .contactForm,
+  .toolDetail {
+    display: none;
+  }
+}

@@ -21,6 +21,11 @@ const SERVER = process.env.TEST_DATABASE_URL;
 vi.mock("server-only", () => ({}));
 vi.mock("next/cache", () => ({ revalidatePath: () => {} }));
 vi.mock("next/navigation", () => ({ redirect: () => {} }));
+// `deleteApplication` writes its message in the language of the request (A4).
+vi.mock("next/headers", () => ({
+  cookies: async () => ({ get: (name: string) => (name === "admin-locale" ? { name, value: "pt-BR" } : undefined) }),
+  headers: async () => new Headers(),
+}));
 vi.mock("@/lib/auth", () => ({ auth: async () => ({ user: { email: "admin@example.com" } }) }));
 const held = vi.hoisted(() => ({ db: null as unknown }));
 vi.mock("@/lib/db", () => ({

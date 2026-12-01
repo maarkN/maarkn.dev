@@ -5,11 +5,15 @@
  * publication and the fields it said would lose an edit, draws the page again
  * after a refusal, asks for the project's name typed when undoing removes the
  * project, as a delete does (admin AGENTS.md §6, A11), and is not offered when
- * it would delete what the project gained afterwards.
+ * it would delete what the project gained afterwards. It speaks the language
+ * of the screen it is on, from the words it is given (A4); here, Portuguese.
  */
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { Untranslated } from "@/components/admin/admin-locale";
+import { WithAdminWords } from "@/components/admin/test-labels";
+import ptBR from "@/dictionaries/pt-BR.json";
 
 const calls = vi.hoisted(() => ({
   undo: vi.fn(),
@@ -21,7 +25,9 @@ const calls = vi.hoisted(() => ({
 
 vi.mock("@/app/_actions/project-drafts", () => ({ undoProjectPublication: calls.undo }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: calls.push, refresh: calls.refresh }) }));
-vi.mock("sonner", () => ({ toast: { success: calls.success, error: calls.error } }));
+vi.mock("@/components/admin/notify", () => ({
+  useNotify: () => ({ success: calls.success, error: calls.error, info: vi.fn(), warning: vi.fn() }),
+}));
 
 const { UndoPublication } = await import("./undo-publication");
 
@@ -57,7 +63,15 @@ const PROJECT = { id: "p1", name: "Fresh", slug: "fresh" };
 /** As the edit page renders it: keyed by the publication. */
 function render(publication: Partial<typeof PUBLICATION> = {}) {
   const shown = { ...PUBLICATION, ...publication };
-  act(() => root.render(<UndoPublication key={shown.id} project={PROJECT} publication={shown} />));
+  act(() =>
+    root.render(
+      <WithAdminWords locale="en">
+        <Untranslated>
+          <UndoPublication key={shown.id} project={PROJECT} publication={shown} words={ptBR.admin.drafts.undo} />
+        </Untranslated>
+      </WithAdminWords>,
+    ),
+  );
 }
 
 const buttonByText = (text: string) =>
@@ -66,7 +80,7 @@ const buttonByText = (text: string) =>
   );
 
 function openDialog() {
-  act(() => buttonByText("[ desfazer publicação ]")!.click());
+  act(() => buttonByText("Desfazer publicação")!.click());
   return document.querySelector('[role="alertdialog"]')!;
 }
 
@@ -95,14 +109,14 @@ describe("UndoPublication", () => {
     expect(container.textContent).toContain("Publicada por mcp:daily (mk_test_ab12cd34) em 29/11/2026 10:00.");
 
     const dialog = openDialog();
-    expect(dialog.textContent).toContain("A publicada por mcp:daily (mk_test_ab12cd34) em 29/11/2026 10:00.");
+    expect(dialog.textContent).toContain("Publicada por mcp:daily (mk_test_ab12cd34) em 29/11/2026 10:00.");
     expect(dialog.textContent).toContain("voltam ao que eram antes dela");
     expect(dialog.textContent).not.toContain("perdem essa edição");
-    // Nothing is removed: no name to type, no delete to echo.
+    // Nothing is removed: no name to type.
     expect(nameInput()).toBeNull();
-    expect(dialog.textContent).not.toContain("rm -rf");
     expect(confirmButton().disabled).toBe(false);
-    expect(confirmButton().textContent).toBe("[ desfazer ]");
+    expect(confirmButton().textContent).toBe("Desfazer publicação");
+    expect(confirmButton().dataset.variant).toBe("default");
     await confirm();
 
     expect(calls.undo).toHaveBeenCalledWith("p1", "pub1", []);
@@ -116,20 +130,24 @@ describe("UndoPublication", () => {
     render({ fields: ["taglinePt", "stack"], editedAfter: ["taglinePt", "stack"] });
     expect(container.textContent).toContain("Mudou: taglinePt, stack.");
     const dialog = openDialog();
-    expect(dialog.textContent).toContain(", que mudou taglinePt, stack.");
+    expect(dialog.textContent).toContain("Mudou: taglinePt, stack.");
     expect(dialog.textContent).toContain("Editados depois da publicação, perdem essa edição: taglinePt, stack.");
+    // Losing an edit is a cost: the button says so in the colour of an error.
+    expect(confirmButton().dataset.variant).toBe("destructive");
     await confirm();
     expect(calls.undo).toHaveBeenCalledWith("p1", "pub1", ["taglinePt", "stack"]);
   });
 
-  it("asks for the project's name and echoes the delete when undoing removes the project", async () => {
+  it("asks for the project's name when undoing removes the project", async () => {
     render({ created: true });
     const dialog = openDialog();
     expect(dialog.textContent).toContain("O projeto é excluído e sai do site");
-    expect(dialog.textContent).toContain("Para confirmar, digite Fresh abaixo.");
-    expect(dialog.textContent).toContain("rm -rf projects/fresh");
-    expect(dialog.textContent).toContain("[y/N]");
-    expect(confirmButton().textContent).toBe("[ desfazer e excluir o projeto ]");
+    // The label of the field is the one of `ConfirmDelete`, in the screen's Portuguese.
+    expect(document.querySelector('label[for="confirm-undo-p1"]')?.textContent).toBe(
+      "Para confirmar, digite o nome: Fresh",
+    );
+    expect(confirmButton().textContent).toBe("Desfazer e excluir o projeto");
+    expect(confirmButton().dataset.variant).toBe("destructive");
 
     expect(confirmButton().disabled).toBe(true);
     type("Fres");
@@ -146,7 +164,7 @@ describe("UndoPublication", () => {
     render({ created: true });
     openDialog();
     type("Fresh");
-    act(() => buttonByText("[ cancelar ]")!.click());
+    act(() => buttonByText("Cancelar")!.click());
     openDialog();
     expect(nameInput()!.value).toBe("");
     expect(confirmButton().disabled).toBe(true);
@@ -155,7 +173,7 @@ describe("UndoPublication", () => {
   it("goes back to the list when the undone publication had created the project", async () => {
     calls.undo.mockResolvedValue({ ok: true, data: { slug: "fresh", removed: true }, message: "Publicação desfeita. O projeto saiu do site." });
     render({ created: true });
-    expect(container.textContent).toContain(", criando o projeto.");
+    expect(container.textContent).toContain("Ela criou o projeto.");
     openDialog();
     type("Fresh");
     await confirm();
@@ -211,14 +229,14 @@ describe("UndoPublication", () => {
     // Undoing it takes a new confirmation, which names it and sends it.
     calls.undo.mockResolvedValueOnce({ ok: true, data: { slug: "fresh", removed: false } });
     const dialog = openDialog();
-    expect(dialog.textContent).toContain("A publicada por mcp:publish (mk_test_ef56ab78) em 29/11/2026 10:00, que mudou rolePt.");
+    expect(dialog.textContent).toContain("Publicada por mcp:publish (mk_test_ef56ab78) em 29/11/2026 10:00. Mudou: rolePt.");
     await confirm();
     expect(calls.undo).toHaveBeenLastCalledWith("p1", "pub2", []);
   });
 
   it("is not offered when removing the project would take what it gained afterwards", () => {
     render({ created: true, addedAfter: ["1 imagem na galeria", "a capa"] });
-    expect(buttonByText("[ desfazer publicação ]")).toBeUndefined();
+    expect(buttonByText("Desfazer publicação")).toBeUndefined();
     expect(container.textContent).toContain("o projeto ganhou 1 imagem na galeria, a capa, que sairiam junto com ele");
   });
 });

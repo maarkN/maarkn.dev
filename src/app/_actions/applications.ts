@@ -29,6 +29,8 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { Prisma } from "@prisma/client";
 import { auth } from "@/lib/auth";
+import { getAdminLabels } from "@/lib/admin/request";
+import { counted, fill } from "@/lib/admin/text";
 import { db, dbConfigured } from "@/lib/db";
 import { liveCompromissosOf } from "@/lib/google-calendar/interview-sync";
 import { safeDbError } from "@/lib/safe-error";
@@ -41,7 +43,6 @@ import {
   closureReasonRemovedNote,
   slugPart,
 } from "@/lib/applications";
-import { sentDocumentsBlockDeletion } from "@/lib/sent-documents";
 import type { ActionResult } from "./action-result";
 
 export type AppActionState =
@@ -306,7 +307,8 @@ export async function createApplication(
 
   revalidatePath("/admin/applications");
   revalidatePath("/admin");
-  redirect("/admin/applications?created=" + encodeURIComponent(folderName));
+  // The list says it in a notice, with the name the list shows.
+  redirect("/admin/applications?created=" + encodeURIComponent(data.company));
 }
 
 export async function updateApplication(
@@ -393,25 +395,28 @@ export async function updateApplication(
 
   revalidatePath("/admin/applications");
   revalidatePath("/admin");
-  redirect("/admin/applications?updated=" + encodeURIComponent(folderName));
+  redirect("/admin/applications?saved=" + encodeURIComponent(data.company));
 }
 
 export async function deleteApplication(id: string): Promise<ActionResult> {
   await requireAdmin(); // A2
+  const { applications: words, common } = await getAdminLabels();
   if (!dbConfigured) {
-    return { ok: false, message: "Banco indisponível. Configure DATABASE_URL." };
+    return { ok: false, message: common.noDatabase };
   }
   // O documento enviado segura a candidatura: a chave dele e `ON DELETE
   // RESTRICT` (migracao `sent_documents`, decidido por Marco em 2026-11-29).
-  // A recusa e esperada, entao vem com o motivo e sem linha de erro no log.
+  // A recusa e esperada, entao vem com o motivo (a frase do dialogo,
+  // `admin.applications.delete.blocked`) e sem linha de erro no log.
   const blocked = async () => {
     const count = await db.sentDocument.count({ where: { applicationId: id } });
-    return count > 0 ? sentDocumentsBlockDeletion(count) : null;
+    return count > 0 ? counted(words.delete.blocked, count) : null;
   };
   let label: string;
   // As entrevistas e os vinculos com o Google vao em cascata, mas esta acao nao
   // escreve no Google (proposta do design.md, a revisar no QA final de Marco):
-  // o compromisso fica em "Entrevistas", e a mensagem diz quantos ficaram.
+  // o compromisso fica em "Entrevistas", e a mensagem diz quantos ficaram
+  // (`admin.applications.delete.calendarLeft`).
   // Contar antes de apagar; uma falha aqui nao impede a exclusao.
   let compromissos = 0;
   try {
@@ -442,15 +447,10 @@ export async function deleteApplication(id: string): Promise<ActionResult> {
     // A action nao lanca (contrato `ActionResult`, AGENTS.md §2): sem este
     // catch a UI daria toast de sucesso numa exclusao que falhou.
     console.error("[admin] delete application failed", safeDbError(err));
-    return { ok: false, message: "Não foi possível excluir a candidatura." };
+    return { ok: false, message: words.delete.failed };
   }
   revalidatePath("/admin/applications");
   revalidatePath("/admin");
-  const left =
-    compromissos === 0
-      ? ""
-      : compromissos === 1
-        ? " O compromisso de uma entrevista dela continua no calendário “Entrevistas” do Google: apague-o lá se não for mais preciso."
-        : ` Os compromissos de ${compromissos} entrevistas dela continuam no calendário “Entrevistas” do Google: apague-os lá se não forem mais precisos.`;
-  return { ok: true, message: `Candidatura “${label}” excluída.${left}` };
+  const done = fill(words.delete.done, { name: label });
+  return { ok: true, message: compromissos === 0 ? done : `${done} ${counted(words.delete.calendarLeft, compromissos)}` };
 }

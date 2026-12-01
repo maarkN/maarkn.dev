@@ -1,73 +1,108 @@
 # maarkn.dev
 
-> Personal portfolio of **Marco Filho** — senior AI/LLM & backend engineer working from Brazil with teams across Europe, the US and LatAm.
+> Personal site of **Marco Filho**, senior fullstack engineer and Tech Lead working from Brazil with teams across Europe, the US and LatAm.
 
-`maarkn.dev` is the digital business card of [@maarkn](https://github.com/maarkn). The home page is an interactive terminal: it boots, prints a `whoami`, and then hands you a prompt where every command prints something about me — career, stack, projects, posts, contact — or talks to an AI assistant trained on my CV. Recruiters and clients get the whole story in a couple of commands; everyone else gets a toy that is fun to poke at.
+`maarkn.dev` is the digital business card of [@maarkn](https://github.com/maarkn). The home says who I am in eight sections, from the opening to the contact form, over a projection that changes shape as you read; the projects, the career, a one-minute summary for whoever screens résumés, notes and links each have a page. Everything is in English and Brazilian Portuguese and in three themes. The same content also answers as a terminal, the CLI version, and a private backoffice behind it tracks job applications, the week of interviews and the portfolio, also through an MCP server that agents talk to.
 
 [Read this in Portuguese · Leia em português →](./README.pt-BR.md)
 
-![Terminal home: boot, help, projects, open 1](./docs/media/terminal-home.gif)
+![The home in the soft dark theme](./docs/media/readme/home-dusk.webp)
 
 ---
 
 ## What's inside
 
-A [Next.js 16](https://nextjs.org) application in TypeScript, styled with CSS tokens + [Tailwind CSS v4](https://tailwindcss.com), fully internationalized (English and Brazilian Portuguese), self-hosted behind Traefik with Postgres.
+A [Next.js 16](https://nextjs.org) application in TypeScript, styled with CSS tokens and CSS Modules (plus [Tailwind CSS v4](https://tailwindcss.com) in the backoffice), fully internationalized (English and Brazilian Portuguese), self-hosted behind Traefik with Postgres. The public site and the build work without a database.
 
-### The terminal (home)
+### The site
 
-- **Boot sequence** — six lines typed character by character on the first visit of a browser session (3–5 s), skippable with any key or tap, skipped entirely under `prefers-reduced-motion`. `reboot` runs it again.
-- **Shell** — tmux-style status bar (`maarkn@dev · title · theme · font · lang · clock`), a command menu with numeric shortcuts (`1`–`6`, `?`, `⌫`), a scrollable screen and a prompt `maarkn@dev:~$` with a synthetic cursor. On phones the menu becomes a horizontal strip at the bottom.
-- **Command engine** — case-insensitive resolution with aliases (`about` → `whoami`, `work` → `projects`, `resume` → `cv`…), history with `↑`/`↓`, `Tab` autocomplete (commands, `cat <file>`, `cd <dir>`), `Ctrl+C` / `Ctrl+L`, async commands that can append or repaint lines while running, and an interactive prompt commands can take over to ask questions.
-- **Content commands** — `whoami`, `experience`, `skills`, `projects` + `open <n>`, `writing` + `read <n>`, `contact`, `cv`, `ls` / `cat <file>`, `neofetch`. They only *format* what the rest of the site already knows: projects and their text from the repository (Postgres, with the seed as fallback), timeline and toolkit from `lib/`, posts from Ghost (mocked when the CMS is missing). Nothing is duplicated inside the terminal.
-- **`ask <question>`** — the site's RAG assistant inside the terminal: streamed token by token, markdown rendered in the terminal's typography, conversation context kept for the session (`ask --new` forgets it), `Ctrl+C` aborts. Backed by `/api/chat` with a per-IP and daily rate limit, an admin log, and canned demo replies when no API key is configured. An optional flag forwards unknown three-word-plus input to the assistant.
-- **`mail`** — the contact form as a conversation: name → email → company → message → `send? [Y/n]`, validated inline with the same Zod schema as the server action, `Esc` / `Ctrl+C` cancel, answers never enter the history, one message per minute per tab.
-- **Navigation** — `cd projects|career|blog|links`, `cd ~` back home, `pwd`, `lang en|pt`, and deep-links such as `/en?cmd=projects` or `/pt-BR?cmd=whoami;skills`. The screen is rebuilt when you come back from an inner page; old anchors (`/#contact`, `/#projects`, `/#about`) still land on the right command.
-- **Palettes and fonts** — two Dracula palettes, `soft` (default) and `classic`, and two monospace faces, Cascadia Code (default) and DaddyTimeMono, switchable from the bar or with `theme` / `font`. Applied before the first paint, persisted in `localStorage`.
-- **Works without JavaScript** — the server renders the MOTD, the `whoami` output and a sitemap line, so crawlers and no-JS visitors still get the bio and every link. The shell adopts those lines when it hydrates.
-- **Accessible** — WCAG 2.1 AA: semantic landmarks, skip link to the prompt, one boot announcement for screen readers, each command's output grouped as `output of <command>`, `Esc` to leave the prompt, 4.5:1 contrast in both palettes, `rem` sizing, 44 px touch targets.
-
-### Inner pages
-
-Every inner route survived the redesign with the same URLs, metadata and content; they just wear the terminal chrome now (status bar with the path, a `maarkn@dev:~$ cat projects/<slug>.md` breadcrumb, an 82ch column, a `cd ..` link back).
+Every page has the same top (brand, pages, search, language, theme, the CLI version and "Talk to me"), foot and, on narrow screens, a menu at the base. Only what answers a click is drawn as a hologram (a frame, a beam, a scan line); text is solid. The search (`⌘K` / `Ctrl+K`) finds sections, pages, projects, experiences and technologies without caring about accents or case, switches theme and language, and sends a sentence it cannot match to the assistant. The assistant opens from a floating button, with suggested questions, and answers from the knowledge base.
 
 | Route | What it is |
 |---|---|
-| `/[lang]/projects` | All public projects in the `projects` command format, filtered by `?cat=` |
-| `/[lang]/projects/[slug]` | Project detail: metadata table, description, role, features, gallery |
-| `/[lang]/career` · `/career/[slug]` | The `experience` output with anchors, and the full case per position |
-| `/[lang]/blog` · `/blog/[slug]` | Ghost CMS posts (ISR, 5 min) rendered in monospace prose |
-| `/[lang]/links` | `cat links.sh`: email, LinkedIn, GitHub, WhatsApp, CV, Instagram, availability |
-| `/[lang]/chat` | Permanent redirect to `/[lang]?cmd=ask` |
+| `/[lang]` | The home: opening, about me, experience, success cases, what I solve, the process, technologies, personal projects and contact. A rail on the left collects each section's tag as you read it |
+| `/[lang]/projects` · `/projects/[slug]` | Every public project, by category and searchable by name or technology (both kept in the address); the detail has the summary, what it is, the role, deliverables, quick answers, the stack and the gallery |
+| `/[lang]/career` · `/career/[slug]` | Every experience on a timeline and in a list anchored by slug; one opens in a window with its own address, which opened directly is its page |
+| `/[lang]/summary` | The 1-minute summary: role, what I look for, facts, deliveries and the CV. Copies as plain text and prints on one A4 sheet |
+| `/[lang]/blog` · `/blog/[slug]` | Notes from Ghost CMS (ISR, 5 min), with the notes kept in the repository when it does not answer |
+| `/[lang]/links` | Email, LinkedIn, GitHub, WhatsApp, CV, Instagram and availability, no photo |
+| `/[lang]/terminal` | The CLI version |
+| `/[lang]/chat` | The home with the assistant open (a temporary redirect, as are all the redirects of the redesign) |
+
+Addresses from before the redesign still arrive: `/[lang]?cmd=…` opens the CLI version running the same command, and `/#about`, `/#projects` and `/#contact` open the home at the section.
+
+| | |
+|---|---|
+| ![Projects](./docs/media/readme/projects-dusk.webp) | ![A project, in the soft light theme](./docs/media/readme/project-light.webp) |
+| ![The career, in Dracula](./docs/media/readme/career-dracula.webp) | ![The 1-minute summary, in Portuguese](./docs/media/readme/summary-dusk.webp) |
+| ![The success cases, with the projection and the rail](./docs/media/readme/home-cases-dusk.webp) | ![The home on a phone](./docs/media/readme/home-390.webp) |
+
+**The projection** behind the home is plain WebGL with no dependency ([ADR 0001](./docs/adr/0001-projecao-em-webgl-puro.md)): one program, at most 6,800 points (3,200 on a phone), one shape per section. It only starts loading after the page's text is painted and the browser is idle, stops drawing in a hidden tab, survives a lost graphics context once and falls back to still images without WebGL, with reduced motion or with data saving. Nothing of it receives the pointer or enters the accessibility tree.
+
+### Themes
+
+Three themes serve the site and the backoffice; the CLI version keeps its own two palettes and two fonts, and neither choice changes the other.
+
+| `dusk` (soft dark) | `light` (soft light) | `dracula` |
+|---|---|---|
+| ![dusk](./docs/media/readme/home-dusk.webp) | ![light](./docs/media/readme/home-light.webp) | ![dracula](./docs/media/readme/home-dracula.webp) |
+
+The first visit follows the system (light or dark); a choice is kept in the browser. The theme is applied before the first paint by the one inline boot script (`src/lib/theme-boot.ts`), and the browser's bar takes the page colour of the theme. Every colour is a token of `src/app/site.css`, listed in [`docs/design/fundamentos.md`](./docs/design/fundamentos.md), and `pnpm lint` measures every pair of text and background in the three themes (`scripts/check-contrast.ts`).
+
+### The CLI version (`/[lang]/terminal`)
+
+![CLI version: boot, help, projects, open 1](./docs/media/terminal-home.gif)
+
+- **Boot sequence**: six lines typed character by character on the first visit of a browser session (3–5 s), skippable with any key or tap, skipped entirely under `prefers-reduced-motion`. `reboot` runs it again.
+- **Shell**: tmux-style status bar (`maarkn@dev · title · theme · font · lang · clock`), a command menu with numeric shortcuts (`1`–`6`, `?`, `⌫`), a scrollable screen and a prompt `maarkn@dev:~$` with a synthetic cursor. On phones the menu becomes a horizontal strip at the bottom.
+- **Command engine**: case-insensitive resolution with aliases (`about` → `whoami`, `work` → `projects`, `resume` → `cv`…), history with `↑`/`↓`, `Tab` autocomplete (commands, `cat <file>`, `cd <dir>`), `Ctrl+C` / `Ctrl+L`, async commands that can append or repaint lines while running, and an interactive prompt commands can take over to ask questions.
+- **Content commands**: `whoami`, `experience`, `skills`, `projects` + `open <n>`, `writing` + `read <n>`, `contact`, `cv`, `ls` / `cat <file>`, `neofetch`. They only *format* what the rest of the site already knows: projects and their text from the repository (Postgres, with the seed as fallback), timeline and toolkit from `lib/`, posts from Ghost (mocked when the CMS is missing). Nothing is duplicated inside the terminal.
+- **`ask <question>`**: the site's RAG assistant inside the terminal, streamed token by token, markdown rendered in the terminal's typography, conversation context kept for the session (`ask --new` forgets it), `Ctrl+C` aborts. Backed by `/api/chat` with a per-IP and daily rate limit, an admin log, and canned demo replies when no API key is configured.
+- **`mail`**: the contact form as a conversation (name → email → company → message → `send? [Y/n]`), validated inline with the same Zod schema as the server action; one message per minute per tab.
+- **Navigation**: `cd projects|career|blog|links`, `cd ~`, `pwd`, `lang en|pt`, and deep-links such as `/en/terminal?cmd=projects` or `/pt-BR/terminal?cmd=whoami;skills`. The screen is rebuilt when you come back from a page of the site, and the bar has the way back to the page you came from.
+- **Palettes and fonts**: two Dracula palettes, `soft` (default) and `classic`, and two monospace faces, Cascadia Code (default) and DaddyTimeMono, switchable from the bar or with `theme` / `font`. Applied before the first paint, persisted in `localStorage`. The CLI version never downloads the site's fonts, and the site never downloads DaddyTimeMono.
+- **Works without JavaScript**: the server renders the MOTD, the `whoami` output and a sitemap line, so crawlers and no-JS visitors still get the bio and every link.
+- **Accessible**: WCAG 2.1 AA, with landmarks, a skip link to the prompt, one boot announcement for screen readers, each command's output grouped as `output of <command>`, 4.5:1 contrast in both palettes and 44 px touch targets.
+
+The CLI version is indexable at its own canonical address and stays out of the sitemap: it says what the pages say.
 
 ### Admin
 
-`/admin` (no locale prefix) is a NextAuth-protected backoffice of 18 routes, pinned to the `soft` palette and always dark: a funnel dashboard, the application tracker as a list and as a board, the full dossier of an application, jobs, contacts, project CRUD with cover upload, a CV / cover-letter generator that draws on the knowledge base, MCP API keys and their audit log, the assistant's chat log, and settings. Sign in at `/admin/login`, drawn as a tty.
+`/admin` (no locale prefix) is a NextAuth-protected backoffice of 20 routes, in the three themes of the site and in both languages: an overview of the search for a job (what needs me today, response rate, sends and answers per week, how far the applications got), the applications as a list and as a board, the dossier of an application (job, company, interviews, the document sent, why it closed), the week of interviews from Google Calendar, jobs, contacts, the project editor with a live preview in both languages and the review of the drafts agents propose, a CV / cover-letter generator that draws on the knowledge base, MCP API keys and their audit log, the assistant's chat log, and settings. Sign in at `/admin/login`.
 
-It speaks the same visual language as the public terminal, which is a decision, not decoration: a tmux-style status bar, a directory tree, a breadcrumb written as the command that opened the screen, `cd ..` in the footer, listings painted as `ls` output (bracket tags like `[applied]`, a decorative `001` index column, monospaced columns measured in `ch`), field errors printed as `stderr:` and toasts as a single output line. It is **not** a terminal: there is no prompt to type into and no command engine — the screens stay forms and tables. Every colour value is derived from the Dracula palette in `src/app/admin/admin.css`, where each deviation carries its measured contrast ratio.
+| | |
+|---|---|
+| ![The overview](./docs/media/admin/overview-dusk.webp) | ![The board, in Dracula](./docs/media/admin/r09-board-dracula.webp) |
 
-Accessibility is held to AA on the private surface too, and measured rather than assumed. `scripts/a11y-admin-axe.mjs` drives headless Chrome over all 18 routes plus the six overlays that only exist after a click (the `Sheet` stays out while it is mounted on no route; `A11Y_SHEET_PATH=` brings it back): axe-core by default, `--keyboard` for the focus walk (focus always visible, no focus trap escape, Escape returns focus to the trigger), `--motion` for `prefers-reduced-motion: reduce` (with `--motion no-preference` as the negative control), and `--width 390` for the narrow sweep. Lighthouse accessibility is 100 on `/admin/login` and `/admin/applications`. Because the shadcn token vocabulary only resolves inside `.admin-root`, `scripts/check-admin-utilities.ts` runs as part of `pnpm lint` and fails the build if one of those utilities leaks into the public site.
+One shell surrounds every screen: a menu in four groups that collapses to icons, a search (`⌘K` / `Ctrl+K`) over screens, applications and actions, a "Create" button and an account menu with theme and language; on a phone, a bar at the foot of the screen. The theme is the one chosen on the site. The language starts as the site's and is a cookie of its own, with no prefix in the address; dates follow it and a time zone that can be configured (São Paulo by default). Every colour comes from the tokens of the active theme (`src/app/admin/admin.css`).
+
+Accessibility is held to AA on the private surface too, and measured rather than assumed: `scripts/a11y-admin-axe.mjs` drives headless Chrome over every route and the overlays that only exist after a click (axe-core by default, `--keyboard` for the focus walk, `--motion` for reduced motion, `--width 390`, `--theme`, `--lang`), and `node scripts/e2e-site.mjs --admin` checks the shell. `pnpm lint` fails when a shadcn utility leaks into the public site (`scripts/check-admin-utilities.ts`) or a colour that is not the theme's gets into the backoffice (`scripts/check-admin-colors.ts`).
 
 ### Agent skills (Claude Code plugin)
 
-The backoffice is also operated by talking to an agent. `plugins/maarkn-dev` is a Claude Code plugin with thirteen skills (register, update, list and show applications, log an event and attach the PDF sent, schedule interviews and show the week, triage and save jobs, generate a resume, propose and publish drafts of the projects of the site) that only call tools of the MCP server, which checks scopes, limits and audits every call. The repository is its marketplace:
+The backoffice is also operated by talking to an agent. `plugins/maarkn-dev` is a Claude Code plugin with thirteen skills (register, update, list and show applications, log an event and attach the PDF sent, schedule interviews and show the week, triage and save jobs, generate a resume, propose and publish drafts of the projects of the site) that only call tools of the MCP server, which checks scopes, limits and audits every call. What an agent writes is born private, and it publishes a project only after the review in the backoffice ([ADR 0005](./docs/adr/0005-agente-publica-so-o-que-foi-revisado.md)). The repository is its marketplace:
 
 ```
 /plugin marketplace add maarkN/maarkn.dev
 /plugin install maarkn-dev@maarkn-dev
 ```
 
-The plugin reads the address and the key from the environment: `MAARKN_MCP_URL` (`https://<domain>/api/mcp`) and `MAARKN_MCP_KEY`. There are two keys, created at `/admin/api-keys` from its templates: the daily key (`[ dia a dia ]`, plus `calendar:read` and `calendar:write` checked by name for the agenda), which never publishes, and the publishing key (`[ publicação ]`), kept out of the shell profile and used only in a session opened to run `/maarkn-dev:review-and-publish`. Setup, the skills and their rules are in [`plugins/maarkn-dev/README.md`](./plugins/maarkn-dev/README.md).
+The plugin reads the address and the key from the environment: `MAARKN_MCP_URL` (`https://<domain>/api/mcp`) and `MAARKN_MCP_KEY`. Setup, the skills and their rules are in [`plugins/maarkn-dev/README.md`](./plugins/maarkn-dev/README.md).
 
 ### SEO and performance
 
-Terminal-style OpenGraph images per route and per language, sitemap (no `/chat`), `hreflang` on every public route, JSON-LD for person and website, a single `h1` per page. The home ships about 24 kB of page-specific JavaScript (gzip, budget 60 kB), the markdown renderer loads on the first `ask`, `zod` on the first `mail`, and the alternative font is downloaded only when selected. Lighthouse mobile on the home after the migration (local, median of 3 runs): performance 96–97, accessibility 100, SEO 100, LCP 1.5 s with devtools throttling, CLS 0.
+- **Identity**: the tab, the home screen and the installed app show the mark of the top (`src/lib/brand.ts`); `scripts/favicons.tsx` writes every icon from it, and a test fails when one drifts. The manifest opens at `/`, where the language is picked, and has a maskable icon. The home's title carries the name and the role in the language of the route.
+- **Share cards**: every page has its own card, in the site's identity (the mark, the hologram frame and the soft dark theme) and with the page's words in the language of the address; the CLI version's card is the terminal running `whoami`. Each page declares its own title, description and address for the previews.
+
+  ![The home's card, in Portuguese](./docs/media/readme/share-card-pt-BR.png)
+- **Indexing**: a sitemap with the home, projects, career, summary, notes and links in both languages (no `/chat`, no CLI version), `hreflang` and a canonical address on every public route, JSON-LD for the person and the website in the language of the route, a single `h1` per page.
+- **Budget**: the home's own JavaScript stays under 60 kB compressed with the projection running, which loads after the text; the search loads on its first opening, the assistant on its own, the markdown renderer on the first `ask`. Only the fonts of the first screen are preloaded, and each surface downloads only its own.
 
 ---
 
 ## Commands
 
-What `help` prints, plus the ones it only mentions under *also try* and the easter eggs it does not mention at all.
+What `help` prints in the CLI version, plus the ones it only mentions under *also try* and the easter eggs it does not mention at all.
 
 | Command | Aliases | What it does |
 |---|---|---|
@@ -88,7 +123,7 @@ What `help` prints, plus the ones it only mentions under *also try* and the east
 | `theme [soft\|classic]` | | Switch or set the palette |
 | `font [caskaydia\|daddytime]` | | Switch or set the font |
 | `lang [en\|pt]` | | Switch the language (persisted in the locale cookie) |
-| `cd <dir>` · `pwd` | | Navigate to `projects`, `career`, `blog`, `links`; `cd` or `cd ~` returns home |
+| `cd <dir>` · `pwd` | | Navigate to `projects`, `career`, `blog`, `links`; `cd` or `cd ~` returns to the start |
 | `history` · `uptime` · `date` · `echo` · `whereami` | | The usual |
 | `ping` · `git` · `reboot` | | Latency check, remotes, run the boot again |
 | `sudo` · `rm` · `exit` · `logout` · `hack` | | Try them |
@@ -105,16 +140,18 @@ The full spec of every command (arguments, output, errors) lives in [`docs/desig
 |---|---|
 | Framework | Next.js 16 (App Router, Turbopack, `output: standalone`) on React 19 |
 | Language | TypeScript 5 |
-| Styling | CSS custom properties (Dracula `soft` / `classic`) + CSS Modules + Tailwind CSS v4 (admin) |
-| Fonts | Cascadia Code via `next/font/google` · DaddyTimeMono via `next/font/local` (self-hosted, OFL) |
-| Animation | CSS only (`@keyframes` for the boot, line entrance and cursor) |
+| Styling | CSS custom properties (three site themes, two CLI palettes) + CSS Modules; Tailwind CSS v4 and shadcn primitives in the backoffice only |
+| Fonts | `next/font/local`, all self-hosted (OFL): Hubot Sans, Mona Sans and Cascadia Code in the site; Cascadia Code and DaddyTimeMono in the CLI version |
+| Motion | CSS and View Transitions; the projection in plain WebGL, no library |
 | i18n | Next.js dictionary pattern (`getDictionary`), locale routing in `src/proxy.ts` |
-| Data | Postgres + pgvector via Prisma 6 (projects, applications, knowledge chunks, chat log) |
+| Data | Postgres + pgvector via Prisma 6 (projects, applications, interviews, knowledge chunks, chat log) |
 | Auth | NextAuth (Auth.js v5) with Credentials |
 | AI | OpenAI Chat Completions + embeddings (RAG over `knowledge/`), SSE streaming |
+| Agents | MCP server at `/api/mcp` with scoped keys, and a Claude Code plugin over it |
+| Calendar | Google Calendar API (optional), for the week of interviews |
 | Blog | Ghost CMS Content API (headless, ISR) |
 | Email | Resend (optional) |
-| Tests | Vitest (pure modules + a few jsdom component tests) |
+| Tests | Vitest (pure modules and jsdom component tests); end to end over the Chrome DevTools Protocol, with no test framework |
 | Infra | Docker multi-stage image, Traefik v3 (TLS), GitHub Actions deploy to a DigitalOcean droplet |
 
 ---
@@ -128,7 +165,7 @@ pnpm install
 # start the dev server (http://localhost:5050)
 pnpm dev
 
-# lint (eslint + dictionary parity check), tests, production build
+# lint (eslint, dictionary parity, admin guards, contrast, logos), tests, production build
 pnpm lint
 pnpm test
 pnpm build && pnpm start
@@ -141,11 +178,16 @@ pnpm test:e2e
 
 ### End-to-end checks
 
-`scripts/e2e-site.mjs` drives headless Chrome over the public site as `pnpm start` serves it: it opens each page, scrolls with real wheel input and reports every assertion. Today it walks the home and every project in both locales; the full list it has to cover by the end of the rebranding is in [`docs/design/verificacoes.md`](./docs/design/verificacoes.md), and each `rebrand-*` change adds its own cases to `CASES`.
+`scripts/e2e-site.mjs` drives headless Chrome over the site as `pnpm start` serves it: it opens each page, scrolls with real wheel input, uses the keyboard, emulates reduced motion, a light system and a blocked storage, and reports every assertion. What it has to cover is listed, numbered, in [`docs/design/verificacoes.md`](./docs/design/verificacoes.md); the cases live next to it, one file per area (`e2e-chrome.mjs`, `e2e-home.mjs`, `e2e-projection.mjs`, `e2e-projects.mjs`, `e2e-pages.mjs`, `e2e-tech.mjs`, `e2e-theme.mjs`, `e2e-seo.mjs`…).
 
-- `--width 390 --height 844` for the narrow viewport, `--only home:pt-BR` for some of the cases, `--verbose` to list what passed, `--json` for the raw result.
+- `--width 390 --height 844` for the narrow viewport, `--only <name>` for some of the cases (`home:`, `projeção:`, `indexação:`…), `--verbose` to list what passed, `--json` for the raw result.
+- `--admin` runs the backoffice's cases (it needs Postgres, `ADMIN_EMAIL` and `ADMIN_PASSWORD`); `--projects-db` adds the gallery, with the fixtures of `scripts/e2e-projects-fixtures.mjs`.
+- `--holo` runs the cases of the hologram reference (`/[lang]/holo`), an internal page that production does not have: build with `HOLO_REFERENCE=1 pnpm build`, or use `pnpm dev`.
 - `E2E_BASE` points it at another address, `CHROME_PATH` at another Chrome (the default is the macOS path), `CDP_PORT` at another debugging port.
-- It exits 0 when everything passed, 1 when an assertion failed and 2 when nothing could be measured (server down, Chrome missing, no case matched).
+- Against production, only the cases that read: `--only indexação:`, `--only identidade:`, `--only endereços:`. The contact case never sends a message (its send goes with the bots' trap filled), but the assistant case asks real questions.
+- It exits 0 when everything passed, 1 when an assertion failed and 2 when nothing could be measured.
+
+`scripts/lighthouse.mjs` runs Lighthouse on the phone profile, the median of three runs, on the home, the projects, a project and the career, and checks the home against `site-seo-performance`: against `localhost` in both throttling modes (the simulated one records the score without a limit, since it inflates the LCP there), against any other address in the default one, with every limit. Same `E2E_BASE`, `CHROME_PATH` and `CDP_PORT`; `--out <folder>` keeps the reports.
 
 It needs a browser with a GPU, so it is not part of the pull request checks (`.github/workflows/pr.yml`: lint, tests, build without a database, OpenSpec validation). Run it locally.
 
@@ -153,21 +195,21 @@ It needs a browser with a GPU, so it is not part of the pull request checks (`.g
 
 | Variable | Purpose |
 |---|---|
-| `OPENAI_API_KEY` | Optional. Enables the real assistant behind `ask` (and the admin generator). Without it, `ask` streams a few canned demo replies. |
-| `OPENAI_MODEL` | Optional. Chat model, defaults to `gpt-4o-mini`. |
-| `OPENAI_EMBEDDING_MODEL` | Optional. Embedding model for the knowledge base, defaults to `text-embedding-3-small`. |
-| `OPENAI_GENERATOR_MODEL` | Optional. Model for the CV / cover-letter generator in the admin; falls back to `OPENAI_MODEL`. |
-| `NEXT_PUBLIC_TERMINAL_ASK_FALLBACK` | Optional, default `false`. When `true`, unknown input with three or more words (not starting with `/`) is forwarded to `ask` after a notice. Public: inlined at build time, so rebuild after changing it. |
-| `CHAT_RATE_MAX` / `CHAT_RATE_WINDOW_MS` / `CHAT_DAILY_MAX` | Optional. Assistant limits: messages per visitor per window (10 / 1 h) and per day site-wide (300). |
-| `CHAT_IP_SALT` | **Recommended in production**, min. 16 chars (`openssl rand -base64 32`). Secret salt of the HMAC that pseudonymises the chat visitor's IP — the raw IP is never stored. **Missing: the app still starts**, logs one warning and uses a random per-process salt, so hashes stop being stable across restarts and workers: the per-visitor limit resets on every deploy and the admin stops grouping a visitor's sessions. `CHAT_DAILY_MAX` (site-wide) still holds the spend. |
-| `TRUSTED_PROXY_HOPS` | Optional, default `1`, minimum `1`. How many trusted proxies sit in front of the app. The client IP behind every per-IP limit (login throttle, `/api/mcp`) is read from the **last** trusted `X-Forwarded-For` hop, never the leftmost one the client writes. Missing: `1`, correct for the current stack (Traefik only). Put a CDN/WAF in front and this must become `2` in the same commit, or those limits become bypassable again. |
-| `LOGIN_TRUSTED_PROXY_HOPS` | Optional. Overrides `TRUSTED_PROXY_HOPS` for the login throttle only. Missing (or invalid): falls back to `TRUSTED_PROXY_HOPS`, then to `1`. |
-| `RESEND_API_KEY` | Optional. When set, `mail` sends real emails. Without it, the payload is logged server-side and the success line is still shown. |
-| `GHOST_URL` / `GHOST_CONTENT_API_KEY` | Optional. Ghost instance for `writing` and `/blog`. Without them, mock posts are served. |
 | `DATABASE_URL` | Postgres (with pgvector) connection string. Required for the admin, the knowledge base and DB-backed rate limiting; every public read path falls back to static content when it is missing. |
 | `AUTH_SECRET` | Required for the admin. Generate with `openssl rand -base64 32`. |
 | `ADMIN_EMAIL` / `ADMIN_PASSWORD` | Read by `prisma/seed.ts` (`pnpm db:seed`) to create the admin user. |
+| `OPENAI_API_KEY` | Optional. Enables the real assistant (and the admin generator). Without it, the assistant streams a few canned demo replies. |
+| `OPENAI_MODEL` / `OPENAI_EMBEDDING_MODEL` / `OPENAI_GENERATOR_MODEL` | Optional. Chat model (`gpt-4o-mini`), embedding model (`text-embedding-3-small`) and the generator's model (falls back to `OPENAI_MODEL`). |
+| `CHAT_RATE_MAX` / `CHAT_RATE_WINDOW_MS` / `CHAT_DAILY_MAX` | Optional. Assistant limits: messages per visitor per window (10 / 1 h) and per day site-wide (300). |
+| `CHAT_IP_SALT` | **Recommended in production**, min. 16 chars. Secret salt of the HMAC that pseudonymises the chat visitor's IP; the raw IP is never stored. Missing, the app starts with a random per-process salt and a warning ([`DEPLOY.md` §2](./DEPLOY.md#2-production-env)). |
+| `TRUSTED_PROXY_HOPS` / `LOGIN_TRUSTED_PROXY_HOPS` | Optional, default `1`. How many trusted proxies sit in front of the app; the client IP of every per-IP limit is read from that hop of `X-Forwarded-For`. |
+| `NEXT_PUBLIC_TERMINAL_ASK_FALLBACK` | Optional, default `false`. When `true`, unknown input with three or more words in the CLI version is forwarded to `ask`. Inlined at build time. |
+| `RESEND_API_KEY` | Optional. When set, the contact form sends real emails; without it, the payload is logged server-side. |
+| `GHOST_URL` / `GHOST_CONTENT_API_KEY` | Optional. Ghost instance for the notes. Without them, the notes kept in the repository are served. |
+| `GOOGLE_CALENDAR_*` | Optional. The week of interviews in the backoffice ([`DEPLOY.md` §10](./DEPLOY.md#10-google-calendar-optional)). |
+| `MCP_*` | Optional. Limits and allowed origins of `/api/mcp` (`.env.example`). |
 | `UPLOAD_DIR` | Optional. Where admin uploads are written; the Docker image sets `/data/uploads`. |
+| `HOLO_REFERENCE` | Build only, never in production: `1` builds the internal hologram reference (`/[lang]/holo`). |
 
 Copy `.env.example` to `.env.local` and fill in only what you need. `.env.local` is gitignored; `.env.example` documents everything the app reads at runtime.
 
@@ -177,6 +219,7 @@ Copy `.env.example` to `.env.local` and fill in only what you need. `.env.local`
 pnpm db:up        # local pgvector container on port 5433 (or point DATABASE_URL at your own Postgres)
 pnpm db:migrate   # prisma migrate dev
 pnpm db:seed      # admin user + starter projects
+pnpm db:seed:demo # fictitious applications, jobs and contacts, to see the backoffice full
 pnpm db:ingest    # embed knowledge/**/*.md into pgvector (needs OPENAI_API_KEY)
 pnpm db:studio    # Prisma Studio
 
@@ -192,7 +235,28 @@ Tests that need a real Postgres run when `TEST_DATABASE_URL` is set (for the con
 
 ### Deploying
 
-The production stack (Docker image, Traefik, Postgres, GitHub Actions → droplet) is documented in [`DEPLOY.md`](./DEPLOY.md).
+The production stack (Docker image, Traefik, Postgres, GitHub Actions → droplet) is documented in [`DEPLOY.md`](./DEPLOY.md), and so are the dump the deploy takes and the way back.
+
+---
+
+## Forking
+
+The code is yours to reuse (MIT); what is about me is not. To make the site your own:
+
+| What | Where |
+|---|---|
+| **Name, domain and links** | `src/lib/site.ts` (name, nick, domain, email, social links, the CV's address) and `src/lib/seo.ts` (`SITE_URL`, `SITE_NAME`, `AUTHOR`, keywords and `sameAs`) |
+| **Brand** | `MARK` in `src/lib/brand.ts` is the mark of the top, the share cards and the icons; after changing it, run `pnpm exec tsx scripts/favicons.tsx` to write `public/favicon/` and `src/app/favicon.ico` (`pnpm test` fails until you do) |
+| **Copy** | `src/dictionaries/en.json` and `pt-BR.json`: every visible string of the site, the CLI version and the backoffice, the title and description of each page (`site.meta`) and the search's extra terms. `pnpm lint` fails when the two drift apart |
+| **Projects** | The seed in `src/lib/projects.ts` and the dictionaries; once there is a database, `/admin/projects` (`pnpm db:seed` creates them) |
+| **Career and toolkit** | `src/lib/timeline.ts` and `src/lib/toolkit.ts`, with their text in the dictionaries |
+| **CV** | `public/cv/`, and `cvPath` in `src/lib/site.ts` |
+| **Assistant** | `knowledge/` (not versioned) and the prompt in `src/lib/chat-system-prompt.ts`; then `pnpm db:ingest` |
+| **Themes** | The tokens in `src/app/site.css`, mirrored in [`docs/design/fundamentos.md`](./docs/design/fundamentos.md); `pnpm lint` measures the contrast of each pair |
+| **Domain and deploy** | `APP_DOMAIN` and the rest of [`DEPLOY.md` §2](./DEPLOY.md#2-production-env), the `DEPLOY_APP_DIR` secret and a runner of your own ([§8](./DEPLOY.md#8-ci-cd-github-actions)) |
+| **Variables** | `.env.example` lists everything the app reads; the table above says which are optional |
+
+**What you cannot reuse:** the personal content (the copy about me in the dictionaries and in `src/lib/`, the CV, the knowledge base, the screenshots in `docs/`), the name and the mark "maarkn" / "maarkn.dev", and anything that would present your site as mine. The fonts (OFL 1.1) and the technology logos (CC0 1.0, marks of their owners) keep their own licences, next to the files. `deploy.yml` runs on a self-hosted runner that only the owner of the repository registers: a fork has none until it registers its own.
 
 ---
 
@@ -201,72 +265,60 @@ The production stack (Docker image, Traefik, Postgres, GitHub Actions → drople
 ```
 src/
 ├── app/
-│   ├── globals.css                 # Dracula tokens (soft/classic), fonts, base styles
-│   ├── fonts.ts · fonts/           # Cascadia Code (Google) + DaddyTimeMono (self-hosted, OFL)
-│   ├── manifest.ts · robots.ts · sitemap.ts
+│   ├── site.css · site-fonts.ts    # the site's three themes, Hubot Sans + Mona Sans
+│   ├── globals.css · fonts.ts      # the CLI version's palettes (soft/classic) and fonts
+│   ├── fonts/                      # every face, self-hosted, with its licence
+│   ├── manifest.ts · robots.ts · sitemap.ts · favicon.ico
 │   ├── _actions/                   # server actions: contact, auth, admin CRUD, generator
-│   ├── api/chat/route.ts           # streaming assistant (RAG + rate limit + mock fallback)
-│   ├── api/admin/upload/route.ts   # cover uploads
-│   ├── admin/                      # the backoffice (no [lang]): 18 routes + admin.css, the scoped shadcn token values
+│   ├── api/                        # chat (streaming assistant), mcp, auth, uploads, Google Calendar callback
+│   ├── admin/                      # the backoffice (no [lang]): 20 routes, see its AGENTS.md
 │   └── [lang]/
-│       ├── layout.tsx              # html, fonts, ThemeProvider, metadata, JSON-LD
-│       ├── (terminal)/page.tsx     # the home: loads TerminalData, renders MOTD + whoami on the server
-│       ├── (pages)/                # inner routes with the terminal chrome
-│       │   ├── projects/ · career/ · blog/ · links/
-│       │   └── */opengraph-image.tsx
-│       └── chat/route.ts           # 308 → /[lang]?cmd=ask
+│       ├── layout.tsx              # html, fonts, theme boot script, metadata, JSON-LD
+│       ├── opengraph-image.tsx     # the home's share card (each page has its own)
+│       ├── (site)/                 # top, foot and menu of every page; page.tsx is the home
+│       │   └── projects/ · career/ · summary/ · blog/ · links/
+│       ├── (terminal)/terminal/    # the CLI version
+│       ├── (dev)/holo/             # internal hologram reference (*.dev.tsx, never in production)
+│       ├── search.json/route.ts    # index of the site's search
+│       └── chat/route.ts           # → /[lang]?ask
 ├── components/
-│   ├── terminal/
-│   │   ├── terminal-app.tsx        # registers content + mail + ask + nav commands, mounts the shell
-│   │   ├── terminal-shell.tsx      # bar + menu + screen + prompt + boot overlay
-│   │   ├── use-terminal.ts         # React adapter: lines, history, autocomplete, shortcuts, session
-│   │   ├── boot-overlay.tsx · status-bar.tsx · command-menu.tsx · screen.tsx · prompt.tsx
-│   │   ├── output.tsx · line.tsx · primitives.tsx · markdown.tsx · motd.tsx · initial-output.tsx
-│   │   ├── page-chrome.tsx · page-footer.tsx · route-chrome.ts · route-focus.ts
-│   │   └── terminal.module.css · page.module.css · prose.css
-│   ├── theme-provider.tsx          # palette + font state, pre-hydration boot script
-│   ├── admin/                      # the backoffice: terminal chrome, listings, forms, dialogs, kanban
-│   └── ui/                         # shadcn primitives — imported only from /admin (see check-admin-utilities)
+│   ├── holo/                       # the hologram primitives: button, link, card, dialog, field, tabs…
+│   ├── site/                       # the site: top, search, rail, foot, page passage, home, pages, assistant
+│   ├── tech/                       # technology logos (one sprite)
+│   ├── terminal/                   # the CLI version's shell, see src/lib/terminal/AGENTS.md
+│   ├── admin/ · ui/                # the backoffice and its shadcn primitives (admin only)
+│   └── site-theme.tsx · theme-provider.tsx
 ├── lib/
-│   ├── terminal/
-│   │   ├── types.ts · registry.ts · parse.ts · complete.ts · history.ts · run.ts
-│   │   ├── content-commands.tsx    # whoami … neofetch
-│   │   ├── system-commands.tsx     # help, clear, theme, font, history, jokes
-│   │   ├── nav-commands.tsx        # cd, pwd, lang
-│   │   ├── ask-command.tsx · mail-command.tsx
-│   │   ├── data.ts                 # assembles TerminalData on the server
-│   │   ├── deeplink.ts · session.ts · anchors.ts · locale.ts · files.ts · listings.tsx · rich.tsx
-│   ├── projects-repo.ts · project-text.ts · project-seed.ts · project-fill.ts · projects.ts · timeline.ts · toolkit.ts · site.ts · ghost.ts
-│   ├── chat-client.ts · chat-system-prompt.ts · chat-log.ts · rag.ts · embeddings.ts · rate-limit.ts
-│   ├── contact-schema.ts · seo.ts · og.tsx · db.ts · auth.ts · uploads.ts
+│   ├── brand.ts · seo.ts · og.tsx · og-route.ts   # identity, metadata, share cards
+│   ├── frame/ · projection/        # the hologram's geometry, the WebGL projection
+│   ├── site/ · terminal/ · admin/  # each surface's pure logic
+│   ├── mcp/ · google-calendar/     # the MCP tools, the calendar
+│   └── projects-repo.ts · timeline.ts · toolkit.ts · site.ts · ghost.ts · rag.ts · …
 ├── dictionaries/en.json · pt-BR.json
 ├── i18n/config.ts
-└── proxy.ts                        # locale routing (Next 16's middleware)
-.claude-plugin/marketplace.json     # the repository as a Claude Code marketplace
-plugins/maarkn-dev/                 # the plugin: agent skills over the MCP server (see its README)
-prisma/                             # schema, migrations, seed
-scripts/                            # check-dictionaries, check-admin-utilities (lint), ingest-knowledge,
-                                    # sync-projects, fill-project-text, align-english-text, check-commands-doc,
-                                    # a11y-admin-axe, a11y-dialog-accname, e2e-site
-knowledge/                          # CV + project dossiers for the assistant (gitignored)
+└── proxy.ts                        # locale routing and the old `?cmd=` addresses
+docs/                               # ADRs, the design of the redesign, the media of this README
+openspec/                           # specs and changes (spec-driven)
+plugins/maarkn-dev/                 # the Claude Code plugin over the MCP server
+prisma/ · scripts/ · knowledge/
 ```
 
 ---
 
 ## Conventions
 
+- Behaviour changes go through [OpenSpec](./openspec): a proposal, specs, design and tasks, validated with `openspec validate --all --strict`. The words of the domain are in [`GLOSSARY.md`](./GLOSSARY.md) and the decisions in [`docs/adr/`](./docs/adr).
 - Commits follow [Conventional Commits](https://www.conventionalcommits.org).
-- Command and file names in the terminal stay in English in both languages; only descriptions and messages are translated, and `pnpm lint` fails when the two dictionaries drift.
-- No `innerHTML`: every output line is a React node, and everything a visitor types is displayed literally.
-- Content lives in the database (projects), `lib/` and the dictionaries; `lib/terminal` only formats it.
-- Animations respect `prefers-reduced-motion` on both surfaces, and the admin's are checked against a negative control (`node scripts/a11y-admin-axe.mjs --motion` / `--motion no-preference`).
-- The shadcn token vocabulary is admin-only; `pnpm lint` fails when it leaks into the public site.
+- Every visible string comes from the dictionaries, in both languages; command and file names in the CLI version stay in English in both.
+- No `innerHTML`: every line of the terminal is a React node, and everything a visitor types is displayed literally.
+- Animations respect `prefers-reduced-motion` on every surface.
+- The shadcn token vocabulary is admin-only, and the backoffice only uses the colours of the theme; `pnpm lint` fails otherwise.
 
 ---
 
 ## License
 
-Source code is released under the MIT License. The personal copy, the CV and the knowledge base are © Marco Filho — please do not reuse them without permission. Fonts: Cascadia Code (OFL 1.1) and DaddyTimeMono (OFL 1.1), licenses next to the files in `src/app/fonts/`.
+The source code is released under the [MIT License](./LICENSE). The personal copy, the CV, the knowledge base, the screenshots and the name and mark "maarkn" are © Marco Filho; please do not reuse them without permission (the [`LICENSE`](./LICENSE) lists them). Fonts: Cascadia Code, DaddyTimeMono, Hubot Sans and Mona Sans (OFL 1.1), licences next to the files in `src/app/fonts/`. Technology logos: from [LogoForge](https://github.com/terravidhal/logoforge), drawn by [Simple Icons](https://github.com/simple-icons/simple-icons) and [gilbarbara/logos](https://github.com/gilbarbara/logos) (CC0 1.0); the origin and licence of each file are in `src/components/tech/logos/sources.json`. The marks belong to their owners and only name the technology; no endorsement is implied.
 
 ---
 

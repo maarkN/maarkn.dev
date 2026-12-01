@@ -2,26 +2,30 @@
 
 ## Purpose
 
-Define como o visitante escolhe e mantém a paleta de cores (Dracula soft ou classic) e a fonte monoespaçada do site, garantindo aplicação consistente e sem flash em todas as rotas.
+Define como o visitante escolhe e mantém a paleta de cores (Dracula soft ou classic) e a fonte monoespaçada da Versão CLI, garantindo aplicação consistente e sem flash. O tema do site está em site-theme.
 
 ## Requirements
 
 ### Requirement: Duas paletas Dracula disponíveis
-O sistema SHALL oferecer exatamente duas paletas: `soft` (padrão, fundo `#282A36`, cores dimmed) e `classic` (cores Dracula originais). A paleta ativa MUST ser refletida no atributo `data-theme` do elemento raiz e todas as cores da interface MUST derivar dos tokens da paleta ativa.
+A Versão CLI SHALL oferecer exatamente duas paletas: `soft` (padrão, fundo `#282A36`, cores dimmed) e `classic` (cores Dracula originais). A paleta ativa MUST ser refletida no atributo `data-theme` do elemento raiz e todas as cores da Versão CLI MUST derivar dos tokens da paleta ativa.
 
 #### Scenario: Primeira visita sem preferência salva
-- **WHEN** o visitante abre qualquer rota pública sem preferência armazenada
+- **WHEN** o visitante abre a Versão CLI sem preferência armazenada
 - **THEN** a paleta `soft` é aplicada e `data-theme="soft"` está presente no elemento raiz
 
 #### Scenario: Troca de paleta em tempo de execução
 - **WHEN** o visitante alterna a paleta para `classic`
-- **THEN** todas as cores da página mudam sem recarregar e a preferência é persistida para visitas futuras
+- **THEN** todas as cores da Versão CLI mudam sem recarregar e a preferência é persistida para visitas futuras
+
+#### Scenario: Site não é afetado
+- **WHEN** o visitante alterna a paleta na Versão CLI e volta ao site
+- **THEN** o tema do site continua o mesmo
 
 ### Requirement: Duas fontes monoespaçadas selecionáveis
-O sistema SHALL oferecer as fontes `caskaydia` (padrão) e `daddytime`, refletidas no atributo `data-font` do elemento raiz. Toda a tipografia pública MUST usar a fonte ativa; nenhuma fonte proporcional (sans/serif) SHALL ser carregada nas rotas públicas.
+A Versão CLI SHALL oferecer as fontes `caskaydia` (padrão) e `daddytime`, refletidas no atributo `data-font` do elemento raiz. Toda a tipografia da Versão CLI MUST usar a fonte ativa; nenhuma fonte proporcional (sans/serif) SHALL ser carregada nela.
 
 #### Scenario: Fonte padrão
-- **WHEN** o visitante abre o site sem preferência de fonte
+- **WHEN** o visitante abre a Versão CLI sem preferência de fonte
 - **THEN** o texto é renderizado em Cascadia Code e `data-font="caskaydia"` está presente
 
 #### Scenario: Fonte alternativa
@@ -53,12 +57,12 @@ A fonte `daddytime` MUST NOT ser baixada enquanto a fonte ativa for `caskaydia`.
 Trocar de idioma MUST manter a paleta e a fonte ativas, na tela e no armazenamento, por qualquer caminho e nos dois sentidos. Trocar de idioma MUST NOT gravar a paleta nem a fonte; o valor guardado muda quando o visitante as troca e na carga do documento, pela migração de valores antigos e pelo padrão da primeira visita.
 
 #### Scenario: Comando lang
-- **WHEN** o visitante usa `classic` e `daddytime` em `/en` e executa `lang pt`
+- **WHEN** o visitante usa `classic` e `daddytime` em `/en/terminal` e executa `lang pt`
 - **THEN** a tela em português continua em `classic` e `daddytime`, e recarregar mantém os dois
 
 #### Scenario: Controle da barra
-- **WHEN** o visitante usa `classic` em uma página interna e troca o idioma pela barra, em 390 px ou 1440 px
-- **THEN** a página continua em `classic`
+- **WHEN** o visitante usa `classic` na Versão CLI e troca o idioma pela barra dela, em 390 px ou 1440 px
+- **THEN** a Versão CLI continua em `classic`
 
 #### Scenario: Voltar do navegador
 - **WHEN** o visitante troca de idioma e usa o botão voltar

@@ -268,6 +268,23 @@ export function closureReasonRemovedNote(
     : null;
 }
 
+/**
+ * O motivo que uma mudanca de estagio apagou, lido de volta do corpo do seu
+ * evento: o inverso de `closureReasonRemovedNote`. So reconhece a nota inteira,
+ * como o quadro a grava; `null` para qualquer outro texto.
+ */
+export function closureReasonRemovedBy(
+  bodyMd: string | null | undefined,
+): ClosureReason | null {
+  if (!bodyMd) return null;
+  return CLOSURE_REASONS.find((reason) => closureReasonRemovedNote(reason) === bodyMd) ?? null;
+}
+
+/** Corpo do evento que devolveu um motivo apagado (o "Desfazer" do quadro). */
+export function closureReasonRestoredNote(restored: ClosureReason): string {
+  return `Motivo de encerramento restaurado: ${closureReasonLabel(restored)}.`;
+}
+
 /* ── situacao da entrevista ────────────────────────────────────────────────
  * As regras que ligam a situacao a data estao em `@/lib/interviews`.
  */
@@ -300,6 +317,29 @@ export function interviewStatusLabel(
  * The kind of an interview is free text (`kind`): what the vault writes. These
  * are the ones already known; anything else shows as written.
  */
+/**
+ * The kinds of an event of the application that the backoffice and the MCP
+ * write (`ApplicationEvent.type` is free text): the dossier's history has a
+ * word for each, in `admin.vocab.eventType`.
+ */
+export const EVENT_TYPES = [
+  "stage_change",
+  "email_sent",
+  "email_received",
+  "reply_received",
+  "application_sent",
+  "interview_scheduled",
+  "interview_rescheduled",
+  "interview_unscheduled",
+  "package_ready",
+  "follow_up",
+  "call",
+  "rejection_received",
+  "offer_received",
+  "note",
+  "other",
+] as const;
+
 export const INTERVIEW_KIND_LABELS: Record<string, string> = {
   screening: "Triagem",
   technical: "Técnica",
@@ -392,18 +432,6 @@ export const SPONSORSHIP_ROUTES: Record<
     "explicit_no_sponsorship",
     "requires_citizenship",
   ],
-};
-
-export const SPONSORSHIP_ROUTE_LABELS: Record<SponsorshipRoute, string> = {
-  remote_b2b: "Remota (B2B/contractor)",
-  relocation: "Relocação",
-};
-
-export const SPONSORSHIP_ROUTE_HINTS: Record<SponsorshipRoute, string> = {
-  remote_b2b:
-    "Foco atual: remoto pagando em moeda forte, sem gate de visto.",
-  relocation:
-    "Plano de fundo (CA → IE → DE): aqui o patrocínio é eliminatório.",
 };
 
 export const SPONSORSHIP_ROUTE_KEYS = [

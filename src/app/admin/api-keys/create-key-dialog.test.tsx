@@ -2,14 +2,15 @@
 /**
  * The key screen warns about the scope that publishes on the site (ADR 0005):
  * no scope comes checked, and checking `portfolio:publish` says the key is one
- * apart, not the daily one.
+ * apart, not the daily one, in the language of the screen.
  */
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { ADMIN_WORDS, WithAdminWords } from "@/components/admin/test-labels";
 
 vi.mock("@/app/_actions/api-keys", () => ({ createApiKey: vi.fn() }));
-vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
+vi.mock("sonner", () => ({ toast: { custom: vi.fn(), dismiss: vi.fn() } }));
 
 const { CreateKeyDialog } = await import("./create-key-dialog");
 
@@ -39,8 +40,22 @@ const warning = () => document.querySelector("#key-publish-warning");
 const checkbox = (scope: string) =>
   document.querySelector<HTMLButtonElement>(`#scope-${scope.replace(":", "-")}`)!;
 
-function open() {
-  act(() => root.render(<CreateKeyDialog />));
+function open(locale: "pt-BR" | "en" = "pt-BR") {
+  const words = ADMIN_WORDS[locale];
+  act(() =>
+    root.render(
+      <WithAdminWords locale={locale}>
+        <CreateKeyDialog
+          words={{
+            create: words.apiKeys.create,
+            vocab: { scope: words.vocab.scope, expiry: words.vocab.expiry },
+            never: words.apiKeys.never,
+            write: words.apiKeys.write,
+          }}
+        />
+      </WithAdminWords>,
+    ),
+  );
   act(() => {
     container.querySelector<HTMLButtonElement>('[data-slot="dialog-trigger"]')!.click();
   });
@@ -64,35 +79,42 @@ describe("CreateKeyDialog — the scope that publishes", () => {
     act(() => checkbox("portfolio:publish").click());
     expect(warning()).toBeNull();
   });
+
+  it("says it in English on an English screen", () => {
+    open("en");
+    act(() => checkbox("portfolio:publish").click());
+    expect(warning()?.textContent).toBe(ADMIN_WORDS.en.apiKeys.create.publishWarning);
+  });
 });
 
+// The word on each template button comes from the dictionary of the screen.
+const TEMPLATES = ADMIN_WORDS["pt-BR"].apiKeys.create.templates;
 const templateButton = (label: string) =>
-  [...document.querySelectorAll<HTMLButtonElement>("button")].find(
-    (button) => button.textContent === `[ ${label} ]`,
-  )!;
+  [...document.querySelectorAll<HTMLButtonElement>("button")].find((button) => button.textContent === label)!;
 const checked = (scope: string) => checkbox(scope).getAttribute("aria-checked") === "true";
 
 describe("CreateKeyDialog — key templates", () => {
   it("offers reading, every day and publishing", () => {
     open();
-    for (const label of ["só leitura", "dia a dia", "publicação"]) {
+    for (const label of [TEMPLATES.read, TEMPLATES.daily, TEMPLATES.publish]) {
       expect(templateButton(label)).toBeTruthy();
     }
+    expect(TEMPLATES).toEqual({ read: "Só leitura", daily: "Dia a dia", publish: "Publicação" });
   });
 
   it("checks portfolio:publish only from the publishing template", () => {
     open();
-    act(() => templateButton("só leitura").click());
+    act(() => templateButton(TEMPLATES.read).click());
     expect(checked("portfolio:publish")).toBe(false);
     expect(checked("applications:write")).toBe(false);
 
-    act(() => templateButton("dia a dia").click());
+    act(() => templateButton(TEMPLATES.daily).click());
     expect(checked("portfolio:publish")).toBe(false);
     expect(checked("portfolio:write")).toBe(true);
     expect(checked("applications:write")).toBe(true);
     expect(warning()).toBeNull();
 
-    act(() => templateButton("publicação").click());
+    act(() => templateButton(TEMPLATES.publish).click());
     expect(checked("portfolio:publish")).toBe(true);
     expect(checked("applications:read")).toBe(false);
     expect(warning()?.textContent).toContain("publica no site");
@@ -100,10 +122,19 @@ describe("CreateKeyDialog — key templates", () => {
 
   it("leaves the calendar unchecked in every template", () => {
     open();
-    for (const label of ["só leitura", "dia a dia", "publicação"]) {
+    for (const label of [TEMPLATES.read, TEMPLATES.daily, TEMPLATES.publish]) {
       act(() => templateButton(label).click());
       expect(checked("calendar:read")).toBe(false);
       expect(checked("calendar:write")).toBe(false);
     }
+  });
+
+  it("names the templates and says what they leave out, in English on an English screen", () => {
+    const en = ADMIN_WORDS.en.apiKeys.create;
+    open("en");
+    for (const label of [en.templates.read, en.templates.daily, en.templates.publish]) {
+      expect(templateButton(label).getAttribute("aria-describedby")).toBe("key-templates-help");
+    }
+    expect(document.querySelector("#key-templates-help")?.textContent).toBe(en.templatesHelp);
   });
 });

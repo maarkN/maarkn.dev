@@ -1,6 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("server-only", () => ({}));
+// The editor speaks the language of the backoffice; these read it in Portuguese.
+vi.mock("next/headers", () => ({
+  cookies: async () => ({ get: (name: string) => (name === "admin-locale" ? { name, value: "pt-BR" } : undefined) }),
+  headers: async () => new Headers(),
+}));
 
 const revalidatePath = vi.fn();
 vi.mock("next/cache", () => ({ revalidatePath }));
@@ -138,10 +143,20 @@ describe("saveProject — texto nos dois idiomas", () => {
     });
   });
 
-  it("revalida a home dos dois idiomas e o sitemap", async () => {
+  it("revalida a Versão CLI, a home e o resumo dos dois idiomas e o sitemap", async () => {
     await saveProject("p1", form());
     const paths = revalidatePath.mock.calls.map(([path]) => path);
-    expect(paths).toEqual(expect.arrayContaining(["/en", "/pt-BR", "/sitemap.xml"]));
+    expect(paths).toEqual(
+      expect.arrayContaining([
+        "/en/terminal",
+        "/pt-BR/terminal",
+        "/en",
+        "/pt-BR",
+        "/en/summary",
+        "/pt-BR/summary",
+        "/sitemap.xml",
+      ]),
+    );
   });
 });
 
@@ -192,7 +207,7 @@ describe("saveProject — casos de sucesso", () => {
     );
     expect(result).toMatchObject({ ok: false });
     if (result.ok) return;
-    expect(result.message).toBe("Para ser caso de sucesso, falta: trabalho (EN), resultado (PT).");
+    expect(result.message).toBe("Para ser caso de sucesso, falta o texto: trabalho (EN), resultado (PT).");
     expect(Object.keys(result.fieldErrors!).sort()).toEqual(
       ["casePosition", "caseResultPt", "caseWorkEn"].sort(),
     );

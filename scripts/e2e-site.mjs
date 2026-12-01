@@ -11,10 +11,31 @@
  *   pnpm build && pnpm start              # 5050, sem DATABASE_URL serve
  *   node scripts/e2e-site.mjs             # ou: pnpm test:e2e
  *   … --width 390 --height 844            # viewport estreita
- *   … --only home:pt-BR                   # só os casos cujo nome contém isso
+ *   … --only cli:percurso                 # só os casos cujo nome contém isso
  *   … --only cli-lang                     # a paleta e a fonte na troca de idioma
+ *   … --only projects:                    # a lista e o detalhe dos projetos
+ *   … --projects-db                       # também a galeria: o site servido com
+ *                                         # o Postgres em que
+ *                                         # scripts/e2e-projects-fixtures.mjs
+ *                                         # deu imagens a um projeto
  *   … --only career-anchor                # a âncora do documento não gruda na página
+ *   … --only career:                      # a carreira: linha do tempo, lista e janela
+ *   … --only summary:                     # o resumo: leitura, cópia, impressão
+ *   … --only notes: / links: / pages:     # as notas, os links, e todas nos três temas
+ *   … --only tech:                        # os logos de tecnologia, onde aparecem
  *   … --only cmd-deeplink                 # `cd ~` depois de carregar `?cmd=`
+ *   … --only home:                        # a home: seções, trilho, contato, assistente
+ *   … --only projeção:                    # a projeção: formas, tags, voo, alternativas, orçamento
+ *   … --only identidade:                  # a cor da barra por tema, o título e os ícones
+ *   … --only indexação:                   # sitemap, canônico, hreflang, prévia e dados estruturados
+ *   … --only endereços:                   # os endereços de antes do rebranding
+ *   … --only auditoria:                   # axe em cada página, nos dois idiomas e nos três temas
+ *   … --holo                              # só a referência do holograma, que
+ *                                         # não vai para produção: precisa de
+ *                                         # HOLO_REFERENCE=1 pnpm build
+ *   … --holo --shots <pasta>              # também grava as capturas
+ *   … --admin                             # só o backoffice: precisa do Postgres,
+ *                                         # de ADMIN_EMAIL e de ADMIN_PASSWORD
  *   … --verbose                           # lista também o que passou
  *   … --json
  *
@@ -33,7 +54,18 @@ import { spawn } from "node:child_process";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { adminCases } from "./e2e-admin.mjs";
+import { auditCases } from "./e2e-audit.mjs";
+import { chromeCases } from "./e2e-chrome.mjs";
 import { cliLookCases } from "./e2e-cli-look.mjs";
+import { holoCases } from "./e2e-holo.mjs";
+import { homeCases } from "./e2e-home.mjs";
+import { pageCases } from "./e2e-pages.mjs";
+import { projectionCases } from "./e2e-projection.mjs";
+import { projectCases } from "./e2e-projects.mjs";
+import { seoCases } from "./e2e-seo.mjs";
+import { techCases } from "./e2e-tech.mjs";
+import { themeCases } from "./e2e-theme.mjs";
 
 const CHROME =
   process.env.CHROME_PATH ?? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
@@ -51,18 +83,22 @@ const HEIGHT = Number(flag("height", 900));
 const ONLY = flag("only", null);
 const AS_JSON = argv.includes("--json");
 const VERBOSE = argv.includes("--verbose");
+const HOLO = argv.includes("--holo");
+const ADMIN = argv.includes("--admin");
+const PROJECTS_DB = argv.includes("--projects-db");
+const SHOTS = flag("shots", null);
 
 /* ── os casos ────────────────────────────────────────────────────────────── */
 
 /**
- * A home de hoje (versão CLI): termina o boot, imprime cada bloco de conteúdo
- * pelo menu e percorre a tela do topo ao fim com a roda do mouse. Quem rola é
- * o `main`; o documento é travado (`html:has([data-terminal-route])`).
+ * A Versão CLI: termina o boot, imprime cada bloco de conteúdo pelo menu e
+ * percorre a tela do topo ao fim com a roda do mouse. Quem rola é o `main`; o
+ * documento é travado (`html:has([data-terminal-route])`).
  */
 const CONTENT_COMMANDS = ["whoami", "experience", "skills", "projects", "writing", "contact"];
 
-async function walkHome(page, t, locale) {
-  await page.open(`/${locale}`);
+async function walkTerminal(page, t, locale) {
+  await page.open(`/${locale}/terminal`);
   await page.waitFor(`!document.querySelector("[data-boot]")`, "o boot terminar");
 
   t.equal(await page.evaluate(`document.documentElement.lang`), locale, "idioma do documento");
@@ -130,62 +166,12 @@ async function walkHome(page, t, locale) {
 }
 
 /**
- * Os projetos: a lista e o detalhe de cada um, no idioma da rota, venha o texto
- * do banco ou da semente. Nenhum campo pode aparecer vazio, e o que só existe
- * no outro idioma precisa dizer em qual está.
- */
-async function walkProjects(page, t, locale) {
-  await page.open(`/${locale}/projects`);
-  t.equal(await page.evaluate(`document.documentElement.lang`), locale, "idioma do documento");
-  const links = await page.evaluate(
-    `[...new Set([...document.querySelectorAll("main a[href]")]
-       .map((a) => a.getAttribute("href"))
-       .filter((href) => href.startsWith("/${locale}/projects/")))]`,
-  );
-  t.ok(links.length > 0, "a lista tem projetos");
-
-  for (const href of links) {
-    await page.open(href);
-    const found = await page.evaluate(
-      `(() => {
-        const article = document.querySelector("article");
-        const text = (el) => (el ? el.textContent.trim() : null);
-        const prose = [...article.querySelectorAll(".prose-term > p, .prose-term li")];
-        const lead = article.querySelector("h1 + p");
-        const gallery = article.querySelector('section[aria-labelledby="gallery"]');
-        const marked = [...article.querySelectorAll("[lang]")].map((el) => el.lang);
-        return {
-          h1: [...document.querySelectorAll("h1")].map(text),
-          empty: [...article.querySelectorAll("p, h2, li, figcaption")].filter((el) => !text(el) && !el.querySelector("img")).length,
-          lead: text(lead),
-          prose: prose.length,
-          headings: article.querySelectorAll(".prose-term h2").length,
-          description: document.querySelector('meta[name="description"]')?.content ?? null,
-          images: gallery ? gallery.querySelectorAll("img, [role=img]").length : null,
-          withoutAlt: article.querySelectorAll("img:not([alt]), img[alt='']").length,
-          sameLang: marked.filter((lang) => lang === "${locale}").length,
-        };
-      })()`,
-    );
-    const name = href.split("/").pop();
-    t.equal(found.h1.length, 1, `${name}: um único h1`);
-    t.ok(found.lead, `${name}: tem resumo`);
-    t.ok(found.prose >= 3, `${name}: tem descrição, função e entregas`, `${found.prose} blocos`);
-    t.equal(found.headings, 2, `${name}: tem os títulos de função e de entregas`);
-    t.equal(found.empty, 0, `${name}: nenhum campo vazio`);
-    t.equal(found.description, found.lead, `${name}: a metadata traz o resumo`);
-    t.ok(found.images === null || found.images > 0, `${name}: sem imagens, não há seção de galeria`);
-    t.equal(found.withoutAlt, 0, `${name}: toda imagem tem texto alternativo`);
-    t.equal(found.sameLang, 0, `${name}: só marca o idioma do que está em outro`);
-  }
-  t.equal(page.errors, [], "nenhum erro no console");
-}
-
-/**
  * O endereço pedido é o endereço aberto (terminal-navigation). O roteador
  * guarda a rota carregada com a URL do documento, âncora incluída: no Next
  * 16.2.4, depois de uma carga direta de `/career#nectar-crm`, o `cd ..` de um
- * caso voltava a `/career#nectar-crm`, rolado até a experiência.
+ * caso voltava a `/career#nectar-crm`, rolado até a experiência. O `cd ..`
+ * saiu com o chrome de terminal (`rebrand-06-career-and-pages`); o mesmo
+ * caminho é ir a outra página e voltar à carreira por um link.
  *
  * `by` diz como o visitante segue os links: `mouse`, ou `teclado` (Tab e Enter).
  */
@@ -194,14 +180,18 @@ const ANCHOR = "nectar-crm";
 /** O endereço como a barra do navegador o mostra, sem a origem. */
 const HERE = `location.pathname + location.search + location.hash`;
 
-/** A âncora está à vista, logo abaixo da barra, ou a página não rola até ela. */
+/**
+ * A âncora está à vista, logo abaixo do que cobre o topo (o `scroll-margin-top`
+ * dela: o topo do site), ou a página não rola até ela.
+ */
 const AT_ANCHOR = `(() => {
   const el = document.getElementById(${JSON.stringify(ANCHOR)});
   if (!el) return false;
   const top = el.getBoundingClientRect().top;
   const doc = document.scrollingElement;
   const atEnd = doc.scrollTop >= doc.scrollHeight - doc.clientHeight - 1;
-  return top >= 0 && top < innerHeight / 2 && (Math.abs(top - 48) <= 2 || atEnd);
+  const margin = parseFloat(getComputedStyle(el).scrollMarginTop) || 0;
+  return top >= 0 && top < innerHeight / 2 && (Math.abs(top - margin) <= 2 || atEnd);
 })()`;
 
 /** O link já responde ao roteador: antes de hidratar, o clique recarregaria o documento. */
@@ -234,7 +224,7 @@ async function follow(page, selector, by) {
   await linkReady(page, selector);
   if (by === "mouse") return page.click(selector);
   const focused = `document.activeElement === document.querySelector(${JSON.stringify(selector)})`;
-  for (let i = 0; i < 80; i++) {
+  for (let i = 0; i < 200; i++) {
     if (await page.evaluate(focused)) {
       await scrollStopped(page);
       return page.press("Enter");
@@ -254,55 +244,52 @@ async function arrivedAt(page, path, ready) {
   await scrollStopped(page);
 }
 
-/**
- * Carrega `/career#nectar-crm` e vai ao caso, como `by` manda. Devolve o que
- * os dois cenários seguintes precisam: a lista e o seu `cd ..`, de volta.
- */
-async function openCaseFromAnchor(page, t, { locale, by, motion }) {
+/** Carrega `/career#nectar-crm`, como quem segue um link de fora. */
+async function openAnchor(page, t, { locale, motion }) {
   const list = `/${locale}/career`;
-  const item = `${list}/${ANCHOR}`;
-  const back = `footer a[href="${list}"]`;
-
   await page.prefer({ motion });
-  /* Âncora pedida: quem segue um link de fora carrega o documento nela. */
   await page.open(`${list}#${ANCHOR}`);
   const landed = await page.waitFor(AT_ANCHOR, "a experiência à vista", 5000).then(() => true, () => false);
   t.ok(landed, `${list}#${ANCHOR} abre na experiência`);
-
   await page.evaluate(`window.__sameDocument = true`);
-  await follow(page, `main a[href="${item}"]`, by);
-  await arrivedAt(page, item, `!!document.querySelector(${JSON.stringify(back)})`);
-  return { list, back, listed: `!!document.getElementById(${JSON.stringify(ANCHOR)})` };
+  return { list, listed: `!!document.getElementById(${JSON.stringify(ANCHOR)})` };
 }
 
-/** Volta à carreira: a âncora do documento não vai junto com o `cd ..`. */
+/** Volta à carreira: a âncora do documento não vai junto com o link de volta. */
 async function anchorStaysBehind(page, t, options) {
-  const { list, back, listed } = await openCaseFromAnchor(page, t, options);
-  await follow(page, back, options.by);
+  const { list, listed } = await openAnchor(page, t, options);
+  const projects = `/${options.locale}/projects`;
+  await follow(page, `footer a[href="${projects}"]`, options.by);
+  await arrivedAt(page, projects, `!!document.querySelector("main h1")`);
+  await follow(page, `footer a[href="${list}"]`, options.by);
   await arrivedAt(page, list, listed);
-  t.ok(await page.evaluate(`window.__sameDocument === true`), "o caso e o cd .. foram do roteador, sem recarregar");
-  t.equal(await page.evaluate(HERE), list, `cd .. abre ${list}, sem âncora`);
+  t.ok(await page.evaluate(`window.__sameDocument === true`), "as duas páginas foram do roteador, sem recarregar");
+  t.equal(await page.evaluate(HERE), list, `o link abre ${list}, sem âncora`);
   t.equal(await page.evaluate(`Math.round(document.scrollingElement.scrollTop)`), 0, "e no topo");
   t.equal(page.errors, [], "nenhum erro no console");
 }
 
 /** Voltar do navegador: a âncora de onde se saiu volta com ele. */
 async function anchorComesBack(page, t, options) {
-  const { list, listed } = await openCaseFromAnchor(page, t, options);
+  const { list, listed } = await openAnchor(page, t, options);
+  const item = `${list}/${ANCHOR}`;
+  await follow(page, `main ol[class*=list] a[href="${item}"]`, options.by);
+  await arrivedAt(page, item, `!!document.querySelector("dialog[open]")`);
   await page.back();
-  await arrivedAt(page, list, listed);
+  await arrivedAt(page, list, `${listed} && !document.querySelector("dialog[open]")`);
   t.ok(await page.evaluate(`window.__sameDocument === true`), "o botão voltar ficou no mesmo documento");
-  t.equal(await page.evaluate(HERE), `${list}#${ANCHOR}`, `voltar do caso devolve ${list}#${ANCHOR}`);
+  t.equal(await page.evaluate(HERE), `${list}#${ANCHOR}`, `voltar da experiência devolve ${list}#${ANCHOR}`);
+  t.ok(await page.evaluate(AT_ANCHOR), "com a experiência à vista");
   t.equal(page.errors, [], "nenhum erro no console");
 }
 
 /**
  * O contorno da Versão CLI para o mesmo mal (change arquivada
  * `terminal-09-navigation-deeplink-state`): depois de uma carga direta de
- * `?cmd=skills`, `cd ~` abre a home limpa.
+ * `?cmd=skills`, `cd ~` abre a home da Versão CLI (`/{lang}/terminal`) limpa.
  */
 async function deeplinkThenHome(page, t, locale) {
-  const home = `/${locale}`;
+  const home = `/${locale}/terminal`;
   await page.open(`${home}?cmd=skills`);
   await page.waitFor(`!document.querySelector("[data-boot]")`, "o boot terminar");
   const printed = await page
@@ -325,34 +312,47 @@ async function deeplinkThenHome(page, t, locale) {
   t.equal(page.errors, [], "nenhum erro no console");
 }
 
-const CASES = [
-  ...["en", "pt-BR"].flatMap((locale) => [
-    { name: `home:${locale}`, run: (page, t) => walkHome(page, t, locale) },
-    { name: `projects:${locale}`, run: (page, t) => walkProjects(page, t, locale) },
-  ]),
-  ...["en", "pt-BR"].flatMap((locale) =>
-    ["mouse", "teclado"].flatMap((by) =>
-      [
-        { motion: "no-preference", label: "" },
-        { motion: "reduce", label: " · movimento reduzido" },
-      ].flatMap(({ motion, label }) => [
-        {
-          name: `career-anchor:cd .. ${by} ${locale}${label}`,
-          run: (page, t) => anchorStaysBehind(page, t, { locale, by, motion }),
-        },
-        {
-          name: `career-anchor:voltar ${by} ${locale}${label}`,
-          run: (page, t) => anchorComesBack(page, t, { locale, by, motion }),
-        },
-      ]),
-    ),
-  ),
-  ...["en", "pt-BR"].map((locale) => ({
-    name: `cmd-deeplink:${locale}`,
-    run: (page, t) => deeplinkThenHome(page, t, locale),
-  })),
-  ...cliLookCases,
-];
+const CASES = HOLO
+  ? holoCases({ shots: SHOTS, width: WIDTH })
+  : ADMIN
+  ? adminCases({ width: WIDTH, height: HEIGHT })
+  : [
+      ...["en", "pt-BR"].map((locale) => ({
+        name: `cli:percurso:${locale}`,
+        run: (page, t) => walkTerminal(page, t, locale),
+      })),
+      ...projectCases({ width: WIDTH, db: PROJECTS_DB }),
+      ...techCases(),
+      ...pageCases({ width: WIDTH }),
+      ...["en", "pt-BR"].flatMap((locale) =>
+        ["mouse", "teclado"].flatMap((by) =>
+          [
+            { motion: "no-preference", label: "" },
+            { motion: "reduce", label: " · movimento reduzido" },
+          ].flatMap(({ motion, label }) => [
+            {
+              name: `career-anchor:link ${by} ${locale}${label}`,
+              run: (page, t) => anchorStaysBehind(page, t, { locale, by, motion }),
+            },
+            {
+              name: `career-anchor:voltar ${by} ${locale}${label}`,
+              run: (page, t) => anchorComesBack(page, t, { locale, by, motion }),
+            },
+          ]),
+        ),
+      ),
+      ...["en", "pt-BR"].map((locale) => ({
+        name: `cmd-deeplink:${locale}`,
+        run: (page, t) => deeplinkThenHome(page, t, locale),
+      })),
+      ...themeCases,
+      ...chromeCases({ width: WIDTH, height: HEIGHT }),
+      ...homeCases({ width: WIDTH }),
+      ...projectionCases({ width: WIDTH, height: HEIGHT }),
+      ...cliLookCases,
+      ...seoCases({ base: BASE, width: WIDTH }),
+      ...auditCases,
+    ];
 
 /* ── asserções ───────────────────────────────────────────────────────────── */
 
@@ -492,7 +492,9 @@ async function createPage(cdp) {
     throw new Error(`esperei ${timeout / 1000}s por: ${label}`);
   };
 
-  const open = async (path) => {
+  /** `until: "dom"` não espera o `load`, que espera pelas fontes. */
+  const open = async (path, { until = "load" } = {}) => {
+    const event = until === "dom" ? "Page.domContentEventFired" : "Page.loadEventFired";
     response = null;
     const loaded = new Promise((resolve, reject) => {
       const timer = setTimeout(() => {
@@ -500,7 +502,7 @@ async function createPage(cdp) {
         reject(new Error(`${path} não carregou em 30s`));
       }, 30000);
       const stop = cdp.on((msg) => {
-        if (msg.sessionId !== sessionId || msg.method !== "Page.loadEventFired") return;
+        if (msg.sessionId !== sessionId || msg.method !== event) return;
         clearTimeout(timer);
         stop();
         resolve();
@@ -570,6 +572,7 @@ async function createPage(cdp) {
         )
       : { x: WIDTH / 2, y: HEIGHT / 2 };
     let state = await settled(within);
+    let idle = 0;
     await onStep?.(state);
     for (let i = 0; i < 400; i++) {
       const target = to === "top" ? 0 : to === "bottom" ? state.max : Math.min(to, state.max);
@@ -583,9 +586,13 @@ async function createPage(cdp) {
         deltaY: Math.sign(left) * step,
       });
       const next = await settled(within);
-      const stuck = next.top === state.top;
+      const moved = next.top !== state.top;
       state = next;
-      if (stuck) break; // a roda não move mais nada: quem chamou confere a posição
+      /* Com a máquina ocupada, uma volta da roda pode render só depois da
+         espera. Várias seguidas sem mover nada é que é o fim (ou a rolagem
+         travada): quem chamou confere a posição. */
+      idle = moved ? 0 : idle + 1;
+      if (idle >= 5) break;
       await onStep?.(state);
     }
     return state;
@@ -603,10 +610,10 @@ async function createPage(cdp) {
       })()`,
     );
 
-  /** Roda `source` em todo documento novo desta aba, antes dos scripts da página. */
+  /** Roda em todo documento novo desta aba, antes de qualquer script da página. */
   const beforeLoad = (source) => call("Page.addScriptToEvaluateOnNewDocument", { source });
 
-  /** Preferências do sistema: esquema de cores e movimento reduzido. */
+  /** Preferências do sistema: `{ scheme: "light", motion: "reduce" }`. */
   const prefer = ({ scheme = "dark", motion = "no-preference" }) =>
     call("Emulation.setEmulatedMedia", {
       features: [
@@ -614,6 +621,25 @@ async function createPage(cdp) {
         { name: "prefers-reduced-motion", value: motion },
       ],
     });
+
+  const density = (deviceScaleFactor, size = {}) =>
+    call("Emulation.setDeviceMetricsOverride", {
+      width: WIDTH,
+      height: HEIGHT,
+      mobile: false,
+      ...size,
+      deviceScaleFactor,
+    });
+
+  /** Leva o ponteiro ao centro do elemento, ou a um ponto. */
+  const hover = async (target) => {
+    const { x, y } = typeof target === "string" ? await center(target) : target;
+    await call("Input.dispatchMouseEvent", { type: "mouseMoved", x, y });
+    return { x, y };
+  };
+
+  const mouse = (type, { x, y }) =>
+    call("Input.dispatchMouseEvent", { type, x, y, button: "left", clickCount: 1 });
 
   /** Uma tecla de verdade: `press("Tab", { shift: true })`. */
   const press = async (key, { shift = false, ctrl = false, meta = false } = {}) => {
@@ -634,6 +660,17 @@ async function createPage(cdp) {
 
   /** Escreve no elemento com foco, como quem digita. */
   const type = (text) => call("Input.insertText", { text });
+
+  /** PNG ou WebP da viewport, de um recorte ou da página inteira. */
+  const screenshot = async ({ format = "png", quality, clip, full = false } = {}) => {
+    const { data } = await call("Page.captureScreenshot", {
+      format,
+      quality,
+      captureBeyondViewport: full,
+      clip: clip && { scale: 1, ...clip },
+    });
+    return Buffer.from(data, "base64");
+  };
 
   /** Recarrega o documento, como F5. */
   const reload = async () => {
@@ -671,10 +708,21 @@ async function createPage(cdp) {
     inView,
     beforeLoad,
     prefer,
+    density,
+    center,
+    hover,
+    mouse,
     press,
     type,
+    screenshot,
     reload,
     back,
+    call,
+    /** Eventos CDP desta aba. Devolve o desligamento. */
+    on: (method, handler) =>
+      cdp.on((msg) => {
+        if (msg.sessionId === sessionId && msg.method === method) handler(msg.params);
+      }),
     async close() {
       off();
       await cdp.send("Target.disposeBrowserContext", { browserContextId });

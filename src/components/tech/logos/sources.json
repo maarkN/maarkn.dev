@@ -1,0 +1,461 @@
+{
+  "anthropic": {
+    "name": "Anthropic",
+    "from": "https://github.com/terravidhal/logoforge/blob/99656fffae69de380a525baf227dc8f392075c4b/logos/anthropic/icon-mono.svg",
+    "file": "anthropic.svg",
+    "upstream": "https://github.com/simple-icons/simple-icons/blob/16.32.0/icons/anthropic.svg",
+    "license": "CC0-1.0",
+    "retrieved": "2026-11-30",
+    "changes": "colour left to the text (fill removed)"
+  },
+  "appstore": {
+    "name": "App Store",
+    "from": "https://github.com/terravidhal/logoforge/blob/99656fffae69de380a525baf227dc8f392075c4b/logos/appstore/icon-mono.svg",
+    "file": "appstore.svg",
+    "upstream": "https://github.com/simple-icons/simple-icons/blob/16.32.0/icons/appstore.svg",
+    "license": "CC0-1.0",
+    "retrieved": "2026-11-30",
+    "changes": "colour left to the text (fill removed)"
+  },
+  "astro": {
+    "name": "Astro",
+    "from": "https://github.com/terravidhal/logoforge/blob/99656fffae69de380a525baf227dc8f392075c4b/logos/astro/icon-mono.svg",
+    "file": "astro.svg",
+    "upstream": "https://github.com/simple-icons/simple-icons/blob/16.32.0/icons/astro.svg",
+    "license": "CC0-1.0",
+    "retrieved": "2026-11-30",
+    "changes": "colour left to the text (fill removed)"
+  },
+  "aws": {
+    "name": "AWS",
+    "from": "https://github.com/terravidhal/logoforge/blob/99656fffae69de380a525baf227dc8f392075c4b/logos/aws/icon-mono.svg",
+    "file": "aws.svg",
+    "upstream": "https://github.com/gilbarbara/logos/blob/a5b65275e761a8347a99eded1101c6b130a06e52/logos/aws.svg (one colour derived by LogoForge)",
+    "license": "CC0-1.0",
+    "retrieved": "2026-11-30",
+    "changes": "fitted from viewBox \"0 0 256 153\" into \"0 0 24 24\"; colour left to the text (fill removed)"
+  },
+  "dart": {
+    "name": "Dart",
+    "from": "https://github.com/terravidhal/logoforge/blob/99656fffae69de380a525baf227dc8f392075c4b/logos/dart/icon-mono.svg",
+    "file": "dart.svg",
+    "upstream": "https://github.com/simple-icons/simple-icons/blob/16.32.0/icons/dart.svg",
+    "license": "CC0-1.0",
+    "retrieved": "2026-11-30",
+    "changes": "colour left to the text (fill removed)"
+  },
+  "directus": {
+    "name": "Directus",
+    "from": "https://github.com/terravidhal/logoforge/blob/99656fffae69de380a525baf227dc8f392075c4b/logos/directus/icon-mono.svg",
+    "file": "directus.svg",
+    "upstream": "https://github.com/simple-icons/simple-icons/blob/16.32.0/icons/directus.svg",
+    "license": "CC0-1.0",
+    "retrieved": "2026-11-30",
+    "changes": "colour left to the text (fill removed)"
+  },
+  "docker": {
+    "name": "Docker",
+    "from": "https://github.com/terravidhal/logoforge/blob/99656fffae69de380a525baf227dc8f392075c4b/logos/docker/icon-mono.svg",
+    "file": "docker.svg",
+    "upstream": "https://github.com/simple-icons/simple-icons/blob/16.32.0/icons/docker.svg",
+    "license": "CC0-1.0",
+    "retrieved": "2026-11-30",
+    "changes": "colour left to the text (fill removed)"
+  },
+  "elasticsearch": {
+    "name": "Elasticsearch",
+    "from": "https://github.com/terravidhal/logoforge/blob/99656fffae69de380a525baf227dc8f392075c4b/logos/elasticsearch/icon-mono.svg",
+    "file": "elasticsearch.svg",
+    "upstream": "https://github.com/simple-icons/simple-icons/blob/16.32.0/icons/elasticsearch.svg",
+    "license": "CC0-1.0",
+    "retrieved": "2026-11-30",
+    "changes": "colour left to the text (fill removed)"
+  },
+  "expo": {
+    "name": "Expo",
+    "from": "https://github.com/terravidhal/logoforge/blob/99656fffae69de380a525baf227dc8f392075c4b/logos/expo/icon-mono.svg",
+    "file": "expo.svg",
+    "upstream": "https://github.com/simple-icons/simple-icons/blob/16.32.0/icons/expo.svg",
+    "license": "CC0-1.0",
+    "retrieved": "2026-11-30",
+    "changes": "colour left to the text (fill removed)"
+  },
+  "express": {
+    "name": "Express",
+    "from": "https://github.com/terravidhal/logoforge/blob/99656fffae69de380a525baf227dc8f392075c4b/logos/express/icon-mono.svg",
+    "file": "express.svg",
+    "upstream": "https://github.com/simple-icons/simple-icons/blob/16.32.0/icons/express.svg",
+    "license": "CC0-1.0",
+    "retrieved": "2026-11-30",
+    "changes": "colour left to the text (fill removed)"
+  },
+  "fastapi": {
+    "name": "FastAPI",
+    "from": "https://github.com/terravidhal/logoforge/blob/99656fffae69de380a525baf227dc8f392075c4b/logos/fastapi/icon-mono.svg",
+    "file": "fastapi.svg",
+    "upstream": "https://github.com/simple-icons/simple-icons/blob/16.32.0/icons/fastapi.svg",
+    "license": "CC0-1.0",
+    "retrieved": "2026-11-30",
+    "changes": "colour left to the text (fill removed)"
+  },
+  "firebase": {
+    "name": "Firebase",
+    "from": "https://github.com/terravidhal/logoforge/blob/99656fffae69de380a525baf227dc8f392075c4b/logos/firebase/icon-mono.svg",
+    "file": "firebase.svg",
+    "upstream": "https://github.com/simple-icons/simple-icons/blob/16.32.0/icons/firebase.svg",
+    "license": "CC0-1.0",
+    "retrieved": "2026-11-30",
+    "changes": "colour left to the text (fill removed)"
+  },
+  "flutter": {
+    "name": "Flutter",
+    "from": "https://github.com/terravidhal/logoforge/blob/99656fffae69de380a525baf227dc8f392075c4b/logos/flutter/icon-mono.svg",
+    "file": "flutter.svg",
+    "upstream": "https://github.com/simple-icons/simple-icons/blob/16.32.0/icons/flutter.svg",
+    "license": "CC0-1.0",
+    "retrieved": "2026-11-30",
+    "changes": "colour left to the text (fill removed)"
+  },
+  "ghost": {
+    "name": "Ghost",
+    "from": "https://github.com/terravidhal/logoforge/blob/99656fffae69de380a525baf227dc8f392075c4b/logos/ghost/icon-mono.svg",
+    "file": "ghost.svg",
+    "upstream": "https://github.com/simple-icons/simple-icons/blob/16.32.0/icons/ghost.svg",
+    "license": "CC0-1.0",
+    "retrieved": "2026-11-30",
+    "changes": "colour left to the text (fill removed)"
+  },
+  "github-actions": {
+    "name": "GitHub Actions",
+    "from": "https://github.com/terravidhal/logoforge/blob/99656fffae69de380a525baf227dc8f392075c4b/logos/github-actions/icon-mono.svg",
+    "file": "github-actions.svg",
+    "upstream": "https://github.com/simple-icons/simple-icons/blob/16.32.0/icons/githubactions.svg",
+    "license": "CC0-1.0",
+    "retrieved": "2026-11-30",
+    "changes": "colour left to the text (fill removed)"
+  },
+  "go": {
+    "name": "Go",
+    "from": "https://github.com/terravidhal/logoforge/blob/99656fffae69de380a525baf227dc8f392075c4b/logos/go/icon-mono.svg",
+    "file": "go.svg",
+    "upstream": "https://github.com/simple-icons/simple-icons/blob/16.32.0/icons/go.svg",
+    "license": "CC0-1.0",
+    "retrieved": "2026-11-30",
+    "changes": "colour left to the text (fill removed)"
+  },
+  "google-bigquery": {
+    "name": "Google BigQuery",
+    "from": "https://github.com/terravidhal/logoforge/blob/99656fffae69de380a525baf227dc8f392075c4b/logos/google-bigquery/icon-mono.svg",
+    "file": "google-bigquery.svg",
+    "upstream": "https://github.com/simple-icons/simple-icons/blob/16.32.0/icons/googlebigquery.svg",
+    "license": "CC0-1.0",
+    "retrieved": "2026-11-30",
+    "changes": "colour left to the text (fill removed)"
+  },
+  "google-cloud": {
+    "name": "Google Cloud",
+    "from": "https://github.com/terravidhal/logoforge/blob/99656fffae69de380a525baf227dc8f392075c4b/logos/google-cloud/icon-mono.svg",
+    "file": "google-cloud.svg",
+    "upstream": "https://github.com/simple-icons/simple-icons/blob/16.32.0/icons/googlecloud.svg",
+    "license": "CC0-1.0",
+    "retrieved": "2026-11-30",
+    "changes": "colour left to the text (fill removed)"
+  },
+  "html5": {
+    "name": "HTML5",
+    "from": "https://github.com/terravidhal/logoforge/blob/99656fffae69de380a525baf227dc8f392075c4b/logos/html5/icon-mono.svg",
+    "file": "html5.svg",
+    "upstream": "https://github.com/simple-icons/simple-icons/blob/16.32.0/icons/html5.svg",
+    "license": "CC0-1.0",
+    "retrieved": "2026-11-30",
+    "changes": "colour left to the text (fill removed)"
+  },
+  "jwt": {
+    "name": "JWT",
+    "from": "https://github.com/terravidhal/logoforge/blob/99656fffae69de380a525baf227dc8f392075c4b/logos/jwt/icon-mono.svg",
+    "file": "jwt.svg",
+    "upstream": "https://github.com/gilbarbara/logos/blob/a5b65275e761a8347a99eded1101c6b130a06e52/logos/jwt-icon.svg (one colour derived by LogoForge)",
+    "license": "CC0-1.0",
+    "retrieved": "2026-11-30",
+    "changes": "<title> removed; fitted from viewBox \"0 0 256 257\" into \"0 0 24 24\"; colour left to the text (fill removed)"
+  },
+  "kafka": {
+    "name": "Kafka",
+    "from": "https://github.com/terravidhal/logoforge/blob/99656fffae69de380a525baf227dc8f392075c4b/logos/kafka/icon-mono.svg",
+    "file": "kafka.svg",
+    "upstream": "https://github.com/gilbarbara/logos/blob/a5b65275e761a8347a99eded1101c6b130a06e52/logos/kafka-icon.svg (one colour derived by LogoForge)",
+    "license": "CC0-1.0",
+    "retrieved": "2026-11-30",
+    "changes": "fitted from viewBox \"0 0 256 413\" into \"0 0 24 24\"; colour left to the text (fill removed)"
+  },
+  "langchain": {
+    "name": "LangChain",
+    "from": "https://github.com/terravidhal/logoforge/blob/99656fffae69de380a525baf227dc8f392075c4b/logos/langchain/icon-mono.svg",
+    "file": "langchain.svg",
+    "upstream": "https://github.com/simple-icons/simple-icons/blob/16.32.0/icons/langchain.svg",
+    "license": "CC0-1.0",
+    "retrieved": "2026-11-30",
+    "changes": "colour left to the text (fill removed)"
+  },
+  "linux": {
+    "name": "Linux",
+    "from": "https://github.com/terravidhal/logoforge/blob/99656fffae69de380a525baf227dc8f392075c4b/logos/linux/icon-mono.svg",
+    "file": "linux.svg",
+    "upstream": "https://github.com/simple-icons/simple-icons/blob/16.32.0/icons/linux.svg",
+    "license": "CC0-1.0",
+    "retrieved": "2026-11-30",
+    "changes": "colour left to the text (fill removed)"
+  },
+  "mcp": {
+    "name": "MCP",
+    "from": "https://github.com/terravidhal/logoforge/blob/99656fffae69de380a525baf227dc8f392075c4b/logos/mcp/icon-mono.svg",
+    "file": "mcp.svg",
+    "upstream": "https://github.com/gilbarbara/logos/blob/a5b65275e761a8347a99eded1101c6b130a06e52/logos/model-context-protocol-icon.svg (one colour derived by LogoForge)",
+    "license": "CC0-1.0",
+    "retrieved": "2026-11-30",
+    "changes": "<title> removed; fitted from viewBox \"0 0 256 285\" into \"0 0 24 24\"; colour left to the text (fill removed)"
+  },
+  "meilisearch": {
+    "name": "Meilisearch",
+    "from": "https://github.com/terravidhal/logoforge/blob/99656fffae69de380a525baf227dc8f392075c4b/logos/meilisearch/icon-mono.svg",
+    "file": "meilisearch.svg",
+    "upstream": "https://github.com/simple-icons/simple-icons/blob/16.32.0/icons/meilisearch.svg",
+    "license": "CC0-1.0",
+    "retrieved": "2026-11-30",
+    "changes": "colour left to the text (fill removed)"
+  },
+  "mongodb": {
+    "name": "MongoDB",
+    "from": "https://github.com/terravidhal/logoforge/blob/99656fffae69de380a525baf227dc8f392075c4b/logos/mongodb/icon-mono.svg",
+    "file": "mongodb.svg",
+    "upstream": "https://github.com/simple-icons/simple-icons/blob/16.32.0/icons/mongodb.svg",
+    "license": "CC0-1.0",
+    "retrieved": "2026-11-30",
+    "changes": "colour left to the text (fill removed)"
+  },
+  "nestjs": {
+    "name": "NestJS",
+    "from": "https://github.com/terravidhal/logoforge/blob/99656fffae69de380a525baf227dc8f392075c4b/logos/nestjs/icon-mono.svg",
+    "file": "nestjs.svg",
+    "upstream": "https://github.com/simple-icons/simple-icons/blob/16.32.0/icons/nestjs.svg",
+    "license": "CC0-1.0",
+    "retrieved": "2026-11-30",
+    "changes": "colour left to the text (fill removed)"
+  },
+  "nextjs": {
+    "name": "Next.js",
+    "from": "https://github.com/terravidhal/logoforge/blob/99656fffae69de380a525baf227dc8f392075c4b/logos/nextjs/icon-mono.svg",
+    "file": "nextjs.svg",
+    "upstream": "https://github.com/simple-icons/simple-icons/blob/16.32.0/icons/nextdotjs.svg",
+    "license": "CC0-1.0",
+    "retrieved": "2026-11-30",
+    "changes": "colour left to the text (fill removed)"
+  },
+  "nginx": {
+    "name": "NGINX",
+    "from": "https://github.com/terravidhal/logoforge/blob/99656fffae69de380a525baf227dc8f392075c4b/logos/nginx/icon-mono.svg",
+    "file": "nginx.svg",
+    "upstream": "https://github.com/simple-icons/simple-icons/blob/16.32.0/icons/nginx.svg",
+    "license": "CC0-1.0",
+    "retrieved": "2026-11-30",
+    "changes": "colour left to the text (fill removed)"
+  },
+  "nodejs": {
+    "name": "Node.js",
+    "from": "https://github.com/terravidhal/logoforge/blob/99656fffae69de380a525baf227dc8f392075c4b/logos/nodejs/icon-mono.svg",
+    "file": "nodejs.svg",
+    "upstream": "https://github.com/simple-icons/simple-icons/blob/16.32.0/icons/nodedotjs.svg",
+    "license": "CC0-1.0",
+    "retrieved": "2026-11-30",
+    "changes": "colour left to the text (fill removed)"
+  },
+  "nuxt": {
+    "name": "Nuxt",
+    "from": "https://github.com/terravidhal/logoforge/blob/99656fffae69de380a525baf227dc8f392075c4b/logos/nuxt/icon-mono.svg",
+    "file": "nuxt.svg",
+    "upstream": "https://github.com/simple-icons/simple-icons/blob/16.32.0/icons/nuxt.svg",
+    "license": "CC0-1.0",
+    "retrieved": "2026-11-30",
+    "changes": "colour left to the text (fill removed)"
+  },
+  "openai": {
+    "name": "OpenAI",
+    "from": "https://github.com/terravidhal/logoforge/blob/99656fffae69de380a525baf227dc8f392075c4b/logos/openai/icon-mono.svg",
+    "file": "openai.svg",
+    "upstream": "https://github.com/gilbarbara/logos/blob/a5b65275e761a8347a99eded1101c6b130a06e52/logos/openai-icon.svg (one colour derived by LogoForge)",
+    "license": "CC0-1.0",
+    "retrieved": "2026-11-30",
+    "changes": "<title> removed; fitted from viewBox \"0 0 256 260\" into \"0 0 24 24\"; colour left to the text (fill removed)"
+  },
+  "openapi": {
+    "name": "OpenAPI",
+    "from": "https://github.com/terravidhal/logoforge/blob/99656fffae69de380a525baf227dc8f392075c4b/logos/openapi/icon-mono.svg",
+    "file": "openapi.svg",
+    "upstream": "https://github.com/gilbarbara/logos/blob/a5b65275e761a8347a99eded1101c6b130a06e52/logos/openapi-icon.svg (one colour derived by LogoForge)",
+    "license": "CC0-1.0",
+    "retrieved": "2026-11-30",
+    "changes": "<title> removed; fitted from viewBox \"0 0 256 256\" into \"0 0 24 24\"; colour left to the text (fill removed)"
+  },
+  "playwright": {
+    "name": "Playwright",
+    "from": "https://github.com/terravidhal/logoforge/blob/99656fffae69de380a525baf227dc8f392075c4b/logos/playwright/icon-mono.svg",
+    "file": "playwright.svg",
+    "upstream": "https://github.com/gilbarbara/logos/blob/a5b65275e761a8347a99eded1101c6b130a06e52/logos/playwright.svg (one colour derived by LogoForge)",
+    "license": "CC0-1.0",
+    "retrieved": "2026-11-30",
+    "changes": "<title> removed; fitted from viewBox \"0 0 256 192\" into \"0 0 24 24\"; colour left to the text (fill removed)"
+  },
+  "postgresql": {
+    "name": "PostgreSQL",
+    "from": "https://github.com/terravidhal/logoforge/blob/99656fffae69de380a525baf227dc8f392075c4b/logos/postgresql/icon-mono.svg",
+    "file": "postgresql.svg",
+    "upstream": "https://github.com/simple-icons/simple-icons/blob/16.32.0/icons/postgresql.svg",
+    "license": "CC0-1.0",
+    "retrieved": "2026-11-30",
+    "changes": "colour left to the text (fill removed)"
+  },
+  "prometheus": {
+    "name": "Prometheus",
+    "from": "https://github.com/terravidhal/logoforge/blob/99656fffae69de380a525baf227dc8f392075c4b/logos/prometheus/icon-mono.svg",
+    "file": "prometheus.svg",
+    "upstream": "https://github.com/simple-icons/simple-icons/blob/16.32.0/icons/prometheus.svg",
+    "license": "CC0-1.0",
+    "retrieved": "2026-11-30",
+    "changes": "colour left to the text (fill removed)"
+  },
+  "puppeteer": {
+    "name": "Puppeteer",
+    "from": "https://github.com/terravidhal/logoforge/blob/99656fffae69de380a525baf227dc8f392075c4b/logos/puppeteer/icon-mono.svg",
+    "file": "puppeteer.svg",
+    "upstream": "https://github.com/simple-icons/simple-icons/blob/16.32.0/icons/puppeteer.svg",
+    "license": "CC0-1.0",
+    "retrieved": "2026-11-30",
+    "changes": "colour left to the text (fill removed)"
+  },
+  "python": {
+    "name": "Python",
+    "from": "https://github.com/terravidhal/logoforge/blob/99656fffae69de380a525baf227dc8f392075c4b/logos/python/icon-mono.svg",
+    "file": "python.svg",
+    "upstream": "https://github.com/simple-icons/simple-icons/blob/16.32.0/icons/python.svg",
+    "license": "CC0-1.0",
+    "retrieved": "2026-11-30",
+    "changes": "colour left to the text (fill removed)"
+  },
+  "qdrant": {
+    "name": "Qdrant",
+    "from": "https://github.com/terravidhal/logoforge/blob/99656fffae69de380a525baf227dc8f392075c4b/logos/qdrant/icon-mono.svg",
+    "file": "qdrant.svg",
+    "upstream": "https://github.com/simple-icons/simple-icons/blob/16.32.0/icons/qdrant.svg",
+    "license": "CC0-1.0",
+    "retrieved": "2026-11-30",
+    "changes": "colour left to the text (fill removed)"
+  },
+  "rabbitmq": {
+    "name": "RabbitMQ",
+    "from": "https://github.com/terravidhal/logoforge/blob/99656fffae69de380a525baf227dc8f392075c4b/logos/rabbitmq/icon-mono.svg",
+    "file": "rabbitmq.svg",
+    "upstream": "https://github.com/simple-icons/simple-icons/blob/16.32.0/icons/rabbitmq.svg",
+    "license": "CC0-1.0",
+    "retrieved": "2026-11-30",
+    "changes": "colour left to the text (fill removed)"
+  },
+  "react": {
+    "name": "React",
+    "from": "https://github.com/terravidhal/logoforge/blob/99656fffae69de380a525baf227dc8f392075c4b/logos/react/icon-mono.svg",
+    "file": "react.svg",
+    "upstream": "https://github.com/simple-icons/simple-icons/blob/16.32.0/icons/react.svg",
+    "license": "CC0-1.0",
+    "retrieved": "2026-11-30",
+    "changes": "colour left to the text (fill removed)"
+  },
+  "redis": {
+    "name": "Redis",
+    "from": "https://github.com/terravidhal/logoforge/blob/99656fffae69de380a525baf227dc8f392075c4b/logos/redis/icon-mono.svg",
+    "file": "redis.svg",
+    "upstream": "https://github.com/simple-icons/simple-icons/blob/16.32.0/icons/redis.svg",
+    "license": "CC0-1.0",
+    "retrieved": "2026-11-30",
+    "changes": "colour left to the text (fill removed)"
+  },
+  "redux": {
+    "name": "Redux",
+    "from": "https://github.com/terravidhal/logoforge/blob/99656fffae69de380a525baf227dc8f392075c4b/logos/redux/icon-mono.svg",
+    "file": "redux.svg",
+    "upstream": "https://github.com/simple-icons/simple-icons/blob/16.32.0/icons/redux.svg",
+    "license": "CC0-1.0",
+    "retrieved": "2026-11-30",
+    "changes": "colour left to the text (fill removed)"
+  },
+  "sass": {
+    "name": "Sass",
+    "from": "https://github.com/terravidhal/logoforge/blob/99656fffae69de380a525baf227dc8f392075c4b/logos/sass/icon-mono.svg",
+    "file": "sass.svg",
+    "upstream": "https://github.com/gilbarbara/logos/blob/a5b65275e761a8347a99eded1101c6b130a06e52/logos/sass.svg (one colour derived by LogoForge)",
+    "license": "CC0-1.0",
+    "retrieved": "2026-11-30",
+    "changes": "fitted from viewBox \"0 0 256 192\" into \"0 0 24 24\"; colour left to the text (fill removed)"
+  },
+  "socket-io": {
+    "name": "Socket.io",
+    "from": "https://github.com/terravidhal/logoforge/blob/99656fffae69de380a525baf227dc8f392075c4b/logos/socket-io/icon-mono.svg",
+    "file": "socket-io.svg",
+    "upstream": "https://github.com/simple-icons/simple-icons/blob/16.32.0/icons/socketdotio.svg",
+    "license": "CC0-1.0",
+    "retrieved": "2026-11-30",
+    "changes": "colour left to the text (fill removed)"
+  },
+  "spring": {
+    "name": "Spring",
+    "from": "https://github.com/terravidhal/logoforge/blob/99656fffae69de380a525baf227dc8f392075c4b/logos/spring/icon-mono.svg",
+    "file": "spring.svg",
+    "upstream": "https://github.com/simple-icons/simple-icons/blob/16.32.0/icons/spring.svg",
+    "license": "CC0-1.0",
+    "retrieved": "2026-11-30",
+    "changes": "colour left to the text (fill removed)"
+  },
+  "tailwindcss": {
+    "name": "Tailwind CSS",
+    "from": "https://github.com/terravidhal/logoforge/blob/99656fffae69de380a525baf227dc8f392075c4b/logos/tailwindcss/icon-mono.svg",
+    "file": "tailwindcss.svg",
+    "upstream": "https://github.com/simple-icons/simple-icons/blob/16.32.0/icons/tailwindcss.svg",
+    "license": "CC0-1.0",
+    "retrieved": "2026-11-30",
+    "changes": "colour left to the text (fill removed)"
+  },
+  "traefik": {
+    "name": "Traefik Proxy",
+    "from": "https://github.com/terravidhal/logoforge/blob/99656fffae69de380a525baf227dc8f392075c4b/logos/traefik/icon-mono.svg",
+    "file": "traefik.svg",
+    "upstream": "https://github.com/simple-icons/simple-icons/blob/16.32.0/icons/traefikproxy.svg",
+    "license": "CC0-1.0",
+    "retrieved": "2026-11-30",
+    "changes": "colour left to the text (fill removed)"
+  },
+  "typescript": {
+    "name": "TypeScript",
+    "from": "https://github.com/terravidhal/logoforge/blob/99656fffae69de380a525baf227dc8f392075c4b/logos/typescript/icon-mono.svg",
+    "file": "typescript.svg",
+    "upstream": "https://github.com/simple-icons/simple-icons/blob/16.32.0/icons/typescript.svg",
+    "license": "CC0-1.0",
+    "retrieved": "2026-11-30",
+    "changes": "colour left to the text (fill removed)"
+  },
+  "vue": {
+    "name": "Vue.js",
+    "from": "https://github.com/terravidhal/logoforge/blob/99656fffae69de380a525baf227dc8f392075c4b/logos/vue/icon-mono.svg",
+    "file": "vue.svg",
+    "upstream": "https://github.com/gilbarbara/logos/blob/a5b65275e761a8347a99eded1101c6b130a06e52/logos/vue.svg (one colour derived by LogoForge)",
+    "license": "CC0-1.0",
+    "retrieved": "2026-11-30",
+    "changes": "fitted from viewBox \"0 0 256 221\" into \"0 0 24 24\"; colour left to the text (fill removed)"
+  },
+  "websocket": {
+    "name": "WebSocket",
+    "from": "https://github.com/terravidhal/logoforge/blob/99656fffae69de380a525baf227dc8f392075c4b/logos/websocket/icon-mono.svg",
+    "file": "websocket.svg",
+    "upstream": "https://github.com/gilbarbara/logos/blob/a5b65275e761a8347a99eded1101c6b130a06e52/logos/websocket.svg (one colour derived by LogoForge)",
+    "license": "CC0-1.0",
+    "retrieved": "2026-11-30",
+    "changes": "fitted from viewBox \"0 0 256 193\" into \"0 0 24 24\"; colour left to the text (fill removed)"
+  }
+}

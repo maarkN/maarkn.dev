@@ -8,8 +8,10 @@ import { timeline } from "@/lib/timeline";
 
 /*
  * Every public route in both locales with hreflang alternates: home, the four
- * listings, each project case, each career entry and each post. `/chat` is a
- * redirect to the terminal and stays out. Projects come from the same
+ * listings, the 1-minute summary, each project case, each career entry and
+ * each post. `/chat` is a redirect and the CLI version repeats what the pages
+ * say: both stay out (the CLI version stays indexable, with its own canonical
+ * address). Projects come from the same
  * DB-first loader as the pages (`getAllProjects` replaces the static list
  * once the admin has rows, so listing and sitemap always agree); career is
  * the static timeline; posts come from Ghost through the same cached loader
@@ -29,7 +31,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const entries: Entry[] = [
     { path: "", changeFrequency: "weekly", priority: 1 },
-    ...["/projects", "/career", "/blog", "/links"].map((path) => ({
+    ...["/projects", "/career", "/summary", "/blog", "/links"].map((path) => ({
       path,
       changeFrequency: "monthly" as const,
       priority: 0.8,

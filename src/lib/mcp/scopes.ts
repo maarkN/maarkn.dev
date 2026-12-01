@@ -118,12 +118,16 @@ export const MCP_DAILY_PRESET: readonly McpScope[] = [
  */
 export const MCP_PUBLISH_PRESET: readonly McpScope[] = ["portfolio:write", "portfolio:publish"];
 
-/** The templates of the key screen, in the order they appear. Only the last one publishes. */
+/**
+ * The templates of the key screen, in the order they appear. Only the last one
+ * publishes. The word on each button is `admin.apiKeys.create.templates[id]`,
+ * in the dictionaries of both languages.
+ */
 export const MCP_KEY_TEMPLATES = [
-  { id: "read", label: "só leitura", scopes: MCP_READ_PRESET },
-  { id: "daily", label: "dia a dia", scopes: MCP_DAILY_PRESET },
-  { id: "publish", label: "publicação", scopes: MCP_PUBLISH_PRESET },
-] as const satisfies readonly { id: string; label: string; scopes: readonly McpScope[] }[];
+  { id: "read", scopes: MCP_READ_PRESET },
+  { id: "daily", scopes: MCP_DAILY_PRESET },
+  { id: "publish", scopes: MCP_PUBLISH_PRESET },
+] as const satisfies readonly { id: string; scopes: readonly McpScope[] }[];
 
 const SCOPE_SET: ReadonlySet<string> = new Set<string>(MCP_SCOPES);
 

@@ -22,6 +22,11 @@ vi.mock("next/navigation", () => ({
     throw new Error(`redirect:${url}`);
   },
 }));
+// `deleteApplication` writes its message in the language of the request (A4).
+vi.mock("next/headers", () => ({
+  cookies: async () => ({ get: (name: string) => (name === "admin-locale" ? { name, value: "pt-BR" } : undefined) }),
+  headers: async () => new Headers(),
+}));
 
 const { syncInterviewCalendar, reconcileApplication, markCalendarStale } = await import("@/lib/google-calendar/interview-sync");
 const { getApplicationDossier } = await import("@/app/admin/applications/[id]/dossier");

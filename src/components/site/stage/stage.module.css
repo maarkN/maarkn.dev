@@ -1,0 +1,153 @@
+/* ════════════════════════════════════════════════
+   The stage of the home (docs/design/projecao.md): projection, guide line,
+   the ring around the form and the window's HUD. Decoration: fixed over the
+   viewport, behind the sections (which are positioned, and come after it),
+   and never under the pointer.
+   ════════════════════════════════════════════════ */
+
+.stage {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  contain: strict;
+}
+.stage canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.lines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: none;
+}
+
+/* ── the ring around the form ───────────────────────────────────────────── */
+
+.ring {
+  opacity: 0;
+  transition: opacity 400ms var(--ease-in);
+}
+.lines[data-ring-on] .ring {
+  opacity: 1;
+}
+.ring circle,
+.ring path {
+  stroke: var(--ink-3);
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
+}
+.ring circle {
+  stroke-dasharray: 22 3 8 2 30 4 5 6;
+  opacity: .35;
+}
+.ring path {
+  opacity: .55;
+}
+
+/* ── the guide line, and the opening's leads ────────────────────────────── */
+
+.guide {
+  stroke: var(--beam);
+  stroke-width: 1.5px;
+  stroke-linejoin: round;
+  opacity: 0;
+  transition: opacity 240ms var(--ease-in);
+}
+.lines[data-guide-on] .guide {
+  opacity: .9;
+}
+.guide[data-drawn="drawing"] {
+  stroke-dasharray: 1 1;
+  animation: draw 380ms var(--ease-in) both;
+}
+.mark {
+  opacity: 0;
+  transition: opacity 240ms var(--ease-in);
+}
+.lines[data-guide-on] .mark {
+  opacity: 1;
+}
+.mark circle:first-child {
+  stroke: var(--beam-3);
+  stroke-width: 1px;
+  opacity: .7;
+}
+.mark circle:last-child {
+  fill: var(--beam-3);
+}
+.lead {
+  stroke: var(--ink-3);
+  stroke-width: 1px;
+  opacity: 0;
+  transition: opacity 400ms var(--ease-in);
+}
+.lines[data-leads-on] .lead {
+  opacity: .6;
+}
+
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* ── the window's HUD ───────────────────────────────────────────────────── */
+
+.corner {
+  position: absolute;
+  bottom: 10px;
+  height: 70px;
+  overflow: visible;
+  fill: none;
+  stroke: var(--ink-3);
+  stroke-width: 1px;
+  opacity: .4;
+}
+.left {
+  left: 10px;
+  width: 180px;
+}
+.right {
+  right: 4px;
+  width: 44px;
+  transform: scaleX(-1);
+}
+/* The corners need the rail's column and the wide margin; in one column the
+   text runs right under the form, with no room for the ring either. */
+@media (max-width: 1179.98px) {
+  .corner {
+    display: none;
+  }
+}
+@media (max-width: 979.98px) {
+  .ring {
+    display: none;
+  }
+}
+
+/* ── a tag on its way to the rail ───────────────────────────────────────── */
+
+.stage [data-flying] {
+  position: fixed;
+  margin: 0;
+  transform-origin: 50% 50%;
+  will-change: transform, opacity;
+}
+
+/* Reduced motion: whatever got drawn is drawn whole. */
+@media (prefers-reduced-motion: reduce) {
+  .guide[data-drawn="drawing"] {
+    animation: none;
+    stroke-dasharray: none;
+  }
+}

@@ -23,7 +23,7 @@ export type ConnectionState =
   | { status: "off" | "key_missing"; message: string }
   | { status: "no_db"; message: string }
   | { status: "disconnected" }
-  | { status: "reconnect"; message: string; accountEmail: string | null }
+  | { status: "reconnect"; reason: ReconnectReason; message: string; accountEmail: string | null }
   | {
       status: "connected";
       accountEmail: string | null;
@@ -32,6 +32,9 @@ export type ConnectionState =
       appOrigin: string;
       connectedAt: Date;
     };
+
+/** Why the account has to be connected again; the screen writes it in its own language. */
+export type ReconnectReason = "revoked" | "scopes" | "key";
 
 const RECONNECT_REVOKED = "O Google recusou o acesso desta conexão: conecte a conta de novo.";
 const RECONNECT_KEY = "A chave de cifra mudou desde a conexão: conecte a conta de novo.";
@@ -67,17 +70,17 @@ export async function readConnection(): Promise<ConnectionState> {
   }
   if (!row) return { status: "disconnected" };
   if (row.revokedAt || !row.refreshTokenCipher) {
-    return { status: "reconnect", message: RECONNECT_REVOKED, accountEmail: row.accountEmail };
+    return { status: "reconnect", reason: "revoked", message: RECONNECT_REVOKED, accountEmail: row.accountEmail };
   }
   // A grant of other scopes (the ones asked before `calendar.app.created`)
   // cannot create "Entrevistas": it is connected again, not half used.
   if (missingScopes((row.scopes ?? []).join(" ")).length > 0) {
-    return { status: "reconnect", message: RECONNECT_SCOPES, accountEmail: row.accountEmail };
+    return { status: "reconnect", reason: "scopes", message: RECONNECT_SCOPES, accountEmail: row.accountEmail };
   }
   try {
     open(row.refreshTokenCipher, config.key, "refresh_token");
   } catch {
-    return { status: "reconnect", message: RECONNECT_KEY, accountEmail: row.accountEmail };
+    return { status: "reconnect", reason: "key", message: RECONNECT_KEY, accountEmail: row.accountEmail };
   }
   return connectedState(row);
 }

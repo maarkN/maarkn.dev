@@ -1,8 +1,35 @@
 import type { Locale } from "@/i18n/config";
 import en from "@/dictionaries/en.json";
 import ptBR from "@/dictionaries/pt-BR.json";
-import { decodeStringList, encodeStringList } from "@/lib/json-list";
+import { encodeStringList } from "@/lib/json-list";
+import {
+  resolveCaseFrom,
+  resolveTextFrom,
+  type ByLocale,
+  type CaseColumns,
+  type TextColumns,
+  type CaseText,
+  type ProjectText,
+  type ResolvedCase,
+  type ResolvedText,
+} from "@/lib/project-resolve";
 import { successCaseSlugs } from "@/lib/projects";
+
+// The pure part of the fallback lives apart, without the dictionaries.
+export {
+  langAttr,
+  resolveCaption,
+  storedCaseText,
+  storedText,
+  type CaseColumns,
+  type TextColumns,
+  type ByLocale,
+  type CaseText,
+  type Localized,
+  type ProjectText,
+  type ResolvedCase,
+  type ResolvedText,
+} from "@/lib/project-resolve";
 
 /**
  * Where a project's text comes from, and in which language it ends up.
@@ -17,26 +44,8 @@ import { successCaseSlugs } from "@/lib/projects";
  * shows an empty field.
  */
 
-/** A value and the language it is written in, which may not be the page's. */
-export type Localized<T> = { value: T; lang: Locale };
-
-/** Text of one project in one language; `null`/`[]` is "not written". */
-export type ProjectText = {
-  tagline: string | null;
-  description: string | null;
-  role: string | null;
-  features: string[];
-};
-
-/** Success case: what was wrong, what was done, what came out of it. */
-export type CaseText = { problem: string | null; work: string | null; result: string | null };
-
-export type ByLocale<T> = Record<Locale, T>;
-
 /** How many success cases the home shows. The database enforces it too. */
 export const MAX_SUCCESS_CASES = 3;
-
-const OTHER: ByLocale<Locale> = { en: "pt-BR", "pt-BR": "en" };
 
 /* ── the seed ──────────────────────────────────────────────────── */
 
@@ -91,44 +100,6 @@ export function seedCaption(slug: string, key: string | undefined): ByLocale<str
 
 /* ── the columns ───────────────────────────────────────────────── */
 
-/** The text columns of `Project`; the unsuffixed ones are the English text. */
-export type TextColumns = {
-  tagline: string | null;
-  taglinePt: string | null;
-  description: string | null;
-  descriptionPt: string | null;
-  role: string | null;
-  rolePt: string | null;
-  featuresJson: string;
-  featuresPtJson: string;
-};
-
-export type CaseColumns = {
-  caseProblemEn: string | null;
-  caseProblemPt: string | null;
-  caseWorkEn: string | null;
-  caseWorkPt: string | null;
-  caseResultEn: string | null;
-  caseResultPt: string | null;
-};
-
-export function storedText(row: TextColumns): ByLocale<ProjectText> {
-  return {
-    en: {
-      tagline: row.tagline,
-      description: row.description,
-      role: row.role,
-      features: decodeStringList(row.featuresJson),
-    },
-    "pt-BR": {
-      tagline: row.taglinePt,
-      description: row.descriptionPt,
-      role: row.rolePt,
-      features: decodeStringList(row.featuresPtJson),
-    },
-  };
-}
-
 export function textColumns(text: ByLocale<ProjectText>): TextColumns {
   return {
     tagline: text.en.tagline,
@@ -139,13 +110,6 @@ export function textColumns(text: ByLocale<ProjectText>): TextColumns {
     rolePt: text["pt-BR"].role,
     featuresJson: encodeStringList(text.en.features),
     featuresPtJson: encodeStringList(text["pt-BR"].features),
-  };
-}
-
-export function storedCaseText(row: CaseColumns): ByLocale<CaseText> {
-  return {
-    en: { problem: row.caseProblemEn, work: row.caseWorkEn, result: row.caseResultEn },
-    "pt-BR": { problem: row.caseProblemPt, work: row.caseWorkPt, result: row.caseResultPt },
   };
 }
 
@@ -162,58 +126,9 @@ export function caseColumns(text: ByLocale<CaseText>): CaseColumns {
 
 /* ── the fallback ──────────────────────────────────────────────── */
 
-const written = (value: string | null | undefined): string | null => {
-  const text = value?.trim();
-  return text ? text : null;
-};
-
-const listed = (items: string[]): string[] | null => {
-  const kept = items.filter((item) => item.trim() !== "");
-  return kept.length > 0 ? kept : null;
-};
-
-/** First source that has something to say: requested language, then the other. */
-function pick<S, T>(
-  lang: Locale,
-  sources: ByLocale<S>[],
-  read: (source: S) => T | null,
-): Localized<T> | null {
-  for (const source of sources) {
-    for (const candidate of [lang, OTHER[lang]]) {
-      const value = read(source[candidate]);
-      if (value !== null) return { value, lang: candidate };
-    }
-  }
-  return null;
+export function resolveText(lang: Locale, slug: string, stored: ByLocale<ProjectText> | null): ResolvedText {
+  return resolveTextFrom(lang, stored ? [stored, seedText(slug)] : [seedText(slug)]);
 }
-
-export type ResolvedText = {
-  tagline: Localized<string> | null;
-  description: Localized<string> | null;
-  role: Localized<string> | null;
-  features: Localized<string[]> | null;
-};
-
-export function resolveText(
-  lang: Locale,
-  slug: string,
-  stored: ByLocale<ProjectText> | null,
-): ResolvedText {
-  const sources = stored ? [stored, seedText(slug)] : [seedText(slug)];
-  return {
-    tagline: pick(lang, sources, (text) => written(text.tagline)),
-    description: pick(lang, sources, (text) => written(text.description)),
-    role: pick(lang, sources, (text) => written(text.role)),
-    features: pick(lang, sources, (text) => listed(text.features)),
-  };
-}
-
-export type ResolvedCase = {
-  position: number;
-  problem: Localized<string> | null;
-  work: Localized<string> | null;
-  result: Localized<string> | null;
-};
 
 export function resolveCase(
   lang: Locale,
@@ -221,28 +136,5 @@ export function resolveCase(
   position: number | null,
   stored: ByLocale<CaseText> | null,
 ): ResolvedCase | null {
-  if (position === null) return null;
-  const sources = stored ? [stored, seedCaseText(slug)] : [seedCaseText(slug)];
-  return {
-    position,
-    problem: pick(lang, sources, (text) => written(text.problem)),
-    work: pick(lang, sources, (text) => written(text.work)),
-    result: pick(lang, sources, (text) => written(text.result)),
-  };
-}
-
-export function resolveCaption(
-  lang: Locale,
-  captions: ByLocale<string | null>,
-): Localized<string> | null {
-  return pick(lang, [captions], written);
-}
-
-/**
- * `lang` attribute for a piece of text: only when it is not written in the
- * language of the page, so a screen reader switches voice and nothing else
- * changes in the markup.
- */
-export function langAttr(text: Localized<unknown> | null, page: string): Locale | undefined {
-  return text && text.lang !== page ? text.lang : undefined;
+  return resolveCaseFrom(lang, position, stored ? [stored, seedCaseText(slug)] : [seedCaseText(slug)]);
 }

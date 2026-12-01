@@ -36,8 +36,8 @@ A skill that finds no connection runs `scripts/check-env.sh`, which says which v
 
 Publishing on the site is kept apart from everything else (ADR 0005 of the repository), so there are two keys, created from the templates of the key screen:
 
-- **The daily key**, template `[ dia a dia ]`: reads and writes applications and jobs, reads the profile facts, generates resumes and proposes drafts of projects. It never publishes. For `show-agenda` and `schedule-interview`, also check `calendar:read` and `calendar:write` by name: no template includes the calendar. This is the key of `MAARKN_MCP_KEY` every day.
-- **The publishing key**, template `[ publicação ]`: `portfolio:write` and `portfolio:publish`, nothing of the funnel. Keep it in a password manager, out of the shell profile, and open a session only to publish:
+- **The daily key**, template **Daily** (**Dia a dia** on a screen in Portuguese): reads and writes applications and jobs, reads the profile facts, generates resumes and proposes drafts of projects. It never publishes. For `show-agenda` and `schedule-interview`, also check `calendar:read` and `calendar:write` by name: no template includes the calendar. This is the key of `MAARKN_MCP_KEY` every day.
+- **The publishing key**, template **Publishing** (**Publicação** on a screen in Portuguese): `portfolio:write` and `portfolio:publish`, nothing of the funnel. Keep it in a password manager, out of the shell profile, and open a session only to publish:
 
   ```
   MAARKN_MCP_KEY="$(<your password manager command that prints the key>)" claude

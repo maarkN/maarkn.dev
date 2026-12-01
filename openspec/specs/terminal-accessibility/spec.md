@@ -2,15 +2,15 @@
 
 ## Purpose
 
-Garante que o terminal e as páginas internas sejam operáveis por teclado, compreensíveis por leitores de tela e legíveis (contraste, zoom, toque) conforme WCAG 2.1 AA.
+Garante que a Versão CLI seja operável por teclado, compreensível por leitores de tela e legível (contraste, zoom, toque) conforme WCAG 2.1 AA. A acessibilidade das páginas do site está em `site-chrome`, `hologram-ui` e nas capabilities de cada página.
 
 ## Requirements
 
 ### Requirement: Estrutura semântica e skip link
-A home SHALL expor barra como `header`, menu como `nav` rotulado, tela como `main`, campo de comando com rótulo acessível e saída como região `aria-live="polite"`. O primeiro elemento focável MUST ser um link para pular ao campo de comando (home) ou ao conteúdo (páginas internas).
+A Versão CLI SHALL expor barra como `header`, menu como `nav` rotulado, tela como `main`, campo de comando com rótulo acessível e saída como região `aria-live="polite"`. O primeiro elemento focável MUST ser um link para pular ao campo de comando (Versão CLI).
 
 #### Scenario: Primeiro Tab
-- **WHEN** o visitante pressiona `Tab` ao carregar a home
+- **WHEN** o visitante pressiona `Tab` ao carregar a Versão CLI
 - **THEN** o foco vai para o link `skip to command line`
 
 ### Requirement: Boot acessível
@@ -42,7 +42,7 @@ Toda funcionalidade MUST ser operável por teclado. Como `Tab` no campo aciona o
 Todo texto MUST atingir contraste mínimo de 4.5:1 (ou 3:1 quando ≥ 18px/negrito) sobre seu fundo nas duas paletas, incluindo o texto secundário (`comment`).
 
 #### Scenario: Auditoria
-- **WHEN** a home é auditada com axe nas paletas `soft` e `classic`
+- **WHEN** a Versão CLI é auditada com axe nas paletas `soft` e `classic`
 - **THEN** nenhuma violação de contraste é reportada
 
 ### Requirement: Zoom, movimento e toque
@@ -58,10 +58,3 @@ Nomes de comandos e arquivos inseridos em texto pt-BR MUST ser marcados com o id
 #### Scenario: help em pt-BR
 - **WHEN** um leitor de tela lê a saída de `help` em `/pt-BR`
 - **THEN** `whoami` é lido como palavra em inglês
-
-### Requirement: Páginas internas
-Páginas internas MUST ter hierarquia de cabeçalhos correta, breadcrumb rotulado e imagens com texto alternativo.
-
-#### Scenario: Auditoria de post
-- **WHEN** `/en/blog/<slug>` é auditado com axe
-- **THEN** nenhuma violação é reportada

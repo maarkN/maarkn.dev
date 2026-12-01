@@ -2,9 +2,8 @@
 /**
  * A régua de acessibilidade do backoffice — três medições sobre o admin REAL.
  *
- * Mesma mecânica de scripts/a11y-dialog-accname.mjs: Chrome headless por CDP,
- * WebSocket nativo do Node, zero dependência nova. A diferença é que aqui a
- * página é o admin servido pelo `next dev`, não uma fixture — contraste, foco
+ * Chrome headless por CDP, WebSocket nativo do Node, zero dependência nova. A
+ * página é o admin servido de verdade, não uma fixture — contraste, foco
  * e movimento só são mensuráveis com o CSS compilado, os tokens de
  * `.admin-root` e os dados do Postgres no lugar.
  *
@@ -27,6 +26,8 @@
  *   pnpm dev                                       # 5050, com o Postgres de pé
  *   ADMIN_EMAIL=… ADMIN_PASSWORD=… node scripts/a11y-admin-axe.mjs
  *   … --width 390 --height 844                     # varredura estreita
+ *   … --theme dusk|light|dracula                   # padrão: dusk
+ *   … --lang pt-BR|en                              # padrão: pt-BR
  *   … --motion | --motion no-preference | --keyboard [--verbose]
  *   … --only applications | --json
  *
@@ -69,6 +70,8 @@ const flag = (name, fallback) => {
 const WIDTH = Number(flag("width", 1440));
 const HEIGHT = Number(flag("height", 900));
 const ONLY = flag("only", null);
+const THEME = flag("theme", "dusk");
+const LANG = flag("lang", "pt-BR");
 const TAB_LIMIT = Number(flag("tabs", 80));
 const AS_JSON = argv.includes("--json");
 const VERBOSE = argv.includes("--verbose");
@@ -100,7 +103,7 @@ function env(name) {
   return value;
 }
 
-/* ── o roteiro: as 18 rotas + os overlays que só existem depois de um clique ─ */
+/* ── o roteiro: as rotas, as abas do dossiê e os overlays que só existem depois de um clique ─ */
 
 /* Os ids das rotas de detalhe são DESCOBERTOS em tempo de execução, lidos da
    própria listagem do admin depois do login. Chumbar id é ter uma régua que
@@ -121,7 +124,7 @@ const ID_KINDS = {
   project: {
     env: "A11Y_PROJECT_ID",
     list: "/admin/projects",
-    pattern: String.raw`^/admin/projects/(?!new$)([^/?#]+)`,
+    pattern: String.raw`^/admin/projects/(?!new$|drafts$)([^/?#]+)/edit`,
     fallback: "a11yproj0000000000000001",
   },
   generation: {
@@ -130,7 +133,18 @@ const ID_KINDS = {
     pattern: String.raw`^/admin/generator/([^/?#]+)`,
     fallback: "a11ygen00000000000000001",
   },
+  /* O slug de um projeto com rascunho aberto: a lista o oferece em
+     "Rascunhos para revisar". Sem nenhum, a revisão mostra o estado vazio. */
+  draft: {
+    env: "A11Y_DRAFT_SLUG",
+    list: "/admin/projects",
+    pattern: String.raw`^/admin/projects/drafts/([^/?#]+)`,
+    fallback: "jobradar-ai",
+  },
 };
+
+/* As abas do dossiê, pelo endereço (`?tab=`): cada uma é uma superfície. */
+const DOSSIER_TABS = ["jobCompany", "interviews", "history", "documents", "requirements", "screening", "honesty", "checklist"];
 
 const ROUTES = [
   { name: "login", path: "/admin/login" },
@@ -139,12 +153,19 @@ const ROUTES = [
   { name: "applications:board", path: "/admin/applications/board" },
   { name: "applications:new", path: "/admin/applications/new" },
   { name: "applications:detail", needs: "application", path: (id) => `/admin/applications/${id}` },
+  ...DOSSIER_TABS.map((tab) => ({
+    name: `applications:detail:${tab}`,
+    needs: "application",
+    path: (id) => `/admin/applications/${id}?tab=${tab}`,
+  })),
   { name: "applications:edit", needs: "application", path: (id) => `/admin/applications/${id}/edit` },
   { name: "jobs", path: "/admin/jobs" },
   { name: "contacts", path: "/admin/contacts" },
   { name: "projects", path: "/admin/projects" },
   { name: "projects:new", path: "/admin/projects/new" },
   { name: "projects:edit", needs: "project", path: (id) => `/admin/projects/${id}/edit` },
+  { name: "projects:draft", needs: "draft", path: (slug) => `/admin/projects/drafts/${slug}` },
+  { name: "agenda", path: "/admin/agenda" },
   { name: "generator", path: "/admin/generator" },
   { name: "generator:detail", needs: "generation", path: (id) => `/admin/generator/${id}` },
   { name: "api-keys", path: "/admin/api-keys" },
@@ -152,62 +173,104 @@ const ROUTES = [
   { name: "chat", path: "/admin/chat" },
   { name: "settings", path: "/admin/settings" },
 
-  /* Overlays. O gatilho é procurado por `aria-label`/texto porque o `asChild`
-     do Radix entrega o `data-slot` do Button, não o do trigger. */
+  /* Overlays. O gatilho é procurado pelo `data-slot` que o Radix passa ao botão
+     (`asChild`): vale nos dois idiomas, porque não depende do rótulo. */
   {
     name: "overlay:alert-dialog excluir candidatura",
     path: "/admin/applications",
-    openSelector: 'button[aria-label^="Excluir a candidatura"]',
+    openSelector: '[data-slot="alert-dialog-trigger"]',
   },
   {
     name: "overlay:alert-dialog excluir projeto",
     path: "/admin/projects",
-    openSelector: 'button[aria-label^="Excluir "]',
+    openSelector: '[data-slot="alert-dialog-trigger"]',
   },
   {
     name: "overlay:alert-dialog excluir contato",
     path: "/admin/contacts",
-    openSelector: 'button[aria-label^="Excluir "]',
+    openSelector: '[data-slot="alert-dialog-trigger"]',
+  },
+  { name: "overlay:dialog novo contato", path: "/admin/contacts", openSelector: '[data-slot="dialog-trigger"]' },
+  {
+    name: "overlay:dialog nova referência",
+    path: "/admin/contacts?tab=references",
+    openSelector: '[data-slot="dialog-trigger"]',
+  },
+  /* The key templates (agent-02) are in this dialog, which opens disabled
+     without MCP_KEY_PEPPER: run with it set. */
+  { name: "overlay:dialog nova chave", path: "/admin/api-keys", openSelector: '[data-slot="dialog-trigger"]' },
+  {
+    name: "overlay:alert-dialog revogar chave",
+    path: "/admin/api-keys",
+    openSelector: '[data-slot="alert-dialog-trigger"]',
+  },
+  /* A estrutura. O gatilho que não está à vista nesta largura não conta: a barra
+     do celular e o menu lateral nunca aparecem juntos. */
+  { name: "overlay:criar", path: "/admin/jobs", openPointer: "[data-create]" },
+  { name: "overlay:conta", path: "/admin/jobs", openPointer: "[data-account]" },
+  { name: "overlay:busca", path: "/admin/jobs", openPointer: "[data-search]" },
+  { name: "overlay:mais", path: "/admin/jobs", openPointer: "[data-more]", only: () => WIDTH < 768 },
+  {
+    name: "menu:dica",
+    path: "/admin/jobs",
+    focus: 'aside a[href="/admin/contacts"]',
+    expect: '[data-slot="tooltip-content"]',
+    only: () => WIDTH >= 768 && WIDTH < 1360,
+  },
+  /* O dossiê. Os gatilhos levam `data-dossier-action`: valem nos dois idiomas. */
+  {
+    name: "overlay:painel do dossiê",
+    path: "/admin/applications",
+    openSelector: 'tbody a[href^="/admin/applications/"]:not([href$="/edit"])',
   },
   {
     name: "overlay:dialog registrar evento",
     needs: "application",
     path: (id) => `/admin/applications/${id}`,
-    openText: "registrar evento",
+    openSelector: '[data-dossier-action="event"]',
   },
   {
-    name: "overlay:dialog editar campos-chave",
+    name: "overlay:dialog editar campos",
     needs: "application",
     path: (id) => `/admin/applications/${id}`,
-    openText: "editar campos-chave",
+    openSelector: '[data-dossier-action="fields"]',
   },
   {
-    // The key templates (agent-02): the dialog opens disabled without
-    // MCP_KEY_PEPPER, so run with it set.
-    name: "overlay:dialog nova chave",
-    path: "/admin/api-keys",
-    openText: "nova chave",
+    name: "overlay:dialog texto da empresa",
+    needs: "application",
+    path: (id) => `/admin/applications/${id}?tab=jobCompany`,
+    openSelector: '[data-dossier-action="text-project"]',
+  },
+  {
+    name: "overlay:dialog registrar entrevista",
+    needs: "application",
+    path: (id) => `/admin/applications/${id}?tab=interviews`,
+    openSelector: '[data-dossier-action="add-interview"]',
+  },
+  {
+    name: "overlay:dialog anexar documento enviado",
+    needs: "application",
+    path: (id) => `/admin/applications/${id}?tab=documents`,
+    openSelector: '[data-dossier-action="attach"]',
+  },
+  /* Projetos: a janela de descartar um rascunho. */
+  {
+    name: "overlay:alert-dialog descartar rascunho",
+    needs: "draft",
+    path: (slug) => `/admin/projects/drafts/${slug}`,
+    openSelector: '[data-draft-actions] [data-slot="alert-dialog-trigger"]',
   },
 ];
 
-/* O Sheet (`ApplicationQuickSheet`) NÃO está montado em nenhuma rota — o
-   `grep` só o encontra na própria definição e num comentário. Ele NÃO entra
-   no roteiro por padrão: uma superfície cujo gatilho não existe seria medida
-   como duplicata da rota de detalhe e contada como limpa, inflando o total
-   com uma superfície que ninguém consegue abrir. Quando o Sheet voltar a ser
-   montado, `A11Y_SHEET_PATH=/admin/…` o traz de volta à varredura. */
-if (process.env.A11Y_SHEET_PATH) {
-  ROUTES.push({
-    name: "overlay:sheet inspecionar",
-    path: process.env.A11Y_SHEET_PATH,
-    openSelector: 'button[aria-label^="Inspecionar"]',
-  });
-}
+/* O painel do dossiê é a rota interceptada `applications/@panel/(.)[id]`: só
+   existe numa navegação a partir da lista ou do quadro, por isso entra como
+   overlay aberto pelo link da linha, e não como rota carregada. */
 
 /* ── sondas injetadas ────────────────────────────────────────────────────── */
 
 const OVERLAY_SELECTOR =
-  '[data-slot="dialog-content"],[data-slot="alert-dialog-content"],[data-slot="sheet-content"]';
+  '[data-slot="dialog-content"],[data-slot="alert-dialog-content"],[data-slot="sheet-content"],' +
+  '[data-slot="dropdown-menu-content"],dialog[open]';
 
 /* Sob `reduce`, nenhuma duração efetiva pode passar de 1ms e nenhuma animação
    pode repetir. A regra global de globals.css usa 0.01ms com `!important`. */
@@ -289,8 +352,16 @@ const FOCUS_SNAPSHOT = String.raw`JSON.stringify((() => {
   if (el.tagName.toLowerCase() === "nextjs-portal") return { none: true, devOverlay: true };
   const cs = getComputedStyle(el);
   const outline = parseFloat(cs.outlineWidth) || 0;
-  const hasOutline = outline > 0 && cs.outlineStyle !== "none";
-  const shadow = Boolean(cs.boxShadow) && cs.boxShadow !== "none";
+  /* O holograma tem um contorno transparente, que só o modo de alto contraste
+     pinta: um contorno que não se vê não é foco. O dele é o anel da moldura, que
+     só existe com o foco. */
+  const clear = /^rgba\([^)]*, 0\)$|^transparent$/.test(cs.outlineColor);
+  const ring = [...(el.closest("[data-holo]") || el).querySelectorAll("svg path")].some((path) => {
+    const p = getComputedStyle(path);
+    return parseFloat(p.strokeWidth) >= 6 && parseFloat(p.opacity) > 0 && path.getAttribute("d");
+  });
+  const hasOutline = (outline > 0 && cs.outlineStyle !== "none" && !clear) || ring;
+  const shadow = Boolean(cs.boxShadow) && cs.boxShadow !== "none" && !/^(rgba\([^)]*, 0\)[^,]*,? ?)+$/.test(cs.boxShadow);
   const name = (el.getAttribute("aria-label") || el.getAttribute("title") ||
     (el.labels && el.labels[0] && el.labels[0].textContent) ||
     (el.textContent || "")).trim().replace(/\s+/g, " ").slice(0, 46);
@@ -401,6 +472,16 @@ try {
 
   await call("Page.enable");
   await call("Runtime.enable");
+  await call("Network.enable");
+  /* O Tab que passa do fim leva o foco à barra do navegador, e a página seguinte
+     abre sem ele: um `focus()` não dispararia evento nenhum. */
+  await call("Emulation.setFocusEmulationEnabled", { enabled: true });
+  /* O tema e o idioma são os de quem já escolheu: a mesma chave do site e o
+     cookie do backoffice. */
+  await call("Page.addScriptToEvaluateOnNewDocument", {
+    source: `try { localStorage.setItem("maarkn-site-theme", ${JSON.stringify(THEME)}) } catch {}`,
+  });
+  await call("Network.setCookie", { name: "admin-locale", value: LANG, url: `${BASE}/admin`, path: "/admin" });
   /* `mobile: true` NÃO pode ser usado aqui. Nessa emulação o Chrome aplica
      o viewport meta do documento e ALARGA a viewport layout até caber o
      conteúdo: numa rota que rolava, `documentElement.scrollWidth` e
@@ -434,6 +515,7 @@ try {
   const KEYS = {
     Tab: { key: "Tab", code: "Tab", windowsVirtualKeyCode: 9, text: "\t" },
     Escape: { key: "Escape", code: "Escape", windowsVirtualKeyCode: 27 },
+    Enter: { key: "Enter", code: "Enter", windowsVirtualKeyCode: 13, text: "\r" },
   };
   const press = async (name) => {
     const k = KEYS[name];
@@ -557,7 +639,7 @@ try {
 
   /* Descoberta dos ids, agora que existe sessão. Só descobre o que o recorte
      pedido realmente usa: com `--only contacts` nada disso roda. */
-  const selected = ROUTES.slice(1).filter((r) => !ONLY || r.name.includes(ONLY));
+  const selected = ROUTES.slice(1).filter((r) => (!ONLY || r.name.includes(ONLY)) && (!r.only || r.only()));
   for (const kind of new Set(selected.map((r) => r.needs).filter(Boolean))) {
     const spec = ID_KINDS[kind];
     if (process.env[spec.env]) {
@@ -592,7 +674,36 @@ try {
     }
 
     let opened = false;
-    if (route.openSelector) {
+    if (route.openPointer) {
+      /* Clique de mouse de verdade, no que está à vista: o menu do Radix abre no
+         `pointerdown`, que `el.click()` não dispara. */
+      const point = JSON.parse(
+        await evaluate(
+          `JSON.stringify((() => {
+             const el = [...document.querySelectorAll(${JSON.stringify(route.openPointer)})].find((e) => e.checkVisibility());
+             if (!el) return null;
+             el.focus();
+             const r = el.getBoundingClientRect();
+             return { x: r.x + r.width / 2, y: r.y + r.height / 2 };
+           })())`,
+          false,
+        ),
+      );
+      if (point && KEYBOARD) {
+        await press("Enter");
+        await sleep(900);
+      } else if (point) {
+        for (const type of ["mousePressed", "mouseReleased"]) {
+          await call("Input.dispatchMouseEvent", { type, ...point, button: "left", clickCount: 1 });
+        }
+        await sleep(900);
+      }
+      opened = await evaluate(`document.querySelector(${JSON.stringify(OVERLAY_SELECTOR)}) !== null`, false);
+    } else if (route.focus) {
+      await evaluate(`document.querySelector(${JSON.stringify(route.focus)}).focus()`, false);
+      await sleep(400);
+      opened = await evaluate(`document.querySelector(${JSON.stringify(route.expect)}) !== null`, false);
+    } else if (route.openSelector) {
       opened = await evaluate(
         `(() => { const el = document.querySelector(${JSON.stringify(route.openSelector)});
            if (!el) return false; el.click(); return true; })()`,
@@ -627,7 +738,7 @@ try {
 
 /* ── relatório ───────────────────────────────────────────────────────────── */
 
-const needsTrigger = (r) => Boolean(r.openSelector || r.openText);
+const needsTrigger = (r) => Boolean(r.openSelector || r.openText || r.openPointer || r.focus);
 /* Gatilho que não abriu é FALHA, não nota de rodapé: antes o overlay não era
    medido, a rota de fundo era medida no lugar dele e o resultado entrava na
    conta como uma superfície limpa a mais. */
@@ -652,7 +763,7 @@ if (AS_JSON) {
 }
 
 if (KEYBOARD) {
-  header(`percurso só com teclado · ${BASE} · viewport ${WIDTH}×${HEIGHT}`);
+  header(`percurso só com teclado · ${BASE} · viewport ${WIDTH}×${HEIGHT} · ${THEME} · ${LANG}`);
   const problems = [];
   for (const r of results) {
     if (r.notFound) {
@@ -726,7 +837,7 @@ if (MOTION) {
    sendo coletado só para denunciar essa divergência. */
 const scrolls = (r) => Boolean(r.overflow) && r.overflow.doc > WIDTH + 1;
 
-header(`axe-core em ${BASE} · viewport ${WIDTH}×${HEIGHT}`);
+header(`axe-core em ${BASE} · viewport ${WIDTH}×${HEIGHT} · ${THEME} · ${LANG}`);
 for (const r of results) {
   const by = (impact) => r.violations.filter((v) => v.impact === impact);
   const counts = ["critical", "serious", "moderate", "minor"].map((i) => `${i[0]}${by(i).length}`).join(" ");

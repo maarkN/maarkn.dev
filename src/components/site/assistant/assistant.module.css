@@ -1,0 +1,128 @@
+/* ════════════════════════════════════════════════
+   The assistant: the button in the corner of every page of the site and the
+   window it opens at the side. Solid text in the tokens of site.css; what
+   answers is a hologram (src/components/holo).
+   ════════════════════════════════════════════════ */
+
+div.launcher {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 35;
+  min-height: 0;
+  background: none;
+}
+@media (max-width: 1179.98px) {
+  /* Above the menu at the base. */
+  div.launcher {
+    right: 16px;
+    bottom: calc(var(--site-base) + 14px + env(safe-area-inset-bottom));
+  }
+}
+
+/* The window at the side, the height of the screen, instead of in the middle. */
+dialog:has(> .panel) {
+  height: calc(100dvh - 32px);
+  max-height: calc(100dvh - 32px);
+  margin: 16px 16px 16px auto;
+}
+.panel {
+  height: 100%;
+  max-height: 100%;
+}
+@media (max-width: 559.98px) {
+  dialog:has(> .panel) {
+    width: calc(100vw - 16px);
+    height: calc(100dvh - 16px);
+    max-height: calc(100dvh - 16px);
+    margin: 8px;
+  }
+}
+
+.body {
+  display: grid;
+  gap: 18px;
+}
+.body p {
+  margin: 0;
+}
+.intro {
+  color: var(--ink-2);
+  font-size: .9375rem;
+}
+
+.log {
+  display: grid;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.log li {
+  display: grid;
+  gap: 4px;
+}
+.log li[data-role="user"] {
+  padding: 10px 14px;
+  background: var(--sunk);
+}
+.who {
+  color: var(--ink-2);
+  font-family: var(--type-label);
+  font-size: .75rem;
+}
+.answer {
+  display: grid;
+  gap: 10px;
+}
+.answer :is(ul, ol) {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding-left: 1.2em;
+}
+.note {
+  color: var(--ink-2);
+  font-size: .875rem;
+}
+
+.suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.suggestions button {
+  text-align: left;
+}
+
+.form {
+  display: grid;
+  gap: 12px;
+}
+.form textarea {
+  min-height: 72px;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Without JavaScript it would answer nothing. */
+@media (scripting: none) {
+  div.launcher {
+    display: none;
+  }
+}

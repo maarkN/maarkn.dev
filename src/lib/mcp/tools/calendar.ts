@@ -2,7 +2,9 @@ import "server-only";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { resolveInterviewState } from "@/lib/interviews";
-import { formatDateTime } from "@/lib/format";
+import { UNTRANSLATED } from "@/lib/admin/locale";
+import { DEFAULT_TIME_ZONE } from "@/lib/google-calendar/config";
+import { createFormat } from "@/lib/format";
 import { readAgendaWeek, type KnownInterview } from "@/lib/google-calendar/agenda";
 import { stageLabel } from "@/lib/google-calendar/event-text";
 import {
@@ -24,6 +26,10 @@ import {
   toDate,
   type UntrustedFence,
 } from "@/lib/mcp/tools/_common";
+
+// The agent reads Portuguese, at the default time zone: there is no request
+// to take a reader's settings from.
+const { formatDateTime } = createFormat({ locale: UNTRANSLATED, timeZone: DEFAULT_TIME_ZONE });
 
 /**
  * The week and the interviews in it, through Google Calendar (ADR 0004).
