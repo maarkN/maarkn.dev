@@ -4,9 +4,12 @@
  * endereços antigos e a aparência nos três temas. O que depende de largura usa
  * a do comando (`--width 390`).
  *
- * O contato envia de verdade pela action: sem RESEND_API_KEY ela só registra
- * no log do servidor. A assistente sem OPENAI_API_KEY responde pelo simulado
- * da rota; o limite e as falhas são respostas interceptadas.
+ * O contato passa pela action de verdade, mas nunca manda uma mensagem: o
+ * envio que dá certo leva a armadilha dos robôs preenchida, que a action
+ * aceita sem chamar a Resend, com ou sem RESEND_API_KEY. A assistente sem
+ * OPENAI_API_KEY responde pelo simulado da rota; o limite e as falhas são
+ * respostas interceptadas. Com a chave, as perguntas são de verdade: contra a
+ * produção, só os casos que leem (DEPLOY.md §11).
  */
 import { readFileSync } from "node:fs";
 import { measureContrast } from "./e2e-holo.mjs";
@@ -271,6 +274,8 @@ async function fill(page, values) {
   }
 }
 
+const TRAP = "e2e-never-sends";
+
 async function contact(page, t) {
   const c = DICT.en.site.home.contact;
   await site(page, "/en#contact");
@@ -285,8 +290,10 @@ async function contact(page, t) {
   /* A falha do envio: a action responde erro. */
   await page.call("Fetch.enable", { patterns: [{ urlPattern: "*/en*", requestStage: "Request" }] });
   let failing = true;
+  const reached = [];
   const off = page.on("Fetch.requestPaused", ({ requestId, request }) => {
     const action = Object.keys(request.headers).some((h) => h.toLowerCase() === "next-action");
+    if (action && !failing) reached.push(request.postData ?? "");
     if (action && failing) void page.call("Fetch.fulfillRequest", { requestId, responseCode: 500, body: "" });
     else void page.call("Fetch.continueRequest", { requestId });
   });
@@ -296,13 +303,22 @@ async function contact(page, t) {
   t.equal(await page.evaluate(`${$("#contact [name=message]")}.value`), "We need an app for our clinic.", "na falha, o texto digitado permanece");
   t.ok(await page.evaluate(`!!${$("#contact [data-tone=bad] a[href='mailto:contact@maarkn.dev']")}`), "com o e-mail como outro caminho");
 
+  /* A armadilha dos robôs preenchida: a action responde sucesso sem chamar a
+     Resend (submitContact). Contra a produção, um envio de verdade mandaria um
+     e-mail a site.email. */
   failing = false;
+  await page.evaluate(`${$("#contact [name=website]")}.value = ${JSON.stringify(TRAP)}`);
   await page.evaluate(`${$("#contact [data-tone=bad] button")}.setAttribute("data-e2e", "retry")`);
   await page.click("[data-e2e=retry]");
   await page.waitFor(`${$("#contact [role=status]")}?.textContent.includes(${JSON.stringify(c.sent.title)})`, "o envio", 8000);
   off();
   await page.call("Fetch.disable");
   t.ok(true, "tentar de novo envia, e o formulário confirma o envio");
+  t.ok(
+    reached.length === 1 && reached[0].includes(TRAP),
+    "o envio chega à action com a armadilha preenchida: nenhum e-mail sai, nem contra a produção",
+    `${reached.length} envio(s)`,
+  );
   t.equal(await page.evaluate(`${$("#contact [name=message]")}.value`), "", "e se esvazia");
 
   await fill(page, { name: "Ana Example", email: "ana@example.com", message: "One more thing about the app." });
