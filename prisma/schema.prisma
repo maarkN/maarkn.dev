@@ -365,6 +365,14 @@ enum DocKind {
   @@map("doc_kind")
 }
 
+/// Tipo de documento enviado: o curriculo ou a carta que o recrutador recebeu.
+enum SentDocumentKind {
+  cv
+  cover_letter
+
+  @@map("sent_document_kind")
+}
+
 /// Nivel de cobertura de um requisito da vaga (os simbolos das matrizes:
 /// ✅forte = strong, ✅ = has, ⚠️ = shallow, ❌ = gap, ⭐ = advantage).
 enum CoverageLevel {
@@ -708,6 +716,7 @@ model Application {
   updatedAt DateTime @updatedAt
 
   documents            Document[]
+  sentDocuments        SentDocument[]
   artifacts            Artifact[]
   contacts             Contact[]
   events               ApplicationEvent[]
@@ -797,6 +806,42 @@ model Artifact {
 
   @@index([applicationId])
   @@index([documentId])
+}
+
+/// Documento enviado: o PDF exato que o recrutador recebeu (ADR 0002). O
+/// arquivo mora aqui, no banco, e nao em volume: o dump de antes do deploy o
+/// leva junto, e ele nunca passa por `/uploads`, que e publico.
+///
+/// Imutavel depois do envio, no banco: a migracao `sent_documents` recusa
+/// UPDATE, DELETE e TRUNCATE nesta tabela, e um CHECK confere tamanho, hash e
+/// a assinatura `%PDF-`. Mandar o arquivo de novo cria outra linha; a anterior
+/// fica no historico. A candidatura nao pode ser apagada enquanto tiver um.
+///
+/// Sem `visibility`: nao alimenta o RAG nem tem endereco publico. So sai pela
+/// rota do backoffice, com sessao. `content` nunca entra numa listagem: quem
+/// le metadados usa `SENT_DOCUMENT_META_SELECT`.
+model SentDocument {
+  id            String           @id @default(cuid())
+  applicationId String
+  application   Application      @relation(fields: [applicationId], references: [id], onDelete: Restrict)
+  kind          SentDocumentKind
+  /// Nome do arquivo, ja saneado (`safePdfFileName`), sempre com `.pdf`.
+  fileName      String
+  /// Bytes de `content`; o CHECK exige que batam.
+  sizeBytes     Int
+  /// sha256 de `content`, hexadecimal minusculo. Com a candidatura, e a chave
+  /// da idempotencia: o mesmo arquivo anexado de novo nao cria outra linha.
+  sha256        String
+  content       Bytes
+  /// Quando o recrutador recebeu o arquivo. Obrigatoria: e o que o torna enviado.
+  sentAt        DateTime
+  lastMcpTool   String?
+  lastApiKeyId  String?
+
+  createdAt DateTime @default(now())
+
+  @@unique([applicationId, sha256])
+  @@index([applicationId, kind, sentAt])
 }
 
 /// Recrutador / contato. PII pura: e-mail e telefone. CHECK no banco forca

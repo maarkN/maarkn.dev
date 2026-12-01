@@ -368,6 +368,23 @@ needed on later deploys.
 ## Persistence & backups
 - **Uploaded images** → `maarkn-uploads` volume (`/data/uploads` in the app).
 - **Database** → `maarkn-pg-data` volume. Back both up (`docker run --rm -v ...`).
+- **Sent documents** (the PDF a recruiter received, up to 3 MB each) → in the
+  database, table `SentDocument`, not in a volume (ADR 0002). So the dump the deploy
+  takes before migrating (`~/db-backups/pre-deploy-*.dump`, the last 5 kept) carries
+  them, and it grows with them: a PDF is usually compressed already, so `pg_dump -Fc`
+  shrinks it little, and the 5 dumps hold about five copies of every file. Check what
+  they weigh before the disk does:
+  ```bash
+  docker compose -f docker-compose.prod.yml exec -T postgres sh -c \
+    'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "SELECT count(*), pg_size_pretty(sum(\"sizeBytes\")::bigint) FROM \"SentDocument\""'
+  du -sh ~/db-backups
+  ```
+  At most 10 per application (the database holds it too), so 30 MB per application at
+  worst; the total is what the query above measures. The database refuses to change or
+  delete a sent document, and an application that has one cannot be deleted. Going back
+  to a dump taken before the `sent_documents` migration needs the steps below, not
+  `pg_restore --clean`. Moving the files out of the database is a change of its own
+  (ADR 0002, Consequences).
 - **Claude Remote OTA updates** → `claude-remote-updates` volume
   (`/data/claude-remote-updates`): content-addressed assets and signed manifests served
   under `/api/claude-remote/updates/` (Expo Updates protocol), per channel
@@ -380,6 +397,58 @@ needed on later deploys.
 - The prod Postgres image (`pgvector/pgvector:pg17`) ships the `vector` extension
   natively — no manual install needed.
 
+### Going back to a pre-deploy dump
+Most bad deploys only need the code back: revert the commit on `main` and let the
+deploy run. The migrations are additive, so the previous version works on the newer
+database (its `migrate` answers "No pending migrations to apply").
+
+Restore a dump only when the data itself has to go back. Everything written after
+the dump is then out of the live database, sent documents included; the steps below
+keep it aside instead of dropping it.
+
+**Do not run `pg_restore --clean` over the live database with a dump older than one
+of its migrations.** `--clean` drops only the objects the dump knows. A table the
+migration created still references the old ones, so the drops fail, the old tables
+keep their current rows, and `_prisma_migrations` comes back without the migration
+while its table stays: the next deploy stops with `P3018`. Measured with the dump
+taken before `sent_documents`: exit 1, 15 errors, `Application` not restored.
+
+Restore into a new database and swap the names. Nothing live changes until the swap,
+and a failed restore leaves everything as it was:
+```bash
+# 1. The code of the dump's version first: revert on main and wait for the deploy.
+cd /home/maarkn/maarkn.dev   # the clone (the DEPLOY_APP_DIR secret)
+P="docker compose -f docker-compose.prod.yml exec -T postgres"
+ls -1t ~/db-backups/pre-deploy-*.dump   # the revert's deploy took the newest one: skip it
+DUMP=~/db-backups/pre-deploy-20261201T120000Z.dump   # the one taken before the deploy you undo
+
+# 2. The dump into a new, empty database, all or nothing.
+$P sh -c 'createdb -U "$POSTGRES_USER" "${POSTGRES_DB}_restore"'
+$P sh -c 'pg_restore -U "$POSTGRES_USER" -d "${POSTGRES_DB}_restore" --exit-on-error --single-transaction' < "$DUMP"
+# 3. Swap. The app must be stopped: a database with sessions cannot be renamed.
+docker compose -f docker-compose.prod.yml stop app
+$P sh -c 'psql -U "$POSTGRES_USER" -d postgres -v ON_ERROR_STOP=1 \
+  -c "ALTER DATABASE \"$POSTGRES_DB\" RENAME TO \"${POSTGRES_DB}_before_restore\"" \
+  -c "ALTER DATABASE \"${POSTGRES_DB}_restore\" RENAME TO \"$POSTGRES_DB\""'
+docker compose -f docker-compose.prod.yml up -d app
+```
+If step 2 fails, nothing live changed: drop the half-made database and look at the
+error. After the swap, `${POSTGRES_DB}_before_restore` holds the database as it was,
+with every sent document attached after the dump. Keep them before dropping it, since
+it takes as much disk as the live one:
+```bash
+$P sh -c 'dropdb -U "$POSTGRES_USER" "${POSTGRES_DB}_restore"'   # only after a failed step 2
+$P sh -c 'pg_dump -Fc -U "$POSTGRES_USER" -d "${POSTGRES_DB}_before_restore"' \
+  > ~/db-backups/before-restore-$(date -u +%Y%m%dT%H%M%SZ).dump
+$P sh -c 'dropdb -U "$POSTGRES_USER" "${POSTGRES_DB}_before_restore"'
+```
+The next deploy of the newer code applies its migration again over the restored
+database. Checked on a pgvector/pgvector:pg17 container on 2026-11-29: the dump taken
+before `sent_documents`, the migration, a sent document attached, then these steps:
+`pg_restore` exit 0, the live database back to the dump (no `SentDocument`, last
+migration `dossier_fields`), the attached document in `_before_restore`, and the
+migration applied again on the next `migrate`.
+
 ## Notes
 - **Fonts.** The site is monospace only: Cascadia Code comes from Google Fonts
   through `next/font/google` and is **downloaded by the builder stage at build
@@ -391,8 +460,8 @@ needed on later deploys.
 - Local dev uses an isolated pgvector container on host port **5433**
   (`npm run db:up`) + `npm run dev`; the database is `maarkn_website`.
 - `TEST_DATABASE_URL=postgresql://maarkn:maarkn@localhost:5433/maarkn_website pnpm test`
-  also runs the tests that need a real Postgres (`src/lib/portfolio-db.test.ts`), in a
-  database they create and drop.
+  also runs the tests that need a real Postgres (`src/lib/portfolio-db.test.ts`,
+  `dossier-db.test.ts`, `sent-documents-db.test.ts`), in a database they create and drop.
 - The slim runtime image has no Prisma CLI / tsx by design — migrations, seed and
   ingest run from the `migrate` service (built from the `builder` stage).
 - The image builds with **pnpm** (via corepack, pinned by `package.json`
