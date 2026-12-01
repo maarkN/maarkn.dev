@@ -17,12 +17,24 @@ A visão geral SHALL mostrar vagas a triar, candidaturas prontas, enviadas, entr
 - **WHEN** Marco escolhe "Prontas"
 - **THEN** vê a lista já filtrada
 
-### Requirement: Filtros valem para tudo
-Período e rota SHALL afetar todos os números, gráficos e listas da tela.
+#### Scenario: Vaga a triar
+- **WHEN** uma vaga do radar está fora do funil e nenhuma varredura a eliminou
+- **THEN** ela conta entre as vagas a triar e aparece na lista de vagas que o número abre
+
+### Requirement: Período e rota
+Período e rota SHALL ficar no endereço da tela. A rota SHALL afetar todos os números, gráficos e listas que vêm de candidaturas e vagas. O período SHALL afetar tudo o que aconteceu: envios, respostas, alcance, perguntas à assistente e acontecimentos. O que está em aberto agora (vagas a triar, prontas, entrevistas da semana, o que precisa de Marco, agenda e cobranças) MUST aparecer inteiro em qualquer período, e a tela SHALL dizer isso junto dos filtros.
 
 #### Scenario: Rota remota
 - **WHEN** Marco filtra a rota remota
 - **THEN** todos os números consideram só candidaturas remotas
+
+#### Scenario: Período curto
+- **WHEN** Marco escolhe seis semanas
+- **THEN** envios, respostas e alcance contam só as seis semanas, e uma candidatura pronta há mais tempo continua entre as prontas
+
+#### Scenario: Perguntas sem rota
+- **WHEN** Marco escolhe uma rota
+- **THEN** a seção das conversas com a assistente diz que elas não têm rota e oferece ver todas, em vez de números que a rota não cortou
 
 #### Scenario: Banco indisponível
 - **WHEN** a leitura falha
