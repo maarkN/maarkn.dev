@@ -96,6 +96,14 @@ O que `scripts/e2e-site.mjs` precisa cobrir ao fim do rebranding. Cada change `r
 80. Na coluna de ações de `/admin/api-keys` todo botão está inteiro, à vista e alcançável, em 390 e 1440 px.
 81. No quadro, arrastar e `←`/`→` levam a candidatura à coluna ao lado, com o foco junto, recebido uma vez e mantido quando o servidor responde, mesmo com a seta logo depois de um "Desfazer"; "Desfazer" a devolve, e depois de recarregar ela está onde começou (é o caso da verificação 28).
 
+**Telas do backoffice** (`rebrand-11-admin-screens`, em `scripts/smoke-admin-write.mjs` e `scripts/a11y-admin-axe.mjs`)
+
+120. Da lista ou do quadro, o dossiê abre num painel no endereço da candidatura, com a lista por baixo, os filtros e a posição; fechar volta a ela; recarregar mostra a página, com as nove abas, a aba aberta marcada também para o leitor de tela; um endereço que não é candidatura responde 404.
+121. No dossiê, cada parte vazia diz o que falta e como preencher; o texto da empresa avisa em quantas candidaturas aparece; as entrevistas são registradas, reordenadas, marcadas e remarcadas no fuso configurado e desmarcadas sem sumir, com a pendência do Google e o "enviar de novo"; o documento enviado abre, mantém os anteriores e recusa o arquivo que não é PDF ou passa de 3 MB dizendo o motivo.
+122. A agenda mostra a semana dos calendários escolhidos, o dia inteiro na faixa de cima, dois compromissos simultâneos lado a lado, a hora atual e o fuso; no celular, um dia por vez, sem rolagem horizontal; a meia hora livre é alcançada pelas setas e marca; só "Entrevistas" muda, o resto só abre; desconectada, revogada ou com o Google fora do ar, ela diz o que houve e lista as entrevistas da semana (é a verificação 29, com uma conta Google conectada).
+123. O editor de projeto mostra a prévia mudando enquanto se digita, igual ao que o site mostra depois de salvar, nos dois idiomas; sair com mudanças pergunta antes; o link que não é http(s) mostra o erro no campo e nada é salvo; a galeria recebe várias imagens de uma vez, recusa a que não é imagem ou passa de 8 MB dizendo o motivo, e ordena, legenda e remove.
+124. A lista de projetos escolhe e ordena até três casos e recusa o quarto e o caso sem texto (é a verificação 30); a revisão de um rascunho compara por campo e idioma, diz quem propôs e quando, publica a revisão da tela com o endereço e o desfazer no aviso, recusa quando o rascunho ou o projeto mudou e refaz a comparação, e descarta para o histórico.
+
 **Home** (`rebrand-03-home`, em `scripts/e2e-home.mjs`)
 
 82. Sem JavaScript, as oito seções em ordem, com título e texto à vista; as três experiências mais recentes; as etapas do processo e os grupos de tecnologia um depois do outro; a dor abre e fecha a outra, e cada uma leva ao seu projeto; o trilho (ou o menu da base) leva à seção; o formulário, as abas e a assistente, que não responderiam, não aparecem.
