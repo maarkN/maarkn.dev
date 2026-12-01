@@ -54,6 +54,12 @@ CHAT_IP_SALT=<openssl rand -base64 32>   # strongly recommended: see the note be
 # --- terminal (build-time; see the note below) ---
 NEXT_PUBLIC_TERMINAL_ASK_FALLBACK=false
 
+# --- optional: Google Calendar in the backoffice (see §10) ---
+# GOOGLE_CALENDAR_CLIENT_ID=<id>.apps.googleusercontent.com
+# GOOGLE_CALENDAR_CLIENT_SECRET=<secret>
+# GOOGLE_CALENDAR_TOKEN_KEY=<openssl rand -base64 32>
+# GOOGLE_CALENDAR_REDIRECT_URI=https://maarkn.dev/api/admin/google-calendar/callback
+
 # --- optional ---
 # CLAUDE_REMOTE_UPDATES_TOKEN=<openssl rand -base64 32>      # publishes Claude Remote OTA updates to any channel
 # CLAUDE_REMOTE_UPDATES_DEV_TOKEN=<openssl rand -base64 32>  # only the `development` channel (kept in GitHub Actions)
@@ -364,6 +370,107 @@ curl -sI "https://maarkn.dev$js" | grep -i '^cf-cache-status:'               # H
 `Cloudflare-CDN-Cache-Control` never reaches the browser, so the first `curl` does not
 show it; the proof is `cf-cache-status`, which is never `HIT` on a page. No purge is
 needed on later deploys.
+
+## 10. Google Calendar (optional)
+The backoffice reads the week live from Google Calendar and writes only to a calendar
+named **Entrevistas**, which it creates itself, without attendees and without notifying
+anyone ([ADR 0004](./docs/adr/0004-google-calendar-como-fonte-dos-compromissos.md)).
+Without the variables below the integration is off and nothing else changes;
+`/admin/settings` says what is missing.
+
+**The account** is the `@maarkn.dev` one, of the maarkn.dev Google Workspace
+organization, and the consent screen is **Internal**: no Google verification, no
+"Google hasn't verified this app" warning, and no seven-day expiry of the refresh token.
+
+**What the code asks Google for**, exactly these three scopes and nothing else:
+
+| Scope | Why |
+|---|---|
+| `https://www.googleapis.com/auth/calendar.calendarlist.readonly` | list the calendars, to choose which the week shows |
+| `https://www.googleapis.com/auth/calendar.events.readonly` | read the compromissos of the chosen calendars, without being able to change them |
+| `https://www.googleapis.com/auth/calendar.app.created` | create "Entrevistas" and create, move and remove compromissos only in the calendars the app itself created |
+
+So "only Entrevistas" holds at Google too: with these scopes Google refuses a write in any
+calendar the app did not create, and the server refuses it before asking. **Do not create
+"Entrevistas" by hand**: a calendar made by hand (or shared by another account) is not
+writable with these scopes, and the backoffice ignores it even with that name. The
+backoffice finds its own again by the id it keeps, also when it is hidden from the list in
+Google Calendar; if it was deleted in Google, it creates another (when connecting, on
+`[ procurar de novo ]`, or when an interview is marked). The compromissos of the deleted one
+went with it: their interviews go back to planned on the next read, and one marked again
+gets its compromisso in the new "Entrevistas".
+
+**Return addresses** (must match the client exactly, scheme, port and path included):
+- production: `https://maarkn.dev/api/admin/google-calendar/callback`
+- development: `http://localhost:5050/api/admin/google-calendar/callback`
+
+`pnpm dev` serves plain `http`, so an `https://localhost:5050/...` entry in the client never
+matches it. Without `GOOGLE_CALENDAR_REDIRECT_URI` the app builds the address from the one
+in the browser: in development open the backoffice at `http://localhost:5050`, not
+`127.0.0.1`, or Google answers `redirect_uri_mismatch`.
+
+Steps, in the [Google Cloud console](https://console.cloud.google.com/), signed in with an
+account of the maarkn.dev organization that can edit the project:
+1. **Project.** Pick the project (for maarkn.dev: `maarkn-dev`, where the Google Calendar
+   API is already enabled). It must belong to the maarkn.dev organization, or *Internal*
+   is not offered in step 2. In a fork: create one and enable *Google Calendar API* under
+   *APIs & Services → Library*.
+2. **Consent screen** (*Google Auth Platform*):
+   - *Branding*: app name (e.g. `maarkn.dev backoffice`), support e-mail and developer
+     contact.
+   - *Audience*: user type **Internal**. Only accounts of the organization can consent,
+     there is no *Testing* status to publish from, and Google asks for no verification.
+   - *Data access → Add or remove scopes*: add the three scopes of the table above, and
+     nothing else.
+3. **Client** (*Clients → Create client*): type **Web application**. Under *Authorized
+   redirect URIs* add the two return addresses above. No JavaScript origin is needed.
+   Copy the client id and secret into `.env` as `GOOGLE_CALENDAR_CLIENT_ID` and
+   `GOOGLE_CALENDAR_CLIENT_SECRET`. They never go into the repository.
+4. **Encryption key.** `openssl rand -base64 32` into `GOOGLE_CALENDAR_TOKEN_KEY`. It seals
+   the refresh token in the database (AES-256-GCM) and is separate from `AUTH_SECRET` so
+   either can be rotated alone; rotating it means connecting again. Without it the
+   connection stays unavailable, with the reason, instead of storing the token in clear.
+   Optionally pin `GOOGLE_CALENDAR_REDIRECT_URI` to the production address; without it the
+   app uses the origin of the request plus `/api/admin/google-calendar/callback`.
+5. **Restart the app** so it reads the new variables:
+   `docker compose -f docker-compose.prod.yml up -d app`.
+6. **Connect.** `/admin/settings` → `[ conectar conta google ]` → choose the `@maarkn.dev`
+   account → consent to the three permissions (all boxes; a partial grant connects
+   nothing) → back on the settings screen, "Entrevistas" now exists in that account.
+   Choose the calendars the week shows → `[ salvar calendários ]`.
+7. **Check.** With an MCP key that has `calendar:write` (scopes `calendar:read` and
+   `calendar:write` are opt-in: no existing key has them), `schedule_interview` an
+   interview and confirm the compromisso appears in "Entrevistas", with no guests and no
+   e-mail sent. `list_calendar` with `calendar:read` shows personal compromissos only as
+   "ocupado". The vault sync (`upsert_interview`) never writes to Google: an interview that
+   gets its date there shows "falta criar o compromisso" in the dossier, and
+   `[ tentar de novo ]` sends it. One whose date the sync takes away shows "falta remover
+   o compromisso": `[ tentar de novo ]`, or `unschedule_interview` with a `calendar:write`
+   key, removes it (`schedule_interview` only creates or moves one).
+
+**Calendars of a Gmail account** show in the list (and so in the week) once they are shared
+with the `@maarkn.dev` account: in Google Calendar of the Gmail account, *Settings → the
+calendar → Share with specific people → add the `@maarkn.dev` account* with permission
+*See all event details*. They are only read: writing stays only in "Entrevistas", which
+lives in the `@maarkn.dev` account.
+
+Disconnecting in `/admin/settings` revokes the grant at Google and deletes the token;
+"Entrevistas" stays in Google, and connecting the same account again finds it through the
+compromissos the backoffice wrote there (one that never got a compromisso is not found,
+and the backoffice creates another: the empty one can be deleted in Google). A grant
+removed at [myaccount.google.com/permissions](https://myaccount.google.com/permissions)
+makes the backoffice ask to connect again; the interviews stay. A connection granted with
+other scopes (the ones asked before `calendar.app.created`) also asks to connect again.
+A date the vault sync changes while Google is disconnected, on an interview that already
+has a compromisso, stays pending in the dossier: connect again, then `[ tentar de novo ]`.
+Deleting an application in the backoffice does not touch Google: its compromissos stay in
+"Entrevistas", and the message of the deletion says how many, to delete there by hand.
+To turn the integration off, remove the variables and restart.
+
+**In a fork without Google Workspace**, *Internal* is not offered: choose *External*, then
+**Publish app** so the status is **In production** (in *Testing* the refresh token expires
+after seven days). The app stays unverified, and Google shows "Google hasn't verified this
+app" once per connection (*Advanced → Go to …*).
 
 ## Persistence & backups
 - **Uploaded images** → `maarkn-uploads` volume (`/data/uploads` in the app).

@@ -68,7 +68,7 @@ const createSchema = z.object({
     // inglês — e o `message` de uma action vai direto para o toast (A4).
     .array(z.enum(MCP_SCOPES, { message: "Escopo desconhecido." }))
     .min(1, "Selecione ao menos um escopo.")
-    // `MCP_SCOPES` tem 10 itens; o teto existe só para recusar payload inflado.
+    // `MCP_SCOPES` tem 12 itens; o teto existe só para recusar payload inflado.
     .max(MCP_SCOPES.length, "Escopos inválidos."),
   expiresIn: z.enum(
     Object.keys(EXPIRY_PRESET_DAYS) as [string, ...string[]],

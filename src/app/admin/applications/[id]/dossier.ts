@@ -181,6 +181,8 @@ const DOSSIER_SELECT = {
       notesMd: true,
       outcome: true,
       contact: { select: { id: true, name: true } },
+      // O compromisso em "Entrevistas" e o que falta o Google receber.
+      calendarLink: { select: { eventId: true, pending: true, pendingError: true } },
     },
     // A ordem do processo; a data so desempata.
     orderBy: [{ orderIndex: "asc" }, { scheduledAt: "asc" }, { createdAt: "asc" }],

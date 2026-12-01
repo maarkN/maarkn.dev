@@ -1,7 +1,9 @@
 import "server-only";
 import { z } from "zod";
 import { db } from "@/lib/db";
+import { markCalendarStale, PENDING_VERB, type StalePending } from "@/lib/google-calendar/interview-sync";
 import { resolveInterviewState } from "@/lib/interviews";
+import { safeErrorMessage } from "@/lib/mcp/redact";
 import { defineMcpTool, jsonResult, McpToolError } from "@/lib/mcp/tool";
 import {
   assertOpenSyncRun,
@@ -39,6 +41,29 @@ const kindSchema = z
   .max(60)
   .regex(/^[a-z0-9]+(?:[_-][a-z0-9]+)*$/, "use minusculas, digitos, '_' ou '-' (ex.: 'system_design')");
 
+/**
+ * What the agent reads of a pending: what Google is missing and the call that
+ * sends it. A removal goes through `unschedule_interview`, which only removes
+ * the compromisso of an interview that has no date (or is cancelled);
+ * `schedule_interview` cannot remove one. Both refuse a completed interview,
+ * so its pending names only the dossier.
+ */
+function pendingAnswer(pending: StalePending) {
+  const howTo = {
+    schedule_interview:
+      "Use [ tentar de novo ] no dossie, ou chame 'schedule_interview' com este sourceKey e a mesma scheduledAt (escopo calendar:write).",
+    unschedule_interview:
+      "Use [ tentar de novo ] no dossie, ou chame 'unschedule_interview' com este sourceKey (escopo calendar:write): ela so remove o compromisso, e a entrevista fica como esta.",
+  } as const;
+  return {
+    falta: PENDING_VERB[pending.action],
+    motivo: pending.message,
+    comoResolver: pending.tool
+      ? howTo[pending.tool]
+      : "Use [ tentar de novo ] no dossie: a entrevista esta realizada, as tools de agenda nao mexem nela, e so o dossie envia o que falta ao compromisso dela.",
+  };
+}
+
 export const upsertInterview = defineMcpTool({
   name: "upsert_interview",
   title: "Criar ou atualizar uma entrevista",
@@ -46,6 +71,7 @@ export const upsertInterview = defineMcpTool({
     "Upsert de uma entrevista de uma candidatura pela CHAVE NATURAL 'sourceKey' (ex.: 'epilot#interview#1'): repetir a mesma chamada nao cria outra, e campos omitidos nao sao apagados. A candidatura precisa existir; esta tool nunca cria uma. " +
     "Registre TODAS as entrevistas que o recrutador anunciou, mesmo sem data: sem 'scheduledAt' ela nasce 'planned' (prevista), e 'orderIndex' da a ordem no processo. Nao invente entrevistas que ninguem anunciou. " +
     "Situacoes: planned (prevista, sem data), scheduled (marcada, com data e hora), completed (realizada, com data) e cancelled. Sem 'status', a data decide: uma prevista que ganha data vira marcada, e uma marcada com scheduledAt: null volta a prevista. Marcar ou dar como realizada sem data e recusado. " +
+    "Esta tool nao escreve no Google Calendar: com a agenda conectada, uma data dada, mudada ou tirada, ou a etapa mudada de uma entrevista que tem compromisso, deixa pendente o que falta la ('compromissoPendente' na resposta, com 'falta': criar, atualizar ou remover o compromisso). [ tentar de novo ] no dossie envia qualquer um; com o escopo calendar:write, 'schedule_interview' envia criar e atualizar, e 'unschedule_interview' envia remover. Uma entrevista realizada guarda o compromisso que tem, e so o dossie o atualiza ('comoResolver' diz o caminho de cada uma). " +
     "Para registrar que algo ja aconteceu (um e-mail, uma resposta) use 'log_application_event'.",
   scopes: ["applications:write"],
   inputSchema: {
@@ -153,6 +179,31 @@ export const upsertInterview = defineMcpTool({
     });
     await bumpSyncRun(syncRunId, { entitiesWritten: outcome.alterado ? 1 : 0, toolCalls: 1 });
 
+    // A key with `applications:write` does not write to Google. When the time
+    // of this interview changed (or it was born with one) and Google is
+    // connected, the link records what Google is missing (create, move or
+    // remove the compromisso), and [ tentar de novo ] in the dossier, or the
+    // calendar tool that does it (`sendingTool`), sends it. A new stage or
+    // round is in the text of the compromisso: rewriting it is pending too.
+    const timeChanged =
+      before === null
+        ? state.scheduledAt !== null
+        : before.status !== state.status ||
+          before.scheduledAt?.getTime() !== state.scheduledAt?.getTime() ||
+          (args.durationMin !== undefined && before.durationMin !== args.durationMin);
+    const textChanged =
+      before !== null && (before.kind !== kind || (args.round !== undefined && before.round !== args.round));
+    let pending: StalePending | null = null;
+    if (timeChanged || textChanged) {
+      try {
+        pending = await markCalendarStale(row.id, { time: timeChanged, text: textChanged });
+      } catch (err) {
+        // The interview is written; the link is bookkeeping and the next read
+        // of the week finds the difference again.
+        console.error("[mcp] upsert_interview: calendar link not marked", safeErrorMessage(err));
+      }
+    }
+
     return jsonResult({
       applicationId: app.id,
       folderName,
@@ -162,6 +213,7 @@ export const upsertInterview = defineMcpTool({
         orderIndex: facts.orderIndex,
         status: state.status,
         scheduledAt: state.scheduledAt ? state.scheduledAt.toISOString() : null,
+        ...(pending ? { compromissoPendente: pendingAnswer(pending) } : {}),
       },
       contexto: { syncRunId: syncRunId ?? null, auditId: ctx.auditId },
     });

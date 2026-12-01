@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
 
-import { isOwnEmail, isOwnPhone, maskContactPii, maskContactPiiHead } from "@/lib/mcp/redact";
+import {
+  isOwnEmail,
+  isOwnPhone,
+  maskContactPii,
+  maskContactPiiHead,
+  redactText,
+  summarizeForAudit,
+} from "@/lib/mcp/redact";
 
 /**
  * `maskContactPii` runs over third-party text on every READ (the company's
@@ -146,5 +153,32 @@ describe("maskContactPiiHead", () => {
     expect(head).not.toContain("x");
     expect(head).not.toContain("y");
     expect(maskContactPiiHead(input, 500)).toEqual(whole(input, 500));
+  });
+});
+
+describe("redactText — Google credentials", () => {
+  // Built at run time: no literal in the repository looks like a credential.
+  const tail = "AbCdEfGhIjKlMnOpQrStUvWxYz0123456789_-";
+  const access = ["ya", "29.", tail].join("");
+  const refresh = ["1", "//", "0g", tail].join("");
+  const code = ["4", "/", "0Ae", tail].join("");
+  const sealed = ["gcm1", "Ab12Cd34Ef5", "aaaaaaaaaaaaaaaa", "bbbbbbbbbbbbbbbbbbbbbb", "cccccccc"].join(".");
+
+  it("removes access and refresh tokens, authorization codes and the sealed value", () => {
+    const text = `falha: token=${access} refresh=${refresh} code=${code} row=${sealed}`;
+    const out = redactText(text);
+    for (const secret of [access, refresh, code, sealed]) expect(out).not.toContain(secret);
+    expect(out).toContain("[redigido]");
+  });
+
+  it("does so inside an audit summary too", () => {
+    const summary = summarizeForAudit({ nota: `veio ${refresh}`, lista: [access] });
+    expect(summary).not.toContain(refresh);
+    expect(summary).not.toContain(access);
+  });
+
+  it("leaves dates, fractions and addresses alone", () => {
+    const text = "Em 14/12/2026, nota 4/5, https://calendar.google.com/calendar/u/0/r e 1/2 hora.";
+    expect(redactText(text)).toBe(text);
   });
 });

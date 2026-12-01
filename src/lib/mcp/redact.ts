@@ -25,6 +25,15 @@ const OPENAI_KEY_RE = /\bsk-[A-Za-z0-9_-]{16,}/g;
 const JWT_RE = /\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}/g;
 /** URL de conexao do Postgres com senha embutida. */
 const PG_URL_RE = /\bpostgres(?:ql)?:\/\/[^\s"']+/gi;
+/**
+ * Credenciais do Google (agenda): token de acesso (`ya29.`), token de
+ * atualizacao (`1//`) e codigo de autorizacao (`4/`). Nenhum deles deveria
+ * chegar aqui — moram cifrados no banco ou so na memoria —, e se chegarem nao
+ * saem.
+ */
+const GOOGLE_TOKEN_RE = /(?:\bya29\.|(?<![\w/])1\/\/|(?<![\w/])4\/)[A-Za-z0-9._~+-]{16,}/g;
+/** O valor cifrado da credencial: inutil sem a chave, mas tambem nao sai. */
+const SEALED_TOKEN_RE = /\bgcm1\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/g;
 
 // ---------------------------------------------------------------------------
 // PII de terceiros (F7 — lente de exfiltracao)
@@ -222,7 +231,9 @@ export function redactText(input: string): string {
     .replace(BEARER_RE, `$1 ${REDACTED}`)
     .replace(OPENAI_KEY_RE, REDACTED)
     .replace(JWT_RE, REDACTED)
-    .replace(PG_URL_RE, REDACTED);
+    .replace(PG_URL_RE, REDACTED)
+    .replace(GOOGLE_TOKEN_RE, REDACTED)
+    .replace(SEALED_TOKEN_RE, REDACTED);
 }
 
 /** Um campo com este nome tem o valor substituido, qualquer que seja ele. */

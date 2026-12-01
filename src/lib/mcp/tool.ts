@@ -119,6 +119,12 @@ export type McpToolDefinition<Shape extends z.ZodRawShape = z.ZodRawShape> = {
     openWorldHint?: boolean;
   };
   /**
+   * O que `McpAuditLog.result` guarda do `structuredContent` de uma resposta,
+   * no lugar da copia encurtada. Para a tool cuja resposta traz o que o banco
+   * nunca pode guardar (os horarios da agenda pessoal): contagens, nunca o dado.
+   */
+  auditResult?: (structured: Record<string, unknown>) => Record<string, unknown>;
+  /**
    * O que a auditoria guarda dos argumentos, quando nao podem ir como vieram.
    * Sem isto, `McpAuditLog.argsSummary` recebe os argumentos redigidos e
    * cortados em 2.000 caracteres — o que, para um arquivo em base64, e o
