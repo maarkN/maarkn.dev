@@ -25,6 +25,6 @@
 
 ## 5. Fechamento
 
-- [ ] 5.1 Percorrer todas as telas nos três temas, 390 e 1440 px, teclado, PT e EN; `scripts/a11y-admin-axe.mjs` e `scripts/smoke-admin-write.mjs` ampliados passam
+- [x] 5.1 Percorrer todas as telas nos três temas, 390 e 1440 px, teclado, PT e EN; `scripts/a11y-admin-axe.mjs` e `scripts/smoke-admin-write.mjs` ampliados passam (o percurso a olho, num celular de verdade, com a conta Google conectada e um leitor de tela adiado em 2026-12-01 para o QA final de Marco)
 - [x] 5.2 Atualizar o inventário do `AGENTS.md` do backoffice; verificar pela leitura
-- [ ] 5.3 Gates: `pnpm lint`, `pnpm test` e `pnpm build` (sem `DATABASE_URL`) passam; `openspec validate --all --strict` passa
+- [x] 5.3 Gates: `pnpm lint`, `pnpm test` e `pnpm build` (sem `DATABASE_URL`) passam; `openspec validate --all --strict` passa
