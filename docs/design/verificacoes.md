@@ -185,3 +185,10 @@ O que `scripts/e2e-site.mjs` precisa cobrir ao fim do rebranding. Cada change `r
 128. O sitemap lista home, projetos, carreira, resumo, notas e links nos dois idiomas, com o `hreflang` de cada endereço, sem `/chat` nem a Versão CLI, e todo endereço dele responde 200; o `robots.txt` aponta o sitemap e fecha o backoffice.
 129. Cada tipo de página pública, nos dois idiomas e a Versão CLI incluída, entrega ao robô no `<head>`: um endereço canônico, o próprio; `hreflang` dos dois idiomas e o padrão; nada de `noindex`; a prévia com o próprio endereço, título, idioma e imagem de 1200×630 com texto alternativo, a mesma no X; e os dados estruturados de pessoa e site do schema.org, com o cargo no idioma da rota. No navegador, um único `h1`.
 130. Os endereços de antes do rebranding chegam: a raiz e os sem idioma pelo idioma do navegador, `?cmd=` na Versão CLI com o mesmo comando, `/chat` na home com a assistente, filtros dos projetos, experiências e notas, todos por redirecionamento temporário; o que não existe responde 404.
+
+**Auditoria final** (`rebrand-12-cutover`, em `scripts/e2e-audit.mjs`)
+
+131. axe sem violação e nenhuma rolagem horizontal em cada tipo de página pública (home, projetos, a lista vazia, um projeto, carreira, uma experiência, resumo, notas, uma nota e links), nos dois idiomas e nos três temas; a Versão CLI nas duas paletas é `cli:axe`. O backoffice é `scripts/a11y-admin-axe.mjs --theme <tema> --lang <idioma>`, nas seis combinações.
+
+As verificações 27 (mudar o estágio no dossiê) e 31 (vaga promovida vira candidatura) estão em `scripts/smoke-admin-write.mjs`, passos 2a e 1b: escrevem no banco e conferem o que ficou.
+
