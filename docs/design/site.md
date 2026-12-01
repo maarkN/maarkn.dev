@@ -54,7 +54,7 @@ Entram como estão e são revisados por Marco no PR. Números e fatos vêm dos d
 | Dor | Solução | Projeto |
 |---|---|---|
 | Tenho a ideia, mas não tenho time técnico. | Assumo da arquitetura ao deploy: desenho o produto, construo web, mobile e backend, e publico nas lojas. O Dermagenix nasceu assim, com uma pessoa só na engenharia. | Dermagenix |
-| Pago caro por uma ferramenta de terceiros. | Construo o substituto próprio e coloco em produção. No Nectar CRM, o SenseVox entrou no lugar do Twilio com custo por serviço cerca de 60% menor. | SenseVox |
+| Pago caro por uma ferramenta de terceiros. | Construo o substituto próprio e coloco em produção. No Nectar CRM, o VoIP que hoje é o Talk+ entrou no lugar do Twilio com custo por serviço cerca de 60% menor. | SenseVox |
 | Quem fez o sistema saiu, e ninguém mexe nele. | Assumo sem passagem de bastão: protejo a produção, documento, estabilizo e só então evoluo. Foi o que fiz no app de visitas de campo do agro. | Agritech |
 | Meu atendimento no WhatsApp não dá conta. | Assistentes que respondem com o conteúdo da sua empresa, por texto e voz, e avisam quando uma pessoa precisa entrar. | Miami Real Estate |
 | A informação existe, mas está espalhada e bagunçada. | Coleto, estruturo e deixo pesquisável. O Bula Digital estruturou 11.744 medicamentos e 6.780 bulas da ANVISA e reescreve tudo em linguagem simples. | Bula Digital |
@@ -70,7 +70,7 @@ Entram como estão e são revisados por Marco no PR. Números e fatos vêm dos d
 | Desenvolvo | Entregas curtas, com algo funcionando para ver a cada ciclo. Web, mobile, backend e IA com a mesma pessoa, então nada se perde entre times. | Acompanha e prioriza o próximo ciclo. | Versões reais, testadas, a cada ciclo. |
 | Entrego no ar | Infraestrutura, deploy, lojas de apps e documentação. Entrego rodando e explico como manter. | Usa com seus clientes e me conta o que viu. | Produto no ar, código e documentação seus. |
 
-**Casos de sucesso:** Dermagenix (no ar), DoctorX (beta fechado, e o texto diz isso) e SenseVox (produção em piloto com 4 clientes).
+**Casos de sucesso:** Dermagenix (no ar), DoctorX (no ar; os pagamentos estão prontos e ainda desligados, e o texto diz isso) e Talk+ (antes SenseVox: produção em piloto com 4 clientes, hoje no mercado).
 
 ## Projetos
 

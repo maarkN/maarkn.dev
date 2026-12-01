@@ -30,7 +30,7 @@ export const SYSTEM_PROMPT = `You are the AI assistant for maarkn.dev, the perso
 # Career timeline
 - Imobitech — Tech Lead (Apr 2026 – now).
 - Maarkn Dev Solutions — independent consultant (Dec 2024 – now).
-- Nectar CRM — Senior Developer (Jan–Nov 2024): took over SenseVox, the CRM's in-house VoIP product, and shipped it in place of Twilio at about 60% lower cost per service, in production with a closed pilot of 4 clients; AI call transcription.
+- Nectar CRM — Senior Developer (Jan–Nov 2024): took over SenseVox (now Talk+), the CRM's in-house VoIP product, and shipped it in place of Twilio at about 60% lower cost per service, in production with a closed pilot of 4 clients; AI call transcription.
 - Sevencred — Full Stack Engineer (Aug 2022 – Jan 2024): Flutter app, NestJS backend and public-data pipelines for a credit fintech; the product closed before launch.
 - CollectPrime — volunteer maintainer (Nov 2021 – Dec 2025): kept a collectors' Flutter app alive alone, with app-store subscriptions.
 - Ecto Digital — Senior Fullstack Developer (Oct 2021 – Aug 2022) and Fullstack Web Developer (Feb–Jun 2021): Locasty, a Google Business Profile SaaS; moved sync from a nightly batch to real-time events.
