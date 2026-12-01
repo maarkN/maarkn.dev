@@ -65,3 +65,45 @@ describe("CreateKeyDialog — the scope that publishes", () => {
     expect(warning()).toBeNull();
   });
 });
+
+const templateButton = (label: string) =>
+  [...document.querySelectorAll<HTMLButtonElement>("button")].find(
+    (button) => button.textContent === `[ ${label} ]`,
+  )!;
+const checked = (scope: string) => checkbox(scope).getAttribute("aria-checked") === "true";
+
+describe("CreateKeyDialog — key templates", () => {
+  it("offers reading, every day and publishing", () => {
+    open();
+    for (const label of ["só leitura", "dia a dia", "publicação"]) {
+      expect(templateButton(label)).toBeTruthy();
+    }
+  });
+
+  it("checks portfolio:publish only from the publishing template", () => {
+    open();
+    act(() => templateButton("só leitura").click());
+    expect(checked("portfolio:publish")).toBe(false);
+    expect(checked("applications:write")).toBe(false);
+
+    act(() => templateButton("dia a dia").click());
+    expect(checked("portfolio:publish")).toBe(false);
+    expect(checked("portfolio:write")).toBe(true);
+    expect(checked("applications:write")).toBe(true);
+    expect(warning()).toBeNull();
+
+    act(() => templateButton("publicação").click());
+    expect(checked("portfolio:publish")).toBe(true);
+    expect(checked("applications:read")).toBe(false);
+    expect(warning()?.textContent).toContain("publica no site");
+  });
+
+  it("leaves the calendar unchecked in every template", () => {
+    open();
+    for (const label of ["só leitura", "dia a dia", "publicação"]) {
+      act(() => templateButton(label).click());
+      expect(checked("calendar:read")).toBe(false);
+      expect(checked("calendar:write")).toBe(false);
+    }
+  });
+});
