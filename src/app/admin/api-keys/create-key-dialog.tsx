@@ -50,7 +50,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Separator } from "@/components/ui/separator";
 import type { AdminDictionary } from "@/i18n/config";
 import { counted } from "@/lib/admin/text";
-import { MCP_READ_PRESET, MCP_SCOPES, MCP_WRITE_SCOPES, type McpScope } from "@/lib/mcp/scopes";
+import { MCP_KEY_TEMPLATES, MCP_SCOPES, MCP_WRITE_SCOPES, type McpScope } from "@/lib/mcp/scopes";
 
 /**
  * The presets of expiry. The values have to match the keys of
@@ -59,10 +59,6 @@ import { MCP_READ_PRESET, MCP_SCOPES, MCP_WRITE_SCOPES, type McpScope } from "@/
  */
 const EXPIRY_OPTIONS = ["7", "30", "90", "180", "365", "never"] as const;
 const DEFAULT_EXPIRY = "90";
-
-// The calendar scopes are opt-in: "só leitura" does not hand Marco's week to
-// a key by accident.
-const READ_SCOPES = MCP_READ_PRESET;
 
 function isWrite(scope: McpScope): boolean {
   return MCP_WRITE_SCOPES.includes(scope);
@@ -285,16 +281,28 @@ export function CreateKeyDialog({ disabled, words }: { disabled?: boolean; words
                   <legend className="text-sm font-medium">
                     {text.scopes} <RequiredHint />
                   </legend>
-                  <div className="flex gap-2">
-                    <Button type="button" variant="ghost" onClick={() => setScopes([...READ_SCOPES])}>
-                      {text.readOnly}
-                    </Button>
+                  <div className="flex flex-wrap gap-2">
+                    {/* Templates (agent-02): a click replaces the checked scopes.
+                        Only the publishing one carries portfolio:publish, and none
+                        carries the calendar, which stays opt-in. */}
+                    {MCP_KEY_TEMPLATES.map((template) => (
+                      <Button
+                        key={template.id}
+                        type="button"
+                        variant="ghost"
+                        aria-describedby="key-templates-help"
+                        onClick={() => setScopes([...template.scopes])}
+                      >
+                        {text.templates[template.id]}
+                      </Button>
+                    ))}
                     <Button type="button" variant="ghost" onClick={() => setScopes([])}>
                       {text.clearScopes}
                     </Button>
                   </div>
                 </div>
                 <FieldHelp id="key-scopes-help">{text.scopesHelp}</FieldHelp>
+                <FieldHelp id="key-templates-help">{text.templatesHelp}</FieldHelp>
 
                 <div className="max-h-64 space-y-1 overflow-y-auto border border-input p-3" tabIndex={-1}>
                   {MCP_SCOPES.map((scope, index) => (

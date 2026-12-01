@@ -2817,8 +2817,13 @@
         "nameHelp": "This is the name you will type to revoke the key later.",
         "scopes": "Scopes",
         "scopesHelp": "There is no inheritance: applications:write does not give applications:read. Tick both when you need both.",
-        "readOnly": "Read only",
+        "templates": {
+          "read": "Read only",
+          "daily": "Daily",
+          "publish": "Publishing"
+        },
         "clearScopes": "Untick all",
+        "templatesHelp": "Templates: Daily is the key of the agent skills; Publishing is the key apart that only publishes reviewed drafts. The calendar (calendar:read, calendar:write) is in no template: tick it by name.",
         "writeWarning": {
           "one": "1 write scope: this key will be able to change funnel data through the MCP.",
           "many": "{count} write scopes: this key will be able to change funnel data through the MCP."

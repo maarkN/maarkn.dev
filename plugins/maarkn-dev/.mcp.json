@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "maarkn": {
+      "type": "http",
+      "url": "${MAARKN_MCP_URL}",
+      "headers": {
+        "Authorization": "Bearer ${MAARKN_MCP_KEY}"
+      }
+    }
+  }
+}

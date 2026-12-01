@@ -31,11 +31,12 @@ const SECTIONS = [
 
 export const getProfileFacts = defineMcpTool({
   name: "get_profile_facts",
-  title: "Ler os fatos de perfil (pretensao, referencias, regras R1-R8)",
+  title: "Read the profile facts (salary expectations, references, rules R1-R8)",
   description:
-    "Devolve os fatos estaveis do perfil: ancoras salariais por mercado/rota (alvo e PISO), referencias profissionais, as regras invioláveis de enquadramento R1-R8 (com os padroes proibidos, para voce se auto-verificar ANTES de escrever), skills com o anchorRank (R6: TypeScript/Node lidera, Go nunca e ancora) e a linha do tempo profissional. " +
-    "Use isto em vez de inferir: numero salarial, data e metrica NUNCA saem do modelo — saem daqui. Quando um fato nao existe aqui, escreva '_(a preencher)_'. " +
-    "E-mail e telefone de referencias nao sao devolvidos por esta porta, por minimizacao de PII de terceiros.",
+    "Returns the stable facts of the profile: salary anchors by market and route (target and FLOOR), professional references, the inviolable framing rules R1-R8 (with the forbidden patterns, so that you check yourself BEFORE writing), skills with their anchorRank (R6: TypeScript/Node leads, Go is never the anchor) and the professional timeline. " +
+    "Use this instead of inferring: a salary figure, a date or a metric NEVER comes from the model; it comes from here. " +
+    "When a fact does not exist here, write '_(a preencher)_'. " +
+    "The e-mail and phone of references are not returned through this door, to minimize personal data of third parties.",
   scopes: ["profile:read"],
   inputSchema: {
     include: z

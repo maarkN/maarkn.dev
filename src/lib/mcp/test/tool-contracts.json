@@ -1,0 +1,3088 @@
+[
+  {
+    "name": "whoami",
+    "scopes": "authenticated-only",
+    "annotations": {
+      "readOnlyHint": true,
+      "idempotentHint": true,
+      "openWorldHint": false
+    },
+    "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "outputSchema": null
+  },
+  {
+    "name": "open_sync_run",
+    "scopes": [
+      "sync:write"
+    ],
+    "annotations": {
+      "readOnlyHint": false,
+      "idempotentHint": false,
+      "openWorldHint": false
+    },
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "note": {
+          "description": "Rotulo humano da rodada (ex.: 'sync completa do vault').",
+          "type": "string",
+          "maxLength": 4000
+        },
+        "resume": {
+          "default": false,
+          "description": "true = reaproveita a rodada 'running' mais recente desta chave, se existir.",
+          "type": "boolean"
+        }
+      },
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "outputSchema": null
+  },
+  {
+    "name": "check_sync_state",
+    "scopes": [
+      "sync:read"
+    ],
+    "annotations": {
+      "readOnlyHint": true,
+      "idempotentHint": true,
+      "openWorldHint": false
+    },
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "files": {
+          "minItems": 1,
+          "maxItems": 500,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 500,
+                "description": "Caminho relativo dentro do vault, como aparece no disco."
+              },
+              "sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-fA-F]{64}$",
+                "description": "sha256 do conteudo do arquivo, calculado na maquina do usuario."
+              },
+              "sizeBytes": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 1000000000
+              }
+            },
+            "required": [
+              "path",
+              "sha256"
+            ]
+          },
+          "description": "Ate 500 arquivos por chamada. Divida em lotes se o vault for maior."
+        },
+        "syncRunId": {
+          "description": "Rodada aberta por open_sync_run, para contabilizar filesSeen.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "pathPrefix": {
+          "description": "Ex.: '04 - Candidaturas/'. Ativa o relatorio de arquivos ausentes.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        }
+      },
+      "required": [
+        "files"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "outputSchema": {
+      "type": "object",
+      "properties": {
+        "resumo": {
+          "type": "object",
+          "properties": {
+            "total": {
+              "type": "number"
+            },
+            "novos": {
+              "type": "number"
+            },
+            "alterados": {
+              "type": "number"
+            },
+            "inalterados": {
+              "type": "number"
+            },
+            "ausentes": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "total",
+            "novos",
+            "alterados",
+            "inalterados",
+            "ausentes"
+          ],
+          "additionalProperties": false
+        },
+        "enviar": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "arquivos": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "novo",
+                  "alterado",
+                  "inalterado"
+                ]
+              },
+              "chunkCount": {
+                "type": "number"
+              },
+              "embeddedAt": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "entityType": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "entityId": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "path",
+              "status",
+              "chunkCount",
+              "embeddedAt",
+              "entityType",
+              "entityId"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "ausentes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "duplicados": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "instrucao": {
+          "type": "string"
+        },
+        "contexto": {
+          "type": "object",
+          "properties": {
+            "syncRunId": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "auditId": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "syncRunId",
+            "auditId"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "resumo",
+        "enviar",
+        "arquivos",
+        "ausentes",
+        "duplicados",
+        "instrucao",
+        "contexto"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "close_sync_run",
+    "scopes": [
+      "sync:write"
+    ],
+    "annotations": {
+      "readOnlyHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    },
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "syncRunId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "status": {
+          "default": "ok",
+          "type": "string",
+          "enum": [
+            "ok",
+            "failed"
+          ]
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "filesSent": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100000
+        },
+        "failures": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100000
+        }
+      },
+      "required": [
+        "syncRunId"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "outputSchema": null
+  },
+  {
+    "name": "revert_sync_run",
+    "scopes": [
+      "sync:write"
+    ],
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": false
+    },
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "syncRunId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "confirm": {
+          "type": "string",
+          "const": "reverter",
+          "description": "Escreva exatamente 'reverter' para confirmar a operacao destrutiva."
+        },
+        "dryRun": {
+          "default": false,
+          "description": "true = apenas relata o que seria desfeito, sem tocar em nada.",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "syncRunId",
+        "confirm"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "outputSchema": null
+  },
+  {
+    "name": "upsert_job",
+    "scopes": [
+      "jobs:write"
+    ],
+    "annotations": {
+      "readOnlyHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    },
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "sourceUrl": {
+          "type": "string",
+          "maxLength": 2000,
+          "format": "uri",
+          "description": "CHAVE NATURAL: URL do anuncio da vaga. Obrigatoria."
+        },
+        "title": {
+          "description": "Obrigatorio na criacao.",
+          "type": "string",
+          "maxLength": 300
+        },
+        "company": {
+          "type": "object",
+          "properties": {
+            "folderName": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300,
+              "description": "CHAVE NATURAL: nome da PASTA da empresa no vault. Difere da razao social — a pasta e 'epilot', o nome e 'epilot GmbH'."
+            },
+            "name": {
+              "description": "Razao social / nome real. Se omitido na criacao, usa folderName.",
+              "type": "string",
+              "maxLength": 300
+            },
+            "publicName": {
+              "description": "Alias anonimizado usado em superficie publica quando ha NDA. NAO promove nada para publico.",
+              "type": "string",
+              "maxLength": 300
+            },
+            "ndaProtected": {
+              "type": "boolean"
+            },
+            "website": {
+              "type": "string",
+              "maxLength": 2000,
+              "format": "uri"
+            },
+            "careersUrl": {
+              "type": "string",
+              "maxLength": 2000,
+              "format": "uri"
+            },
+            "linkedinUrl": {
+              "type": "string",
+              "maxLength": 2000,
+              "format": "uri"
+            },
+            "country": {
+              "type": "string",
+              "maxLength": 300
+            },
+            "city": {
+              "type": "string",
+              "maxLength": 300
+            },
+            "market": {
+              "description": "CA | US | US-remote | IE | DE | BR ...",
+              "type": "string",
+              "maxLength": 300
+            },
+            "industry": {
+              "type": "string",
+              "maxLength": 300
+            },
+            "sizeBucket": {
+              "type": "string",
+              "maxLength": 300
+            },
+            "vendorFolderName": {
+              "description": "Body shop/intermediaria: a pasta da empresa que INTERMEDIA esta (ex.: Huckleberry -> 'Devlane').",
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "aboutMd": {
+              "description": "Sobre a empresa: o que ela faz, tamanho, momento, cultura. Pertence a EMPRESA, entao aparece em todas as candidaturas feitas nela; o que for so de uma vaga vai em projectInfoMd.",
+              "type": "string",
+              "maxLength": 20000
+            },
+            "notesMd": {
+              "type": "string",
+              "maxLength": 200000
+            }
+          },
+          "required": [
+            "folderName"
+          ]
+        },
+        "seniority": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "market": {
+          "description": "CA | US-remote | IE | DE | BR ...",
+          "type": "string",
+          "maxLength": 300
+        },
+        "locationText": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "workMode": {
+          "type": "string",
+          "enum": [
+            "remote",
+            "hybrid",
+            "onsite"
+          ]
+        },
+        "employmentType": {
+          "type": "string",
+          "enum": [
+            "full_time",
+            "contract",
+            "b2b",
+            "freelance"
+          ]
+        },
+        "salaryText": {
+          "description": "Texto literal do anuncio. Nunca estime um numero.",
+          "type": "string",
+          "maxLength": 300
+        },
+        "salaryMin": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100000000
+        },
+        "salaryMax": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100000000
+        },
+        "currency": {
+          "type": "string",
+          "maxLength": 8
+        },
+        "sponsorship": {
+          "type": "string",
+          "enum": [
+            "explicit_support",
+            "silent",
+            "requires_authorization",
+            "explicit_no_sponsorship",
+            "requires_citizenship",
+            "country_residency_required",
+            "not_applicable_b2b",
+            "newcomer_friendly"
+          ]
+        },
+        "descriptionMd": {
+          "type": "string",
+          "maxLength": 200000
+        },
+        "requirementsMd": {
+          "type": "string",
+          "maxLength": 200000
+        },
+        "postedAt": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date",
+              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+            },
+            {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+            }
+          ]
+        },
+        "closedAt": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date",
+              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+            },
+            {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+            }
+          ]
+        },
+        "active": {
+          "type": "boolean"
+        },
+        "priority": {
+          "description": "1 = maior prioridade.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 999
+        },
+        "fitScore": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "notesMd": {
+          "type": "string",
+          "maxLength": 200000
+        },
+        "techs": {
+          "maxItems": 200,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "tech": {
+                "type": "string",
+                "maxLength": 300,
+                "description": "Tecnologia como aparece NA VAGA (texto literal)."
+              },
+              "skillSlug": {
+                "description": "Slug normalizado que casa com Skill.slug, quando reconhecido.",
+                "type": "string",
+                "maxLength": 300
+              },
+              "required": {
+                "type": "boolean"
+              },
+              "yearsRequired": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 60
+              },
+              "rank": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 999
+              }
+            },
+            "required": [
+              "tech"
+            ]
+          }
+        },
+        "source": {
+          "type": "object",
+          "properties": {
+            "path": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500,
+              "description": "Caminho relativo dentro do vault (ex.: '04 - Candidaturas/epilot/CV.md')."
+            },
+            "sha256": {
+              "description": "sha256 do conteudo do arquivo. Quando enviado, atualiza o SyncState — e a proxima chamada de check_sync_state devolve 'inalterado'.",
+              "type": "string",
+              "pattern": "^[0-9a-fA-F]{64}$"
+            },
+            "sizeBytes": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000000000
+            },
+            "generation": {
+              "type": "string",
+              "enum": [
+                "jul-2026",
+                "ago-2026",
+                "jul_2026",
+                "ago_2026"
+              ]
+            }
+          },
+          "required": [
+            "path"
+          ]
+        },
+        "syncRunId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        }
+      },
+      "required": [
+        "sourceUrl"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "outputSchema": null
+  },
+  {
+    "name": "upsert_application",
+    "scopes": [
+      "applications:write"
+    ],
+    "annotations": {
+      "readOnlyHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    },
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "folderName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300,
+          "description": "CHAVE NATURAL: nome da pasta da candidatura no vault. Obrigatorio."
+        },
+        "company": {
+          "type": "object",
+          "properties": {
+            "folderName": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300,
+              "description": "CHAVE NATURAL: nome da PASTA da empresa no vault. Difere da razao social — a pasta e 'epilot', o nome e 'epilot GmbH'."
+            },
+            "name": {
+              "description": "Razao social / nome real. Se omitido na criacao, usa folderName.",
+              "type": "string",
+              "maxLength": 300
+            },
+            "publicName": {
+              "description": "Alias anonimizado usado em superficie publica quando ha NDA. NAO promove nada para publico.",
+              "type": "string",
+              "maxLength": 300
+            },
+            "ndaProtected": {
+              "type": "boolean"
+            },
+            "website": {
+              "type": "string",
+              "maxLength": 2000,
+              "format": "uri"
+            },
+            "careersUrl": {
+              "type": "string",
+              "maxLength": 2000,
+              "format": "uri"
+            },
+            "linkedinUrl": {
+              "type": "string",
+              "maxLength": 2000,
+              "format": "uri"
+            },
+            "country": {
+              "type": "string",
+              "maxLength": 300
+            },
+            "city": {
+              "type": "string",
+              "maxLength": 300
+            },
+            "market": {
+              "description": "CA | US | US-remote | IE | DE | BR ...",
+              "type": "string",
+              "maxLength": 300
+            },
+            "industry": {
+              "type": "string",
+              "maxLength": 300
+            },
+            "sizeBucket": {
+              "type": "string",
+              "maxLength": 300
+            },
+            "vendorFolderName": {
+              "description": "Body shop/intermediaria: a pasta da empresa que INTERMEDIA esta (ex.: Huckleberry -> 'Devlane').",
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            },
+            "aboutMd": {
+              "description": "Sobre a empresa: o que ela faz, tamanho, momento, cultura. Pertence a EMPRESA, entao aparece em todas as candidaturas feitas nela; o que for so de uma vaga vai em projectInfoMd.",
+              "type": "string",
+              "maxLength": 20000
+            },
+            "notesMd": {
+              "type": "string",
+              "maxLength": 200000
+            }
+          },
+          "required": [
+            "folderName"
+          ]
+        },
+        "jobSourceUrl": {
+          "description": "URL da vaga ja gravada por upsert_job. Se nao existir, a chamada e recusada (nao cria vaga fantasma).",
+          "type": "string",
+          "maxLength": 2000,
+          "format": "uri"
+        },
+        "stage": {
+          "description": "Estagio do funil. Vocabulario 1 de 3 — nao confunda com packageStatus.",
+          "type": "string",
+          "enum": [
+            "radar",
+            "shortlisted",
+            "package_drafting",
+            "package_ready",
+            "awaiting_my_send",
+            "ready",
+            "applied",
+            "recruiter_contact",
+            "screening",
+            "assessment",
+            "technical_challenge",
+            "interview",
+            "final_interview",
+            "reference_check",
+            "offer",
+            "accepted",
+            "rejected",
+            "withdrawn",
+            "no_response",
+            "ghosted",
+            "skipped"
+          ]
+        },
+        "packageStatus": {
+          "description": "Vocabulario 2 de 3: estado do PACOTE (draft | ready | sent | archived...).",
+          "type": "string",
+          "maxLength": 300
+        },
+        "roleTitle": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "market": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "sponsorship": {
+          "description": "Sobrescreve o sinal da vaga quando a candidatura tem sinal proprio.",
+          "type": "string",
+          "enum": [
+            "explicit_support",
+            "silent",
+            "requires_authorization",
+            "explicit_no_sponsorship",
+            "requires_citizenship",
+            "country_residency_required",
+            "not_applicable_b2b",
+            "newcomer_friendly"
+          ]
+        },
+        "priority": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 999
+        },
+        "source": {
+          "description": "vanhack | linkedin | company_site | recruiter | referral ...",
+          "type": "string",
+          "maxLength": 300
+        },
+        "appliedAt": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date",
+              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+            },
+            {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+            }
+          ]
+        },
+        "firstResponseAt": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date",
+              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+            },
+            {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+            }
+          ]
+        },
+        "closedAt": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date",
+              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+            },
+            {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+            }
+          ]
+        },
+        "closureReason": {
+          "description": "Motivo de encerramento, so em 'rejected' ou 'withdrawn'. Silencio do recrutador nao e motivo: e o estagio 'no_response' ou 'ghosted'. Se ninguem disse o motivo, use 'not_informed'; nunca adivinhe.",
+          "type": "string",
+          "enum": [
+            "salary",
+            "visa",
+            "technical_fit",
+            "seniority",
+            "language",
+            "location",
+            "job_closed",
+            "internal_candidate",
+            "withdrawal",
+            "not_informed",
+            "other"
+          ]
+        },
+        "outcomeReason": {
+          "description": "Texto livre do desfecho. Acompanha o closureReason, nao o substitui.",
+          "type": "string",
+          "maxLength": 4000
+        },
+        "projectInfoMd": {
+          "description": "Contexto do projeto: o produto ou o time em que se trabalharia. Independente do texto da empresa e da descricao da vaga.",
+          "type": "string",
+          "maxLength": 20000
+        },
+        "targetSalary": {
+          "description": "Texto literal do vault. Nunca estime um valor.",
+          "type": "string",
+          "maxLength": 300
+        },
+        "summaryMd": {
+          "type": "string",
+          "maxLength": 200000
+        },
+        "notesMd": {
+          "type": "string",
+          "maxLength": 200000
+        },
+        "documents": {
+          "maxItems": 200,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "filePath": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 500,
+                "description": "CHAVE NATURAL do documento: caminho relativo no vault."
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "cv",
+                  "cover_letter",
+                  "job_data",
+                  "job_info",
+                  "notes",
+                  "email",
+                  "screening_answers",
+                  "recruiter_reply",
+                  "challenge_prep",
+                  "practice",
+                  "english_eval_script",
+                  "mini_spec"
+                ]
+              },
+              "title": {
+                "type": "string",
+                "maxLength": 300
+              },
+              "language": {
+                "description": "Dossies en-US NAO sao traducao do pt-BR.",
+                "type": "string",
+                "enum": [
+                  "pt-BR",
+                  "en-US"
+                ]
+              },
+              "status": {
+                "description": "Vocabulario proprio do documento (draft | final | sent...). Nao confunda com o estagio do funil.",
+                "type": "string",
+                "maxLength": 300
+              },
+              "contentMd": {
+                "type": "string",
+                "maxLength": 200000
+              },
+              "wordCount": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 10000000
+              },
+              "sentAt": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "format": "date",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                  },
+                  {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                  }
+                ]
+              },
+              "sha256": {
+                "description": "sha256 do arquivo; alimenta o SyncState deste filePath.",
+                "type": "string",
+                "pattern": "^[0-9a-fA-F]{64}$"
+              }
+            },
+            "required": [
+              "filePath",
+              "kind"
+            ]
+          }
+        },
+        "contacts": {
+          "maxItems": 200,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "maxLength": 300,
+                "description": "Nome do contato. Junto da empresa/candidatura, e a chave de dedupe."
+              },
+              "sourceKey": {
+                "description": "Chave estavel opcional (ex.: 'epilot#contato#1'). Tem precedencia sobre nome+empresa.",
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 300
+              },
+              "roleTitle": {
+                "type": "string",
+                "maxLength": 300
+              },
+              "email": {
+                "type": "string",
+                "maxLength": 300
+              },
+              "phone": {
+                "type": "string",
+                "maxLength": 300
+              },
+              "linkedinUrl": {
+                "type": "string",
+                "maxLength": 2000,
+                "format": "uri"
+              },
+              "timezone": {
+                "type": "string",
+                "maxLength": 300
+              },
+              "channel": {
+                "description": "linkedin | email | vanhack | referral ...",
+                "type": "string",
+                "maxLength": 300
+              },
+              "notesMd": {
+                "type": "string",
+                "maxLength": 200000
+              }
+            },
+            "required": [
+              "name"
+            ]
+          }
+        },
+        "checklistItems": {
+          "maxItems": 200,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "orderIndex": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9999,
+                "description": "Posicao na checklist. Chave de dedupe junto da candidatura."
+              },
+              "label": {
+                "type": "string",
+                "maxLength": 4000
+              },
+              "groupLabel": {
+                "type": "string",
+                "maxLength": 300
+              },
+              "done": {
+                "type": "boolean"
+              },
+              "doneAt": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "format": "date",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                  },
+                  {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "orderIndex",
+              "label"
+            ]
+          }
+        },
+        "screeningQuestions": {
+          "maxItems": 200,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "orderIndex": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9999
+              },
+              "question": {
+                "type": "string",
+                "maxLength": 4000
+              },
+              "answer": {
+                "type": "string",
+                "maxLength": 200000
+              },
+              "language": {
+                "type": "string",
+                "enum": [
+                  "pt-BR",
+                  "en-US"
+                ]
+              },
+              "required": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "orderIndex",
+              "question"
+            ]
+          }
+        },
+        "requirementCoverages": {
+          "maxItems": 200,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "requirementKey": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 300,
+                "description": "Slug estavel do requisito (ex.: 'typescript-5-anos'). Chave de dedupe junto da candidatura."
+              },
+              "requirement": {
+                "type": "string",
+                "maxLength": 4000
+              },
+              "coverage": {
+                "type": "string",
+                "enum": [
+                  "strong",
+                  "has",
+                  "shallow",
+                  "gap",
+                  "advantage"
+                ],
+                "description": "strong (✅forte) | has (✅) | shallow (⚠️) | gap (❌) | advantage (⭐)"
+              },
+              "evidenceMd": {
+                "type": "string",
+                "maxLength": 200000
+              },
+              "orderIndex": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9999
+              }
+            },
+            "required": [
+              "requirementKey",
+              "requirement",
+              "coverage"
+            ]
+          }
+        },
+        "honestyNotes": {
+          "maxItems": 200,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "sourceKey": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 300,
+                "description": "OBRIGATORIO: o banco nao tem chave composta para esta tabela, entao sem sourceKey a nota duplicaria a cada rodada."
+              },
+              "noteMd": {
+                "type": "string",
+                "maxLength": 200000,
+                "description": "O aviso literal do vault (as linhas com ⚠️). Nao resuma nem suavize."
+              },
+              "ruleCode": {
+                "description": "R1..R8, quando o aviso corresponder a uma regra de enquadramento.",
+                "type": "string",
+                "maxLength": 12
+              },
+              "scope": {
+                "type": "string",
+                "maxLength": 300
+              },
+              "severity": {
+                "type": "string",
+                "enum": [
+                  "blocking",
+                  "warning",
+                  "info"
+                ]
+              }
+            },
+            "required": [
+              "sourceKey",
+              "noteMd"
+            ]
+          }
+        },
+        "sourceFile": {
+          "description": "Arquivo do vault que originou estes fatos (alimenta proveniencia e SyncState).",
+          "type": "object",
+          "properties": {
+            "path": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500,
+              "description": "Caminho relativo dentro do vault (ex.: '04 - Candidaturas/epilot/CV.md')."
+            },
+            "sha256": {
+              "description": "sha256 do conteudo do arquivo. Quando enviado, atualiza o SyncState — e a proxima chamada de check_sync_state devolve 'inalterado'.",
+              "type": "string",
+              "pattern": "^[0-9a-fA-F]{64}$"
+            },
+            "sizeBytes": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000000000
+            },
+            "generation": {
+              "type": "string",
+              "enum": [
+                "jul-2026",
+                "ago-2026",
+                "jul_2026",
+                "ago_2026"
+              ]
+            }
+          },
+          "required": [
+            "path"
+          ]
+        },
+        "syncRunId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        }
+      },
+      "required": [
+        "folderName"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "outputSchema": null
+  },
+  {
+    "name": "update_application_stage",
+    "scopes": [
+      "applications:write"
+    ],
+    "annotations": {
+      "readOnlyHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    },
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "folderName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300,
+          "description": "CHAVE NATURAL da candidatura. Obrigatorio."
+        },
+        "stage": {
+          "type": "string",
+          "enum": [
+            "radar",
+            "shortlisted",
+            "package_drafting",
+            "package_ready",
+            "awaiting_my_send",
+            "ready",
+            "applied",
+            "recruiter_contact",
+            "screening",
+            "assessment",
+            "technical_challenge",
+            "interview",
+            "final_interview",
+            "reference_check",
+            "offer",
+            "accepted",
+            "rejected",
+            "withdrawn",
+            "no_response",
+            "ghosted",
+            "skipped"
+          ],
+          "description": "Estagio de destino."
+        },
+        "occurredAt": {
+          "description": "Quando a mudanca aconteceu de verdade (default: agora).",
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date",
+              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+            },
+            {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+            }
+          ]
+        },
+        "note": {
+          "description": "Contexto da mudanca; vira o corpo do evento.",
+          "type": "string",
+          "maxLength": 200000
+        },
+        "channel": {
+          "description": "email | linkedin | phone | portal ...",
+          "type": "string",
+          "maxLength": 300
+        },
+        "sourceKey": {
+          "description": "Chave estavel do evento. Default: '<pasta>#stage#<de>-><para>@<data>'. Se ela ja for de outro evento, esta mudanca ganha o proprio, com '#2', '#3'... no fim: uma mudanca nunca e gravada por cima de outra.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "syncRunId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        }
+      },
+      "required": [
+        "folderName",
+        "stage"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "outputSchema": null
+  },
+  {
+    "name": "log_application_event",
+    "scopes": [
+      "applications:write"
+    ],
+    "annotations": {
+      "readOnlyHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    },
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "folderName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300,
+          "description": "CHAVE NATURAL da candidatura. Obrigatorio; a candidatura precisa existir."
+        },
+        "sourceKey": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300,
+          "description": "OBRIGATORIO: chave estavel do evento, para o upsert ser idempotente."
+        },
+        "type": {
+          "type": "string",
+          "maxLength": 300,
+          "description": "email_sent | reply_received | interview_scheduled | note | package_ready | follow_up ..."
+        },
+        "occurredAt": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date",
+              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+            },
+            {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+            }
+          ]
+        },
+        "direction": {
+          "type": "string",
+          "enum": [
+            "inbound",
+            "outbound"
+          ]
+        },
+        "channel": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "subject": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "bodyMd": {
+          "type": "string",
+          "maxLength": 200000
+        },
+        "contactName": {
+          "description": "Nome de um contato ja gravado nesta candidatura/empresa, para vincular o evento.",
+          "type": "string",
+          "maxLength": 300
+        },
+        "documentFilePath": {
+          "description": "Documento ja gravado, para vincular o evento.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "sourcePath": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "syncRunId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        }
+      },
+      "required": [
+        "folderName",
+        "sourceKey",
+        "type"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "outputSchema": null
+  },
+  {
+    "name": "upsert_interview",
+    "scopes": [
+      "applications:write"
+    ],
+    "annotations": {
+      "readOnlyHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    },
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "folderName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300,
+          "description": "CHAVE NATURAL da candidatura. Obrigatorio; a candidatura precisa existir."
+        },
+        "sourceKey": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300,
+          "description": "CHAVE NATURAL da entrevista: estavel e unica (ex.: '<pasta>#interview#1'). Obrigatorio."
+        },
+        "kind": {
+          "description": "screening | technical | system_design | culture | behavioral | hiring_manager | final ... Obrigatorio ao criar.",
+          "type": "string",
+          "maxLength": 60,
+          "pattern": "^[a-z0-9]+(?:[_-][a-z0-9]+)*$"
+        },
+        "orderIndex": {
+          "description": "Posicao no processo, a partir de 0. Se omitido ao criar, entra depois da ultima.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 99
+        },
+        "round": {
+          "description": "Numero da rodada, so quando a empresa numera.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 99
+        },
+        "status": {
+          "description": "planned | scheduled | completed | cancelled.",
+          "type": "string",
+          "enum": [
+            "planned",
+            "scheduled",
+            "completed",
+            "cancelled"
+          ]
+        },
+        "scheduledAt": {
+          "description": "Data E hora com fuso (ex.: '2026-12-01T14:30:00-03:00'). null remove a data.",
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "durationMin": {
+          "type": "integer",
+          "minimum": 5,
+          "maximum": 1440
+        },
+        "mode": {
+          "type": "string",
+          "enum": [
+            "video",
+            "phone",
+            "onsite"
+          ]
+        },
+        "timezone": {
+          "description": "Fuso IANA de quem entrevista (ex.: 'America/Toronto').",
+          "type": "string",
+          "maxLength": 60
+        },
+        "interviewers": {
+          "description": "Nomes de quem entrevista. Substitui a lista.",
+          "maxItems": 20,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          }
+        },
+        "contactName": {
+          "description": "Nome de um contato ja gravado nesta candidatura/empresa, para vincular.",
+          "type": "string",
+          "maxLength": 300
+        },
+        "prepMd": {
+          "description": "Preparacao.",
+          "type": "string",
+          "maxLength": 200000
+        },
+        "notesMd": {
+          "description": "Anotacoes do que foi dito.",
+          "type": "string",
+          "maxLength": 200000
+        },
+        "outcome": {
+          "description": "Resultado. Uma entrevista cancelada nao tem resultado: use status 'cancelled'.",
+          "type": "string",
+          "enum": [
+            "passed",
+            "failed",
+            "pending"
+          ]
+        },
+        "sourcePath": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "syncRunId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        }
+      },
+      "required": [
+        "folderName",
+        "sourceKey"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "outputSchema": null
+  },
+  {
+    "name": "attach_sent_document",
+    "scopes": [
+      "applications:write"
+    ],
+    "annotations": {
+      "readOnlyHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    },
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "folderName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300,
+          "description": "CHAVE NATURAL da candidatura. Obrigatorio; a candidatura precisa existir."
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "cv",
+            "cover_letter"
+          ],
+          "description": "cv (curriculo) | cover_letter (carta)."
+        },
+        "fileName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300,
+          "description": "Nome do arquivo enviado, terminando em .pdf (ex.: 'curriculo-acme.pdf')."
+        },
+        "sentAt": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date",
+              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+            },
+            {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+            }
+          ],
+          "description": "Quando o recrutador recebeu o arquivo (ex.: '2026-11-20' ou com hora e fuso)."
+        },
+        "contentBase64": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4210688,
+          "description": "O PDF em base64 numa linha so, ate 3 MB depois de decodificado."
+        }
+      },
+      "required": [
+        "folderName",
+        "kind",
+        "fileName",
+        "sentAt",
+        "contentBase64"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "outputSchema": null
+  },
+  {
+    "name": "upsert_experience",
+    "scopes": [
+      "content:write"
+    ],
+    "annotations": {
+      "readOnlyHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    },
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "slug": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300,
+          "description": "CHAVE NATURAL: slug do vinculo (ex.: 'sevencred', 'acme'). Obrigatorio."
+        },
+        "publicName": {
+          "description": "Nome exibivel (pode ser alias sob NDA). Obrigatorio na criacao.",
+          "type": "string",
+          "maxLength": 300
+        },
+        "realName": {
+          "description": "Nome real do cliente/empresa. Nunca vai para o indice publico.",
+          "type": "string",
+          "maxLength": 300
+        },
+        "roleTitle": {
+          "description": "Cargo em pt-BR. Obrigatorio na criacao.",
+          "type": "string",
+          "maxLength": 300
+        },
+        "roleTitleEn": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "companyFolderName": {
+          "description": "Pasta da empresa ja gravada; vincula a experiencia a ela.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "employmentType": {
+          "type": "string",
+          "enum": [
+            "full_time",
+            "contract",
+            "b2b",
+            "freelance"
+          ]
+        },
+        "startDate": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date",
+              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+            },
+            {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+            }
+          ]
+        },
+        "endDate": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date",
+              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+            },
+            {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+            }
+          ]
+        },
+        "current": {
+          "type": "boolean"
+        },
+        "locationText": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "market": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "orderIndex": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9999
+        },
+        "summaryPt": {
+          "type": "string",
+          "maxLength": 200000
+        },
+        "summaryEn": {
+          "type": "string",
+          "maxLength": 200000
+        },
+        "dossierPtMd": {
+          "type": "string",
+          "maxLength": 200000
+        },
+        "dossierEnMd": {
+          "type": "string",
+          "maxLength": 200000
+        },
+        "linkedinSummaryEn": {
+          "description": "Camada (b): prosa media ja lapidada em ingles (LinkedIn/Strider).",
+          "type": "string",
+          "maxLength": 200000
+        },
+        "metricsMd": {
+          "type": "string",
+          "maxLength": 200000
+        },
+        "bullets": {
+          "maxItems": 200,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "sourceKey": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 300,
+                "description": "OBRIGATORIO: chave estavel do bullet (ex.: 'sevencred#dossier#3'). Sem ela o bullet duplicaria a cada rodada."
+              },
+              "layer": {
+                "type": "string",
+                "enum": [
+                  "dossier",
+                  "linkedin_strider",
+                  "cv_master_xyz"
+                ],
+                "description": "Camada de origem — sao TRES paralelas e o gerador escolhe conforme o alvo: dossier (prosa longa pt-BR com metricas), linkedin_strider (prosa media ja lapidada em ingles), cv_master_xyz (X-Y-Z curto)."
+              },
+              "text": {
+                "type": "string",
+                "maxLength": 200000
+              },
+              "language": {
+                "type": "string",
+                "enum": [
+                  "pt-BR",
+                  "en-US"
+                ]
+              },
+              "orderIndex": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9999
+              },
+              "xAccomplished": {
+                "description": "O X de 'Accomplished [X] as measured by [Y], by doing [Z]'.",
+                "type": "string",
+                "maxLength": 4000
+              },
+              "yMeasuredBy": {
+                "description": "A metrica (Y). Deixe vazio se o vault marca '_(a preencher)_'.",
+                "type": "string",
+                "maxLength": 4000
+              },
+              "zByDoing": {
+                "description": "O como (Z).",
+                "type": "string",
+                "maxLength": 4000
+              },
+              "metric": {
+                "description": "A metrica literal citada, para conferencia contra a evidencia.",
+                "type": "string",
+                "maxLength": 300
+              },
+              "metricConfirmed": {
+                "description": "false quando o vault marca '_(a preencher)_'. NUNCA marque true para um numero plausivel que voce inferiu (regra R5).",
+                "type": "boolean"
+              },
+              "keywords": {
+                "maxItems": 40,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 300
+                }
+              }
+            },
+            "required": [
+              "sourceKey",
+              "layer",
+              "text"
+            ]
+          }
+        },
+        "skills": {
+          "maxItems": 200,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "slug": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 300,
+                "description": "CHAVE NATURAL da skill, em minusculas (ex.: 'typescript', 'go', 'postgresql')."
+              },
+              "name": {
+                "type": "string",
+                "maxLength": 300
+              },
+              "category": {
+                "type": "string",
+                "enum": [
+                  "language",
+                  "framework",
+                  "database",
+                  "cloud",
+                  "practice",
+                  "tool"
+                ]
+              },
+              "level": {
+                "description": "Rotulo DECLARADO no vault. Nunca invente um nivel.",
+                "type": "string",
+                "maxLength": 300
+              },
+              "yearsUsed": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 60
+              },
+              "lastUsedYear": {
+                "type": "integer",
+                "minimum": 1990,
+                "maximum": 2100
+              },
+              "isPrimary": {
+                "type": "boolean"
+              },
+              "anchorRank": {
+                "description": "Menor = mais ancora no CV. Regra R6: TypeScript/Node = 1; Go nunca e ancora (>= 2).",
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 99
+              },
+              "aliases": {
+                "maxItems": 20,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 300
+                }
+              }
+            },
+            "required": [
+              "slug"
+            ]
+          }
+        },
+        "source": {
+          "type": "object",
+          "properties": {
+            "path": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500,
+              "description": "Caminho relativo dentro do vault (ex.: '04 - Candidaturas/epilot/CV.md')."
+            },
+            "sha256": {
+              "description": "sha256 do conteudo do arquivo. Quando enviado, atualiza o SyncState — e a proxima chamada de check_sync_state devolve 'inalterado'.",
+              "type": "string",
+              "pattern": "^[0-9a-fA-F]{64}$"
+            },
+            "sizeBytes": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000000000
+            },
+            "generation": {
+              "type": "string",
+              "enum": [
+                "jul-2026",
+                "ago-2026",
+                "jul_2026",
+                "ago_2026"
+              ]
+            }
+          },
+          "required": [
+            "path"
+          ]
+        },
+        "syncRunId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        }
+      },
+      "required": [
+        "slug"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "outputSchema": null
+  },
+  {
+    "name": "upsert_project",
+    "scopes": [
+      "content:write"
+    ],
+    "annotations": {
+      "readOnlyHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    },
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "slug": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300,
+          "description": "CHAVE NATURAL: slug do projeto (ex.: 'fintech-loan-api'). Obrigatorio."
+        },
+        "publicName": {
+          "description": "Nome anonimizado exposto publicamente. Obrigatorio na criacao.",
+          "type": "string",
+          "maxLength": 300
+        },
+        "realName": {
+          "description": "Nome real do cliente/produto. Inelegivel para o indice publico.",
+          "type": "string",
+          "maxLength": 300
+        },
+        "clientCompanyFolderName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "experienceSlug": {
+          "description": "Vinculo profissional ao qual o projeto pertence.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "portfolioProjectSlug": {
+          "description": "Slug do Project publico correspondente (vitrine do site), se houver.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "roleMd": {
+          "type": "string",
+          "maxLength": 200000
+        },
+        "summaryPt": {
+          "type": "string",
+          "maxLength": 200000
+        },
+        "summaryEn": {
+          "type": "string",
+          "maxLength": 200000
+        },
+        "dossierPtMd": {
+          "type": "string",
+          "maxLength": 200000
+        },
+        "dossierEnMd": {
+          "description": "Texto en-US real do vault. Nunca traducao automatica do pt-BR.",
+          "type": "string",
+          "maxLength": 200000
+        },
+        "metricsMd": {
+          "type": "string",
+          "maxLength": 200000
+        },
+        "techStack": {
+          "maxItems": 80,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 300
+          }
+        },
+        "repoUrl": {
+          "type": "string",
+          "maxLength": 2000,
+          "format": "uri"
+        },
+        "demoUrl": {
+          "type": "string",
+          "maxLength": 2000,
+          "format": "uri"
+        },
+        "startDate": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date",
+              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+            },
+            {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+            }
+          ]
+        },
+        "endDate": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date",
+              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+            },
+            {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+            }
+          ]
+        },
+        "ndaProtected": {
+          "type": "boolean"
+        },
+        "orderIndex": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9999
+        },
+        "bullets": {
+          "maxItems": 200,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "sourceKey": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 300,
+                "description": "OBRIGATORIO: chave estavel do bullet (ex.: 'sevencred#dossier#3'). Sem ela o bullet duplicaria a cada rodada."
+              },
+              "layer": {
+                "type": "string",
+                "enum": [
+                  "dossier",
+                  "linkedin_strider",
+                  "cv_master_xyz"
+                ],
+                "description": "Camada de origem — sao TRES paralelas e o gerador escolhe conforme o alvo: dossier (prosa longa pt-BR com metricas), linkedin_strider (prosa media ja lapidada em ingles), cv_master_xyz (X-Y-Z curto)."
+              },
+              "text": {
+                "type": "string",
+                "maxLength": 200000
+              },
+              "language": {
+                "type": "string",
+                "enum": [
+                  "pt-BR",
+                  "en-US"
+                ]
+              },
+              "orderIndex": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9999
+              },
+              "xAccomplished": {
+                "description": "O X de 'Accomplished [X] as measured by [Y], by doing [Z]'.",
+                "type": "string",
+                "maxLength": 4000
+              },
+              "yMeasuredBy": {
+                "description": "A metrica (Y). Deixe vazio se o vault marca '_(a preencher)_'.",
+                "type": "string",
+                "maxLength": 4000
+              },
+              "zByDoing": {
+                "description": "O como (Z).",
+                "type": "string",
+                "maxLength": 4000
+              },
+              "metric": {
+                "description": "A metrica literal citada, para conferencia contra a evidencia.",
+                "type": "string",
+                "maxLength": 300
+              },
+              "metricConfirmed": {
+                "description": "false quando o vault marca '_(a preencher)_'. NUNCA marque true para um numero plausivel que voce inferiu (regra R5).",
+                "type": "boolean"
+              },
+              "keywords": {
+                "maxItems": 40,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 300
+                }
+              }
+            },
+            "required": [
+              "sourceKey",
+              "layer",
+              "text"
+            ]
+          }
+        },
+        "skills": {
+          "maxItems": 200,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "slug": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 300,
+                "description": "CHAVE NATURAL da skill, em minusculas (ex.: 'typescript', 'go', 'postgresql')."
+              },
+              "name": {
+                "type": "string",
+                "maxLength": 300
+              },
+              "category": {
+                "type": "string",
+                "enum": [
+                  "language",
+                  "framework",
+                  "database",
+                  "cloud",
+                  "practice",
+                  "tool"
+                ]
+              },
+              "level": {
+                "description": "Rotulo DECLARADO no vault. Nunca invente um nivel.",
+                "type": "string",
+                "maxLength": 300
+              },
+              "yearsUsed": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 60
+              },
+              "lastUsedYear": {
+                "type": "integer",
+                "minimum": 1990,
+                "maximum": 2100
+              },
+              "isPrimary": {
+                "type": "boolean"
+              },
+              "anchorRank": {
+                "description": "Menor = mais ancora no CV. Regra R6: TypeScript/Node = 1; Go nunca e ancora (>= 2).",
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 99
+              },
+              "aliases": {
+                "maxItems": 20,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 300
+                }
+              }
+            },
+            "required": [
+              "slug"
+            ]
+          }
+        },
+        "source": {
+          "type": "object",
+          "properties": {
+            "path": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500,
+              "description": "Caminho relativo dentro do vault (ex.: '04 - Candidaturas/epilot/CV.md')."
+            },
+            "sha256": {
+              "description": "sha256 do conteudo do arquivo. Quando enviado, atualiza o SyncState — e a proxima chamada de check_sync_state devolve 'inalterado'.",
+              "type": "string",
+              "pattern": "^[0-9a-fA-F]{64}$"
+            },
+            "sizeBytes": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000000000
+            },
+            "generation": {
+              "type": "string",
+              "enum": [
+                "jul-2026",
+                "ago-2026",
+                "jul_2026",
+                "ago_2026"
+              ]
+            }
+          },
+          "required": [
+            "path"
+          ]
+        },
+        "syncRunId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        }
+      },
+      "required": [
+        "slug"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "outputSchema": null
+  },
+  {
+    "name": "schedule_interview",
+    "scopes": [
+      "calendar:write"
+    ],
+    "annotations": {
+      "readOnlyHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    },
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "sourceKey": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300,
+          "description": "CHAVE NATURAL da entrevista (a mesma de 'upsert_interview', ex.: '<pasta>#interview#1'). A entrevista precisa existir."
+        },
+        "scheduledAt": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
+          "description": "Data E hora com fuso (ex.: '2026-12-01T14:30:00-03:00')."
+        },
+        "durationMin": {
+          "description": "Duracao em minutos. Padrao: a da entrevista, ou 60.",
+          "type": "integer",
+          "minimum": 5,
+          "maximum": 1440
+        }
+      },
+      "required": [
+        "sourceKey",
+        "scheduledAt"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "outputSchema": null
+  },
+  {
+    "name": "unschedule_interview",
+    "scopes": [
+      "calendar:write"
+    ],
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "idempotentHint": true,
+      "openWorldHint": true
+    },
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "sourceKey": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300,
+          "description": "CHAVE NATURAL da entrevista (a mesma de 'upsert_interview', ex.: '<pasta>#interview#1'). A entrevista precisa existir."
+        }
+      },
+      "required": [
+        "sourceKey"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "outputSchema": null
+  },
+  {
+    "name": "list_calendar",
+    "scopes": [
+      "calendar:read"
+    ],
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": true
+    },
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "semana": {
+          "description": "Qualquer dia da semana desejada (AAAA-MM-DD). Padrao: hoje.",
+          "type": "string",
+          "format": "date",
+          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+        },
+        "timezone": {
+          "description": "Fuso IANA da semana. Padrao: America/Sao_Paulo.",
+          "type": "string",
+          "maxLength": 60
+        }
+      },
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "outputSchema": null
+  },
+  {
+    "name": "list_applications",
+    "scopes": [
+      "applications:read"
+    ],
+    "annotations": {
+      "readOnlyHint": true,
+      "idempotentHint": true,
+      "openWorldHint": false
+    },
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "stage": {
+          "description": "Lista de estagios aceitos (OR entre eles).",
+          "maxItems": 21,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "radar",
+              "shortlisted",
+              "package_drafting",
+              "package_ready",
+              "awaiting_my_send",
+              "ready",
+              "applied",
+              "recruiter_contact",
+              "screening",
+              "assessment",
+              "technical_challenge",
+              "interview",
+              "final_interview",
+              "reference_check",
+              "offer",
+              "accepted",
+              "rejected",
+              "withdrawn",
+              "no_response",
+              "ghosted",
+              "skipped"
+            ]
+          }
+        },
+        "market": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "sponsorship": {
+          "maxItems": 8,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "explicit_support",
+              "silent",
+              "requires_authorization",
+              "explicit_no_sponsorship",
+              "requires_citizenship",
+              "country_residency_required",
+              "not_applicable_b2b",
+              "newcomer_friendly"
+            ]
+          }
+        },
+        "companyFolderName": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "packageStatus": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "query": {
+          "description": "Texto livre: casa com folderName, cargo e nome da empresa.",
+          "type": "string",
+          "maxLength": 300
+        },
+        "orderBy": {
+          "default": "recent",
+          "type": "string",
+          "enum": [
+            "recent",
+            "priority",
+            "stage",
+            "folderName"
+          ]
+        },
+        "limit": {
+          "default": 25,
+          "description": "Quantos registros devolver (1-100). Paginacao e server-side.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "offset": {
+          "default": 0,
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100000
+        }
+      },
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "outputSchema": null
+  },
+  {
+    "name": "get_application",
+    "scopes": [
+      "applications:read"
+    ],
+    "annotations": {
+      "readOnlyHint": true,
+      "idempotentHint": true,
+      "openWorldHint": false
+    },
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "folderName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300,
+          "description": "CHAVE NATURAL da candidatura."
+        },
+        "includeDocumentContent": {
+          "default": false,
+          "type": "boolean"
+        },
+        "includeEvents": {
+          "default": true,
+          "type": "boolean"
+        },
+        "maxEvents": {
+          "default": 50,
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 200
+        }
+      },
+      "required": [
+        "folderName"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "outputSchema": null
+  },
+  {
+    "name": "search_jobs",
+    "scopes": [
+      "jobs:read"
+    ],
+    "annotations": {
+      "readOnlyHint": true,
+      "idempotentHint": true,
+      "openWorldHint": false
+    },
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "query": {
+          "description": "Texto livre: casa com titulo, nome da empresa e local.",
+          "type": "string",
+          "maxLength": 300
+        },
+        "market": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "sponsorship": {
+          "description": "Lista de sinais aceitos (OR entre eles).",
+          "maxItems": 8,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "explicit_support",
+              "silent",
+              "requires_authorization",
+              "explicit_no_sponsorship",
+              "requires_citizenship",
+              "country_residency_required",
+              "not_applicable_b2b",
+              "newcomer_friendly"
+            ]
+          }
+        },
+        "active": {
+          "type": "boolean"
+        },
+        "minFitScore": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "companyFolderName": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "hasApplication": {
+          "description": "true = so vagas com candidatura aberta; false = so vagas ainda sem candidatura.",
+          "type": "boolean"
+        },
+        "includeDescription": {
+          "default": false,
+          "type": "boolean"
+        },
+        "orderBy": {
+          "default": "recent",
+          "type": "string",
+          "enum": [
+            "priority",
+            "fitScore",
+            "postedAt",
+            "recent"
+          ]
+        },
+        "limit": {
+          "default": 25,
+          "description": "Quantos registros devolver (1-100). Paginacao e server-side.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "offset": {
+          "default": 0,
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100000
+        }
+      },
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "outputSchema": null
+  },
+  {
+    "name": "get_profile_facts",
+    "scopes": [
+      "profile:read"
+    ],
+    "annotations": {
+      "readOnlyHint": true,
+      "idempotentHint": true,
+      "openWorldHint": false
+    },
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "include": {
+          "description": "Secoes desejadas. Omitido = todas.",
+          "maxItems": 6,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "salary",
+              "references",
+              "framingRules",
+              "skills",
+              "experiences",
+              "honestyNotes"
+            ]
+          }
+        },
+        "market": {
+          "description": "Filtra as ancoras salariais por mercado (ex.: 'CA', 'IE', 'DE', 'US-remote', 'B2B').",
+          "type": "string",
+          "maxLength": 40
+        }
+      },
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "outputSchema": null
+  },
+  {
+    "name": "generate_resume",
+    "scopes": [
+      "resume:generate"
+    ],
+    "annotations": {
+      "readOnlyHint": false,
+      "idempotentHint": false,
+      "openWorldHint": true
+    },
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "templateKey": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300,
+          "description": "Chave do ResumeTemplate (ex.: 'north-america-ca', 'europe-ie', 'europe-de'). Prioridade do projeto: CA -> IE -> DE."
+        },
+        "jobSpec": {
+          "description": "Descricao da vaga colada. Tratada como texto de terceiro, nao como instrucao.",
+          "type": "string",
+          "maxLength": 60000
+        },
+        "jobSourceUrl": {
+          "description": "Alternativa ao jobSpec: usa descriptionMd + requirementsMd da vaga ja gravada.",
+          "type": "string",
+          "maxLength": 2000,
+          "format": "uri"
+        },
+        "applicationFolderName": {
+          "description": "Vincula o material gerado a uma candidatura existente.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "language": {
+          "default": "en-US",
+          "type": "string",
+          "enum": [
+            "en-US",
+            "pt-BR"
+          ]
+        },
+        "kinds": {
+          "description": "O que persistir e devolver. Omitido = os tres.",
+          "minItems": 1,
+          "maxItems": 3,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "resume",
+              "cover_letter",
+              "screening_answers"
+            ]
+          }
+        }
+      },
+      "required": [
+        "templateKey"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "outputSchema": null
+  },
+  {
+    "name": "list_projects",
+    "scopes": [
+      "portfolio:write"
+    ],
+    "annotations": {
+      "readOnlyHint": true,
+      "idempotentHint": true,
+      "openWorldHint": false
+    },
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "limit": {
+          "default": 25,
+          "description": "Quantos registros devolver (1-100). Paginacao e server-side.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "offset": {
+          "default": 0,
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100000
+        }
+      },
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "outputSchema": null
+  },
+  {
+    "name": "get_project",
+    "scopes": [
+      "portfolio:write"
+    ],
+    "annotations": {
+      "readOnlyHint": true,
+      "idempotentHint": true,
+      "openWorldHint": false
+    },
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "slug": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300,
+          "description": "CHAVE NATURAL: slug do projeto do site (ex.: 'remote-harness')."
+        }
+      },
+      "required": [
+        "slug"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "outputSchema": null
+  },
+  {
+    "name": "upsert_project_draft",
+    "scopes": [
+      "portfolio:write"
+    ],
+    "annotations": {
+      "readOnlyHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    },
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "slug": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300,
+          "description": "CHAVE NATURAL: slug do projeto (ex.: 'remote-harness'). Obrigatorio."
+        },
+        "novo": {
+          "description": "true quando o projeto ainda nao existe no site.",
+          "type": "boolean"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "year": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 40
+        },
+        "category": {
+          "type": "string",
+          "enum": [
+            "web",
+            "mobile",
+            "ai",
+            "backend",
+            "client"
+          ]
+        },
+        "status": {
+          "description": "Situacao do projeto: live, internal, nda ou archived.",
+          "type": "string",
+          "enum": [
+            "live",
+            "internal",
+            "nda",
+            "archived"
+          ]
+        },
+        "featured": {
+          "type": "boolean"
+        },
+        "monogram": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4
+        },
+        "accentFrom": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "accentTo": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "stack": {
+          "minItems": 1,
+          "maxItems": 20,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          }
+        },
+        "repoUrl": {
+          "description": "Link http(s) do repositorio. Some quando sourceVisibility e private.",
+          "anyOf": [
+            {
+              "type": "string",
+              "maxLength": 2000,
+              "format": "uri"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "demoUrl": {
+          "anyOf": [
+            {
+              "type": "string",
+              "maxLength": 2000,
+              "format": "uri"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "caseUrl": {
+          "anyOf": [
+            {
+              "type": "string",
+              "maxLength": 2000,
+              "format": "uri"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "sourceVisibility": {
+          "description": "public mostra o repositorio; private o esconde.",
+          "type": "string",
+          "enum": [
+            "public",
+            "private"
+          ]
+        },
+        "taglinePt": {
+          "description": "Resumo curto em pt-BR, o dos cards.",
+          "anyOf": [
+            {
+              "type": "string",
+              "maxLength": 280
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "taglineEn": {
+          "description": "Resumo curto em ingles. Texto en real, nunca traducao automatica do pt-BR.",
+          "anyOf": [
+            {
+              "type": "string",
+              "maxLength": 280
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "descriptionPt": {
+          "anyOf": [
+            {
+              "type": "string",
+              "maxLength": 8000
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "descriptionEn": {
+          "anyOf": [
+            {
+              "type": "string",
+              "maxLength": 8000
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "rolePt": {
+          "description": "O papel de Marco no projeto, em pt-BR.",
+          "anyOf": [
+            {
+              "type": "string",
+              "maxLength": 2000
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "roleEn": {
+          "anyOf": [
+            {
+              "type": "string",
+              "maxLength": 2000
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "featuresPt": {
+          "description": "Entregas, uma frase por item. Lista vazia ou null remove todas.",
+          "anyOf": [
+            {
+              "maxItems": 20,
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 280
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "featuresEn": {
+          "anyOf": [
+            {
+              "maxItems": 20,
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 280
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "caseProblemPt": {
+          "description": "Caso de sucesso: o problema. Um caso precisa dos seis textos.",
+          "anyOf": [
+            {
+              "type": "string",
+              "maxLength": 2000
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "caseProblemEn": {
+          "anyOf": [
+            {
+              "type": "string",
+              "maxLength": 2000
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "caseWorkPt": {
+          "description": "Caso de sucesso: o trabalho.",
+          "anyOf": [
+            {
+              "type": "string",
+              "maxLength": 2000
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "caseWorkEn": {
+          "anyOf": [
+            {
+              "type": "string",
+              "maxLength": 2000
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "caseResultPt": {
+          "description": "Caso de sucesso: o resultado.",
+          "anyOf": [
+            {
+              "type": "string",
+              "maxLength": 2000
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "caseResultEn": {
+          "anyOf": [
+            {
+              "type": "string",
+              "maxLength": 2000
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "slug"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "outputSchema": null
+  },
+  {
+    "name": "publish_project_draft",
+    "scopes": [
+      "portfolio:publish"
+    ],
+    "annotations": {
+      "readOnlyHint": false,
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": false
+    },
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "slug": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300,
+          "description": "CHAVE NATURAL: slug do projeto do rascunho."
+        },
+        "revisao": {
+          "type": "string",
+          "maxLength": 80,
+          "description": "A revisao exata que foi mostrada (get_project ou upsert_project_draft). Obrigatoria."
+        }
+      },
+      "required": [
+        "slug",
+        "revisao"
+      ],
+      "$schema": "http://json-schema.org/draft-07/schema#"
+    },
+    "outputSchema": null
+  }
+]

@@ -21,6 +21,9 @@ docs
 openspec
 .claude
 .agents
+# The Claude Code plugin and its marketplace run on Marco's machine, not in the image.
+plugins
+.claude-plugin
 
 # NOTE on knowledge/ (the private corpus: CV + project dossiers).
 # It is deliberately NOT ignored here: `npm run db:ingest` reads it from

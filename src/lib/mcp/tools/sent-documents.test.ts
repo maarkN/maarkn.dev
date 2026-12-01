@@ -416,6 +416,6 @@ describe("the cap of sent documents per application", () => {
 
   it("says the cap in the description of the tool", async () => {
     const { MCP_TOOLS_BY_NAME } = await import("@/lib/mcp/tools");
-    expect(MCP_TOOLS_BY_NAME.get("attach_sent_document")!.description).toContain("10 documentos enviados por candidatura");
+    expect(MCP_TOOLS_BY_NAME.get("attach_sent_document")!.description).toContain("At most 10 sent documents per application");
   });
 });

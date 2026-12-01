@@ -40,13 +40,13 @@ const MAX_SPEC_CHARS = 60_000;
 
 export const generateResume = defineMcpTool({
   name: "generate_resume",
-  title: "Gerar CV, carta e respostas de triagem para uma vaga",
+  title: "Generate a resume, a cover letter and screening answers for a job",
   description:
-    "Gera material de candidatura a partir de um job spec e de um template ('templateKey'), usando SOMENTE a evidencia do corpus privado — nunca conhecimento geral do modelo. " +
-    "Informe o spec por 'jobSpec' (texto colado) ou por 'jobSourceUrl' (usa a descricao ja gravada da vaga); um dos dois e obrigatorio. " +
-    "O resultado passa por um validador DETERMINISTICO das regras invioláveis R1-R8 (6+ anos e nunca 7+, jamais a palavra 'degree', cloudscraper.js e 'wrapper' e nunca 'port', a ponte Super Real Estate -> Imobitech nao pode ser afirmada, nenhuma metrica inventada, TypeScript/Node lidera e Go nunca ancora, VendorHub sem metricas, data disputada de um vínculo anterior fora do CV). " +
-    "Se houver violacao bloqueante o texto NAO e devolvido: voce recebe a lista de violacoes com o trecho ofensor e o id do registro reprovado. " +
-    "Chamada cara (consome modelo). Nao use em laco: gere, leia as violacoes, corrija a entrada e so entao gere de novo.",
+    "Generates application material from a job spec and a template ('templateKey'), using ONLY the evidence of the private corpus, never the general knowledge of the model. " +
+    "Give the spec through 'jobSpec' (pasted text) or 'jobSourceUrl' (it uses the job description already recorded); one of the two is required. " +
+    "The result goes through a DETERMINISTIC validator of the inviolable rules R1-R8 (6+ years and never 7+, never the word 'degree', cloudscraper.js is a 'wrapper' and never a 'port', the Super Real Estate -> Imobitech bridge cannot be claimed, no invented metric, TypeScript/Node leads and Go never anchors, VendorHub without metrics, the disputed date of an earlier engagement kept out of the resume). " +
+    "If there is a blocking violation the text is NOT returned: you receive the list of violations with the offending excerpt and the id of the rejected record. " +
+    "An expensive call (it consumes the model). Do not use it in a loop: generate, read the violations, fix the input and only then generate again.",
   scopes: ["resume:generate"],
   inputSchema: {
     templateKey: keySchema.describe(

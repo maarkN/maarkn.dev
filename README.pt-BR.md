@@ -51,6 +51,17 @@ Uma estrutura só cerca todas as telas: menu em quatro grupos que recolhe para �
 
 A acessibilidade é mantida em AA também na superfície privada, e medida em vez de suposta. O `scripts/a11y-admin-axe.mjs` dirige o Chrome headless pelas 18 rotas mais os overlays que só existem depois de um clique (o `Sheet` fica de fora enquanto não estiver montado em rota nenhuma; `A11Y_SHEET_PATH=` o traz de volta): axe-core por padrão, `--keyboard` para o percurso de foco (foco sempre visível, sem fuga do diálogo, Escape devolvendo o foco ao gatilho), `--motion` para `prefers-reduced-motion: reduce` (com `--motion no-preference` como controle negativo), `--width 390` para a varredura estreita, `--theme` e `--lang`. O `node scripts/e2e-site.mjs --admin` confere o que cerca as telas: acesso, tema antes da primeira pintura, idioma, menu, busca, teclado e celular. Como o vocabulário de token do shadcn só resolve dentro de `.admin-root`, o `scripts/check-admin-utilities.ts` roda dentro do `pnpm lint` e reprova o build se uma dessas utilities vazar para o site público; o `scripts/check-admin-colors.ts` reprova quando entra uma cor que não é do tema.
 
+### Skills de agente (plugin do Claude Code)
+
+O backoffice também é operado conversando com um agente. `plugins/maarkn-dev` é um plugin do Claude Code com treze skills (registrar, atualizar, listar e mostrar candidaturas, registrar um evento e anexar o PDF enviado, marcar entrevistas e mostrar a semana, triar e salvar vagas, gerar currículo, propor e publicar rascunhos dos projetos do site) que só chamam tools do servidor MCP, que confere escopo, limite e audita cada chamada. O repositório é o marketplace dele:
+
+```
+/plugin marketplace add maarkN/maarkn.dev
+/plugin install maarkn-dev@maarkn-dev
+```
+
+O plugin lê o endereço e a chave do ambiente: `MAARKN_MCP_URL` (`https://<domínio>/api/mcp`) e `MAARKN_MCP_KEY`. São duas chaves, criadas em `/admin/api-keys` a partir dos modelos da tela: a do dia a dia (modelo **Dia a dia**, mais `calendar:read` e `calendar:write` marcados pelo nome para a agenda), que nunca publica, e a de publicação (modelo **Publicação**), guardada fora do perfil do shell e usada só numa sessão aberta para rodar `/maarkn-dev:review-and-publish`. Instalação, as skills e as regras delas estão em [`plugins/maarkn-dev/README.md`](./plugins/maarkn-dev/README.md).
+
 ### SEO e performance
 
 Imagens OpenGraph em estilo terminal por rota e por idioma, sitemap (sem `/chat` nem `/terminal`), `hreflang` em toda rota pública, JSON-LD de pessoa e site, um único `h1` por página. A home entrega cerca de 13 kB de JavaScript específico (gzip, orçamento de 60 kB), a busca carrega na primeira vez que abre, o renderizador de markdown no primeiro `ask`, o `zod` no primeiro `mail`, e a fonte alternativa da Versão CLI só é baixada quando selecionada. Lighthouse mobile na Versão CLI, quando era a home (local, mediana de 3 runs): performance 96–97, acessibilidade 100, SEO 100, LCP 1,5 s com throttling devtools, CLS 0.
@@ -242,6 +253,8 @@ src/
 ├── dictionaries/en.json · pt-BR.json
 ├── i18n/config.ts
 └── proxy.ts                        # roteamento de locale (o middleware do Next 16)
+.claude-plugin/marketplace.json     # o repositório como marketplace do Claude Code
+plugins/maarkn-dev/                 # o plugin: skills de agente sobre o servidor MCP (ver o README dele)
 prisma/                             # schema, migrations, seed
 scripts/                            # check-dictionaries, check-admin-utilities, check-admin-colors, check-contrast (lint), ingest-knowledge,
                                     # sync-projects, fill-project-text, align-english-text, check-commands-doc,

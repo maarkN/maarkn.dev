@@ -2816,8 +2816,13 @@
         "nameHelp": "É este nome que você vai digitar para revogar a chave depois.",
         "scopes": "Escopos",
         "scopesHelp": "Não há herança: applications:write não dá applications:read. Marque os dois quando precisar dos dois.",
-        "readOnly": "Só leitura",
+        "templates": {
+          "read": "Só leitura",
+          "daily": "Dia a dia",
+          "publish": "Publicação"
+        },
         "clearScopes": "Desmarcar todos",
+        "templatesHelp": "Modelos: Dia a dia é a chave das skills de agente; Publicação é a chave à parte que só publica rascunhos revisados. A agenda (calendar:read, calendar:write) não entra em modelo nenhum: marque pelo nome.",
         "writeWarning": {
           "one": "1 escopo de escrita: esta chave poderá mudar dados do funil pelo MCP.",
           "many": "{count} escopos de escrita: esta chave poderá mudar dados do funil pelo MCP."
