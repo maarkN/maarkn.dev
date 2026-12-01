@@ -1885,7 +1885,9 @@
         "content:read": "Ler experiências, projetos de carreira, competências e posts",
         "content:write": "Criar e atualizar experiências e projetos",
         "profile:read": "Ler fatos de perfil (pretensão, referências, regras R1 a R8)",
-        "resume:generate": "Gerar currículo e carta a partir de uma vaga"
+        "resume:generate": "Gerar currículo e carta a partir de uma vaga",
+        "calendar:read": "Ver a semana do Google Calendar (compromisso pessoal só como “ocupado”)",
+        "calendar:write": "Marcar e desmarcar entrevistas, com o compromisso em “Entrevistas”"
       },
       "expiry": {
         "7": "7 dias",
@@ -1931,6 +1933,10 @@
         "folder": "Pasta no vault: {key}.",
         "confirm": "Excluir candidatura",
         "done": "Candidatura “{name}” excluída.",
+        "calendarLeft": {
+          "one": "O compromisso de uma entrevista dela continua no calendário “Entrevistas” do Google: apague-o lá se não for mais preciso.",
+          "many": "Os compromissos de {count} entrevistas dela continuam no calendário “Entrevistas” do Google: apague-os lá se não forem mais precisos."
+        },
         "failed": "Não foi possível excluir a candidatura. Ela continua no funil."
       },
       "states": {
@@ -2563,7 +2569,7 @@
     },
     "settings": {
       "title": "Configurações",
-      "description": "A conta do backoffice. O acesso é de uma pessoa só: a conta criada pelo seed.",
+      "description": "A conta do backoffice e a conexão com o Google Calendar. O acesso é de uma pessoa só: a conta criada pelo seed.",
       "account": {
         "title": "Conta",
         "description": "Com que identidade você entra no backoffice.",
@@ -2593,6 +2599,74 @@
         "noEmail": "A sessão não tem e-mail: entre de novo para trocar a senha.",
         "noUser": "A conta do backoffice não foi encontrada.",
         "failed": "Não foi possível trocar a senha. A atual continua valendo."
+      },
+      "google": {
+        "title": "Google Calendar",
+        "description": "A semana do backoffice lê os compromissos ao vivo, sem copiá-los, e só escreve no calendário \"Entrevistas\": sem participantes e sem convite para ninguém.",
+        "config": {
+          "off": "Integração desligada: defina GOOGLE_CALENDAR_CLIENT_ID e GOOGLE_CALENDAR_CLIENT_SECRET no ambiente para conectar uma conta.",
+          "key_missing": "Conexão indisponível: falta a chave de cifra GOOGLE_CALENDAR_TOKEN_KEY (32 bytes, gere com `openssl rand -base64 32`). Sem ela a credencial não é guardada, nem em claro."
+        },
+        "noDatabase": "Banco indisponível: a conexão com o Google fica desligada.",
+        "readFailed": "Não foi possível ler a conexão com o Google.",
+        "reconnectReason": {
+          "revoked": "O Google recusou o acesso desta conexão: conecte a conta de novo.",
+          "key": "A chave de cifra mudou desde a conexão: conecte a conta de novo.",
+          "scopes": "Esta conexão foi feita com permissões de antes: conecte a conta de novo para o backoffice poder criar \"Entrevistas\" e escrever só nele."
+        },
+        "asks": "Nenhuma conta conectada. A conexão pede ao Google para:",
+        "scopes": {
+          "calendarList": "ver a lista de calendários",
+          "eventsRead": "ler os compromissos, sem poder alterá-los",
+          "appCreated": "criar o calendário \"Entrevistas\" e escrever só nos calendários que ele mesmo criou"
+        },
+        "handMade": "Um calendário \"Entrevistas\" criado à mão não serve: o Google só deixa o backoffice escrever no que ele criou.",
+        "waiting": "As entrevistas continuam no backoffice; só a semana e os compromissos novos esperam a reconexão.",
+        "account": "Conta",
+        "since": "Desde",
+        "reload": "Recarregue a página para tentar de novo.",
+        "connect": "Conectar conta Google",
+        "reconnect": "Reconectar conta Google",
+        "opening": "Abrindo o Google…",
+        "connectFailed": "Não foi possível iniciar a conexão.",
+        "connectNoDatabase": "Banco indisponível: a conexão não teria onde ser guardada.",
+        "noEmail": "Sessão sem e-mail: entre de novo para conectar.",
+        "disconnect": "Desconectar conta Google",
+        "disconnectTitle": "Desconectar a conta Google",
+        "disconnectBody": {
+          "account": "O acesso de {account} é revogado no Google e a credencial é apagada daqui. As entrevistas e os compromissos já criados em \"Entrevistas\" continuam onde estão.",
+          "noAccount": "O acesso é revogado no Google e a credencial é apagada daqui. As entrevistas e os compromissos já criados em \"Entrevistas\" continuam onde estão."
+        },
+        "disconnecting": "Desconectando…",
+        "disconnected": "Conta Google desconectada: o acesso foi revogado no Google e a credencial apagada.",
+        "disconnectedUnconfirmed": "Conta Google desconectada e credencial apagada. O Google não confirmou a revogação: remova o app em myaccount.google.com/permissions.",
+        "disconnectFailed": "Não foi possível desconectar a conta Google.",
+        "findAgain": "Procurar de novo",
+        "finding": "Procurando…",
+        "found": "Calendário \"Entrevistas\" encontrado.",
+        "created": "Calendário \"Entrevistas\" criado no Google.",
+        "notFound": "Calendário \"Entrevistas\" não encontrado.",
+        "calendars": "Calendários exibidos na semana",
+        "primary": "principal",
+        "interviewsNote": "sempre exibido; o único em que o backoffice escreve",
+        "calendarsHelp": "Só a leitura passa por aqui: nada destes calendários é gravado no banco, e os agentes veem um compromisso pessoal apenas como \"ocupado\".",
+        "save": "Salvar calendários",
+        "saved": {
+          "one": "1 calendário na semana, além de Entrevistas.",
+          "many": "{count} calendários na semana, além de Entrevistas."
+        },
+        "saveFailed": "Não foi possível salvar a escolha dos calendários.",
+        "outcome": {
+          "connected": "Conta Google conectada. Escolha abaixo os calendários que a semana mostra.",
+          "connected_no_interviews": "Conta Google conectada, mas o Google não criou o calendário \"Entrevistas\" agora: clique em procurar de novo para o backoffice tentar outra vez.",
+          "denied": "Você recusou o acesso na tela do Google. Nada foi conectado; o resto do backoffice segue igual.",
+          "invalid_state": "O retorno do Google não corresponde a uma conexão iniciada nesta sessão (ou expirou). Nada foi conectado: comece de novo.",
+          "scopes": "O Google concedeu só parte das três permissões pedidas. Nada foi conectado: conecte de novo e marque todas as caixas.",
+          "no_refresh": "O Google não enviou a credencial de longo prazo. Remova o acesso do app na sua conta Google e conecte de novo.",
+          "off": "A integração com o Google Calendar está desligada neste ambiente.",
+          "key_missing": "Falta a chave de cifra GOOGLE_CALENDAR_TOKEN_KEY: sem ela a credencial não é guardada, nem em claro.",
+          "error": "O Google não completou a conexão. Nada foi conectado: tente de novo."
+        }
       }
     }
   }

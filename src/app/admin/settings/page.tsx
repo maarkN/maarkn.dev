@@ -5,8 +5,9 @@ import { PageHeader } from "@/components/admin/page-header";
 import { StateMessage } from "@/components/admin/table-pager";
 import { auth } from "@/lib/auth";
 import { dbConfigured } from "@/lib/db";
-import { getAdminLabels, getAdminSettings } from "@/lib/admin/request";
+import { getAdminFormat, getAdminLabels, getAdminSettings } from "@/lib/admin/request";
 import { timeZones } from "@/lib/admin/time-zone";
+import { GoogleCalendarCard } from "./google-calendar-card";
 import { PasswordForm } from "./password-form";
 import { TimeZoneForm } from "./time-zone-form";
 
@@ -14,13 +15,20 @@ export const metadata: Metadata = { robots: { index: false, follow: false } };
 
 export const dynamic = "force-dynamic";
 
-/** The account of the backoffice, its time zone and its password. */
-export default async function SettingsPage() {
+/** The account of the backoffice, its time zone, its password and the connection to Google Calendar. */
+export default async function SettingsPage({ searchParams }: PageProps<"/admin/settings">) {
   const session = await auth();
   if (!session?.user) redirect("/admin/login"); // A1
 
+  // `?google=` is where the OAuth return lands: the Google Calendar part explains it.
+  const google = (await searchParams).google;
+
   const email = session.user.email ?? "admin";
-  const [{ timeZone }, { settings: words, timeZone: zone }] = await Promise.all([getAdminSettings(), getAdminLabels()]);
+  const [{ timeZone }, { settings: words, timeZone: zone }, format] = await Promise.all([
+    getAdminSettings(),
+    getAdminLabels(),
+    getAdminFormat(),
+  ]);
   const role = (session.user as { role?: string }).role ?? "admin";
 
   return (
@@ -47,6 +55,14 @@ export default async function SettingsPage() {
           ) : (
             <StateMessage state="failed" message={words.password.noDatabase} />
           )}
+        </Section>
+
+        <Section title={words.google.title} description={words.google.description}>
+          <GoogleCalendarCard
+            outcome={typeof google === "string" ? google : undefined}
+            words={words.google}
+            format={format}
+          />
         </Section>
       </div>
     </AdminShell>

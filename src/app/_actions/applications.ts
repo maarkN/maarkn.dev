@@ -32,6 +32,7 @@ import { auth } from "@/lib/auth";
 import { getAdminLabels } from "@/lib/admin/request";
 import { counted, fill } from "@/lib/admin/text";
 import { db, dbConfigured } from "@/lib/db";
+import { liveCompromissosOf } from "@/lib/google-calendar/interview-sync";
 import { safeDbError } from "@/lib/safe-error";
 import {
   APPLICATION_SOURCES,
@@ -412,15 +413,27 @@ export async function deleteApplication(id: string): Promise<ActionResult> {
     return count > 0 ? counted(words.delete.blocked, count) : null;
   };
   let label: string;
+  // As entrevistas e os vinculos com o Google vao em cascata, mas esta acao nao
+  // escreve no Google (proposta do design.md, a revisar no QA final de Marco):
+  // o compromisso fica em "Entrevistas", e a mensagem diz quantos ficaram
+  // (`admin.applications.delete.calendarLeft`).
+  // Contar antes de apagar; uma falha aqui nao impede a exclusao.
+  let compromissos = 0;
+  try {
+    compromissos = await liveCompromissosOf(id);
+  } catch (err) {
+    console.error("[admin] count calendar links failed", safeDbError(err));
+  }
   try {
     const reason = await blocked();
     if (reason) return { ok: false, message: reason };
-    // Apaga a candidatura e o que so existe dentro dela: eventos, entrevistas,
-    // checklist, perguntas de triagem, cobertura de requisitos e notas de
-    // honestidade (`onDelete: Cascade`). Textos do vault (`Document`),
-    // artefatos, contatos, verificacoes e curriculos gerados ficam, sem a
-    // candidatura (`SetNull`). Empresa e vaga SOBREVIVEM: sao entidades
-    // proprias, compartilhadas por outras candidaturas.
+    // Apaga a candidatura e o que so existe dentro dela: eventos, entrevistas
+    // (e os vinculos delas com o Google), checklist, perguntas de triagem,
+    // cobertura de requisitos e notas de honestidade (`onDelete: Cascade`).
+    // Textos do vault (`Document`), artefatos, contatos, verificacoes e
+    // curriculos gerados ficam, sem a candidatura (`SetNull`). Empresa e vaga
+    // SOBREVIVEM: sao entidades proprias, compartilhadas por outras
+    // candidaturas.
     const row = await db.application.delete({
       where: { id },
       select: { folderName: true, company: { select: { name: true } } },
@@ -438,5 +451,6 @@ export async function deleteApplication(id: string): Promise<ActionResult> {
   }
   revalidatePath("/admin/applications");
   revalidatePath("/admin");
-  return { ok: true, message: fill(words.delete.done, { name: label }) };
+  const done = fill(words.delete.done, { name: label });
+  return { ok: true, message: compromissos === 0 ? done : `${done} ${counted(words.delete.calendarLeft, compromissos)}` };
 }

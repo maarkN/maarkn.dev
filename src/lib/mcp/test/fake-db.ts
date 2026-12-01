@@ -15,12 +15,29 @@ import { Prisma } from "@prisma/client";
 type Row = Record<string, unknown> & { id: string };
 type Where = Record<string, unknown>;
 
-/** Equality on plain values and `{ in: [...] }`; anything else a tool sends is not a filter here. */
+const comparable = (value: unknown) => (value instanceof Date ? value.getTime() : value);
+
+/**
+ * Equality on plain values, `{ in: [...] }`, and the range operators the
+ * calendar reads use (`gte`, `gt`, `lt`, `lte`, on dates or numbers).
+ * Everything else a tool sends is not a filter here.
+ */
 function matches(row: Row, where: Where | undefined): boolean {
   return Object.entries(where ?? {}).every(([key, value]) => {
-    if (value === null || typeof value !== "object") return row[key] === value;
-    const list = (value as { in?: unknown }).in;
-    return Array.isArray(list) ? list.includes(row[key]) : true;
+    if (value === null || typeof value !== "object" || value instanceof Date) {
+      return comparable(row[key]) === comparable(value);
+    }
+    const ops = value as Record<string, unknown>;
+    if (Array.isArray(ops.in) && !ops.in.includes(row[key])) return false;
+    const ranged = ["gte", "gt", "lt", "lte"].filter((op) => op in ops);
+    if (ranged.length === 0) return true;
+    const actual = comparable(row[key]);
+    if (actual === null || actual === undefined) return false;
+    return ranged.every((op) => {
+      const bound = comparable(ops[op]) as number;
+      const x = actual as number;
+      return op === "gte" ? x >= bound : op === "gt" ? x > bound : op === "lt" ? x < bound : x <= bound;
+    });
   });
 }
 
@@ -205,6 +222,26 @@ export function createFakeDb() {
   const provenance = new Table("provenance", (seq) => ({ recordedAt: new Date(seq) }));
   const syncRun = new Table("syncRun", () => ({ startedAt: new Date(), finishedAt: null }));
   const syncState = new Table("syncState");
+  const googleCalendarConnection = new Table("googleCalendarConnection", {
+    accountEmail: null,
+    refreshTokenCipher: null,
+    scopes: [],
+    selectedCalendarIds: [],
+    interviewsCalendarId: null,
+    revokedAt: null,
+  });
+  const interviewCalendarLink = new Table("interviewCalendarLink", {
+    calendarId: null,
+    eventId: null,
+    etag: null,
+    eventStart: null,
+    eventEnd: null,
+    goneAt: null,
+    pending: null,
+    pendingError: null,
+    pendingSince: null,
+    attempts: 0,
+  });
   const sentDocument = new Table("sentDocument", (seq) => ({ createdAt: new Date(seq) }));
   /** `{ applicationId_sha256: {...} }` is a compound key: compare its parts. */
   const flatKey = (where: Where): Where =>
@@ -230,7 +267,11 @@ export function createFakeDb() {
       honestyNotes: [],
       interviews: (
         await interview.findMany({ where: { applicationId: row.id }, orderBy: interviews.orderBy })
-      ).map((item) => ({ ...item, contact: null })),
+      ).map((item) => ({
+        ...item,
+        contact: null,
+        calendarLink: interviewCalendarLink.rows.find((link) => link.interviewId === item.id) ?? null,
+      })),
       // What the query selects, as Prisma would: the content only when asked.
       sentDocuments: await (async () => {
         const spec = include?.sentDocuments as { select?: Where; orderBy?: unknown } | undefined;
@@ -270,6 +311,8 @@ export function createFakeDb() {
     provenance,
     syncRun,
     syncState,
+    googleCalendarConnection,
+    interviewCalendarLink,
     sentDocument: Object.assign(Object.create(sentDocument) as Table, {
       findUnique: async (args: { where: Where; select?: Where }) =>
         selected(await sentDocument.findUnique({ where: flatKey(args.where) }), args.select),
@@ -308,6 +351,8 @@ export function createFakeDb() {
       interview: () => interview.rows,
       applicationEvent: () => applicationEvent.rows,
       provenance: () => provenance.rows,
+      googleCalendarConnection: () => googleCalendarConnection.rows,
+      interviewCalendarLink: () => interviewCalendarLink.rows,
       syncRun: () => syncRun.rows,
       sentDocument: () => sentDocument.rows,
     },

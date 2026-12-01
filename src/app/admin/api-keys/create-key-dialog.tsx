@@ -50,7 +50,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Separator } from "@/components/ui/separator";
 import type { AdminDictionary } from "@/i18n/config";
 import { counted } from "@/lib/admin/text";
-import { MCP_SCOPES, MCP_WRITE_SCOPES, type McpScope } from "@/lib/mcp/scopes";
+import { MCP_READ_PRESET, MCP_SCOPES, MCP_WRITE_SCOPES, type McpScope } from "@/lib/mcp/scopes";
 
 /**
  * The presets of expiry. The values have to match the keys of
@@ -60,7 +60,9 @@ import { MCP_SCOPES, MCP_WRITE_SCOPES, type McpScope } from "@/lib/mcp/scopes";
 const EXPIRY_OPTIONS = ["7", "30", "90", "180", "365", "never"] as const;
 const DEFAULT_EXPIRY = "90";
 
-const READ_SCOPES = MCP_SCOPES.filter((s) => !MCP_WRITE_SCOPES.includes(s));
+// The calendar scopes are opt-in: "só leitura" does not hand Marco's week to
+// a key by accident.
+const READ_SCOPES = MCP_READ_PRESET;
 
 function isWrite(scope: McpScope): boolean {
   return MCP_WRITE_SCOPES.includes(scope);

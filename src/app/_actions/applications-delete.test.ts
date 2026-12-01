@@ -16,6 +16,7 @@ const state = vi.hoisted(() => ({
   deleteError: null as Error | null,
   deleted: [] as string[],
   jar: {} as Record<string, string>,
+  compromissos: 0,
 }));
 
 vi.mock("server-only", () => ({}));
@@ -45,6 +46,9 @@ vi.mock("@/lib/db", () => ({
   },
 }));
 
+// How many compromissos stay in Google once the application goes (ADR 0004).
+vi.mock("@/lib/google-calendar/interview-sync", () => ({ liveCompromissosOf: async () => state.compromissos }));
+
 const { deleteApplication } = await import("./applications");
 
 const BLOCKED =
@@ -55,6 +59,7 @@ beforeEach(() => {
   state.deleteError = null;
   state.deleted = [];
   state.jar = { "admin-locale": "pt-BR" };
+  state.compromissos = 0;
 });
 
 describe("deleteApplication", () => {
@@ -90,6 +95,25 @@ describe("deleteApplication", () => {
     state.deleteError = new Error("connection lost");
     vi.spyOn(console, "error").mockImplementation(() => {});
     expect(await deleteApplication("app_1")).toEqual({ ok: false, message: ptBR.admin.applications.delete.failed });
+  });
+
+  it("says which compromissos stay in Google, one or many", async () => {
+    state.compromissos = 1;
+    expect(await deleteApplication("app_1")).toEqual({
+      ok: true,
+      message:
+        "Candidatura “Acme” excluída. O compromisso de uma entrevista dela continua no calendário “Entrevistas” do Google: apague-o lá se não for mais preciso.",
+    });
+    state.compromissos = 3;
+    const many = await deleteApplication("app_1");
+    expect(many.ok && many.message).toBe(
+      "Candidatura “Acme” excluída. Os compromissos de 3 entrevistas dela continuam no calendário “Entrevistas” do Google: apague-os lá se não forem mais precisos.",
+    );
+    state.jar = { "admin-locale": "en" };
+    const english = await deleteApplication("app_1");
+    expect(english.ok && english.message).toBe(
+      `${en.admin.applications.delete.done.replace("{name}", "Acme")} ${en.admin.applications.delete.calendarLeft.many.replace("{count}", "3")}`,
+    );
   });
 
   it("says why in English on an English screen", async () => {
