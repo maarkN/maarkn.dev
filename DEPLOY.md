@@ -494,46 +494,99 @@ changes in production, besides the code:
 
 **Rehearse it first, with a copy of the database, off the droplet.** The copy holds
 personal data: keep it on your machine, out of any repository, and delete it at the end.
+
+The rehearsal runs in a worktree of its own, never in the checkout you work in. A fresh
+worktree has no `.env`, so the server sees only what the lines below give it, and every
+value is the rehearsal's: no production secret comes to your machine. Left out on
+purpose, and checked in production after the deploy instead:
+- `RESEND_API_KEY`: the contact form logs the message on the server instead of sending it.
+- `GOOGLE_CALENDAR_*`: the agenda shows the integration off. The copy's Google token
+  stays encrypted with the production key, unread.
+- `OPENAI_API_KEY`: the assistant answers with its canned replies, which the e2e suite
+  expects.
+- The production `MCP_KEY_PEPPER`: the copy's keys do not validate under the rehearsal's
+  pepper, so the MCP check uses a key created in the rehearsal.
+
+Do not copy the production `.env` to make a check pass: the copy would then send email
+through Resend, write to the real Google Calendar and spend the OpenAI quota.
 ```bash
 # On the droplet: a copy of the live database (read only), then fetch it.
 cd /home/maarkn/maarkn.dev
 docker compose -f docker-compose.prod.yml exec -T postgres \
   sh -c 'pg_dump -Fc -U "$POSTGRES_USER" -d "$POSTGRES_DB"' > ~/db-backups/rehearsal.dump
-# On your machine:
+
+# On your machine, from your checkout: the dump, a worktree and a Postgres, all three new.
 scp <droplet>:db-backups/rehearsal.dump /tmp/rehearsal.dump
+git fetch origin && git worktree add --detach /tmp/maarkn-rehearsal origin/main
+cd /tmp/maarkn-rehearsal
 docker run -d --name rehearsal-pg -e POSTGRES_USER=maarkn -e POSTGRES_PASSWORD=rehearsal \
   -e POSTGRES_DB=maarkn -p 127.0.0.1:5499:5432 pgvector/pgvector:pg17
+# Ready over TCP, not the socket: the image's first-boot server answers on the socket and then stops.
+until docker exec rehearsal-pg pg_isready -h 127.0.0.1 -U maarkn -d maarkn -q; do sleep 1; done
+docker exec -i rehearsal-pg pg_restore -U maarkn -d maarkn --no-owner --no-acl \
+  --exit-on-error --single-transaction < /tmp/rehearsal.dump
 export DATABASE_URL="postgresql://maarkn:rehearsal@127.0.0.1:5499/maarkn?schema=public"
-docker exec -i rehearsal-pg pg_restore -U maarkn -d maarkn --no-owner --no-acl < /tmp/rehearsal.dump
+export AUTH_SECRET="$(openssl rand -base64 32)" MCP_KEY_PEPPER="$(openssl rand -base64 48)"
 
 # 1. The version in production, as it is: the commit `main` points at.
-git switch --detach origin/main && pnpm install --frozen-lockfile
-env -u DATABASE_URL pnpm build && AUTH_SECRET=$(openssl rand -base64 32) pnpm exec next start -p 5090
-#    open /en, /pt-BR/projects and /admin (your real password: the copy has your user)
+pnpm install --frozen-lockfile && env -u DATABASE_URL pnpm build
+pnpm exec next start -H 127.0.0.1 -p 5090   # 127.0.0.1: the copy is not served to your network
+#    open /en, /pt-BR/projects and /admin (your real password: the copy has your user); Ctrl-C
 
 # 2. The deploy: what `deploy.yml` does, in its order.
-git switch --detach origin/feat/rebranding && pnpm install --frozen-lockfile
-env -u DATABASE_URL pnpm build
+git switch --detach origin/feat/rebranding   # inside the rehearsal's worktree
+pnpm install --frozen-lockfile && env -u DATABASE_URL pnpm build
 pnpm exec prisma migrate deploy && pnpm db:fill-project-text   # what the `migrate` service runs
-AUTH_SECRET=$(openssl rand -base64 32) pnpm exec next start -p 5090
-#    the checks below, against http://localhost:5090 (5050 is `pnpm dev`'s)
+pnpm exec next start -H 127.0.0.1 -p 5090
+#    in another terminal, the suite against it, then the checks below:
+#    E2E_BASE=http://127.0.0.1:5090 CDP_PORT=9400 node scripts/e2e-site.mjs
+#    before Ctrl-C, discard a project draft (start one first if the copy has none):
+#    step 3 must read past the new status
 
 # 3. The way back, code only: the previous version on the migrated copy.
-git switch --detach origin/main && pnpm install --frozen-lockfile
-env -u DATABASE_URL pnpm build && AUTH_SECRET=$(openssl rand -base64 32) pnpm exec next start -p 5090
-#    the same pages open; a draft discarded in step 2 does not break anything
+git switch --detach origin/main
+pnpm install --frozen-lockfile && env -u DATABASE_URL pnpm build
+pnpm exec next start -H 127.0.0.1 -p 5090
+#    the same pages open, the projects and their drafts included; Ctrl-C
 
-# 4. The way back, with the data: the dump into a new database, as in
-#    "Going back to a pre-deploy dump" below, then step 1 again.
+# 4. The way back with the data: the pre-deploy dump (here, the copy) into a new
+#    database, then the swap, as in "Going back to a pre-deploy dump" below.
+docker exec rehearsal-pg createdb -U maarkn maarkn_restore
+docker exec -i rehearsal-pg pg_restore -U maarkn -d maarkn_restore --no-owner --no-acl \
+  --exit-on-error --single-transaction < /tmp/rehearsal.dump
+docker exec rehearsal-pg psql -U maarkn -d postgres -v ON_ERROR_STOP=1 \
+  -c 'ALTER DATABASE maarkn RENAME TO maarkn_before_restore' \
+  -c 'ALTER DATABASE maarkn_restore RENAME TO maarkn'
+docker exec rehearsal-pg psql -U maarkn -d maarkn -tAc \
+  'SELECT migration_name FROM _prisma_migrations ORDER BY migration_name DESC LIMIT 1'
+#    20261129121143_project_drafts (main's newest), not 20261201120000_project_draft_discarded;
+#    then step 3's build, on the restored database
+pnpm exec next start -H 127.0.0.1 -p 5090
 
+# The end: the worktree, the Postgres and the dump.
+cd <your checkout> && git worktree remove --force /tmp/maarkn-rehearsal
 docker rm -f -v rehearsal-pg && rm /tmp/rehearsal.dump   # and ~/db-backups/rehearsal.dump on the droplet
 ```
-The checks, in step 2 and after the real deploy: the public pages in both languages
-(`pnpm test:e2e` with `E2E_BASE`), the contact form, the assistant, the sign-in, the
-overview, an application's dossier, the agenda with Google connected, an MCP call with
-the daily key, the projects' text as it was in both languages, the sitemap and a share
-card. Then, in production only, Lighthouse on a phone profile for the home, the projects,
-a project and the career, and the previews of a link in the validators of LinkedIn and X.
+The checks in step 2: the e2e suite above (its contact case goes through the form's
+action with the bots' trap filled, so it never sends a message, and its assistant case
+gets the canned replies), the contact form by hand (the message shows in the server's
+log, not in a mailbox), the sign-in, the overview, an application's dossier, the agenda
+(the integration off), an MCP call with a key created at `/admin/api-keys`, the projects'
+text as it was in both languages, `/sitemap.xml` and a share card. The MCP call:
+```bash
+curl -s http://127.0.0.1:5090/api/mcp -H "Authorization: Bearer <the key>" \
+  -H 'Content-Type: application/json' -H 'Accept: application/json, text/event-stream' \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'
+```
+**After the real deploy**, in production: only the e2e cases that read
+(`E2E_BASE=https://maarkn.dev node scripts/e2e-site.mjs --only indexação:`, then
+`--only identidade:` and `--only endereços:`). The whole suite is for a local server: its
+assistant case asks real questions, which spend the OpenAI quota and land among the
+backoffice's conversations. Then, by hand: one message from the contact form, which
+reaches the mailbox; one question to the assistant; the sign-in; the agenda with Google
+connected; an MCP call with the daily key; Lighthouse on the phone profile with
+`E2E_BASE=https://maarkn.dev node scripts/lighthouse.mjs` (the home, the projects, a
+project and the career); and the previews of a link in the validators of LinkedIn and X.
 
 **The way back in production** is the same as for any deploy: revert the merge on
 `main` (`git revert -m 1 <merge>`, through a pull request) and let the deploy run; the

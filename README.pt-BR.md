@@ -184,7 +184,10 @@ pnpm test:e2e
 - `--admin` roda os casos do backoffice (precisa do Postgres, de `ADMIN_EMAIL` e de `ADMIN_PASSWORD`); `--projects-db` acrescenta a galeria, com as fixtures de `scripts/e2e-projects-fixtures.mjs`.
 - `--holo` roda os casos da referência do holograma (`/[lang]/holo`), página interna que a produção não tem: faça o build com `HOLO_REFERENCE=1 pnpm build`, ou use `pnpm dev`.
 - `E2E_BASE` aponta para outro endereço, `CHROME_PATH` para outro Chrome (o padrão é o caminho do macOS), `CDP_PORT` para outra porta de depuração.
+- Contra a produção, só os casos que leem: `--only indexação:`, `--only identidade:`, `--only endereços:`. O caso do contato nunca manda mensagem (o envio vai com a armadilha dos robôs preenchida), mas o da assistente faz perguntas de verdade.
 - Sai 0 quando tudo passou, 1 quando uma asserção falhou e 2 quando nada pôde ser medido.
+
+`scripts/lighthouse.mjs` roda o Lighthouse no perfil de celular, a mediana de três execuções, na home, nos projetos, num projeto e na carreira, e confere a home contra `site-seo-performance`: contra `localhost` nos dois modos de throttling (o simulado registra a nota sem limite, porque ali infla o LCP), contra qualquer outro endereço no modo padrão, com todos os limites. Os mesmos `E2E_BASE`, `CHROME_PATH` e `CDP_PORT`; `--out <pasta>` guarda os relatórios.
 
 Ele precisa de navegador com GPU, então não faz parte das verificações de pull request (`.github/workflows/pr.yml`: lint, testes, build sem banco, validação do OpenSpec). Rode localmente.
 

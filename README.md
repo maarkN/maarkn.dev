@@ -184,7 +184,10 @@ pnpm test:e2e
 - `--admin` runs the backoffice's cases (it needs Postgres, `ADMIN_EMAIL` and `ADMIN_PASSWORD`); `--projects-db` adds the gallery, with the fixtures of `scripts/e2e-projects-fixtures.mjs`.
 - `--holo` runs the cases of the hologram reference (`/[lang]/holo`), an internal page that production does not have: build with `HOLO_REFERENCE=1 pnpm build`, or use `pnpm dev`.
 - `E2E_BASE` points it at another address, `CHROME_PATH` at another Chrome (the default is the macOS path), `CDP_PORT` at another debugging port.
+- Against production, only the cases that read: `--only indexação:`, `--only identidade:`, `--only endereços:`. The contact case never sends a message (its send goes with the bots' trap filled), but the assistant case asks real questions.
 - It exits 0 when everything passed, 1 when an assertion failed and 2 when nothing could be measured.
+
+`scripts/lighthouse.mjs` runs Lighthouse on the phone profile, the median of three runs, on the home, the projects, a project and the career, and checks the home against `site-seo-performance`: against `localhost` in both throttling modes (the simulated one records the score without a limit, since it inflates the LCP there), against any other address in the default one, with every limit. Same `E2E_BASE`, `CHROME_PATH` and `CDP_PORT`; `--out <folder>` keeps the reports.
 
 It needs a browser with a GPU, so it is not part of the pull request checks (`.github/workflows/pr.yml`: lint, tests, build without a database, OpenSpec validation). Run it locally.
 
