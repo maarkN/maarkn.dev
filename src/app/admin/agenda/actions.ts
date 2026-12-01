@@ -49,8 +49,16 @@ function revalidate(applicationId?: string | null) {
 
 type Labels = Awaited<ReturnType<typeof getAdminLabels>>;
 
-/** The interview a compromisso of "Entrevistas" belongs to, by the link the backoffice keeps. */
-async function linkedInterview(eventId: string): Promise<string | null> {
+/**
+ * The interview a compromisso belongs to, decided here. With an event, by the
+ * link the backoffice keeps for it, whatever interview the browser names: an
+ * event without a link is a compromisso of nobody. Without one (an interview
+ * the week shows from the database, its compromisso not in Google), the
+ * interview the browser names, which scheduling and unscheduling look up.
+ */
+async function interviewOf(data: FormData): Promise<string | null> {
+  const eventId = text(data, "eventId");
+  if (!eventId) return text(data, "interviewId") || null;
   const link = await db.interviewCalendarLink.findFirst({ where: { eventId }, select: { interviewId: true } });
   return link?.interviewId ?? null;
 }
@@ -136,7 +144,7 @@ export async function moveFromAgenda(data: FormData): Promise<ActionResult> {
   const calendarId = text(data, "calendarId");
 
   try {
-    const interviewId = text(data, "interviewId") || (eventId ? await linkedInterview(eventId) : null);
+    const interviewId = await interviewOf(data);
     if (interviewId) {
       const result = await scheduleInterview(interviewId, { scheduledAt: start, durationMin: duration }, STAMP);
       if (!result.ok) return refusedInterview(result, labels);
@@ -163,7 +171,7 @@ export async function removeFromAgenda(data: FormData): Promise<ActionResult> {
   const calendarId = text(data, "calendarId");
 
   try {
-    const interviewId = text(data, "interviewId") || (eventId ? await linkedInterview(eventId) : null);
+    const interviewId = await interviewOf(data);
     if (interviewId) {
       const result = await unscheduleInterview(interviewId, STAMP);
       if (!result.ok) return refusedInterview(result, labels);

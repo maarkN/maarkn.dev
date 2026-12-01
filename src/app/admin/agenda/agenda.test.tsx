@@ -254,6 +254,32 @@ describe("the writes", () => {
     expect(held.appointments.moveAppointment).not.toHaveBeenCalled();
   });
 
+  it("decide the interview by the link, not by the one the browser names", async () => {
+    const app = await db.application.create({ data: { folderName: "acme" } });
+    const linked = await db.interview.create({
+      data: { applicationId: app.id, kind: "technical", status: "scheduled", scheduledAt: new Date("2026-12-02T12:00:00Z") },
+    });
+    const named = await db.interview.create({
+      data: { applicationId: app.id, kind: "screening", status: "scheduled", scheduledAt: new Date("2026-12-01T12:00:00Z") },
+    });
+    await db.interviewCalendarLink.create({ data: { interviewId: linked.id, eventId: "evt-1", calendarId: "ent" } });
+
+    const moved = await moveFromAgenda(
+      form({ calendarId: "ent", eventId: "evt-1", interviewId: named.id, scheduledAt: "2026-12-04T10:00", durationMin: "60" }),
+    );
+    expect(moved).toEqual({ ok: true, message: words.move.interviewDone });
+    const at = (id: string) => db.rows.interview().find((row) => row.id === id)!.scheduledAt;
+    expect([at(linked.id), at(named.id)]).toEqual([new Date("2026-12-04T13:00:00Z"), new Date("2026-12-01T12:00:00Z")]);
+
+    // An event without a link is a compromisso of nobody, even when the browser names an interview.
+    expect(await removeFromAgenda(form({ calendarId: "ent", eventId: "loose", interviewId: named.id }))).toEqual({
+      ok: true,
+      message: words.remove.done,
+    });
+    expect(held.appointments.removeAppointment).toHaveBeenCalledWith({ calendarId: "ent", eventId: "loose" });
+    expect(db.rows.interview().find((row) => row.id === named.id)).toMatchObject({ status: "scheduled" });
+  });
+
   it("move and remove a compromisso of nobody in Google alone", async () => {
     expect(await moveFromAgenda(form({ calendarId: "ent", eventId: "loose", scheduledAt: "2026-12-04T10:00", durationMin: "30" }))).toEqual({
       ok: true,
