@@ -13,7 +13,7 @@ const pages = readdirSync("src/app/admin", { recursive: true, encoding: "utf8" }
 
 describe("every screen of the backoffice", () => {
   it("is here", () => {
-    expect(pages.length).toBe(18);
+    expect(pages.length).toBe(23);
   });
 
   it.each(pages.filter((page) => !page.includes("/login/")))("%s checks the session before anything else", (page) => {

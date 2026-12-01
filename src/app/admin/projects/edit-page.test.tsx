@@ -12,13 +12,15 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const held = vi.hoisted(() => ({
   project: null as Record<string, unknown> | null,
   publication: null as Record<string, unknown> | null,
+  draft: null as Record<string, unknown> | null,
 }));
 
 vi.mock("server-only", () => ({}));
 // The language and the time zone of the backoffice come from the request; a
 // request without cookies gets the defaults.
 vi.mock("next/headers", () => ({
-  cookies: async () => ({ get: () => undefined }),
+  // The editor is translated: these read it in Portuguese.
+  cookies: async () => ({ get: (name: string) => (name === "admin-locale" ? { name, value: "pt-BR" } : undefined) }),
   headers: async () => new Headers(),
 }));
 // The shell is an async Server Component with tests of its own; here only the
@@ -42,9 +44,18 @@ vi.mock("@/lib/auth", () => ({ auth: async () => ({ user: { email: "admin@exampl
 vi.mock("@/app/_actions/auth", () => ({ logoutAction: vi.fn(), loginAction: vi.fn() }));
 vi.mock("@/app/_actions/admin-projects", () => ({ saveProject: vi.fn(), deleteProject: vi.fn() }));
 vi.mock("@/app/_actions/project-drafts", () => ({ undoProjectPublication: vi.fn() }));
+vi.mock("@/app/_actions/project-gallery", () => ({
+  addProjectImages: vi.fn(),
+  moveProjectImage: vi.fn(),
+  saveImageCaptions: vi.fn(),
+  removeProjectImage: vi.fn(),
+}));
 vi.mock("@/lib/db", () => ({
   dbConfigured: true,
-  db: { project: { findUnique: async () => held.project } },
+  db: {
+    project: { findUnique: async () => held.project },
+    projectDraft: { findFirst: async () => held.draft },
+  },
 }));
 vi.mock("@/lib/project-drafts", () => ({
   undoablePublication: vi.fn(async () => held.publication),
@@ -86,6 +97,7 @@ const PROJECT = {
   caseResultEn: null,
   casePosition: null,
   coverImage: null,
+  images: [],
   updatedAt: new Date("2026-11-29T13:00:00Z"),
 };
 
@@ -113,6 +125,7 @@ async function undoElement(): Promise<{ key: string | null; props: Record<string
 beforeEach(() => {
   held.project = PROJECT;
   held.publication = null;
+  held.draft = null;
 });
 
 describe("the project's edit page", () => {
@@ -174,5 +187,14 @@ describe("the project's edit page", () => {
     expect(html).not.toContain("Desfazer publicação");
     // The form is still there.
     expect(html).toContain("Um resumo");
+  });
+
+  it("speaks the language of the backoffice, and says when a draft waits for review", async () => {
+    held.draft = { createdBy: "mcp:daily (mk_test_ab12cd34)" };
+    const html = await page();
+    expect(html).toContain("Editar Demo");
+    expect(html).toContain("Este projeto tem um rascunho aberto, proposto por mcp:daily (mk_test_ab12cd34).");
+    expect(html).toContain('href="/admin/projects/drafts/demo"');
+    expect(html).toContain("Salvar projeto");
   });
 });

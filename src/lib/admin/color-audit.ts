@@ -136,10 +136,6 @@ export const EXCEPTIONS: Record<string, { colors: string[]; why: string }> = {
     colors: ["text-white"],
     why: "the monogram over the gradient of the project itself, which is data",
   },
-  "src/components/admin/project-form.tsx": {
-    colors: ["#4f6ef7", "#22d3ee"],
-    why: "what a new project's gradient starts with: data the form edits, not paint",
-  },
 };
 
 /** What is wrong with one file: literals outside its exception, and exceptions it no longer uses. */

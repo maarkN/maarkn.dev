@@ -18,7 +18,6 @@ import {
   featuresRule,
   linkRule,
   missingCaseText,
-  missingCaseTextMessage,
   monogramRule,
   nameRule,
   paragraphRule,
@@ -164,70 +163,115 @@ function isUniqueViolation(err: unknown, field: string): boolean {
   return e.code === "P2002" && (e.meta?.target?.includes(field) ?? false);
 }
 
+/* ── words ───────────────────────────────────────────────────────────────── */
+
+type EditorWords = Awaited<ReturnType<typeof getAdminLabels>>["projectEditor"];
+type ErrorKey = keyof EditorWords["errors"];
+
+/** The sentence of the dictionary for a refused field (A9), never zod's. */
+const ERROR_OF: Record<string, ErrorKey> = {
+  slug: "slug",
+  name: "name",
+  year: "year",
+  category: "category",
+  status: "status",
+  monogram: "monogram",
+  accentFrom: "accentFrom",
+  accentTo: "accentTo",
+  stack: "stack",
+  repoUrl: "repoUrl",
+  demoUrl: "demoUrl",
+  caseUrl: "caseUrl",
+  sourceVisibility: "sourceVisibility",
+  tagline: "tagline",
+  taglinePt: "tagline",
+  description: "description",
+  descriptionPt: "description",
+  role: "role",
+  rolePt: "role",
+  features: "features",
+  featuresPt: "features",
+  caseProblemPt: "case",
+  caseProblemEn: "case",
+  caseWorkPt: "case",
+  caseWorkEn: "case",
+  caseResultPt: "case",
+  caseResultEn: "case",
+  casePosition: "casePosition",
+  coverImage: "coverImage",
+};
+
 /* ── casos de sucesso ────────────────────────────────────────────────────── */
 
 type Refusal = { message: string; fieldErrors: Record<string, string> };
 
-const refuse = (fieldErrors: Record<string, string>, message: string): Refusal => ({
-  message,
-  fieldErrors,
-});
+/** The names of the case texts, as the editor labels them: "problema (PT)". */
+function caseFieldNames(missing: readonly CaseField[], words: EditorWords): string {
+  const part: Record<string, string> = {
+    caseProblem: words.fields.caseProblem,
+    caseWork: words.fields.caseWork,
+    caseResult: words.fields.caseResult,
+  };
+  return missing
+    .map((field) => `${part[field.slice(0, -2)].toLowerCase()} (${field.endsWith("Pt") ? "PT" : "EN"})`)
+    .join(", ");
+}
 
 /** Um caso conta problema, trabalho e resultado nos dois idiomas. */
-function refuseCaseWithoutText(data: Partial<Record<CaseField, string>>): Refusal | null {
+function refuseCaseWithoutText(data: Partial<Record<CaseField, string>>, words: EditorWords): Refusal | null {
   const missing = missingCaseText(data);
   if (missing.length === 0) return null;
-  const message = missingCaseTextMessage(missing);
-  return refuse(
-    {
-      casePosition: message,
-      ...Object.fromEntries(missing.map((field) => [field, "Obrigatório em um caso de sucesso."])),
-    },
+  const message = fill(words.errors.caseText, { fields: caseFieldNames(missing, words) });
+  return {
     message,
-  );
+    fieldErrors: {
+      casePosition: message,
+      ...Object.fromEntries(missing.map((field) => [field, words.errors.caseMissing])),
+    },
+  };
 }
 
 /** No máximo três casos, e uma posição é de um só. */
-async function refuseTakenCase(id: string | null, position: number): Promise<Refusal | null> {
+async function refuseTakenCase(id: string | null, position: number, words: EditorWords): Promise<Refusal | null> {
   const others = await db.project.findMany({
     where: { casePosition: { not: null }, ...(id ? { id: { not: id } } : {}) },
     select: { name: true, casePosition: true },
     orderBy: { casePosition: "asc" },
   });
   if (others.length >= MAX_SUCCESS_CASES) {
-    const message = `Já há ${MAX_SUCCESS_CASES} casos de sucesso (${others
-      .map((p) => p.name)
-      .join(", ")}). Desmarque um antes de marcar outro.`;
-    return refuse({ casePosition: message }, message);
+    const message = fill(words.errors.caseFull, { names: others.map((p) => p.name).join(", ") });
+    return { message, fieldErrors: { casePosition: message } };
   }
   const owner = others.find((p) => p.casePosition === position);
   if (!owner) return null;
-  const message = `A posição ${position} já é de ${owner.name}. Escolha outra ou desmarque-o.`;
-  return refuse({ casePosition: message }, message);
+  const message = fill(words.errors.caseTaken, { n: position, name: owner.name });
+  return { message, fieldErrors: { casePosition: message } };
 }
 
 /**
  * Create (id === null) or update (id set). Returns `ActionResult` instead of
  * redirecting: an action that redirects never returns, so the client could not
- * show a toast. Navigation is the caller's job.
+ * show a notice. Navigation is the caller's job. The editor is a translated
+ * screen: every sentence comes from `getAdminLabels()` (A4).
  */
 export async function saveProject(
   id: string | null,
   formData: FormData,
 ): Promise<ActionResult<{ id: string; slug: string }>> {
   await requireAdmin();
+  const { projectEditor: words, common } = await getAdminLabels();
   if (!dbConfigured) {
-    return { ok: false, message: "Banco indisponível. Configure DATABASE_URL." };
+    return { ok: false, message: common.noDatabase };
   }
 
   const parsed = projectSchema.safeParse(parseForm(formData));
   if (!parsed.success) {
     const fieldErrors: Record<string, string> = {};
     for (const issue of parsed.error.issues) {
-      const key = issue.path.join(".");
-      if (key && !fieldErrors[key]) fieldErrors[key] = issue.message;
+      const key = String(issue.path[0] ?? "");
+      if (key && !fieldErrors[key]) fieldErrors[key] = words.errors[ERROR_OF[key] ?? "invalid"];
     }
-    return { ok: false, message: "Confira os campos destacados.", fieldErrors };
+    return { ok: false, message: common.checkFields, fieldErrors };
   }
 
   const data = parsed.data;
@@ -270,7 +314,7 @@ export async function saveProject(
   try {
     if (data.casePosition !== null) {
       const refusal =
-        refuseCaseWithoutText(data) ?? (await refuseTakenCase(id, data.casePosition));
+        refuseCaseWithoutText(data, words) ?? (await refuseTakenCase(id, data.casePosition, words));
       if (refusal) return { ok: false, ...refusal };
     }
 
@@ -282,23 +326,18 @@ export async function saveProject(
     return {
       ok: true,
       data: { id: saved.id, slug: saved.slug },
-      message: id ? "Projeto atualizado." : "Projeto criado.",
+      message: fill(id ? words.saved : words.created, { name: saved.name }),
     };
   } catch (err) {
     if (isUniqueViolation(err, "slug")) {
-      return {
-        ok: false,
-        message: "Já existe um projeto com esse slug.",
-        fieldErrors: { slug: "Slug já utilizado." },
-      };
+      return { ok: false, message: common.checkFields, fieldErrors: { slug: words.errors.slugTaken } };
     }
     // Duas gravações ao mesmo tempo passam pela leitura acima; o banco não deixa.
     if (isUniqueViolation(err, "casePosition")) {
-      const message = "Outro projeto acabou de ocupar essa posição. Recarregue e tente de novo.";
-      return { ok: false, message, fieldErrors: { casePosition: message } };
+      return { ok: false, message: words.errors.caseRace, fieldErrors: { casePosition: words.errors.caseRace } };
     }
-    console.error("[admin] save project failed", err);
-    return { ok: false, message: "Não foi possível salvar o projeto." };
+    console.error("[admin] save project failed", safeDbError(err));
+    return { ok: false, message: words.failed };
   }
 }
 

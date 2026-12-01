@@ -1,9 +1,11 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { Pencil, Plus, Star } from "lucide-react";
+import { FileDiff, Pencil, Plus, Star } from "lucide-react";
 import type { Prisma } from "@prisma/client";
 import { deleteProject } from "@/app/_actions/admin-projects";
+import { moveSuccessCase, setSuccessCase } from "@/app/_actions/project-cases";
+import { CaseOrder, CaseToggle } from "@/components/admin/project-editor/cases";
 import { AdminShell } from "@/components/admin/admin-shell";
 import { ConfirmDelete } from "@/components/admin/confirm-delete";
 import { OpensRow, RowLink, SortableHead } from "@/components/admin/listing";
@@ -19,6 +21,7 @@ import { clearedHref, currentHref, parseSort, sortHref, type Sort } from "@/lib/
 import { fill } from "@/lib/admin/text";
 import type { ProjectCategory, ProjectStatus, SourceVisibility } from "@/lib/projects";
 import { safeDbError } from "@/lib/safe-error";
+import { listProjectsWithDrafts, type ProjectListing } from "@/lib/project-drafts";
 import { ProjectsToolbar } from "./projects-toolbar";
 
 // Session guard + searchParams: this route is never prerendered.
@@ -69,6 +72,8 @@ export default async function ProjectsPage({ searchParams }: PageProps<"/admin/p
             </Button>
           }
         />
+
+        <ShowcasePanels labels={labels} />
 
         <div className="space-y-4">
           <ProjectsToolbar
@@ -128,6 +133,7 @@ async function ProjectsRows({
 
   // A3: `next build` runs without DATABASE_URL: degrade, never throw.
   let rows: Awaited<ReturnType<typeof db.project.findMany>> = [];
+  let drafts = new Set<string | null>();
   let total = 0;
   let page = asked;
   let failed = !dbConfigured;
@@ -137,6 +143,10 @@ async function ProjectsRows({
       total = await db.project.count({ where });
       page = Math.min(asked, Math.max(1, Math.ceil(total / PAGE_SIZE)));
       rows = await db.project.findMany({ where, orderBy, skip: (page - 1) * PAGE_SIZE, take: PAGE_SIZE });
+      drafts = new Set(
+        (await db.projectDraft.findMany({ where: { status: "open", projectId: { in: rows.map((row) => row.id) } }, select: { projectId: true } }))
+          .map((draft) => draft.projectId),
+      );
     } catch (err) {
       console.error("[admin] list projects failed", safeDbError(err));
       failed = true;
@@ -192,6 +202,16 @@ async function ProjectsRows({
                       <div className="truncate font-label text-xs text-muted-foreground">
                         /{p.slug} · {p.year}
                       </div>
+                      {drafts.has(p.id) && (
+                        <Link
+                          href={`${PATH}/drafts/${p.slug}`}
+                          className="relative z-10 inline-flex items-center gap-1 text-xs text-brand underline-offset-4 hover:underline"
+                          title={fill(words.reviewDraft, { name: p.name })}
+                        >
+                          <FileDiff aria-hidden="true" className="size-3.5" />
+                          {words.draft}
+                        </Link>
+                      )}
                     </div>
                   </div>
                 </TableCell>
@@ -211,6 +231,7 @@ async function ProjectsRows({
                 <TableCell className={`${XL} font-label text-xs whitespace-nowrap`}>{formatDateTime(p.updatedAt)}</TableCell>
                 <TableCell className="text-right">
                   <div className="inline-flex items-center gap-1.5">
+                    <CaseToggle id={p.id} name={p.name} on={p.casePosition !== null} action={setSuccessCase} words={words.cases} />
                     <Button asChild variant="ghost" size="icon-sm">
                       <Link href={editor} aria-label={fill(words.edit, { name: p.name })} title={fill(words.edit, { name: p.name })}>
                         <Pencil aria-hidden="true" />
@@ -270,10 +291,69 @@ function ProjectsTable({
           <TableHead className={`${XL} w-28`}>{columns.source}</TableHead>
           <TableHead className={`${XL} w-36`}>{columns.featured}</TableHead>
           {head("updated", columns.updated, `${XL} w-40`, "desc")}
-          <TableHead className="w-28 text-right">{columns.actions}</TableHead>
+          <TableHead className="w-40 text-right">{columns.actions}</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>{children}</TableBody>
     </Table>
+  );
+}
+
+/**
+ * Above the list: the success cases of the home, in their order (spec
+ * admin-portfolio-editor, "Casos da home"), and the drafts agents proposed,
+ * waiting for review (ADR 0005). Each says what it is when it is empty.
+ */
+async function ShowcasePanels({ labels }: { labels: AdminDictionary }) {
+  const words = labels.projects;
+  if (!dbConfigured) return null;
+  let cases: { id: string; name: string; position: number }[] = [];
+  let open: ProjectListing[] = [];
+  try {
+    const [caseRows, listing] = await Promise.all([
+      db.project.findMany({
+        where: { casePosition: { not: null } },
+        select: { id: true, name: true, casePosition: true },
+        orderBy: { casePosition: "asc" },
+      }),
+      listProjectsWithDrafts(),
+    ]);
+    cases = caseRows.map((row) => ({ id: row.id, name: row.name, position: row.casePosition! }));
+    open = listing.filter((row) => row.draftId);
+  } catch (err) {
+    console.error("[admin] showcase panels failed", safeDbError(err));
+    return null;
+  }
+  return (
+    <div className="grid gap-8 lg:grid-cols-2">
+      <section aria-labelledby="cases-title" className="space-y-3">
+        <h2 id="cases-title" className="font-title text-xl font-[560]">
+          {words.cases.title}
+        </h2>
+        <p className="text-sm text-muted-foreground">{words.cases.description}</p>
+        <CaseOrder cases={cases} action={moveSuccessCase} words={words.cases} />
+      </section>
+      {open.length > 0 && (
+        <section aria-labelledby="drafts-title" className="space-y-3" data-open-drafts="">
+          <h2 id="drafts-title" className="font-title text-xl font-[560]">
+            {words.drafts.title}
+          </h2>
+          <p className="text-sm text-muted-foreground">{words.drafts.description}</p>
+          <ul className="space-y-2">
+            {open.map((row) => (
+              <li key={row.slug} className="flex items-center justify-between gap-3">
+                <span className="min-w-0 truncate">{row.isNew ? fill(words.drafts.newProject, { slug: row.slug }) : row.name}</span>
+                <Button asChild variant="outline" size="sm">
+                  <Link href={`${PATH}/drafts/${row.slug}`} aria-label={fill(words.reviewDraft, { name: row.name ?? row.slug })}>
+                    <FileDiff aria-hidden="true" />
+                    {words.drafts.open}
+                  </Link>
+                </Button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </div>
   );
 }

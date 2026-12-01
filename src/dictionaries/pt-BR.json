@@ -1987,6 +1987,39 @@
       "sentDocumentKind": {
         "cv": "Currículo",
         "cover_letter": "Carta de apresentação"
+      },
+      "draftChange": {
+        "novo": "Novo",
+        "alterado": "Alterado",
+        "removido": "Removido",
+        "igual": "Igual"
+      },
+      "draftStatus": {
+        "open": "Aberto",
+        "published": "Publicado",
+        "discarded": "Descartado"
+      },
+      "projectField": {
+        "name": "Nome",
+        "year": "Ano",
+        "category": "Categoria",
+        "status": "Situação",
+        "featured": "Destaque",
+        "monogram": "Monograma",
+        "accentFrom": "Cor inicial do ícone",
+        "accentTo": "Cor final do ícone",
+        "stack": "Stack",
+        "repoUrl": "Repositório",
+        "demoUrl": "Site",
+        "caseUrl": "Case externo",
+        "sourceVisibility": "Código",
+        "tagline": "Resumo",
+        "description": "Descrição",
+        "role": "Função",
+        "features": "Entregas",
+        "caseProblem": "Problema do caso",
+        "caseWork": "Trabalho do caso",
+        "caseResult": "Resultado do caso"
       }
     },
     "applications": {
@@ -2411,6 +2444,30 @@
         "status": "Situação",
         "allStatuses": "Todas as situações",
         "apply": "Filtrar"
+      },
+      "draft": "Rascunho",
+      "reviewDraft": "Revisar o rascunho de {name}",
+      "drafts": {
+        "title": "Rascunhos para revisar",
+        "description": "Propostas de agentes que ainda não estão no site. Abra para comparar, publicar ou descartar.",
+        "newProject": "Projeto novo: {slug}",
+        "open": "Revisar"
+      },
+      "cases": {
+        "title": "Casos na home",
+        "description": "Até três projetos abrem a home, contados como problema, trabalho e resultado. A ordem daqui é a da home.",
+        "empty": "Nenhum caso escolhido. Marque “Caso na home” em um projeto com o texto do caso nos dois idiomas.",
+        "column": "Caso na home",
+        "toggle": "Caso na home: {name}",
+        "position": "{n}º caso",
+        "up": "Subir {name} entre os casos",
+        "down": "Descer {name} entre os casos",
+        "added": "{name} entrou nos casos da home, na posição {n}.",
+        "removed": "{name} saiu dos casos da home.",
+        "moved": "Ordem dos casos salva.",
+        "full": "Já há três casos na home ({names}). Desmarque um antes de marcar {name}.",
+        "missing": "Para {name} ser caso de sucesso falta o texto: {fields}. Escreva-o no editor do projeto.",
+        "failed": "Não foi possível mudar os casos. Eles continuam como estavam."
       }
     },
     "generator": {
@@ -3221,6 +3278,237 @@
         "refused": "Só os compromissos de “Entrevistas” mudam por aqui.",
         "google": "O Google não aceitou a mudança: {reason}",
         "generic": "Não foi possível mudar a agenda. Nada mudou."
+      }
+    },
+    "projectEditor": {
+      "newTitle": "Novo projeto",
+      "editTitle": "Editar {name}",
+      "description": "O que o site mostra, em português e em inglês. A prévia ao lado muda enquanto você digita, e nada vai ao ar antes de salvar.",
+      "draftBanner": "Este projeto tem um rascunho aberto, proposto por {who}.",
+      "draftReview": "Revisar o rascunho",
+      "sections": {
+        "identity": "Identidade",
+        "icon": "Ícone",
+        "cover": "Capa",
+        "links": "Código e links",
+        "stack": "Stack",
+        "text": "Texto do site",
+        "case": "Caso de sucesso",
+        "gallery": "Galeria"
+      },
+      "languages": {
+        "label": "Idioma do texto",
+        "pt-BR": "Português",
+        "en": "Inglês"
+      },
+      "fields": {
+        "slug": "Slug",
+        "slugHelp": "Minúsculas, números e hífens. É o endereço em /projects/[slug].",
+        "name": "Nome do projeto",
+        "year": "Ano",
+        "yearHelp": "Texto livre: 2025, 2023–2024…",
+        "category": "Categoria",
+        "status": "Situação",
+        "featured": "Destaque na lista de projetos",
+        "featuredHelp": "Os destaques abrem a lista de projetos e passam sozinhos.",
+        "monogram": "Monograma",
+        "monogramHelp": "Até 4 letras, no ícone do projeto que não tem desenho próprio.",
+        "accentFrom": "Cor inicial do ícone",
+        "accentTo": "Cor final do ícone",
+        "accentHelp": "Hexadecimal, como #4f6ef7.",
+        "visibility": "Código",
+        "visibilityHelp": "Privado para trabalho de cliente ou interno: o site mostra “Projeto privado” no lugar do link do código.",
+        "public": "Público: mostra o link do repositório",
+        "private": "Privado: sem link de código",
+        "repoUrl": "Endereço do repositório",
+        "demoUrl": "Endereço do site",
+        "caseUrl": "Endereço do case externo",
+        "stack": "Stack",
+        "stackHelp": "Um item por linha, ou separados por vírgula.",
+        "tagline": "Resumo",
+        "taglineHelp": "Um parágrafo curto, usado nos cards.",
+        "description": "Descrição",
+        "descriptionHelp": "Linguagem simples, na página do projeto.",
+        "role": "Função",
+        "features": "Entregas",
+        "featuresHelp": "Uma por linha.",
+        "blankHelp": "Em branco, o site mostra o texto do outro idioma.",
+        "casePosition": "Posição na home",
+        "casePositionHelp": "No máximo três. Um caso precisa de problema, trabalho e resultado nos dois idiomas.",
+        "noCase": "Não é caso de sucesso",
+        "position": "{n}º caso",
+        "caseProblem": "Problema",
+        "caseWork": "Trabalho",
+        "caseResult": "Resultado",
+        "cover": "Imagem de capa",
+        "coverHelp": "Opcional. Substitui o ícone nos cards. Até 8 MB.",
+        "coverRemove": "Remover a imagem de capa",
+        "coverNone": "Nenhuma imagem de capa.",
+        "coverSending": "Enviando {name}…"
+      },
+      "preview": {
+        "title": "Prévia",
+        "description": "Como o site mostra o projeto, com o que está no formulário. A prévia não é clicável.",
+        "card": "Na lista",
+        "top": "No topo da página",
+        "delivered": "Entregas",
+        "empty": "Sem texto em nenhum idioma: o site mostra o texto da semente, quando houver."
+      },
+      "save": "Salvar projeto",
+      "create": "Criar projeto",
+      "cancel": "Voltar para a lista",
+      "saved": "Projeto “{name}” salvo.",
+      "created": "Projeto “{name}” criado.",
+      "leave": {
+        "title": "Sair sem salvar?",
+        "description": "As alterações deste projeto ainda não foram salvas e se perdem se você sair.",
+        "stay": "Continuar editando",
+        "discard": "Descartar alterações"
+      },
+      "errors": {
+        "slug": "Use de 2 a 80 letras minúsculas, números e hífens.",
+        "slugTaken": "Já existe um projeto com esse slug. Escolha outro.",
+        "name": "Escreva o nome do projeto, de 2 a 120 caracteres.",
+        "year": "Escreva o ano, de 2 a 40 caracteres.",
+        "category": "Escolha uma categoria.",
+        "status": "Escolha uma situação.",
+        "monogram": "Escreva o monograma, de 1 a 4 caracteres.",
+        "accentFrom": "Use um hexadecimal como #4f6ef7.",
+        "accentTo": "Use um hexadecimal como #22d3ee.",
+        "stack": "Escreva de 1 a 20 itens de stack, cada um com até 40 caracteres.",
+        "repoUrl": "Use um endereço que comece com http:// ou https://.",
+        "demoUrl": "Use um endereço que comece com http:// ou https://.",
+        "caseUrl": "Use um endereço que comece com http:// ou https://.",
+        "sourceVisibility": "Escolha se o código é público ou privado.",
+        "tagline": "O resumo tem até 280 caracteres.",
+        "description": "A descrição tem até 8.000 caracteres.",
+        "role": "A função tem até 2.000 caracteres.",
+        "features": "Até 20 entregas, cada uma com até 280 caracteres.",
+        "case": "Cada parte do caso tem até 2.000 caracteres.",
+        "caseMissing": "Obrigatório em um caso de sucesso.",
+        "casePosition": "Escolha uma posição de 1 a 3.",
+        "caseFull": "Já há três casos ({names}). Desmarque um antes de marcar outro.",
+        "caseTaken": "A posição {n} já é de {name}. Escolha outra ou desmarque-o.",
+        "caseRace": "Outro projeto acabou de ocupar essa posição. Recarregue e tente de novo.",
+        "caseText": "Para ser caso de sucesso, falta o texto: {fields}.",
+        "coverImage": "A imagem de capa não foi aceita. Envie outra.",
+        "invalid": "Este valor não foi aceito: confira."
+      },
+      "failed": "Não foi possível salvar o projeto. Nada mudou no site.",
+      "notFound": "Este projeto não existe mais.",
+      "noDatabase": "O banco não está configurado: o editor fica indisponível. Defina DATABASE_URL e recarregue."
+    },
+    "gallery": {
+      "title": "Galeria",
+      "description": "As imagens da página do projeto, na ordem daqui. Imagens públicas: nada com dado pessoal.",
+      "newProject": "Salve o projeto para enviar imagens.",
+      "empty": "Nenhuma imagem. Sem imagens, a página mostra a projeção do ícone.",
+      "upload": "Enviar imagens",
+      "uploadHelp": "PNG, JPG, WebP, GIF ou AVIF, até 8 MB cada. Pode escolher várias.",
+      "sending": "Enviando {count}…",
+      "image": "Imagem {n}",
+      "alt": "Imagem {n} da galeria",
+      "captionPt": "Legenda em português",
+      "captionEn": "Legenda em inglês",
+      "saveCaption": "Salvar legendas da imagem {n}",
+      "captionSaved": "Legendas da imagem {n} salvas.",
+      "up": "Subir a imagem {n}",
+      "down": "Descer a imagem {n}",
+      "moved": "Ordem da galeria salva.",
+      "remove": {
+        "trigger": "Remover a imagem {n}",
+        "title": "Remover a imagem {n}?",
+        "lost": "Ela sai da galeria do site. O arquivo continua no servidor, sem aparecer em lugar nenhum.",
+        "confirm": "Remover imagem",
+        "done": "Imagem removida da galeria."
+      },
+      "added": {
+        "one": "1 imagem entrou na galeria.",
+        "many": "{count} imagens entraram na galeria."
+      },
+      "refused": "{name} foi recusada: {reason}",
+      "reasons": {
+        "file_too_large": "passa de 8 MB.",
+        "bad_type": "não é uma imagem aceita (PNG, JPG, WebP, GIF ou AVIF).",
+        "failed": "o envio falhou. Tente de novo."
+      },
+      "full": "A galeria já tem 30 imagens, o limite.",
+      "errors": {
+        "caption": "Cada legenda tem até 280 caracteres.",
+        "path": "Esta imagem não foi enviada por aqui."
+      },
+      "failed": "Não foi possível mudar a galeria. Ela continua como estava."
+    },
+    "drafts": {
+      "title": "Rascunho de {name}",
+      "newTitle": "Rascunho do projeto novo {slug}",
+      "description": "Compare com o que está no ar antes de publicar. Publicar leva exatamente esta revisão ao site.",
+      "proposedBy": "Proposto por {who} em {when}.",
+      "changedBy": "Mudado por último por {who} em {when}.",
+      "revision": "Revisão {revision}",
+      "none": "Este projeto não tem rascunho aberto.",
+      "noneNew": "Não há rascunho aberto com o slug {slug}.",
+      "editProject": "Abrir o editor do projeto",
+      "comparison": {
+        "title": "Comparação",
+        "shared": "Campos sem idioma",
+        "live": "No ar",
+        "proposed": "Proposto",
+        "empty": "(vazio)",
+        "same": {
+          "one": "1 campo igual",
+          "many": "{count} campos iguais"
+        },
+        "nothing": "O rascunho é igual ao que está no ar: não há o que publicar.",
+        "yes": "Sim",
+        "no": "Não"
+      },
+      "publish": "Publicar rascunho",
+      "publishing": "Publicando…",
+      "published": "Publicado. O site já mostra a mudança em {path}.",
+      "discard": {
+        "trigger": "Descartar rascunho",
+        "title": "Descartar o rascunho?",
+        "description": "Ele sai da revisão e fica no histórico, com quem o descartou. O site não muda.",
+        "confirm": "Descartar rascunho",
+        "done": "Rascunho descartado. Ele fica no histórico."
+      },
+      "history": {
+        "title": "Histórico",
+        "empty": "Nada publicado nem descartado ainda.",
+        "draft": "Rascunho {status} por {who} em {when}.",
+        "publication": "Publicado por {who} em {when}.",
+        "undone": "Desfeito por {who} em {when}."
+      },
+      "conflict": {
+        "draft_changed": "O rascunho mudou enquanto você revisava. Nada foi publicado: a comparação foi atualizada, confira de novo.",
+        "project_changed": "O projeto no ar mudou enquanto você revisava. Nada foi publicado: a comparação foi atualizada, confira de novo."
+      },
+      "refused": {
+        "no_draft": "Não há mais rascunho aberto. Nada foi publicado.",
+        "nothing_to_publish": "O rascunho é igual ao que está no ar: não há o que publicar.",
+        "invalid": "O rascunho tem um campo que o site recusaria: {detail}"
+      },
+      "failed": "Não foi possível publicar. Nada mudou no site.",
+      "discardFailed": "Não foi possível descartar o rascunho. Ele continua aberto.",
+      "undo": {
+        "title": "Última publicação por rascunho",
+        "summary": "Publicada por {who} em {when}.",
+        "created": "Ela criou o projeto.",
+        "changed": "Mudou: {fields}.",
+        "blocked": "Não dá para desfazer aqui: depois da publicação o projeto ganhou {what}, que sairiam junto com ele. Para tirar o projeto do site mesmo assim, exclua-o na lista de projetos.",
+        "trigger": "Desfazer publicação",
+        "dialogTitle": "Desfazer a publicação?",
+        "restore": "Os campos que a publicação mudou voltam ao que eram antes dela.",
+        "remove": "O projeto é excluído e sai do site, que volta a não tê-lo.",
+        "kept": "A publicação fica no histórico, com quem a desfez.",
+        "lose": "Editados depois da publicação, perdem essa edição: {fields}.",
+        "confirm": "Desfazer publicação",
+        "confirmRemove": "Desfazer e excluir o projeto",
+        "pending": "Desfazendo…",
+        "done": "Publicação desfeita. O site voltou ao conteúdo anterior.",
+        "removed": "Publicação desfeita. O projeto saiu do site.",
+        "failed": "Não foi possível desfazer a publicação."
       }
     }
   }

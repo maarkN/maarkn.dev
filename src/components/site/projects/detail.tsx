@@ -55,7 +55,13 @@ export function ProjectTrail({
 }
 
 /** Status, year, category and code, under the name. */
-export function ProjectMeta({ project, labels }: { project: RepoProject; labels: Projects }) {
+export function ProjectMeta({
+  project,
+  labels,
+}: {
+  project: RepoProject;
+  labels: Pick<Projects, "statuses" | "categories"> & { detail: Pick<Detail, "code"> };
+}) {
   return (
     <ul className={styles.meta}>
       <li>

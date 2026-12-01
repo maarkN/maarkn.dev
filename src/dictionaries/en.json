@@ -1988,6 +1988,39 @@
       "sentDocumentKind": {
         "cv": "Resume",
         "cover_letter": "Cover letter"
+      },
+      "draftChange": {
+        "novo": "New",
+        "alterado": "Changed",
+        "removido": "Removed",
+        "igual": "Same"
+      },
+      "draftStatus": {
+        "open": "Open",
+        "published": "Published",
+        "discarded": "Discarded"
+      },
+      "projectField": {
+        "name": "Name",
+        "year": "Year",
+        "category": "Category",
+        "status": "Status",
+        "featured": "Featured",
+        "monogram": "Monogram",
+        "accentFrom": "Icon start colour",
+        "accentTo": "Icon end colour",
+        "stack": "Stack",
+        "repoUrl": "Repository",
+        "demoUrl": "Website",
+        "caseUrl": "External case",
+        "sourceVisibility": "Code",
+        "tagline": "Summary",
+        "description": "Description",
+        "role": "Role",
+        "features": "Deliveries",
+        "caseProblem": "Case problem",
+        "caseWork": "Case work",
+        "caseResult": "Case result"
       }
     },
     "applications": {
@@ -2412,6 +2445,30 @@
         "status": "Status",
         "allStatuses": "All statuses",
         "apply": "Filter"
+      },
+      "draft": "Draft",
+      "reviewDraft": "Review the draft of {name}",
+      "drafts": {
+        "title": "Drafts to review",
+        "description": "Proposals from agents that are not on the site yet. Open one to compare, publish or discard it.",
+        "newProject": "New project: {slug}",
+        "open": "Review"
+      },
+      "cases": {
+        "title": "Cases on the home page",
+        "description": "Up to three projects open the home page, told as problem, work and result. The order here is the home page's.",
+        "empty": "No case chosen. Turn on “Case on the home page” on a project with the case text in both languages.",
+        "column": "Case on the home page",
+        "toggle": "Case on the home page: {name}",
+        "position": "Case {n}",
+        "up": "Move {name} up among the cases",
+        "down": "Move {name} down among the cases",
+        "added": "{name} is now a case on the home page, in position {n}.",
+        "removed": "{name} is no longer a case on the home page.",
+        "moved": "Order of the cases saved.",
+        "full": "There are already three cases on the home page ({names}). Turn one off before turning on {name}.",
+        "missing": "For {name} to be a success case, its text is missing: {fields}. Write it in the project's editor.",
+        "failed": "The cases could not be changed. They stay as they were."
       }
     },
     "generator": {
@@ -3222,6 +3279,237 @@
         "refused": "Only the appointments of “Entrevistas” change from here.",
         "google": "Google did not accept the change: {reason}",
         "generic": "The calendar could not be changed. Nothing changed."
+      }
+    },
+    "projectEditor": {
+      "newTitle": "New project",
+      "editTitle": "Edit {name}",
+      "description": "What the site shows, in Portuguese and in English. The preview beside it changes as you type, and nothing goes live before saving.",
+      "draftBanner": "This project has an open draft, proposed by {who}.",
+      "draftReview": "Review the draft",
+      "sections": {
+        "identity": "Identity",
+        "icon": "Icon",
+        "cover": "Cover",
+        "links": "Code and links",
+        "stack": "Stack",
+        "text": "Text of the site",
+        "case": "Success case",
+        "gallery": "Gallery"
+      },
+      "languages": {
+        "label": "Language of the text",
+        "pt-BR": "Portuguese",
+        "en": "English"
+      },
+      "fields": {
+        "slug": "Slug",
+        "slugHelp": "Lowercase letters, numbers and hyphens. It is the address at /projects/[slug].",
+        "name": "Project name",
+        "year": "Year",
+        "yearHelp": "Free text: 2025, 2023–2024…",
+        "category": "Category",
+        "status": "Status",
+        "featured": "Featured on the projects list",
+        "featuredHelp": "Featured projects open the projects list and turn on their own.",
+        "monogram": "Monogram",
+        "monogramHelp": "Up to 4 letters, on the icon of a project with no drawing of its own.",
+        "accentFrom": "Icon start colour",
+        "accentTo": "Icon end colour",
+        "accentHelp": "Hexadecimal, such as #4f6ef7.",
+        "visibility": "Code",
+        "visibilityHelp": "Private for client or internal work: the site shows “Private project” instead of the code link.",
+        "public": "Public: shows the repository link",
+        "private": "Private: no code link",
+        "repoUrl": "Repository address",
+        "demoUrl": "Website address",
+        "caseUrl": "External case address",
+        "stack": "Stack",
+        "stackHelp": "One item per line, or separated by commas.",
+        "tagline": "Summary",
+        "taglineHelp": "A short paragraph, used on the cards.",
+        "description": "Description",
+        "descriptionHelp": "Plain language, on the project's page.",
+        "role": "Role",
+        "features": "Deliveries",
+        "featuresHelp": "One per line.",
+        "blankHelp": "Left blank, the site shows the text of the other language.",
+        "casePosition": "Position on the home page",
+        "casePositionHelp": "Three at most. A case needs problem, work and result in both languages.",
+        "noCase": "Not a success case",
+        "position": "Case {n}",
+        "caseProblem": "Problem",
+        "caseWork": "Work",
+        "caseResult": "Result",
+        "cover": "Cover image",
+        "coverHelp": "Optional. Replaces the icon on the cards. Up to 8 MB.",
+        "coverRemove": "Remove the cover image",
+        "coverNone": "No cover image.",
+        "coverSending": "Sending {name}…"
+      },
+      "preview": {
+        "title": "Preview",
+        "description": "How the site shows the project, with what is in the form. The preview is not clickable.",
+        "card": "On the list",
+        "top": "At the top of the page",
+        "delivered": "Deliveries",
+        "empty": "No text in either language: the site shows the seed's text, when there is one."
+      },
+      "save": "Save project",
+      "create": "Create project",
+      "cancel": "Back to the list",
+      "saved": "Project “{name}” saved.",
+      "created": "Project “{name}” created.",
+      "leave": {
+        "title": "Leave without saving?",
+        "description": "The changes to this project are not saved yet and are lost if you leave.",
+        "stay": "Keep editing",
+        "discard": "Discard changes"
+      },
+      "errors": {
+        "slug": "Use 2 to 80 lowercase letters, numbers and hyphens.",
+        "slugTaken": "There is already a project with this slug. Choose another.",
+        "name": "Write the project's name, 2 to 120 characters.",
+        "year": "Write the year, 2 to 40 characters.",
+        "category": "Choose a category.",
+        "status": "Choose a status.",
+        "monogram": "Write the monogram, 1 to 4 characters.",
+        "accentFrom": "Use a hexadecimal such as #4f6ef7.",
+        "accentTo": "Use a hexadecimal such as #22d3ee.",
+        "stack": "Write 1 to 20 stack items, each up to 40 characters.",
+        "repoUrl": "Use an address that starts with http:// or https://.",
+        "demoUrl": "Use an address that starts with http:// or https://.",
+        "caseUrl": "Use an address that starts with http:// or https://.",
+        "sourceVisibility": "Choose whether the code is public or private.",
+        "tagline": "The summary is up to 280 characters.",
+        "description": "The description is up to 8,000 characters.",
+        "role": "The role is up to 2,000 characters.",
+        "features": "Up to 20 deliveries, each up to 280 characters.",
+        "case": "Each part of the case is up to 2,000 characters.",
+        "caseMissing": "Required in a success case.",
+        "casePosition": "Choose a position from 1 to 3.",
+        "caseFull": "There are already three cases ({names}). Turn one off before turning on another.",
+        "caseTaken": "Position {n} already belongs to {name}. Choose another or turn it off.",
+        "caseRace": "Another project just took this position. Reload and try again.",
+        "caseText": "To be a success case, its text is missing: {fields}.",
+        "coverImage": "The cover image was not accepted. Send another.",
+        "invalid": "This value was not accepted: check it."
+      },
+      "failed": "The project could not be saved. Nothing changed on the site.",
+      "notFound": "This project no longer exists.",
+      "noDatabase": "The database is not configured, so the editor is unavailable. Set DATABASE_URL and reload."
+    },
+    "gallery": {
+      "title": "Gallery",
+      "description": "The images of the project's page, in the order here. Public images: nothing with personal data.",
+      "newProject": "Save the project to send images.",
+      "empty": "No image. Without images, the page shows the projection of the icon.",
+      "upload": "Send images",
+      "uploadHelp": "PNG, JPG, WebP, GIF or AVIF, up to 8 MB each. You can choose several.",
+      "sending": "Sending {count}…",
+      "image": "Image {n}",
+      "alt": "Image {n} of the gallery",
+      "captionPt": "Caption in Portuguese",
+      "captionEn": "Caption in English",
+      "saveCaption": "Save captions of image {n}",
+      "captionSaved": "Captions of image {n} saved.",
+      "up": "Move image {n} up",
+      "down": "Move image {n} down",
+      "moved": "Gallery order saved.",
+      "remove": {
+        "trigger": "Remove image {n}",
+        "title": "Remove image {n}?",
+        "lost": "It leaves the site's gallery. The file stays on the server, shown nowhere.",
+        "confirm": "Remove image",
+        "done": "Image removed from the gallery."
+      },
+      "added": {
+        "one": "1 image joined the gallery.",
+        "many": "{count} images joined the gallery."
+      },
+      "refused": "{name} was refused: {reason}",
+      "reasons": {
+        "file_too_large": "it is over 8 MB.",
+        "bad_type": "it is not an accepted image (PNG, JPG, WebP, GIF or AVIF).",
+        "failed": "the upload failed. Try again."
+      },
+      "full": "The gallery already has 30 images, the limit.",
+      "errors": {
+        "caption": "Each caption is up to 280 characters.",
+        "path": "This image was not sent from here."
+      },
+      "failed": "The gallery could not be changed. It stays as it was."
+    },
+    "drafts": {
+      "title": "Draft of {name}",
+      "newTitle": "Draft of the new project {slug}",
+      "description": "Compare it with what is live before publishing. Publishing takes exactly this revision to the site.",
+      "proposedBy": "Proposed by {who} on {when}.",
+      "changedBy": "Last changed by {who} on {when}.",
+      "revision": "Revision {revision}",
+      "none": "This project has no open draft.",
+      "noneNew": "There is no open draft with the slug {slug}.",
+      "editProject": "Open the project's editor",
+      "comparison": {
+        "title": "Comparison",
+        "shared": "Fields without language",
+        "live": "Live",
+        "proposed": "Proposed",
+        "empty": "(empty)",
+        "same": {
+          "one": "1 field unchanged",
+          "many": "{count} fields unchanged"
+        },
+        "nothing": "The draft is the same as what is live: there is nothing to publish.",
+        "yes": "Yes",
+        "no": "No"
+      },
+      "publish": "Publish draft",
+      "publishing": "Publishing…",
+      "published": "Published. The site already shows the change at {path}.",
+      "discard": {
+        "trigger": "Discard draft",
+        "title": "Discard the draft?",
+        "description": "It leaves the review and stays in the history, with who discarded it. The site does not change.",
+        "confirm": "Discard draft",
+        "done": "Draft discarded. It stays in the history."
+      },
+      "history": {
+        "title": "History",
+        "empty": "Nothing published or discarded yet.",
+        "draft": "Draft {status} by {who} on {when}.",
+        "publication": "Published by {who} on {when}.",
+        "undone": "Undone by {who} on {when}."
+      },
+      "conflict": {
+        "draft_changed": "The draft changed while you were reviewing it. Nothing was published: the comparison was updated, check it again.",
+        "project_changed": "The live project changed while you were reviewing it. Nothing was published: the comparison was updated, check it again."
+      },
+      "refused": {
+        "no_draft": "There is no open draft anymore. Nothing was published.",
+        "nothing_to_publish": "The draft is the same as what is live: there is nothing to publish.",
+        "invalid": "The draft has a field the site would refuse: {detail}"
+      },
+      "failed": "Publishing did not work. Nothing changed on the site.",
+      "discardFailed": "The draft could not be discarded. It stays open.",
+      "undo": {
+        "title": "Last publication by draft",
+        "summary": "Published by {who} on {when}.",
+        "created": "It created the project.",
+        "changed": "Changed: {fields}.",
+        "blocked": "It cannot be undone here: after the publication the project gained {what}, which would go with it. To take the project off the site anyway, delete it from the projects list.",
+        "trigger": "Undo publication",
+        "dialogTitle": "Undo the publication?",
+        "restore": "The fields the publication changed go back to what they were before it.",
+        "remove": "The project is deleted and leaves the site, which goes back to not having it.",
+        "kept": "The publication stays in the history, with who undid it.",
+        "lose": "Edited after the publication, these lose that edit: {fields}.",
+        "confirm": "Undo publication",
+        "confirmRemove": "Undo and delete the project",
+        "pending": "Undoing…",
+        "done": "Publication undone. The site is back to the previous content.",
+        "removed": "Publication undone. The project left the site.",
+        "failed": "The publication could not be undone."
       }
     }
   }

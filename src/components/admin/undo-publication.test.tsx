@@ -5,15 +5,15 @@
  * publication and the fields it said would lose an edit, draws the page again
  * after a refusal, asks for the project's name typed when undoing removes the
  * project, as a delete does (admin AGENTS.md §6, A11), and is not offered when
- * it would delete what the project gained afterwards. It lives on the project
- * editor, which is not translated yet: it speaks Portuguese, the shared words
- * included, whatever the language of the interface (A4).
+ * it would delete what the project gained afterwards. It speaks the language
+ * of the screen it is on, from the words it is given (A4); here, Portuguese.
  */
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Untranslated } from "@/components/admin/admin-locale";
 import { WithAdminWords } from "@/components/admin/test-labels";
+import ptBR from "@/dictionaries/pt-BR.json";
 
 const calls = vi.hoisted(() => ({
   undo: vi.fn(),
@@ -67,7 +67,7 @@ function render(publication: Partial<typeof PUBLICATION> = {}) {
     root.render(
       <WithAdminWords locale="en">
         <Untranslated>
-          <UndoPublication key={shown.id} project={PROJECT} publication={shown} />
+          <UndoPublication key={shown.id} project={PROJECT} publication={shown} words={ptBR.admin.drafts.undo} />
         </Untranslated>
       </WithAdminWords>,
     ),
@@ -109,7 +109,7 @@ describe("UndoPublication", () => {
     expect(container.textContent).toContain("Publicada por mcp:daily (mk_test_ab12cd34) em 29/11/2026 10:00.");
 
     const dialog = openDialog();
-    expect(dialog.textContent).toContain("A publicada por mcp:daily (mk_test_ab12cd34) em 29/11/2026 10:00.");
+    expect(dialog.textContent).toContain("Publicada por mcp:daily (mk_test_ab12cd34) em 29/11/2026 10:00.");
     expect(dialog.textContent).toContain("voltam ao que eram antes dela");
     expect(dialog.textContent).not.toContain("perdem essa edição");
     // Nothing is removed: no name to type.
@@ -130,7 +130,7 @@ describe("UndoPublication", () => {
     render({ fields: ["taglinePt", "stack"], editedAfter: ["taglinePt", "stack"] });
     expect(container.textContent).toContain("Mudou: taglinePt, stack.");
     const dialog = openDialog();
-    expect(dialog.textContent).toContain(", que mudou taglinePt, stack.");
+    expect(dialog.textContent).toContain("Mudou: taglinePt, stack.");
     expect(dialog.textContent).toContain("Editados depois da publicação, perdem essa edição: taglinePt, stack.");
     // Losing an edit is a cost: the button says so in the colour of an error.
     expect(confirmButton().dataset.variant).toBe("destructive");
@@ -173,7 +173,7 @@ describe("UndoPublication", () => {
   it("goes back to the list when the undone publication had created the project", async () => {
     calls.undo.mockResolvedValue({ ok: true, data: { slug: "fresh", removed: true }, message: "Publicação desfeita. O projeto saiu do site." });
     render({ created: true });
-    expect(container.textContent).toContain(", criando o projeto.");
+    expect(container.textContent).toContain("Ela criou o projeto.");
     openDialog();
     type("Fresh");
     await confirm();
@@ -229,7 +229,7 @@ describe("UndoPublication", () => {
     // Undoing it takes a new confirmation, which names it and sends it.
     calls.undo.mockResolvedValueOnce({ ok: true, data: { slug: "fresh", removed: false } });
     const dialog = openDialog();
-    expect(dialog.textContent).toContain("A publicada por mcp:publish (mk_test_ef56ab78) em 29/11/2026 10:00, que mudou rolePt.");
+    expect(dialog.textContent).toContain("Publicada por mcp:publish (mk_test_ef56ab78) em 29/11/2026 10:00. Mudou: rolePt.");
     await confirm();
     expect(calls.undo).toHaveBeenLastCalledWith("p1", "pub2", []);
   });
