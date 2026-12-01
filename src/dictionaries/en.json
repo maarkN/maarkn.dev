@@ -1900,6 +1900,94 @@
         "180": "180 days",
         "365": "1 year",
         "never": "Never expires"
+      },
+      "coverage": {
+        "strong": "Strong",
+        "has": "Meets",
+        "shallow": "Shallow",
+        "gap": "Gap",
+        "advantage": "Edge"
+      },
+      "docKind": {
+        "cv": "Resume",
+        "cover_letter": "Cover letter",
+        "job_data": "Job data",
+        "job_info": "Job information",
+        "notes": "Notes",
+        "email": "E-mail",
+        "screening_answers": "Screening answers",
+        "recruiter_reply": "Recruiter reply",
+        "challenge_prep": "Challenge preparation",
+        "practice": "Practice",
+        "english_eval_script": "English assessment script",
+        "mini_spec": "Mini spec"
+      },
+      "docStatus": {
+        "draft": "Draft",
+        "ready": "Ready",
+        "final": "Final",
+        "sent": "Sent",
+        "pending": "Pending",
+        "archived": "Archived"
+      },
+      "severity": {
+        "blocking": "Blocking",
+        "warning": "Warning",
+        "info": "Information"
+      },
+      "interviewOutcome": {
+        "passed": "Passed",
+        "failed": "Failed",
+        "pending": "Waiting",
+        "cancelled": "Cancelled"
+      },
+      "interviewKind": {
+        "screening": "Screening",
+        "technical": "Technical",
+        "system_design": "System design",
+        "culture": "Culture",
+        "final": "Final",
+        "hiring_manager": "Hiring manager",
+        "behavioral": "Behavioural"
+      },
+      "interviewMode": {
+        "video": "Video",
+        "phone": "Phone",
+        "onsite": "On site"
+      },
+      "eventType": {
+        "stage_change": "Stage change",
+        "email_sent": "E-mail sent",
+        "email_received": "E-mail received",
+        "reply_received": "Reply received",
+        "application_sent": "Application sent",
+        "interview_scheduled": "Interview scheduled",
+        "interview_rescheduled": "Interview rescheduled",
+        "interview_unscheduled": "Interview unscheduled",
+        "package_ready": "Package ready",
+        "follow_up": "Follow-up",
+        "call": "Call",
+        "rejection_received": "Rejection received",
+        "offer_received": "Offer received",
+        "note": "Note",
+        "other": "Other"
+      },
+      "eventDirection": {
+        "inbound": "Received",
+        "outbound": "Sent"
+      },
+      "eventChannel": {
+        "email": "E-mail",
+        "linkedin": "LinkedIn",
+        "phone": "Phone",
+        "portal": "Job portal",
+        "whatsapp": "WhatsApp",
+        "google_calendar": "Google Calendar",
+        "other": "Other"
+      },
+      "sentDocumentKind": {
+        "cv": "Resume",
+        "cover_letter": "Cover letter"
       }
     },
     "applications": {
@@ -2673,6 +2761,373 @@
           "error": "Google did not complete the connection. Nothing was connected: try again."
         }
       }
+    },
+    "dossier": {
+      "title": "Dossier",
+      "role": "{role} · {market}",
+      "noRole": "No role set",
+      "unavailable": "The dossier did not load: the database did not answer. Nothing was lost.",
+      "noDatabase": "The database is not configured, so the dossier is unavailable. Set DATABASE_URL and reload.",
+      "tabs": {
+        "label": "Parts of the dossier",
+        "summary": "Summary",
+        "jobCompany": "Job and company",
+        "interviews": "Interviews",
+        "history": "History",
+        "documents": "Documents",
+        "requirements": "Requirements",
+        "screening": "Screening",
+        "honesty": "Honesty notes",
+        "checklist": "Checklist",
+        "count": "{label} ({count})"
+      },
+      "panel": {
+        "label": "Summary of the application {name}",
+        "open": "Open the full dossier",
+        "close": "Close the summary"
+      },
+      "facts": {
+        "title": "Where it stands",
+        "stage": "Stage",
+        "visa": "Visa",
+        "inherited": "from the job",
+        "market": "Market",
+        "priority": "Priority",
+        "source": "Source",
+        "fit": "Fit",
+        "appliedAt": "Sent on",
+        "firstResponse": "First answer",
+        "closedAt": "Closed on",
+        "closureReason": "Closure reason",
+        "outcomeReason": "Why it ended",
+        "followUp": "Follow-up",
+        "targetSalary": "Target salary",
+        "salaryRange": "Job's range",
+        "template": "Resume template",
+        "verification": "Job check",
+        "nda": "Company under NDA: its real name never goes to the site.",
+        "folder": "Vault folder",
+        "sourcePath": "Vault source",
+        "lastWrite": "Last write",
+        "canonical": "The database is the source: nothing edited here goes back to the vault."
+      },
+      "summary": {
+        "nextInterview": "Next interview",
+        "noInterview": "No interview scheduled. Planned and scheduled ones are under Interviews.",
+        "sent": "Sent document",
+        "noSent": "No sent document attached. Attach the PDF the recruiter received under Documents.",
+        "contacts": "Contacts",
+        "noContacts": "No contact linked to this application. The MCP links the recruiter when it syncs the vault.",
+        "summaryMd": "Summary",
+        "notesMd": "Notes",
+        "noNotes": "No summary or notes. Write the notes in Edit fields."
+      },
+      "closure": {
+        "label": "Closure reason",
+        "none": "No reason",
+        "save": "Save reason",
+        "saved": "Closure reason saved.",
+        "onlyClosed": "Only a rejected or withdrawn application has a closure reason. Change the stage first.",
+        "invalid": "Choose one of the reasons in the list.",
+        "failed": "The reason could not be saved. The previous one stays."
+      },
+      "jobCompany": {
+        "job": "Job",
+        "noJob": "No job is linked to this application. Link one in the application's full form.",
+        "openJob": "Open the job ad",
+        "location": "Location",
+        "workMode": "Work mode",
+        "employment": "Contract",
+        "seniority": "Seniority",
+        "description": "Job description",
+        "noDescription": "The linked job has no description. The MCP writes it when it syncs the job.",
+        "company": "About the company",
+        "noCompany": "No company is linked to this application. Link one in the application's full form.",
+        "noAbout": "Nothing is known about the company yet. Write what you know.",
+        "website": "Website",
+        "careers": "Careers",
+        "linkedin": "LinkedIn",
+        "project": "Project context",
+        "noProject": "Nothing about the project yet. Write which product or team you would work on."
+      },
+      "text": {
+        "editCompany": "Edit the company text",
+        "editProject": "Edit the project context",
+        "companyTitle": "About {name}",
+        "projectTitle": "Project context",
+        "companyDescription": "What is known about the company: product, size, culture, how it hires.",
+        "projectDescription": "The product or the team you would work on if this application worked out.",
+        "shared": {
+          "one": "This text belongs to the company and only shows in this application.",
+          "many": "This text belongs to the company: the change applies to its {count} applications."
+        },
+        "field": "Text",
+        "fieldHelp": "Left blank, the text is removed. Up to 20 thousand characters.",
+        "tooLong": "The text is over 20 thousand characters. Shorten it and save again.",
+        "saveCompany": "Save company text",
+        "saveProject": "Save project context",
+        "companySaved": "Company text saved.",
+        "companySavedMany": "Company text saved for its {count} applications.",
+        "projectSaved": "Project context saved.",
+        "noCompany": "This application has no company linked: there is no company text to save.",
+        "failed": "The text could not be saved. The previous one stays."
+      },
+      "interviews": {
+        "title": "Interviews",
+        "description": "In the order of the process. A planned one has no date yet; scheduling creates its appointment in “Entrevistas” on Google, with no guests.",
+        "empty": "No interview yet. Record the steps the recruiter announced, even without a date.",
+        "position": "Step {n}",
+        "round": "round {n}",
+        "columns": {
+          "order": "Order",
+          "stage": "Step",
+          "status": "Status",
+          "when": "When",
+          "google": "Google",
+          "actions": "Actions"
+        },
+        "noDate": "No date",
+        "duration": "{minutes} min",
+        "inGoogle": "In “Entrevistas”",
+        "notLinked": "No appointment",
+        "pending": {
+          "create": "Google still has to get the new appointment.",
+          "update": "Google still has to get the updated appointment.",
+          "delete": "Google still has to remove the appointment."
+        },
+        "retry": "Send to Google again",
+        "retrying": "Sending…",
+        "googleNotice": "Google did not answer just now: the interviews below are the ones the backoffice knows.",
+        "moveUp": "Move the step {name} up",
+        "moveDown": "Move the step {name} down",
+        "moved": "Interview order saved.",
+        "moveFailed": "The order could not be changed. It stays as it was.",
+        "add": "Record interview",
+        "addTitle": "Record interview",
+        "addDescription": "A step the recruiter announced. Without a date it is planned; with one, it is already scheduled.",
+        "kind": "Type",
+        "roundField": "Round",
+        "roundHelp": "Only when the company numbers its rounds.",
+        "when": "Date and time",
+        "whenHelp": "In the {timeZone} time zone. Left blank, the interview is planned.",
+        "durationField": "Duration in minutes",
+        "added": "Interview recorded.",
+        "addedScheduled": "Interview recorded and scheduled.",
+        "schedule": "Schedule the step {name}",
+        "reschedule": "Reschedule the step {name}",
+        "scheduleTitle": "Schedule {name}",
+        "rescheduleTitle": "Reschedule {name}",
+        "scheduleDescription": "The date and time go into the interview and its appointment in “Entrevistas”. Nobody is notified.",
+        "scheduleSubmit": "Schedule interview",
+        "rescheduleSubmit": "Reschedule interview",
+        "scheduled": "Interview scheduled.",
+        "rescheduled": "Interview rescheduled.",
+        "unschedule": "Unschedule the step {name}",
+        "unscheduleTitle": "Unschedule {name}?",
+        "unscheduleDescription": "The interview goes back to planned, with its notes, and its appointment leaves “Entrevistas”. Nothing is deleted.",
+        "unscheduleSubmit": "Unschedule interview",
+        "unscheduled": "Interview unscheduled.",
+        "pendingAfter": "{done} Google has not got it yet: {reason}",
+        "closed": "A completed or cancelled interview is not scheduled again.",
+        "completedDate": "A completed interview keeps its date: it is not unscheduled.",
+        "errors": {
+          "kind": "Choose the type of interview.",
+          "round": "The round is a number from 1 to 99.",
+          "when": "Write the date and time of the interview.",
+          "duration": "The duration goes from 5 to 1,440 minutes."
+        },
+        "notFound": "This interview no longer exists. Reload the dossier.",
+        "failed": "The interview could not be saved. Nothing changed.",
+        "googleSynced": "Appointment up to date on Google.",
+        "googleRemoved": "Appointment removed from “Entrevistas”.",
+        "googleNothing": "Nothing to send to Google.",
+        "googleFailed": "Sending to Google again did not work."
+      },
+      "history": {
+        "title": "History",
+        "empty": "Nothing recorded yet. Moving the stage, scheduling an interview or recording an event writes the first line.",
+        "columns": {
+          "when": "When",
+          "event": "Event",
+          "channel": "Channel",
+          "detail": "Detail"
+        }
+      },
+      "documents": {
+        "sentTitle": "Sent document",
+        "sentDescription": "The exact PDF the recruiter received. It never changes nor is deleted: a new file becomes the current version, and the previous one stays in the history.",
+        "noSent": "No sent document. Attach the resume or the cover letter that was sent, as a PDF.",
+        "current": "Current",
+        "previous": "Previous",
+        "open": "Open {name}",
+        "sentAt": "Sent on {date}",
+        "size": "{size}",
+        "columns": {
+          "kind": "Type",
+          "file": "File",
+          "sentAt": "Sent on",
+          "size": "Size",
+          "version": "Version"
+        },
+        "attach": "Attach sent document",
+        "attachTitle": "Attach sent document",
+        "attachDescription": "PDF only, up to {limit}. The same file attached again does not make another version.",
+        "kind": "Type",
+        "file": "PDF file",
+        "fileHelp": "The exact file that was sent, up to {limit}.",
+        "sentAtField": "Date sent",
+        "sentAtHelp": "When the recruiter received the file.",
+        "attachSubmit": "Attach document",
+        "attaching": "Attaching…",
+        "attached": "Document attached: {name}.",
+        "already": "This file was already attached: {name}. Nothing was written again.",
+        "errors": {
+          "file": "Choose the PDF file that was sent.",
+          "empty": "The file is empty. Choose the PDF that was sent.",
+          "too_large": "The file is {size} and the limit is {limit}. Compress the PDF and attach it again.",
+          "bad_name": "The file name has to end in .pdf. Only PDF is accepted.",
+          "not_pdf": "The content is not a PDF, even with the .pdf extension. Only PDF is accepted.",
+          "cap": "This application already has {max} sent documents, the limit. Nothing was written.",
+          "kind": "Choose whether it is the resume or the cover letter.",
+          "sentAt": "Write the date it was sent."
+        },
+        "failed": "The document could not be attached. Nothing was written.",
+        "packageTitle": "Package documents",
+        "packageEmpty": "No package document. The MCP writes them when it syncs the application's folder.",
+        "packageColumns": {
+          "file": "File",
+          "kind": "Type",
+          "language": "Language",
+          "status": "Status",
+          "words": "Words",
+          "sentAt": "Sent on"
+        },
+        "artifactsTitle": "Generated files",
+        "artifactsEmpty": "No generated file recorded. The MCP only records the path, never the file.",
+        "artifactColumns": {
+          "path": "Path",
+          "format": "Format",
+          "size": "Size",
+          "document": "Document",
+          "generatedAt": "Generated on"
+        }
+      },
+      "requirements": {
+        "title": "Requirements",
+        "empty": "No requirement assessed. The MCP writes the matrix when it syncs the job analysis.",
+        "columns": {
+          "order": "#",
+          "requirement": "Requirement",
+          "level": "Level",
+          "evidence": "Evidence"
+        }
+      },
+      "screening": {
+        "title": "Screening",
+        "empty": "No screening question recorded. The MCP writes them when it syncs the answers.",
+        "columns": {
+          "order": "#",
+          "question": "Question",
+          "answer": "Answer used",
+          "language": "Language"
+        },
+        "required": "Required",
+        "unanswered": "No answer yet."
+      },
+      "honesty": {
+        "title": "Honesty notes",
+        "description": "The framing rules the resume generator obeys. Blocking means a text that breaks them is refused, not fixed.",
+        "empty": "No honesty note for this application.",
+        "columns": {
+          "severity": "Severity",
+          "rule": "Rule",
+          "scope": "Scope",
+          "note": "Note"
+        }
+      },
+      "checklist": {
+        "title": "Checklist",
+        "empty": "No checklist item. The MCP writes them when it syncs the application's package.",
+        "progress": "{done} of {total} done.",
+        "columns": {
+          "done": "Done",
+          "item": "Item",
+          "group": "Group",
+          "doneAt": "Done on"
+        },
+        "complete": "Complete “{label}”",
+        "reopen": "Reopen “{label}”",
+        "completed": "Item completed.",
+        "reopened": "Item reopened.",
+        "failed": "The item could not be updated. It stays as it was."
+      },
+      "stage": {
+        "label": "Stage",
+        "move": "Move stage",
+        "moving": "Moving…",
+        "moved": "Stage moved to “{stage}”. The history recorded the change.",
+        "same": "The application is already in “{stage}”.",
+        "invalid": "Choose a stage from the list.",
+        "failed": "The stage could not be moved. It stays as it was."
+      },
+      "event": {
+        "open": "Record event",
+        "title": "Record event",
+        "description": "Something that already happened: an e-mail, a call, an answer. To change the stage, use the stage selector.",
+        "type": "Type",
+        "when": "When",
+        "whenHelp": "In the {timeZone} time zone. Left blank, now.",
+        "direction": "Direction",
+        "noDirection": "Does not apply",
+        "channel": "Channel",
+        "noChannel": "No channel",
+        "contact": "Contact",
+        "noContact": "No contact",
+        "subject": "Subject",
+        "body": "Content",
+        "submit": "Record event",
+        "done": "Event recorded in the history.",
+        "errors": {
+          "type": "Choose the type of event.",
+          "occurredAt": "Write a valid date and time, or leave it blank for now.",
+          "contactId": "This contact does not belong to this application. Choose another.",
+          "subject": "The subject is up to 300 characters.",
+          "bodyMd": "The content is up to 20 thousand characters.",
+          "invalid": "This value was not accepted: check it."
+        },
+        "failed": "The event could not be recorded."
+      },
+      "fields": {
+        "open": "Edit fields",
+        "title": "Edit fields",
+        "description": "What is your decision. Company, folder and job address stay in the full form, because the MCP uses them as keys. A blank field removes the value.",
+        "role": "Role",
+        "market": "Market",
+        "source": "Source",
+        "noSource": "No source",
+        "visa": "Visa",
+        "inherit": "Follow the job",
+        "inheritFrom": "Follow the job ({value})",
+        "visaHelp": "The application's signal wins over the job's. “Follow the job” removes this one.",
+        "priority": "Priority",
+        "priorityHelp": "From 1 to 99; 1 is the highest.",
+        "fit": "Fit",
+        "appliedAt": "Sent on",
+        "targetSalary": "Target salary",
+        "followUp": "Follow-up",
+        "outcomeReason": "Why it ended",
+        "notes": "Notes",
+        "submit": "Save fields",
+        "done": "Application fields saved.",
+        "errors": {
+          "priority": "The priority is a whole number from 1 to 99.",
+          "appliedAt": "Write a valid date, or leave it blank.",
+          "invalid": "This value was not accepted: check it."
+        },
+        "failed": "The fields could not be saved. The previous ones stay."
+      },
+      "editFull": "Full form",
+      "notFound": "This application no longer exists."
     }
   }
 }

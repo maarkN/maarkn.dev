@@ -203,6 +203,13 @@ const nextConfig: NextConfig = {
   experimental: {
     // Tree-shake barrel imports from these heavy packages (smaller client JS).
     optimizePackageImports: ["lucide-react"],
+    serverActions: {
+      // The sent document (a PDF of up to 3 MB, `SENT_DOCUMENT_MAX_BYTES`) is
+      // attached from the dossier by a Server Action, and the multipart body
+      // adds its boundaries to the file. The default is 1 MB; the screen
+      // refuses a file over 3 MB before sending it.
+      bodySizeLimit: "4mb",
+    },
   },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }, cdnCacheRule];
