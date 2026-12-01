@@ -42,6 +42,23 @@ describe("the backoffice in the three themes", () => {
     expect(failing("dusk", { "--muted-foreground": "#6b7c8d" })).toContain("muted-foreground on card");
   });
 
+  it("measures the marks of the charts where they are drawn, and is refused below 3:1", () => {
+    for (const theme of SITE_THEMES) {
+      const pairs = measured(theme).map(({ pair }) => pair.replace("backoffice: ", ""));
+      for (const surface of ["background", "card"]) {
+        expect(pairs).toContain(`c1 series on ${surface}`);
+        expect(pairs).toContain(`c2 series on ${surface}`);
+        expect(pairs).toContain(`c2 line over the c1 wash on ${surface}`);
+      }
+      expect(pairs).toContain("c1 tick of the meter beside its track (muted)");
+    }
+    // A series as light as the sheet would not be seen on it.
+    expect(failing("light", { "--c2": "#d0d6e4" })).toEqual(
+      expect.arrayContaining(["c2 series on background", "c2 series on card", "c2 line over the c1 wash on background"]),
+    );
+    expect(failing("dusk", { "--c1": "#2e3946" })).toContain("c1 tick of the meter beside its track (muted)");
+  });
+
   it("is refused when a token names what the theme does not have", () => {
     expect(() => measured("dusk", { "--card": "var(--nope)" })).toThrow("--nope");
     expect(() => readAdminTokens(".other { --card: red; }")).toThrow();

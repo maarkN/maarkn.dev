@@ -19,11 +19,13 @@ import { CONTACT_CHANNELS, REFERENCE_LANGUAGES } from "@/app/admin/contacts/voca
 import { GENERATOR_LANGUAGES } from "@/app/admin/generator/languages";
 import { EMPLOYMENT_TYPES, JOB_LINK_KEYS, RADAR_NO_VERDICT, RADAR_VERDICTS, VERIFICATION_VERDICTS, WORK_MODES } from "@/app/admin/jobs/radar";
 import { AUDIT_REASONS } from "@/app/admin/audit/audit-status";
+import { EVENT_TYPE_LABELS } from "@/components/admin/application-detail/detail-badges";
 import {
   APPLICATION_SOURCES,
   CLOSURE_REASON_LABELS,
   FUNNEL_STAGES,
   FUNNEL_STAGE_PHASES,
+  INTERVIEW_KIND_LABELS,
   INTERVIEW_STATUS_LABELS,
   SPONSORSHIP_ROUTE_KEYS,
   SPONSORSHIP_SIGNALS,
@@ -36,6 +38,9 @@ const SETS: [keyof typeof en.admin.vocab, readonly string[]][] = [
   ["stage", FUNNEL_STAGES],
   ["closureReason", Object.values(ClosureReason)],
   ["interviewStatus", Object.values(InterviewStatus)],
+  // Free text in the database: the curated lists, and the event the calendar writes when it moves one.
+  ["interviewKind", Object.keys(INTERVIEW_KIND_LABELS)],
+  ["eventType", [...Object.keys(EVENT_TYPE_LABELS), "interview_rescheduled"]],
   ["phase", FUNNEL_STAGE_PHASES.map((phase) => phase.key)],
   ["column", BOARD_COLUMNS.map((column) => column.key)],
   ["visa", SPONSORSHIP_SIGNALS],

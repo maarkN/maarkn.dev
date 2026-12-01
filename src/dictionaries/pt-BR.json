@@ -1714,6 +1714,31 @@
         "completed": "Realizada",
         "cancelled": "Cancelada"
       },
+      "interviewKind": {
+        "screening": "Triagem",
+        "technical": "Técnica",
+        "system_design": "System design",
+        "culture": "Cultural",
+        "final": "Final",
+        "hiring_manager": "Gestor",
+        "behavioral": "Comportamental"
+      },
+      "eventType": {
+        "stage_change": "Mudança de estágio",
+        "email_sent": "E-mail enviado",
+        "email_received": "E-mail recebido",
+        "reply_received": "Resposta recebida",
+        "application_sent": "Candidatura enviada",
+        "interview_scheduled": "Entrevista marcada",
+        "interview_rescheduled": "Entrevista remarcada",
+        "package_ready": "Pacote pronto",
+        "follow_up": "Cobrança",
+        "call": "Ligação",
+        "rejection_received": "Recusa recebida",
+        "offer_received": "Oferta recebida",
+        "note": "Observação",
+        "other": "Outro"
+      },
       "phase": {
         "pre_send": "Antes do envio",
         "sent": "Enviada",
@@ -1784,6 +1809,7 @@
         "expirada": "Anúncio expirado"
       },
       "link": {
+        "triage": "A triar",
         "unlinked": "Fora do funil",
         "linked": "No funil"
       },
@@ -1956,6 +1982,7 @@
         "allPhases": "Todas as fases",
         "wholePhase": "Toda a fase “{phase}”",
         "phaseOnly": "Fase",
+        "columns": "Colunas do quadro",
         "route": "Rota",
         "allRoutes": "Todas as rotas",
         "visa": "Visto",
@@ -1964,6 +1991,8 @@
         "allMarkets": "Todos os mercados",
         "source": "Origem",
         "allSources": "Todas as origens",
+        "sentFrom": "Só as enviadas desde {date}.",
+        "anyDate": "Mostrar qualquer data de envio",
         "apply": "Filtrar"
       }
     },
@@ -2394,6 +2423,150 @@
     },
     "figures": {
       "label": "Números"
+    },
+    "overview": {
+      "title": "Visão geral",
+      "description": "Onde cada candidatura está, o que espera por você e o que vem nesta semana.",
+      "filters": {
+        "period": "Período",
+        "weeks": "{count} semanas",
+        "route": "Rota",
+        "allRoutes": "Todas",
+        "routes": {
+          "remote_b2b": "Remota",
+          "relocation": "Relocação"
+        },
+        "note": "O período vale para o que aconteceu: envios, respostas, alcance, perguntas à assistente e acontecimentos. O que está em aberto agora aparece inteiro, na rota escolhida."
+      },
+      "figures": {
+        "toTriage": "Vagas a triar",
+        "ready": "Prontas",
+        "sent": "Enviadas",
+        "interviews": "Entrevistas",
+        "interviewsHint": "nesta semana",
+        "rate": "Taxa de resposta",
+        "rateOf": "{replied} de {sent} enviadas",
+        "rateNone": "nenhum envio no período",
+        "failed": "Os números não carregaram: o banco não respondeu. Nada foi perdido."
+      },
+      "chart": {
+        "table": "Mostrar a tabela"
+      },
+      "weekly": {
+        "title": "Envios e respostas por semana",
+        "sends": "Envios",
+        "replies": "Respostas",
+        "week": "Semana",
+        "sendsCount": {
+          "one": "1 envio",
+          "many": "{count} envios"
+        },
+        "repliesCount": {
+          "one": "1 resposta",
+          "many": "{count} respostas"
+        },
+        "readout": "Semana de {date}: {sends}, {replies}",
+        "keys": "Aponte ou use ← → para ler cada semana.",
+        "empty": "Nenhum envio nem resposta no período.",
+        "failed": "Os envios e as respostas não carregaram: o banco não respondeu."
+      },
+      "reach": {
+        "title": "Até onde chegaram",
+        "help": "As candidaturas que se mexeram no período, pelo que está provado: o estágio em que estão, ou as datas de envio e de resposta das encerradas. Ao lado de cada número, quantas passaram do estágio anterior; sem base, “—”.",
+        "stage": "Estágio",
+        "reached": "Chegaram",
+        "conversion": "Do estágio anterior",
+        "reachedCount": {
+          "one": "1 chegou",
+          "many": "{count} chegaram"
+        },
+        "readout": "{stage}: {reached}, {conversion} do estágio anterior",
+        "readoutTop": "{stage}: {reached}",
+        "keys": "Aponte ou use ↑ ↓ para ler cada estágio.",
+        "empty": "Nenhuma candidatura se mexeu no período.",
+        "failed": "O alcance não carregou: o banco não respondeu."
+      },
+      "assistant": {
+        "title": "Conversas com a assistente",
+        "open": "Ver as perguntas",
+        "day": "Dia",
+        "questions": "Perguntas",
+        "questionsCount": {
+          "one": "1 pergunta",
+          "many": "{count} perguntas"
+        },
+        "readout": "{date}: {questions}",
+        "keys": "Aponte ou use ← → para ler cada dia.",
+        "empty": "Nenhuma pergunta à assistente no período.",
+        "noRoute": "As conversas com a assistente não são de uma candidatura, então não têm rota. Escolha “Todas” para vê-las.",
+        "allRoutes": "Ver em todas as rotas",
+        "failed": "As perguntas não carregaram: o banco não respondeu."
+      },
+      "today": {
+        "title": "Precisa de você hoje",
+        "clear": "Tudo em dia: nada espera por você.",
+        "kinds": {
+          "calendar": "Compromisso pendente no Google",
+          "prep": "Entrevista sem preparação",
+          "ready": "Pronta para enviar",
+          "followUp": "Cobrar"
+        },
+        "pending": {
+          "create": "O Google ainda não recebeu o compromisso desta entrevista.",
+          "update": "O Google ainda não recebeu a mudança do compromisso desta entrevista.",
+          "delete": "O compromisso desta entrevista ainda não saiu do Google."
+        },
+        "interview": "{kind}, {day} às {time}",
+        "noDate": "{kind}, sem data",
+        "more": {
+          "one": "e mais 1",
+          "many": "e mais {count}"
+        },
+        "seeReady": "Ver todas as prontas",
+        "retry": "Tentar de novo",
+        "retryFor": "Tentar de novo: compromisso de {name}",
+        "retrying": "Tentando…",
+        "retried": "Compromisso em dia no Google.",
+        "removed": "Compromisso removido de “Entrevistas”.",
+        "nothing": "Nada a enviar ao Google.",
+        "stillPending": "O Google ainda não recebeu o compromisso. O motivo continua na lista.",
+        "gone": "Esta entrevista não existe mais.",
+        "retryFailed": "Não foi possível repetir o envio ao Google. A entrevista continua salva.",
+        "failed": "O que precisa de você não carregou: o banco não respondeu."
+      },
+      "next": {
+        "title": "Próximos passos",
+        "tabs": {
+          "agenda": "Agenda",
+          "awaiting": "Cobrar",
+          "happened": "Aconteceu"
+        },
+        "agenda": {
+          "empty": "Nenhuma entrevista nesta semana.",
+          "google": {
+            "disconnected": "O Google Calendar não está conectado: estas são as entrevistas que o backoffice conhece.",
+            "reconnect": "O Google Calendar pede uma nova conexão: estas são as entrevistas que o backoffice conhece.",
+            "off": "A integração com o Google Calendar está desligada: estas são as entrevistas que o backoffice conhece."
+          },
+          "connect": "Conectar o Google em Configurações",
+          "failed": "A agenda não carregou: o banco não respondeu."
+        },
+        "awaiting": {
+          "empty": "Nenhuma candidatura enviada esperando resposta.",
+          "sentOn": "Enviada em {date}",
+          "notSent": "Sem data de envio",
+          "more": {
+            "one": "e mais 1 esperando resposta",
+            "many": "e mais {count} esperando resposta"
+          },
+          "failed": "Quem cobrar não carregou: o banco não respondeu."
+        },
+        "happened": {
+          "empty": "Nada aconteceu no período.",
+          "toStage": "para {stage}",
+          "failed": "Os acontecimentos não carregaram: o banco não respondeu."
+        }
+      }
     },
     "chat": {
       "title": "Assistente",

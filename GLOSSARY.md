@@ -54,6 +54,34 @@ _Avoid_: Categoria, estágio (sozinho)
 A vista das candidaturas abertas em seis colunas, onde se muda o estágio arrastando ou pelas setas.
 _Avoid_: Kanban, board
 
+**Rota** (`SponsorshipRoute`):
+O caminho de contratação de uma candidatura: remota (B2B ou contractor, em que o visto não entra) ou relocação, em que o patrocínio decide. Vem do sinal de visto da candidatura ou, sem ele, do da vaga.
+_Avoid_: Trilha, modalidade
+
+**Vaga a triar**:
+Uma vaga fora do funil que nenhuma varredura do radar eliminou: espera Marco decidir se vira candidatura.
+_Avoid_: Radar sem triagem, backlog
+
+**Cobrança** (`followUp`):
+Pedir notícia de uma candidatura enviada que ainda não teve resposta. O lembrete escrito para isso, em texto livre, também é a cobrança.
+_Avoid_: Follow-up
+
+**Visão geral**:
+A tela de entrada do backoffice: o que espera por Marco, o que vem na semana e se as candidaturas estão tendo resposta.
+_Avoid_: Dashboard, painel
+
+**Período** (da visão geral):
+As últimas seis ou doze semanas, de segunda a domingo, a última com hoje. Corta o que aconteceu (envios, respostas, alcance, perguntas, eventos da candidatura); o que está em aberto aparece inteiro.
+_Avoid_: Janela, intervalo
+
+**Taxa de resposta**:
+Das candidaturas enviadas no período, a parte que teve resposta provada, pela data da resposta ou por um estágio a partir do contato do recrutador. Sem envio não há taxa: aparece "—", nunca 0%.
+_Avoid_: Conversão
+
+**Alcance**:
+Quantas candidaturas chegaram pelo menos a cada estágio, contando só o que está provado: o estágio atual, ou as datas de envio e de resposta de uma encerrada.
+_Avoid_: Funil (sozinho), conversão
+
 ## Agenda
 
 **Compromisso**:

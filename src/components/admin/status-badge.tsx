@@ -1,6 +1,6 @@
 /**
- * LEGACY: the dossier and the overview still use these until rebrand-10 and
- * rebrand-11 redo them. A translated screen shows a value by its word, from
+ * LEGACY: the dossier still uses these until rebrand-11 redoes it. A
+ * translated screen shows a value by its word, from
  * `admin.vocab` (`StageLabel` in `./stage`, `StatusWord` in `./status-word`).
  *
  * Enum → etiqueta de colchete. Um `Record<string, StatusStyle>` por enum,

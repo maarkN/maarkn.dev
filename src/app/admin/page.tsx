@@ -1,111 +1,109 @@
 import { Suspense } from "react";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { Briefcase, Plus } from "lucide-react";
 import { AdminShell } from "@/components/admin/admin-shell";
+import { overviewScope } from "@/components/admin/dashboard/dashboard-data";
+import { NextSteps } from "@/components/admin/dashboard/next-steps";
+import { OverviewFiltersBar } from "@/components/admin/dashboard/overview-filters";
 import {
-  FunnelBoard,
-  FunnelBoardSkeleton,
-} from "@/components/admin/dashboard/funnel-board";
-import {
-  FunnelStats,
-  FunnelStatsSkeleton,
-} from "@/components/admin/dashboard/funnel-stats";
-import {
-  NextStepsCard,
-  NextStepsSkeleton,
-} from "@/components/admin/dashboard/next-steps-card";
-import {
-  PlatformStats,
-  PlatformStatsSkeleton,
-} from "@/components/admin/dashboard/platform-stats";
-import {
-  RecentEventsCard,
-  RecentEventsSkeleton,
-} from "@/components/admin/dashboard/recent-events-card";
+  AssistantSection,
+  FiguresSection,
+  ReachSection,
+  Section,
+  SectionLoading,
+  TodaySection,
+  WeeklySection,
+  type SectionProps,
+} from "@/components/admin/dashboard/overview-sections";
 import { PageHeader } from "@/components/admin/page-header";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
 import { auth } from "@/lib/auth";
-import { dbConfigured } from "@/lib/db";
+import { parseOverviewFilters } from "@/lib/admin/overview";
+import { getAdminFormat, getAdminLabels, getAdminSettings } from "@/lib/admin/request";
 
-/**
- * Dashboard do funil de carreira.
- *
- * Cada seção é um Server Component `async` dentro do seu próprio `<Suspense>`:
- * o esqueleto aparece por seção e uma consulta lenta não segura a página
- * inteira. As leituras vivem em `@/components/admin/dashboard/dashboard-data`,
- * memoizadas com `cache()` — os cartões de número e o funil visual leem o mesmo
- * snapshot e o banco é consultado uma vez por request.
- */
+export const metadata: Metadata = { robots: { index: false, follow: false } };
 
-/** Guard de sessão: esta rota nunca é pré-renderizada. */
+/** Session guard + searchParams: this route is never prerendered. */
 export const dynamic = "force-dynamic";
 
-const SECTION_LABEL =
-  "font-mono text-[10px] uppercase tracking-[0.16em] text-muted-foreground";
-
-export default async function AdminDashboard() {
+/**
+ * The overview (docs/design/backoffice.md): what waits for Marco, what comes
+ * this week and whether the applications are getting answers. The period and
+ * the route live in the address and cut everything below them (what they cut
+ * is in `@/lib/admin/overview`).
+ *
+ * Each section reads on its own, inside its own `<Suspense>`: its title is in
+ * sight from the start, a slow read holds only that section, and a failed one
+ * says so there, never with a zero.
+ */
+export default async function AdminOverviewPage({ searchParams }: PageProps<"/admin">) {
   const session = await auth();
   if (!session?.user) redirect("/admin/login"); // A1
 
+  const filters = parseOverviewFilters(await searchParams);
+  const [labels, format, { timeZone }] = await Promise.all([getAdminLabels(), getAdminFormat(), getAdminSettings()]);
+  const scope = overviewScope(filters, timeZone);
+  const words = labels.overview;
+  const props: SectionProps = { scope, filters, labels, format };
+  const loading = <SectionLoading labels={labels} />;
+  // A new cut is a new read: the sections show the bar again instead of the old numbers.
+  const key = `${filters.weeks}|${filters.route}`;
+
   return (
-    <AdminShell email={session.user.email ?? "admin"}>
-      <div className="space-y-4">
-        <PageHeader
-          title="Visão geral"
-          description="Funil de candidaturas: onde cada vaga está, o que trava o avanço e o que ainda não dá para medir."
-          actions={
-            <>
-              <Button asChild variant="outline" size="sm">
-                <Link href="/admin/applications">
-                  <Briefcase className="size-4" />
-                  [ ver o funil completo ]
-                </Link>
-              </Button>
-              <Button asChild size="sm">
-                <Link href="/admin/applications/new">
-                  <Plus className="size-4" />
-                  [ nova candidatura ]
-                </Link>
-              </Button>
-            </>
-          }
-        />
+    <AdminShell email={session.user.email ?? "admin"} translated>
+      <div className="space-y-8 font-text">
+        <PageHeader title={words.title} description={words.description} />
+        <OverviewFiltersBar filters={filters} words={words.filters} />
 
-        {/* A3: sem DATABASE_URL a página renderiza, avisando em vez de mentir. */}
-        {!dbConfigured && (
-          <Card size="sm">
-            <CardContent className="text-destructive">
-              DATABASE_URL não está definida — nenhum número desta página pode
-              ser calculado até o Postgres subir.
-            </CardContent>
-          </Card>
-        )}
+        <div className="grid items-start gap-x-10 gap-y-12 xl:grid-cols-[minmax(0,1fr)_22rem]">
+          <div className="@container min-w-0 space-y-12">
+            <Suspense key={`figures|${key}`} fallback={loading}>
+              <FiguresSection {...props} />
+            </Suspense>
 
-        <Suspense fallback={<FunnelStatsSkeleton />}>
-          <FunnelStats />
-        </Suspense>
+            <Section id="overview-weekly" title={words.weekly.title}>
+              <Suspense key={`weekly|${key}`} fallback={loading}>
+                <WeeklySection {...props} titleId="overview-weekly" />
+              </Suspense>
+            </Section>
 
-        <Suspense fallback={<FunnelBoardSkeleton />}>
-          <FunnelBoard />
-        </Suspense>
+            {/* Side by side only where each half has room for the names of the stages. */}
+            <div className="grid gap-x-10 gap-y-12 @3xl:grid-cols-2">
+              <Section id="overview-reach" title={words.reach.title}>
+                <p className="max-w-[60ch] text-sm text-muted-foreground">{words.reach.help}</p>
+                <Suspense key={`reach|${key}`} fallback={loading}>
+                  <ReachSection {...props} titleId="overview-reach" />
+                </Suspense>
+              </Section>
+              <Section
+                id="overview-assistant"
+                title={words.assistant.title}
+                action={
+                  <Button asChild variant="link">
+                    <Link href="/admin/chat">{words.assistant.open}</Link>
+                  </Button>
+                }
+              >
+                <Suspense key={`assistant|${key}`} fallback={loading}>
+                  <AssistantSection {...props} titleId="overview-assistant" />
+                </Suspense>
+              </Section>
+            </div>
 
-        <div className="grid gap-4 xl:grid-cols-2">
-          <Suspense fallback={<NextStepsSkeleton />}>
-            <NextStepsCard />
-          </Suspense>
-          <Suspense fallback={<RecentEventsSkeleton />}>
-            <RecentEventsCard />
-          </Suspense>
+            <Section id="overview-today" title={words.today.title}>
+              <Suspense key={`today|${key}`} fallback={loading}>
+                <TodaySection {...props} />
+              </Suspense>
+            </Section>
+          </div>
+
+          <div id="proximos-passos" className="min-w-0 scroll-mt-4 bg-card p-5 text-card-foreground">
+            <Section id="overview-next" title={words.next.title}>
+              <NextSteps {...props} />
+            </Section>
+          </div>
         </div>
-
-        <section className="space-y-2">
-          <h2 className={SECTION_LABEL}>Resto do backoffice</h2>
-          <Suspense fallback={<PlatformStatsSkeleton />}>
-            <PlatformStats />
-          </Suspense>
-        </section>
       </div>
     </AdminShell>
   );

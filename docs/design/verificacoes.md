@@ -96,6 +96,10 @@ O que `scripts/e2e-site.mjs` precisa cobrir ao fim do rebranding. Cada change `r
 80. Na coluna de ações de `/admin/api-keys` todo botão está inteiro, à vista e alcançável, em 390 e 1440 px.
 81. No quadro, arrastar e `←`/`→` levam a candidatura à coluna ao lado, com o foco junto, recebido uma vez e mantido quando o servidor responde, mesmo com a seta logo depois de um "Desfazer"; "Desfazer" a devolve, e depois de recarregar ela está onde começou (é o caso da verificação 28).
 
+**Visão geral do backoffice** (`--admin --only admin:visao-geral`, em 390, 1024 e 1440 px)
+
+91. Período e rota ficam no endereço, marcados para a vista e para o leitor de tela, e cada número é um link que leva a rota à lista que ele abre. O gráfico de envios e respostas lê cada semana pelas setas e mostra os mesmos valores numa tabela; as abas do painel ao lado trocam pelas setas. Nos três temas e nos dois idiomas: um `h1`, nenhuma seção que falhou, axe sem violação, todo texto a 4.5:1 contra os pixels de trás e sem rolagem horizontal.
+
 **Home** (`rebrand-03-home`, em `scripts/e2e-home.mjs`)
 
 82. Sem JavaScript, as oito seções em ordem, com título e texto à vista; as três experiências mais recentes; as etapas do processo e os grupos de tecnologia um depois do outro; a dor abre e fecha a outra, e cada uma leva ao seu projeto; o trilho (ou o menu da base) leva à seção; o formulário, as abas e a assistente, que não responderiam, não aparecem.
