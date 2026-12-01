@@ -16,6 +16,10 @@ import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
  * its proposal (**BREAKING**, per `openspec/config.yaml`):
  *
  *   UPDATE_TOOL_CONTRACTS=1 pnpm vitest run src/lib/mcp/tools/contracts.test.ts
+ *
+ * The second block checks the words themselves: a title or a description in
+ * Portuguese fails, because the skills, the instructions and the descriptions
+ * are read by the same agent, in English.
  */
 
 vi.mock("server-only", () => ({}));
@@ -68,5 +72,33 @@ describe("MCP tool contracts", () => {
     const before = JSON.parse(readFileSync(FIXTURE, "utf8"));
     expect(now.map((tool) => tool.name)).toEqual(before.map((tool: { name: string }) => tool.name));
     expect(now).toEqual(before);
+  });
+});
+
+/**
+ * Words that only a Portuguese sentence has. Each is matched as a whole word,
+ * lower-cased, so an English text that quotes a value (`'(a preencher)'`, a
+ * folder such as `04 - Candidaturas`) is checked after the quotes are taken out.
+ */
+const PORTUGUESE = [
+  "nao", "não", "uma", "para", "com", "sem", "que", "pelo", "pela", "dos", "das",
+  "esta", "isto", "quando", "nunca", "tudo", "chave", "vaga", "candidatura",
+  "entrevista", "rascunho", "projeto", "listar", "ler", "criar", "atualizar",
+];
+
+/** The text minus what it quotes: values and examples stay in their own language. */
+function prose(text: string): string {
+  return text.replace(/'[^']*'/g, " ").replace(/`[^`]*`/g, " ").replace(/"[^"]*"/g, " ");
+}
+
+function portugueseWords(text: string): string[] {
+  const words = prose(text).toLowerCase().match(/[\p{L}]+/gu) ?? [];
+  return [...new Set(words.filter((word) => PORTUGUESE.includes(word)))];
+}
+
+describe("MCP tool titles and descriptions", () => {
+  it.each(MCP_TOOLS.map((tool) => [tool.name, tool] as const))("%s is in English", (_name, tool) => {
+    expect(portugueseWords(tool.title)).toEqual([]);
+    expect(portugueseWords(tool.description)).toEqual([]);
   });
 });
