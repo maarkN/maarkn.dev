@@ -317,6 +317,29 @@ export function interviewStatusLabel(
  * The kind of an interview is free text (`kind`): what the vault writes. These
  * are the ones already known; anything else shows as written.
  */
+/**
+ * The kinds of an event of the application that the backoffice and the MCP
+ * write (`ApplicationEvent.type` is free text): the dossier's history has a
+ * word for each, in `admin.vocab.eventType`.
+ */
+export const EVENT_TYPES = [
+  "stage_change",
+  "email_sent",
+  "email_received",
+  "reply_received",
+  "application_sent",
+  "interview_scheduled",
+  "interview_rescheduled",
+  "interview_unscheduled",
+  "package_ready",
+  "follow_up",
+  "call",
+  "rejection_received",
+  "offer_received",
+  "note",
+  "other",
+] as const;
+
 export const INTERVIEW_KIND_LABELS: Record<string, string> = {
   screening: "Triagem",
   technical: "Técnica",

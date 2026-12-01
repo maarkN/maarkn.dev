@@ -168,10 +168,10 @@ describe("with the keyboard", () => {
     await open();
     type("criar");
     const active = () => document.getElementById(input().getAttribute("aria-activedescendant")!)?.dataset.result;
-    expect(options()).toEqual(["create-application", "create-project", "create-resume"]);
+    expect(options()).toEqual(["create-application", "create-appointment", "create-project", "create-resume"]);
     expect([selected(), active()]).toEqual(["create-application", "create-application"]);
     key("ArrowDown");
-    expect([selected(), active()]).toEqual(["create-project", "create-project"]);
+    expect([selected(), active()]).toEqual(["create-appointment", "create-appointment"]);
     key("ArrowUp");
     key("ArrowUp");
     expect(selected()).toBe("create-resume");
@@ -212,7 +212,7 @@ describe("the answer", () => {
     type("orbita");
     expect(status()).toBe("1 resultado");
     type("criar");
-    expect(status()).toBe("3 resultados");
+    expect(status()).toBe("4 resultados");
     type("xyzzy");
     expect(status()).toBe("Nada aqui corresponde a “xyzzy”.");
     expect(options()).toEqual([]);

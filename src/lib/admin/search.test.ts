@@ -35,7 +35,7 @@ describe("the search of the backoffice", () => {
   });
 
   it("finds actions: create, theme, language, the site and the way out", () => {
-    expect(ids("criar")).toEqual(["create-application", "create-project", "create-resume"]);
+    expect(ids("criar")).toEqual(["create-application", "create-appointment", "create-project", "create-resume"]);
     expect(ids("tema").filter((id) => id.startsWith("theme-"))).toEqual(["theme-dusk", "theme-light", "theme-dracula"]);
     expect(ids("english")).toEqual(["language-en"]);
     expect(ids("sair")).toEqual(["sign-out"]);
@@ -49,9 +49,10 @@ describe("the search of the backoffice", () => {
     expect(ids("applications", english)[0]).toBe("applications");
   });
 
-  it("offers only what exists: an appointment cannot be created yet", () => {
-    expect(ids("compromisso")).toEqual([]);
-    expect(ids("agenda")).toEqual([]);
+  it("offers only what exists: the week, and an appointment created on it", () => {
+    expect(ids("compromisso")).toEqual(["create-appointment"]);
+    expect(ids("agenda")).toEqual(["agenda"]);
+    expect(ids("experiências")).toEqual([]);
     for (const { target } of pt) if (target.type === "page") expect(target.href).toMatch(/^\/admin/);
   });
 

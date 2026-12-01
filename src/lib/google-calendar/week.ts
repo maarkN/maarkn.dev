@@ -1,6 +1,7 @@
 import { listEvents, type CalendarAccess } from "@/lib/google-calendar/api";
 import { GoogleApiError } from "@/lib/google-calendar/http";
 import type { GoogleEvent } from "@/lib/google-calendar/schemas";
+import { addDays, isTimeZone, localDate, zonedMidnight } from "@/lib/wall-time";
 
 /**
  * The week, read live from Google (ADR 0004): nothing here is stored. Pure
@@ -14,67 +15,9 @@ import type { GoogleEvent } from "@/lib/google-calendar/schemas";
 
 export const INTERVIEW_PROPERTY = "maarknInterviewId";
 
-const partsFormatters = new Map<string, Intl.DateTimeFormat>();
 
-function partsFormatter(timeZone: string): Intl.DateTimeFormat {
-  let fmt = partsFormatters.get(timeZone);
-  if (!fmt) {
-    fmt = new Intl.DateTimeFormat("en-US", {
-      timeZone,
-      hourCycle: "h23",
-      year: "numeric",
-      month: "2-digit",
-      day: "2-digit",
-      hour: "2-digit",
-      minute: "2-digit",
-      second: "2-digit",
-    });
-    partsFormatters.set(timeZone, fmt);
-  }
-  return fmt;
-}
-
-/** Whether `Intl` knows the zone. */
-export function isTimeZone(value: string): boolean {
-  try {
-    partsFormatter(value);
-    return true;
-  } catch {
-    return false;
-  }
-}
-
-/** Local wall time minus UTC, in ms, at `instant`. */
-function offsetAt(instant: number, timeZone: string): number {
-  const parts: Record<string, number> = {};
-  for (const part of partsFormatter(timeZone).formatToParts(new Date(instant))) {
-    if (part.type !== "literal") parts[part.type] = Number(part.value);
-  }
-  const wall = Date.UTC(parts.year!, parts.month! - 1, parts.day!, parts.hour!, parts.minute!, parts.second!);
-  return wall - Math.floor(instant / 1000) * 1000;
-}
-
-/** `YYYY-MM-DD` as seen in `timeZone` at `instant`. */
-export function localDate(instant: Date, timeZone: string): string {
-  const shifted = new Date(instant.getTime() + offsetAt(instant.getTime(), timeZone));
-  return shifted.toISOString().slice(0, 10);
-}
-
-/** The instant of midnight of `date` (`YYYY-MM-DD`) in `timeZone`. */
-export function zonedMidnight(date: string, timeZone: string): Date {
-  const [y, m, d] = date.split("-").map(Number) as [number, number, number];
-  const wall = Date.UTC(y, m - 1, d);
-  let guess = wall - offsetAt(wall, timeZone);
-  // Near a change of offset the first guess reads the wrong side of it.
-  const second = wall - offsetAt(guess, timeZone);
-  if (second !== guess) guess = second;
-  return new Date(guess);
-}
-
-function addDays(date: string, days: number): string {
-  const [y, m, d] = date.split("-").map(Number) as [number, number, number];
-  return new Date(Date.UTC(y, m - 1, d + days)).toISOString().slice(0, 10);
-}
+// The zone arithmetic is pure and shared with the forms of the backoffice.
+export { isTimeZone, localDate, zonedMidnight };
 
 export type WeekRange = {
   timeZone: string;

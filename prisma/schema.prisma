@@ -147,10 +147,12 @@ model ProjectImage {
 }
 
 /// Situation of a project's draft. `open` is the one proposal of the project
-/// that can still change or be published; `published` is closed for good.
+/// that can still change or be published; `published` and `discarded` are
+/// closed for good, and stay as its history.
 enum ProjectDraftStatus {
   open
   published
+  discarded
 
   @@map("project_draft_status")
 }

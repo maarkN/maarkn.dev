@@ -5,7 +5,7 @@ import ptBR from "@/dictionaries/pt-BR.json";
 import { CREATE, currentItem, NAV, NAV_ITEMS, SHORTCUTS, trail } from "./nav";
 
 /** Has a page of its own: what a link of the shell may point at. */
-const built = (href: string) => existsSync(`src/app${href}/page.tsx`);
+const built = (href: string) => existsSync(`src/app${href.split("?")[0]}/page.tsx`);
 
 describe("the menu", () => {
   it("groups the screens as docs/design/backoffice.md does", () => {
@@ -30,8 +30,8 @@ describe("the menu", () => {
     for (const { key, href } of [...NAV_ITEMS, ...CREATE]) {
       if (href) expect(built(href), key).toBe(true);
     }
-    expect(NAV_ITEMS.filter(({ href }) => href === null).map(({ key }) => key)).toEqual(["agenda", "experiences", "notes"]);
-    for (const path of ["agenda", "calendar", "experiences", "posts", "notes"]) expect(built(`/admin/${path}`), path).toBe(false);
+    expect(NAV_ITEMS.filter(({ href }) => href === null).map(({ key }) => key)).toEqual(["experiences", "notes"]);
+    for (const path of ["calendar", "experiences", "posts", "notes"]) expect(built(`/admin/${path}`), path).toBe(false);
   });
 
   it("offers to create an application, an appointment, a project and a resume", () => {

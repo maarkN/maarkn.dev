@@ -44,7 +44,7 @@ A categoria que explica por que uma candidatura recusada ou retirada acabou. Sil
 _Avoid_: Rejection cause, causa de rejeição
 
 **Dossiê**:
-Tudo o que se sabe sobre uma candidatura, reunido em um lugar.
+Tudo o que se sabe sobre uma candidatura, reunido em um lugar. Aberto da lista ou do quadro, é um painel com o resumo; pelo endereço, a página com as nove abas.
 
 **Estágio** (`FunnelStage`):
 O ponto exato em que a candidatura está no funil, como "Triagem" ou "Entrevista final".
@@ -95,6 +95,10 @@ _Avoid_: Evento, reunião
 **Entrevistas** (o calendário):
 O calendário do Google em que o backoffice escreve, e o único. O backoffice o cria e o reencontra pelo id; um de mesmo nome feito à mão não é ele. Os compromissos dele não têm participantes e não avisam ninguém.
 _Avoid_: Agenda (sozinho), calendário do backoffice
+
+**Compromisso avulso**:
+Um compromisso de "Entrevistas" que não pertence a nenhuma entrevista, marcado pela agenda do backoffice. Mora só no Google: mudá-lo ou removê-lo não toca em nenhuma candidatura.
+_Avoid_: Evento solto, compromisso livre
 
 **Pendência do compromisso** (`InterviewCalendarLink.pending`):
 O que o Google ainda não recebeu de uma entrevista: criar, atualizar ou remover o compromisso dela. A entrevista já está gravada; a pendência aparece no dossiê e se repete com "tentar de novo".

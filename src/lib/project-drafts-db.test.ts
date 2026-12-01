@@ -23,6 +23,11 @@ const SERVER = process.env.TEST_DATABASE_URL;
 const MIGRATION = "20261129121143_project_drafts";
 
 vi.mock("server-only", () => ({}));
+// The backoffice's actions speak the language of the request: Portuguese here.
+vi.mock("next/headers", () => ({
+  cookies: async () => ({ get: (name: string) => (name === "admin-locale" ? { name, value: "pt-BR" } : undefined) }),
+  headers: async () => new Headers(),
+}));
 const mocks = vi.hoisted(() => ({ revalidatePath: vi.fn(), db: null as unknown }));
 vi.mock("next/cache", () => ({ revalidatePath: mocks.revalidatePath }));
 vi.mock("next/navigation", () => ({
@@ -207,6 +212,33 @@ describe.skipIf(!SERVER)("project drafts on a real Postgres", () => {
       );
       return settled;
     }
+
+    describe("discarding (the review of rebrand-11-admin-screens)", () => {
+      it("closes the draft into the history, leaves the site alone, and the next proposal is another draft", async () => {
+        const first = await propose(tagline("Descartado"));
+        await drafts.discardProjectDraft({ slug: "demo", revision: first.revision }, MARCO);
+        expect(await db.projectDraft.count({ where: { status: "open" } })).toBe(0);
+        const closed = await db.projectDraft.findUniqueOrThrow({ where: { id: first.draft.id } });
+        expect(closed).toMatchObject({ status: "discarded", updatedBy: MARCO.label });
+        expect(closed.closedAt).not.toBeNull();
+        expect((await project()).taglinePt).toBe(ROW.taglinePt);
+        const history = await drafts.projectDraftHistory("demo", (await project()).id);
+        expect(history).toEqual([expect.objectContaining({ kind: "draft", id: first.draft.id, status: "discarded", by: MARCO.label })]);
+
+        const again = await propose(tagline("Descartado"));
+        expect(again.draft.id).not.toBe(first.draft.id);
+        expect(again.revision).not.toBe(first.revision);
+      });
+
+      it("refuses a revision the draft moved past, and discards nothing", async () => {
+        const shown = await propose(tagline("Primeira"));
+        await propose(tagline("Segunda"));
+        await expect(drafts.discardProjectDraft({ slug: "demo", revision: shown.revision }, MARCO)).rejects.toMatchObject({
+          code: "draft_changed",
+        });
+        expect(await db.projectDraft.count({ where: { status: "open" } })).toBe(1);
+      });
+    });
 
     describe("one open draft per project", () => {
       it("many proposals at once change one draft, with all of them", async () => {

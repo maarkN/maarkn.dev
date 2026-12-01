@@ -20,7 +20,7 @@ export const NAV: readonly { key: NavGroupKey; items: readonly NavItem[] }[] = [
     key: "panel",
     items: [
       { key: "overview", href: "/admin" },
-      { key: "agenda", href: null },
+      { key: "agenda", href: "/admin/agenda" },
     ],
   },
   {
@@ -60,7 +60,7 @@ export type CreateKey = "application" | "appointment" | "project" | "resume";
 
 export const CREATE: readonly Destination<CreateKey>[] = [
   { key: "application", href: "/admin/applications/new" },
-  { key: "appointment", href: null },
+  { key: "appointment", href: "/admin/agenda?new=1" },
   { key: "project", href: "/admin/projects/new" },
   { key: "resume", href: "/admin/generator" },
 ];

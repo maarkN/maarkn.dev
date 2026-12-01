@@ -453,6 +453,84 @@ export async function publishProjectDraft(
   return outcome;
 }
 
+/* ── discarding ────────────────────────────────────────────────── */
+
+/**
+ * Closes the open draft of a project without publishing it (spec
+ * admin-portfolio-editor, "Descartar"): it leaves the review and stays as
+ * history, with who discarded it and when. The site does not change, and the
+ * next proposal is another draft. Like publishing, it takes the revision that
+ * was shown: a draft changed since is not thrown away unseen.
+ */
+export async function discardProjectDraft(
+  input: { slug: string; revision: string },
+  actor: DraftActor,
+): Promise<{ draftId: string }> {
+  return db.$transaction(async (tx) => {
+    await lockSlug(tx, input.slug);
+    const project = await findProject(tx, input.slug);
+    const draft = await findOpenDraft(tx, input.slug, project?.id ?? null);
+    if (!draft) {
+      throw new ProjectDraftError("no_draft", `O projeto '${input.slug}' não tem rascunho aberto.`);
+    }
+    const current = view(input.slug, project, draft) as DraftView & { revision: string };
+    if (revisionConflict(input.revision, current.revision)?.draftChanged) {
+      throw new ProjectDraftError(
+        "draft_changed",
+        "O rascunho mudou depois desta revisão. Nada foi descartado: veja a comparação de novo.",
+        [],
+        current,
+      );
+    }
+    await tx.projectDraft.update({
+      where: { id: draft.id },
+      data: { status: "discarded", closedAt: new Date(), updatedBy: actor.label },
+    });
+    return { draftId: draft.id };
+  });
+}
+
+export type DraftHistoryEntry =
+  | { kind: "draft"; id: string; status: "published" | "discarded"; by: string; at: Date }
+  | { kind: "publication"; id: string; by: string; at: Date; undoneBy: string | null; undoneAt: Date | null };
+
+/** What happened to the drafts of a project, newest first: closed drafts and publications. */
+export async function projectDraftHistory(slug: string, projectId: string | null): Promise<DraftHistoryEntry[]> {
+  const where = projectId ? { OR: [{ projectId }, { slug }] } : { slug };
+  const [drafts, publications] = await Promise.all([
+    db.projectDraft.findMany({
+      where: { ...where, status: "discarded" },
+      orderBy: { closedAt: "desc" },
+      take: 20,
+      select: { id: true, updatedBy: true, closedAt: true, updatedAt: true },
+    }),
+    db.projectPublication.findMany({
+      where,
+      orderBy: { publishedAt: "desc" },
+      take: 20,
+      select: { id: true, publishedBy: true, publishedAt: true, undoneBy: true, undoneAt: true },
+    }),
+  ]);
+  const entries: DraftHistoryEntry[] = [
+    ...drafts.map((row) => ({
+      kind: "draft" as const,
+      id: row.id,
+      status: "discarded" as const,
+      by: row.updatedBy,
+      at: row.closedAt ?? row.updatedAt,
+    })),
+    ...publications.map((row) => ({
+      kind: "publication" as const,
+      id: row.id,
+      by: row.publishedBy,
+      at: row.publishedAt,
+      undoneBy: row.undoneBy,
+      undoneAt: row.undoneAt,
+    })),
+  ];
+  return entries.sort((a, b) => b.at.getTime() - a.at.getTime());
+}
+
 /* ── undoing ───────────────────────────────────────────────────── */
 
 async function lastPublication(client: Client, projectId: string) {

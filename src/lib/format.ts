@@ -51,6 +51,11 @@ export type Format = {
   formatDate: (value?: DateLike) => string;
   /** Instant, in the configured zone: `04/08/2026, 14:32`, `Aug 4, 2026, 14:32`. */
   formatDateTime: (value?: DateLike) => string;
+  /**
+   * A day of the calendar with its weekday (UTC, like `formatDate`): `segunda-feira, 30/11`,
+   * `Monday, Nov 30`. `short`: `seg., 30/11`, `Mon, Nov 30`. For the columns of a week.
+   */
+  formatDay: (value?: DateLike, width?: "long" | "short") => string;
   /** Calendar date (UTC) without the year, for the axis of a chart: `15/09`, `Sep 15`. */
   formatShortDate: (value?: DateLike) => string;
   /** Day of the week of an instant, in the configured zone: `ter`, `Tue`. */
@@ -102,6 +107,14 @@ function build({ locale, timeZone }: FormatSettings): Format {
   });
   const weekday = new Intl.DateTimeFormat(tag, { weekday: "short", timeZone: resolveTimeZone(timeZone) });
   const number = new Intl.NumberFormat(tag);
+  const dayName = {
+    long: new Intl.DateTimeFormat(tag, { weekday: "long", timeZone: CALENDAR_ZONE }),
+    short: new Intl.DateTimeFormat(tag, { weekday: "short", timeZone: CALENDAR_ZONE }),
+  };
+  const monthDay = new Intl.DateTimeFormat(tag, {
+    ...(locale === "en" ? { month: "short", day: "numeric" } : { month: "2-digit", day: "2-digit" }),
+    timeZone: CALENDAR_ZONE,
+  });
 
   const parts = (format: Intl.DateTimeFormat, date: Date) =>
     Object.fromEntries(format.formatToParts(date).map(({ type, value }) => [type, value]));
@@ -127,6 +140,12 @@ function build({ locale, timeZone }: FormatSettings): Format {
       if (!date) return EMPTY;
       const at = parts(instant, date);
       return `${day(at)}, ${at.hour}:${at.minute}`;
+    },
+    formatDay(value, width = "long") {
+      const date = toDate(value);
+      if (!date) return EMPTY;
+      const { month, day: dd } = parts(monthDay, date);
+      return `${dayName[width].format(date)}, ${locale === "en" ? `${month} ${dd}` : `${dd}/${month}`}`;
     },
     formatShortDate(value) {
       const date = toDate(value);

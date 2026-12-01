@@ -141,7 +141,7 @@ describe("menu", () => {
   it("says 'em breve' of what is not built: no link, no focus", () => {
     render();
     const soon = [...menu().querySelectorAll("li > span")];
-    expect(soon.map(spoken)).toEqual(["Agenda em breve", "Experiências em breve", "Notas em breve"]);
+    expect(soon.map(spoken)).toEqual(["Experiências em breve", "Notas em breve"]);
     for (const entry of soon) {
       expect(entry.tagName).toBe("SPAN");
       expect(entry.getAttribute("href")).toBeNull();
@@ -246,7 +246,7 @@ describe("phone", () => {
     });
     const dialog = $<HTMLDialogElement>("dialog[open]");
     expect(dialog.querySelectorAll("a")).toHaveLength(NAV_ITEMS.filter(({ href }) => href).length);
-    expect([...dialog.querySelectorAll("li > span")].map(spoken)).toContain("Agenda em breve");
+    expect([...dialog.querySelectorAll("li > span")].map(spoken)).toContain("Experiências em breve");
 
     act(() => {
       dialog.dispatchEvent(new Event("cancel", { cancelable: true }));
@@ -273,18 +273,18 @@ describe("create", () => {
     return trigger;
   }
 
-  it("opens with the keyboard and offers what can be created; the appointment is 'em breve'", async () => {
+  it("opens with the keyboard and offers what can be created, the appointment on the week", async () => {
     render();
     expect(spoken($("[data-create]"))).toBe("Criar");
     await open();
-    expect(items().map(spoken)).toEqual(["Candidatura", "Compromisso em breve", "Projeto", "Currículo"]);
+    expect(items().map(spoken)).toEqual(["Candidatura", "Compromisso", "Projeto", "Currículo"]);
     expect(items().map((item) => item.getAttribute("href"))).toEqual([
       "/admin/applications/new",
-      null,
+      "/admin/agenda?new=1",
       "/admin/projects/new",
       "/admin/generator",
     ]);
-    expect(items()[1].getAttribute("aria-disabled")).toBe("true");
+    expect(items().some((item) => item.getAttribute("aria-disabled") === "true")).toBe(false);
   });
 
   it("walks with the arrows over what exists, and gives the focus back on Esc", async () => {
@@ -294,7 +294,7 @@ describe("create", () => {
     expect(focused()).toBe("Candidatura");
     press(document.activeElement!, "ArrowDown");
     await settle();
-    expect(focused()).toBe("Projeto");
+    expect(focused()).toBe("Compromisso");
     press(document.activeElement!, "End");
     await settle();
     expect(focused()).toBe("Currículo");
