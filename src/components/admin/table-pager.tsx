@@ -205,8 +205,8 @@ export function TableStateRow({
 }
 
 /* ── the rows of the screens not redesigned yet ─────────────────────────────
- * The overview and the dossier still call these (rebrand-10, rebrand-11). Both
- * screens are in Portuguese until then, so their default words are too. */
+ * The dossier still calls these, until rebrand-11. It is in Portuguese until
+ * then, so their default words are too. */
 
 /** @deprecated The state of a list is `TableStateRow`, with its next step. */
 export function TableLoadingRow({ cols }: { cols: number }) {
