@@ -71,7 +71,7 @@ A tela de entrada do backoffice: o que espera por Marco, o que vem na semana e s
 _Avoid_: Dashboard, painel
 
 **Período** (da visão geral):
-As últimas seis ou doze semanas, de segunda a domingo, a última com hoje. Corta o que aconteceu (envios, respostas, alcance, perguntas, eventos); o que está em aberto aparece inteiro.
+As últimas seis ou doze semanas, de segunda a domingo, a última com hoje. Corta o que aconteceu (envios, respostas, alcance, perguntas, eventos da candidatura); o que está em aberto aparece inteiro.
 _Avoid_: Janela, intervalo
 
 **Taxa de resposta**:
