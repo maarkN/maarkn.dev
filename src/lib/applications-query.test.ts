@@ -13,7 +13,8 @@ vi.mock("@/lib/db", () => ({
   db: { application: { count: (...a: unknown[]) => count(...a), findMany: (...a: unknown[]) => findMany(...a) } },
 }));
 
-const { listApplications, parseApplicationFilters, parsePage, EMPTY_APPLICATION_FILTERS } = await import("./applications-query");
+const { buildApplicationWhere, listApplications, parseApplicationFilters, parsePage, EMPTY_APPLICATION_FILTERS } =
+  await import("./applications-query");
 
 beforeEach(() => {
   count.mockReset();
@@ -69,5 +70,33 @@ describe("the URL", () => {
     expect(parsePage("-3")).toBe(1);
     expect(parsePage("abc")).toBe(1);
     expect(parsePage("4")).toBe(4);
+  });
+});
+
+describe("the cuts the overview opens the list with", () => {
+  it("a column of the board is its stages", () => {
+    const filters = parseApplicationFilters({ column: "ready", route: "remote_b2b" });
+    expect(filters).toMatchObject({ column: "ready", route: "remote_b2b" });
+    expect(buildApplicationWhere(filters)).toMatchObject({
+      AND: [{ stage: { in: ["package_ready", "awaiting_my_send", "ready"] } }, expect.anything()],
+    });
+  });
+
+  it("the day the sends start is a calendar date, read as UTC midnight", () => {
+    const filters = parseApplicationFilters({ sentFrom: "2026-10-26" });
+    expect(buildApplicationWhere(filters)).toEqual({ AND: [{ appliedAt: { gte: new Date("2026-10-26T00:00:00Z") } }] });
+  });
+
+  it("drops a column or a day that is not one", () => {
+    expect(parseApplicationFilters({ column: "' OR 1=1", sentFrom: "2026-02-31" })).toMatchObject({
+      column: "",
+      sentFrom: "",
+    });
+    expect(parseApplicationFilters({ sentFrom: "26/10/2026" }).sentFrom).toBe("");
+  });
+
+  it("an exact stage wins over a column, as it wins over a phase", () => {
+    const where = buildApplicationWhere(parseApplicationFilters({ stage: "ready", column: "sent" }));
+    expect(where).toEqual({ AND: [{ stage: "ready" }] });
   });
 });

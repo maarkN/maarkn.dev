@@ -13,7 +13,10 @@
  * The parameters are the same on both screens (`q`, `stage`, `phase`, `route`,
  * `sponsorship`, `market`, `source`), so going from the list to the board keeps
  * the cut. The board has no `stage`: there the stage is the column, and the
- * lens is the phase.
+ * lens is the phase. The list also takes a column of the board (`column`) and
+ * the day the sends of a period start (`sentFrom`), which is how the overview
+ * opens it on the cut of a number; the second has no field, only a line that
+ * says it and the button that takes it away.
  *
  * ── The visa has TWO controls, on purpose ──────────────────────────────────
  * The ROUTE first: remote (B2B/contractor), where the visa does not apply, and
@@ -25,6 +28,7 @@
 import { useState, useTransition } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { Search, X } from "lucide-react";
+import { useAdminFormat } from "@/components/admin/admin-locale";
 import { FilterPanel } from "@/components/admin/filter-panel";
 import { TablePager } from "@/components/admin/table-pager";
 import { Button } from "@/components/ui/button";
@@ -47,16 +51,29 @@ import {
   type ApplicationSource,
 } from "@/lib/applications";
 import type { ApplicationFilters } from "@/lib/applications-query";
+import { BOARD_COLUMNS } from "@/lib/admin/funnel";
 import { fill } from "@/lib/admin/text";
 
 /** Sentinel: `<SelectItem value="">` is forbidden by Radix. */
 const ALL = "all";
 
-const KEYS = ["q", "stage", "phase", "market", "route", "sponsorship", "source"] as const;
+const KEYS = ["q", "stage", "phase", "column", "market", "route", "sponsorship", "source", "sentFrom"] as const;
+
+const NO_FILTER: ApplicationFilters = {
+  q: "",
+  stage: "",
+  phase: "",
+  column: "",
+  market: "",
+  route: "",
+  sponsorship: "",
+  source: "",
+  sentFrom: "",
+};
 
 type ApplicationsToolbarWords = {
   filters: AdminDictionary["applications"]["filters"];
-  vocab: Pick<AdminDictionary["vocab"], "stage" | "phase" | "route" | "routeHint" | "visa" | "visaHint" | "source">;
+  vocab: Pick<AdminDictionary["vocab"], "stage" | "phase" | "column" | "route" | "routeHint" | "visa" | "visaHint" | "source">;
   clear: string;
 };
 
@@ -79,14 +96,17 @@ export function ApplicationsToolbar(props: Props) {
   const router = useRouter();
   const pathname = usePathname();
   const [isPending, startTransition] = useTransition();
+  const { formatDate } = useAdminFormat();
   const [draft, setDraft] = useState<ApplicationFilters>({
     q: props.q,
     stage: props.stage,
     phase: props.phase,
+    column: props.column,
     market: props.market,
     route: props.route,
     sponsorship: props.sponsorship,
     source: props.source,
+    sentFrom: props.sentFrom,
   });
 
   function push(next: ApplicationFilters, page = 1) {
@@ -119,12 +139,22 @@ export function ApplicationsToolbar(props: Props) {
   const set = (key: keyof ApplicationFilters) => (value: string) =>
     setDraft((current) => ({ ...current, [key]: value === ALL ? "" : value }));
 
-  /** Phase (a group) and exact stage share one select; the prefix keeps the URL with two clean parameters. */
-  const stageValue = draft.stage ? `stage:${draft.stage}` : draft.phase ? `phase:${draft.phase}` : ALL;
+  /**
+   * Phase (a group), column of the board and exact stage share one select; the
+   * prefix keeps the URL with clean parameters, one of the three at a time.
+   */
+  const stageValue = draft.stage
+    ? `stage:${draft.stage}`
+    : draft.phase
+      ? `phase:${draft.phase}`
+      : draft.column
+        ? `column:${draft.column}`
+        : ALL;
   function onStageChange(value: string) {
-    if (value === ALL) return setDraft((d) => ({ ...d, stage: "", phase: "" }));
-    const [kind, key] = value.split(":");
-    setDraft((d) => (kind === "phase" ? { ...d, phase: key, stage: "" } : { ...d, stage: key, phase: "" }));
+    const none = { stage: "", phase: "", column: "" };
+    if (value === ALL) return setDraft((d) => ({ ...d, ...none }));
+    const [kind, key] = value.split(":") as ["stage" | "phase" | "column", string];
+    setDraft((d) => ({ ...d, ...none, [kind]: key }));
   }
 
   return (
@@ -171,6 +201,16 @@ export function ApplicationsToolbar(props: Props) {
                     ))}
                   </SelectGroup>
                 ),
+              )}
+              {!board && (
+                <SelectGroup>
+                  <SelectLabel>{filters.columns}</SelectLabel>
+                  {BOARD_COLUMNS.map((column) => (
+                    <SelectItem key={column.key} value={`column:${column.key}`}>
+                      {vocab.column[column.key]}
+                    </SelectItem>
+                  ))}
+                </SelectGroup>
               )}
             </SelectContent>
           </Select>
@@ -256,9 +296,8 @@ export function ApplicationsToolbar(props: Props) {
               variant="ghost"
               disabled={isPending}
               onClick={() => {
-                const empty = { q: "", stage: "", phase: "", market: "", route: "", sponsorship: "", source: "" };
-                setDraft(empty);
-                push(empty);
+                setDraft(NO_FILTER);
+                push(NO_FILTER);
               }}
             >
               <X aria-hidden="true" />
@@ -266,6 +305,24 @@ export function ApplicationsToolbar(props: Props) {
             </Button>
           )}
         </div>
+        {props.sentFrom && (
+          <p className="flex w-full flex-wrap items-center gap-x-3 gap-y-2 text-foreground">
+            <span>{fill(filters.sentFrom, { date: formatDate(`${props.sentFrom}T00:00:00Z`) })}</span>
+            <Button
+              type="button"
+              variant="ghost"
+              disabled={isPending}
+              onClick={() => {
+                const next = { ...draft, sentFrom: "" };
+                setDraft(next);
+                push(next);
+              }}
+            >
+              <X aria-hidden="true" />
+              {filters.anyDate}
+            </Button>
+          </p>
+        )}
       </form>
     </FilterPanel>
   );

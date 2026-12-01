@@ -38,8 +38,9 @@ export default async function ApplicationsBoardPage({ searchParams }: PageProps<
 
   const params: Params = await searchParams;
   // No `stage` here: on the board the stage is the column, and filtering by
-  // one would leave a single column. The lens is the phase.
-  const filters: ApplicationFilters = { ...parseApplicationFilters(params), stage: "" };
+  // one would leave a single column. The lens is the phase. Nor the column or
+  // the day of the sends of the list, which the board has no field to show.
+  const filters: ApplicationFilters = { ...parseApplicationFilters(params), stage: "", column: "", sentFrom: "" };
   const [markets, sources, labels] = await Promise.all([
     listApplicationMarkets(),
     listApplicationSources(),

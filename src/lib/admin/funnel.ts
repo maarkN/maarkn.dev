@@ -43,6 +43,10 @@ export const BOARD_COLUMNS: readonly { key: BoardColumnKey; stages: readonly Fun
   { key: "offer", stages: ["offer"], drop: "offer" },
 ];
 
+export function isBoardColumnKey(value: string): value is BoardColumnKey {
+  return BOARD_COLUMNS.some((column) => column.key === value);
+}
+
 /** Every stage that is on the board. */
 export const BOARD_STAGES: readonly FunnelStage[] = BOARD_COLUMNS.flatMap((column) => column.stages);
 
