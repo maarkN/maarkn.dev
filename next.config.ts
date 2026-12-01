@@ -249,7 +249,9 @@ const nextConfig: NextConfig = {
       // The sent document (a PDF of up to 3 MB, `SENT_DOCUMENT_MAX_BYTES`) is
       // attached from the dossier by a Server Action, and the multipart body
       // adds its boundaries to the file. The default is 1 MB; the screen
-      // refuses a file over 3 MB before sending it.
+      // refuses a file over 3 MB before sending it. The limit is every Server
+      // Action's, the ones without a session too (the site's contact form,
+      // the sign-in): they read up to 4 MB before refusing.
       bodySizeLimit: "4mb",
     },
   },
