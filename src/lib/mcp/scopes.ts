@@ -95,6 +95,40 @@ export const MCP_READ_PRESET: readonly McpScope[] = MCP_SCOPES.filter(
   (scope) => !MCP_WRITE_SCOPES.includes(scope) && !MCP_OPT_IN_SCOPES.includes(scope)
 );
 
+/**
+ * The key of the agent skills (`plugins/maarkn-dev`) for every day: read and
+ * write the funnel, generate a resume and propose drafts of the site. It never
+ * publishes (ADR 0005), and the calendar stays opt-in: the skills that see or
+ * write the week ask for `calendar:read` and `calendar:write`, checked by name.
+ */
+export const MCP_DAILY_PRESET: readonly McpScope[] = [
+  "applications:read",
+  "applications:write",
+  "jobs:read",
+  "jobs:write",
+  "profile:read",
+  "resume:generate",
+  "portfolio:write",
+];
+
+/**
+ * The key apart that publishes (ADR 0005): what `review-and-publish` needs to
+ * show a draft (`portfolio:write`) and to publish the revision shown. Nothing of
+ * the funnel, so the session that can publish never reads a job or a message.
+ */
+export const MCP_PUBLISH_PRESET: readonly McpScope[] = ["portfolio:write", "portfolio:publish"];
+
+/**
+ * The templates of the key screen, in the order they appear. Only the last one
+ * publishes. The word on each button is `admin.apiKeys.create.templates[id]`,
+ * in the dictionaries of both languages.
+ */
+export const MCP_KEY_TEMPLATES = [
+  { id: "read", scopes: MCP_READ_PRESET },
+  { id: "daily", scopes: MCP_DAILY_PRESET },
+  { id: "publish", scopes: MCP_PUBLISH_PRESET },
+] as const satisfies readonly { id: string; scopes: readonly McpScope[] }[];
+
 const SCOPE_SET: ReadonlySet<string> = new Set<string>(MCP_SCOPES);
 
 /** Type guard: a string veio do banco/JSON e pode ser qualquer coisa. */

@@ -178,6 +178,8 @@ const ROUTES = [
     path: "/admin/contacts?tab=references",
     openSelector: '[data-slot="dialog-trigger"]',
   },
+  /* The key templates (agent-02) are in this dialog, which opens disabled
+     without MCP_KEY_PEPPER: run with it set. */
   { name: "overlay:dialog nova chave", path: "/admin/api-keys", openSelector: '[data-slot="dialog-trigger"]' },
   {
     name: "overlay:alert-dialog revogar chave",

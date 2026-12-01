@@ -55,12 +55,11 @@ import { generateResume } from "@/lib/mcp/tools/resume";
 
 const whoami = defineMcpTool({
   name: "whoami",
-  title: "Identificar a chave atual",
+  title: "Identify the current key",
   description:
-    "Devolve o rotulo da chave de API em uso, os escopos concedidos, a data de " +
-    "expiracao e quais tools essa chave pode chamar. Use como primeira chamada " +
-    "para diagnosticar 'escopo insuficiente' antes de tentar uma sincronizacao " +
-    "inteira. Nao expoe a chave em si — apenas o prefixo publico.",
+    "Returns the label of the API key in use, the granted scopes, the expiry date and which tools this key may call. " +
+    "Use it as the first call to diagnose an 'Escopo insuficiente' refusal before attempting a whole sync. " +
+    "It never exposes the key itself, only its public prefix.",
   scopes: AUTHENTICATED_ONLY,
   inputSchema: {},
   annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
