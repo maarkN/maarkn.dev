@@ -23,7 +23,13 @@ export const metadata: Metadata = {
  */
 export default function AdminRootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" data-theme="soft" data-font="caskaydia" className={caskaydia.variable}>
+    <html
+      lang="en"
+      data-theme="soft"
+      data-font="caskaydia"
+      data-scroll-behavior="smooth"
+      className={caskaydia.variable}
+    >
       <body className="admin-root min-h-dvh antialiased">
         <TooltipProvider>{children}</TooltipProvider>
         {/* Posição, tema e marcadores vivem no próprio componente (bko-04):
