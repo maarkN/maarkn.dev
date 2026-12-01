@@ -577,16 +577,16 @@ async function applyStageChange(args: {
 
 export const upsertApplication = defineMcpTool({
   name: "upsert_application",
-  title: "Criar ou atualizar uma candidatura",
+  title: "Create or update an application",
   description:
-    "Upsert de uma candidatura pela CHAVE NATURAL 'folderName' (o nome da PASTA em '04 - Candidaturas', ex.: 'epilot' ou 'Huckleberry (Devlane)'). Sem folderName a chamada e recusada — nao existe create_application. " +
-    "O nome e normalizado para Unicode NFC no servidor, entao a forma decomposta que o macOS entrega e a forma composta que voce digitou sao a MESMA candidatura. " +
-    "Campos omitidos nao sao apagados. Se 'stage' vier diferente do atual, a mudanca tambem gera um evento 'stage_change' — igual a update_application_stage. " +
-    "'closureReason' so existe em candidatura 'rejected' ou 'withdrawn': em qualquer outro estagio a chamada e recusada sem gravar nada, e sair desses dois estagios apaga o motivo. " +
-    "Tres textos diferentes, que nao se misturam: company.aboutMd (a empresa, vale para todas as candidaturas dela), projectInfoMd (o produto ou time desta candidatura) e a descricao da vaga (upsert_job). " +
-    "Aceita, na mesma chamada, a empresa (bloco 'company'), o vinculo com a vaga ('jobSourceUrl', que precisa existir), e as colecoes da pasta: documents (chave filePath), contacts, checklistItems (orderIndex), screeningQuestions (orderIndex), requirementCoverages (requirementKey) e honestyNotes (sourceKey obrigatorio). " +
-    "Repetir a mesma chamada nao cria nenhuma linha nova. Tudo nasce privado; nao existe argumento de visibilidade. " +
-    "Quando um dado nao estiver no arquivo, escreva '_(a preencher)_' — nunca invente metrica, data ou contato.",
+    "Upserts an application by its NATURAL KEY 'folderName' (the name of the FOLDER in '04 - Candidaturas', e.g. 'epilot' or 'Huckleberry (Devlane)'). Without folderName the call is refused; there is no create_application. " +
+    "The name is normalized to Unicode NFC on the server, so the decomposed form macOS delivers and the composed form you typed are the SAME application. " +
+    "Omitted fields are not erased. If 'stage' differs from the current one, the change also records a 'stage_change' event, the same as update_application_stage. " +
+    "'closureReason' exists only on a 'rejected' or 'withdrawn' application: on any other stage the call is refused without writing anything, and leaving those two stages erases the reason. " +
+    "Three different texts that do not mix: company.aboutMd (the company, valid for all its applications), projectInfoMd (the product or team of this application) and the job description (upsert_job). " +
+    "It accepts, in the same call, the company ('company' block), the link to the job ('jobSourceUrl', which must exist), and the collections of the folder: documents (key filePath), contacts, checklistItems (orderIndex), screeningQuestions (orderIndex), requirementCoverages (requirementKey) and honestyNotes (sourceKey required). " +
+    "Repeating the same call creates no new row. Everything is born private; there is no visibility argument. " +
+    "When a piece of data is not in the file, write '_(a preencher)_'; never invent a metric, a date or a contact.",
   scopes: ["applications:write"],
   inputSchema: {
     folderName: keySchema.describe("CHAVE NATURAL: nome da pasta da candidatura no vault. Obrigatorio."),
@@ -799,13 +799,13 @@ export const upsertApplication = defineMcpTool({
 
 export const updateApplicationStage = defineMcpTool({
   name: "update_application_stage",
-  title: "Mover a candidatura de estagio",
+  title: "Move an application to another stage",
   description:
-    "Move uma candidatura (identificada pelo folderName) para outro estagio do funil E grava o 'application_event' correspondente, com fromStage/toStage — as duas coisas sempre juntas, nunca uma sem a outra. " +
-    "Se o estagio pedido ja for o atual, nada acontece e nenhum evento e criado (idempotente). " +
-    "Preenche automaticamente 'appliedAt' ao entrar em 'applied' e 'closedAt' ao entrar num estagio terminal, e SO quando esses campos ainda estao vazios — nunca sobrescreve uma data ja registrada. " +
-    "Sair de 'rejected' ou 'withdrawn' apaga o motivo de encerramento, e o evento registra qual era. Para registrar um motivo use upsert_application. " +
-    "A candidatura precisa existir: esta tool nunca cria uma.",
+    "Moves an application (identified by folderName) to another funnel stage AND records the matching 'application_event', with fromStage/toStage: always both together, never one without the other. " +
+    "If the requested stage is already the current one, nothing happens and no event is created (idempotent). " +
+    "It fills 'appliedAt' when entering 'applied' and 'closedAt' when entering a terminal stage, and ONLY when those fields are still empty; it never overwrites a recorded date. " +
+    "Leaving 'rejected' or 'withdrawn' erases the closure reason, and the event records which it was. To record a reason use upsert_application. " +
+    "The application must exist: this tool never creates one.",
   scopes: ["applications:write"],
   inputSchema: {
     folderName: keySchema.describe("CHAVE NATURAL da candidatura. Obrigatorio."),
@@ -857,12 +857,12 @@ export const updateApplicationStage = defineMcpTool({
 
 export const logApplicationEvent = defineMcpTool({
   name: "log_application_event",
-  title: "Registrar um evento na linha do tempo da candidatura",
+  title: "Record an event on the timeline of an application",
   description:
-    "Grava (ou atualiza) um evento da candidatura: e-mail enviado, resposta recebida, pacote pronto, nota. Um evento ja aconteceu; a entrevista em si, prevista ou marcada, e de 'upsert_interview'. " +
-    "'sourceKey' e OBRIGATORIO e e a chave de idempotencia — use algo estavel e derivado do arquivo de origem (ex.: 'epilot#event#3'). Sem ela, reprocessar a mesma pasta duplicaria a linha do tempo a cada rodada. " +
-    "Use 'direction' apenas quando o evento for comunicacao (inbound = veio do recrutador, outbound = saiu de voce); deixe vazio para eventos que nao sao troca de mensagem. " +
-    "Para mudanca de estagio use 'update_application_stage', que ja grava o evento certo com fromStage/toStage.",
+    "Writes (or updates) an application event: e-mail sent, reply received, package ready, note. An event has already happened; the interview itself, planned or scheduled, belongs to 'upsert_interview'. " +
+    "'sourceKey' is REQUIRED and is the idempotency key: use something stable derived from the source file (e.g. 'epilot#event#3'). Without it, reprocessing the same folder would duplicate the timeline on every run. " +
+    "Use 'direction' only when the event is communication (inbound = it came from the recruiter, outbound = it was sent by you); leave it empty for events that are not an exchange of messages. " +
+    "For a stage change use 'update_application_stage', which already records the right event with fromStage/toStage.",
   scopes: ["applications:write"],
   inputSchema: {
     folderName: keySchema.describe("CHAVE NATURAL da candidatura. Obrigatorio; a candidatura precisa existir."),
@@ -976,11 +976,12 @@ function excerpt(text: string | null): string | null {
 
 export const listApplications = defineMcpTool({
   name: "list_applications",
-  title: "Listar candidaturas",
+  title: "List applications",
   description:
-    "Lista candidaturas com filtros server-side e paginacao: estagio (aceita varios), mercado, sinal de patrocinio, empresa, estado do pacote e texto livre. " +
-    "Use antes de qualquer upsert para descobrir o folderName exato de uma candidatura e evitar criar uma duplicata com o nome ligeiramente diferente. " +
-    "Devolve so o cabecalho de cada candidatura, com o motivo de encerramento e o comeco dos textos da empresa e do projeto; para o dossie completo use 'get_application'. Um trecho cortado nunca deve ser regravado.",
+    "Lists applications with server-side filters and pagination: stage (accepts several), market, sponsorship signal, company, package status and free text. " +
+    "Use it before any upsert to find the exact folderName of an application and avoid creating a duplicate under a slightly different name. " +
+    "It returns only the header of each application, with the closure reason and the beginning of the texts about the company and the project; for the full dossier use 'get_application'. " +
+    "A truncated excerpt must never be written back.",
   scopes: ["applications:read"],
   inputSchema: {
     stage: z.array(funnelStageSchema).max(21).optional().describe("Lista de estagios aceitos (OR entre eles)."),
@@ -1097,12 +1098,14 @@ export const listApplications = defineMcpTool({
 
 export const getApplication = defineMcpTool({
   name: "get_application",
-  title: "Ler o dossie completo de uma candidatura",
+  title: "Read the full dossier of an application",
   description:
-    "Devolve uma candidatura pelo folderName, com empresa, vaga, contexto do projeto, motivo de encerramento, entrevistas na ordem do processo, checklist, triagem, matriz de requisitos, avisos de honestidade, linha do tempo, a lista de documentos e os documentos enviados. " +
-    "O corpo dos documentos so vem com includeDocumentContent=true (pode ser grande). " +
-    "Dos documentos enviados (o PDF que o recrutador recebeu) vem so nome, tipo, tamanho, hash, data de envio e o endereco do backoffice, do mais recente ao mais antigo de cada tipo, com 'atual' no mais recente; o arquivo nunca vem, nem com includeDocumentContent. " +
-    "Por decisao de minimizacao, e-mail e telefone de contatos NAO sao devolvidos por esta porta — apenas nome, cargo, canal e se ha contato registrado. O mesmo vale para a prosa livre (notas, resumo, corpo de eventos, documentos): e-mail e telefone de terceiros saem mascarados. Esses dados ficam na UI do admin.",
+    "Returns an application by folderName, with company, job, project context, closure reason, interviews in the order of the process, checklist, screening, requirements matrix, honesty notes, timeline, the list of documents and the sent documents. " +
+    "The body of the documents comes only with includeDocumentContent=true (it can be large). " +
+    "Of the sent documents (the PDF the recruiter received) come only name, kind, size, hash, sent date and the backoffice address, from the newest to the oldest of each kind, with 'atual' on the newest; the file never comes, not even with includeDocumentContent. " +
+    "As a data-minimization decision, the e-mail and phone of contacts are NOT returned through this door, only name, title, channel and whether a contact is on record. " +
+    "The same goes for free prose (notes, summary, event bodies, documents): e-mails and phones of third parties come masked. " +
+    "Those data stay in the backoffice UI.",
   scopes: ["applications:read"],
   inputSchema: {
     folderName: keySchema.describe("CHAVE NATURAL da candidatura."),

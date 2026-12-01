@@ -86,3 +86,55 @@ describe("CreateKeyDialog — the scope that publishes", () => {
     expect(warning()?.textContent).toBe(ADMIN_WORDS.en.apiKeys.create.publishWarning);
   });
 });
+
+// The word on each template button comes from the dictionary of the screen.
+const TEMPLATES = ADMIN_WORDS["pt-BR"].apiKeys.create.templates;
+const templateButton = (label: string) =>
+  [...document.querySelectorAll<HTMLButtonElement>("button")].find((button) => button.textContent === label)!;
+const checked = (scope: string) => checkbox(scope).getAttribute("aria-checked") === "true";
+
+describe("CreateKeyDialog — key templates", () => {
+  it("offers reading, every day and publishing", () => {
+    open();
+    for (const label of [TEMPLATES.read, TEMPLATES.daily, TEMPLATES.publish]) {
+      expect(templateButton(label)).toBeTruthy();
+    }
+    expect(TEMPLATES).toEqual({ read: "Só leitura", daily: "Dia a dia", publish: "Publicação" });
+  });
+
+  it("checks portfolio:publish only from the publishing template", () => {
+    open();
+    act(() => templateButton(TEMPLATES.read).click());
+    expect(checked("portfolio:publish")).toBe(false);
+    expect(checked("applications:write")).toBe(false);
+
+    act(() => templateButton(TEMPLATES.daily).click());
+    expect(checked("portfolio:publish")).toBe(false);
+    expect(checked("portfolio:write")).toBe(true);
+    expect(checked("applications:write")).toBe(true);
+    expect(warning()).toBeNull();
+
+    act(() => templateButton(TEMPLATES.publish).click());
+    expect(checked("portfolio:publish")).toBe(true);
+    expect(checked("applications:read")).toBe(false);
+    expect(warning()?.textContent).toContain("publica no site");
+  });
+
+  it("leaves the calendar unchecked in every template", () => {
+    open();
+    for (const label of [TEMPLATES.read, TEMPLATES.daily, TEMPLATES.publish]) {
+      act(() => templateButton(label).click());
+      expect(checked("calendar:read")).toBe(false);
+      expect(checked("calendar:write")).toBe(false);
+    }
+  });
+
+  it("names the templates and says what they leave out, in English on an English screen", () => {
+    const en = ADMIN_WORDS.en.apiKeys.create;
+    open("en");
+    for (const label of [en.templates.read, en.templates.daily, en.templates.publish]) {
+      expect(templateButton(label).getAttribute("aria-describedby")).toBe("key-templates-help");
+    }
+    expect(document.querySelector("#key-templates-help")?.textContent).toBe(en.templatesHelp);
+  });
+});

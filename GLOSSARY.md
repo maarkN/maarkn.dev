@@ -15,6 +15,10 @@ _Avoid_: Oportunidade, posição
 **Empresa** (`Company`):
 Quem anuncia a vaga. O que se sabe sobre ela (`aboutMd`) vale para todas as candidaturas feitas lá.
 
+**Intermediária** (`Company.vendorCompanyId`, `vendorFolderName`):
+A consultoria de recrutamento ou body shop que anuncia ou contrata em nome de outra empresa. Entra entre parênteses no nome da pasta da candidatura: `Empresa (Intermediária)`.
+_Avoid_: Vendor, agência, parceira
+
 **Contexto do projeto** (`projectInfoMd`):
 O produto ou o time em que se trabalharia se a candidatura desse certo.
 _Avoid_: Projeto (sozinho)
@@ -266,6 +270,14 @@ _Avoid_: Breadcrumb, migalhas
 **Skill de agente** (`maarkn-dev:*`):
 Um comando que um agente de IA executa para operar o backoffice em nome de Marco.
 _Avoid_: Skill (sozinho)
+
+**Chave do dia a dia**:
+A chave de API das skills de agente no uso de sempre, criada pelo modelo **Dia a dia** (**Daily** na tela em inglês): lê e escreve o funil, gera currículo e propõe rascunhos. Nunca tem `portfolio:publish`.
+_Avoid_: Chave principal, chave padrão
+
+**Chave de publicação**:
+A chave à parte, criada pelo modelo **Publicação** (**Publishing** na tela em inglês), que só mostra e publica rascunhos (`portfolio:write` e `portfolio:publish`). Fica fora do perfil do shell e entra só na sessão aberta para publicar.
+_Avoid_: Chave de admin, chave mestra
 
 **Deploy**:
 Pôr no ar o build de um commit da `main`, o que acontece a cada push nela. O build no ar é o que o visitante recebe; o anterior sai do ar.

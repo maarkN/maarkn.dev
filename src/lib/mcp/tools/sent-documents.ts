@@ -66,14 +66,16 @@ function decodedLength(compact: string): number {
 
 export const attachSentDocumentTool = defineMcpTool({
   name: "attach_sent_document",
-  title: "Anexar o documento enviado de uma candidatura",
+  title: "Attach the sent document of an application",
   description:
-    "Anexa a uma candidatura o PDF exato que o recrutador recebeu: o curriculo (kind 'cv') ou a carta ('cover_letter'), com a data de envio. A candidatura precisa existir (folderName); esta tool nunca cria uma. " +
-    `So PDF, de ate ${SENT_DOCUMENT_LIMIT_LABEL}, em base64 padrao numa linha so (quebras de linha estouram o corpo de um arquivo perto do limite): o nome termina em .pdf e o conteudo comeca por '%PDF-'. Imagem renomeada, arquivo vazio ou acima do limite sao recusados e nada e gravado. ` +
-    "Idempotente pelo conteudo: o mesmo arquivo anexado de novo a mesma candidatura devolve o documento que ja existe (criado: false) e nao grava nada. " +
-    "Um documento enviado nunca muda nem e apagado: um arquivo diferente do mesmo tipo e outra versao, e a anterior fica no historico. Por isso nao recebe syncRunId e revert_sync_run nao o desfaz. " +
-    `No maximo ${SENT_DOCUMENT_MAX_PER_APPLICATION} documentos enviados por candidatura, curriculo e carta somados: o seguinte e recusado e nada e gravado (a repeticao de um arquivo que ja esta la continua respondendo o documento). Anexe so o que o recrutador recebeu de fato. ` +
-    "O conteudo nunca volta por nenhuma tool: get_application devolve nome, tipo, tamanho, hash, data e o endereco do backoffice onde o arquivo abre com sessao.",
+    "Attaches to an application the exact PDF the recruiter received: the resume (kind 'cv') or the cover letter ('cover_letter'), with the date it was sent. " +
+    "The application must exist (folderName); this tool never creates one. " +
+    `PDF only, up to ${SENT_DOCUMENT_LIMIT_LABEL}, in standard base64 on a single line (line breaks push a file near the limit over the body size): the name ends in .pdf and the content starts with '%PDF-'. A renamed image, an empty file or one over the limit is refused and nothing is written. ` +
+    "Idempotent by content: the same file attached again to the same application returns the document that already exists ('criado: false') and writes nothing. " +
+    "A sent document never changes and is never deleted: a different file of the same kind is another version, and the previous one stays in the history. That is why it takes no syncRunId and revert_sync_run does not undo it. " +
+    `At most ${SENT_DOCUMENT_MAX_PER_APPLICATION} sent documents per application, resumes and letters together: the next one is refused and nothing is written (repeating a file that is already there still returns that document). ` +
+    "Attach only what the recruiter actually received. " +
+    "The content never comes back through any tool: get_application returns name, kind, size, hash, date and the backoffice address where the file opens with a session.",
   scopes: ["applications:write"],
   inputSchema: {
     folderName: keySchema.describe("CHAVE NATURAL da candidatura. Obrigatorio; a candidatura precisa existir."),

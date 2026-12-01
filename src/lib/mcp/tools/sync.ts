@@ -57,13 +57,13 @@ const fileEntrySchema = z.object({
 
 export const checkSyncState = defineMcpTool({
   name: "check_sync_state",
-  title: "Descobrir quais arquivos do vault mudaram",
+  title: "Find which vault files changed",
   description:
-    "Compara uma lista de {path, sha256} com o estado guardado no servidor e responde quais arquivos sao NOVOS, quais foram ALTERADOS e quais estao INALTERADOS. " +
-    "Chame SEMPRE isto antes de ler ou enviar o corpo de qualquer arquivo: os arquivos que voltarem como 'inalterado' nao devem ser lidos nem enviados — e essa a economia de banda, de tokens e de embedding do desenho. " +
-    "O campo 'enviar' ja vem pronto com os caminhos que precisam de conteudo. " +
-    "Opcionalmente, 'pathPrefix' faz a tool listar tambem os arquivos que o servidor conhece sob aquele prefixo e que NAO vieram na lista (candidatos a arquivo apagado no vault) — a tool nunca apaga nada sozinha. " +
-    "Esta tool nao grava conteudo: quem atualiza o sha256 do arquivo e o upsert_* que recebe o bloco 'source'.",
+    "Compares a list of {path, sha256} with the state stored on the server and answers which files are new ('novo'), which changed ('alterado') and which are unchanged ('inalterado'). " +
+    "ALWAYS call this before reading or sending the body of any file: the files that come back as 'inalterado' must be neither read nor sent; that is the bandwidth, token and embedding saving of the design. " +
+    "The 'enviar' field already lists the paths that need content. " +
+    "Optionally, 'pathPrefix' also lists the files the server knows under that prefix that were NOT in the list (candidates for a file deleted from the vault); the tool never deletes anything on its own. " +
+    "This tool writes no content: the sha256 of a file is updated by the upsert_* that receives the 'source' block.",
   scopes: ["sync:read"],
   inputSchema: {
     files: z
@@ -211,11 +211,11 @@ export const checkSyncState = defineMcpTool({
 
 export const openSyncRun = defineMcpTool({
   name: "open_sync_run",
-  title: "Abrir uma rodada de sincronizacao",
+  title: "Open a sync run",
   description:
-    "Abre um SyncRun e devolve o 'syncRunId' que deve ser repassado a TODAS as chamadas seguintes da mesma rodada. " +
-    "E o que agrupa a proveniencia e torna 'revert_sync_run' possivel — sem rodada aberta, cada escrita fica avulsa e nao ha como desfazer o lote. " +
-    "Para retomar uma sincronizacao interrompida, chame com resume=true: se ja houver uma rodada 'running' desta chave, ela e devolvida em vez de uma nova ser criada.",
+    "Opens a SyncRun and returns the 'syncRunId' that must be passed to EVERY following call of the same run. " +
+    "It is what groups the provenance and makes 'revert_sync_run' possible: without an open run, each write stands alone and the batch cannot be undone. " +
+    "To resume an interrupted sync, call it with resume=true: if this key already has a 'running' run, that run is returned instead of a new one.",
   scopes: ["sync:write"],
   inputSchema: {
     note: textSchema.optional().describe("Rotulo humano da rodada (ex.: 'sync completa do vault')."),
@@ -271,11 +271,11 @@ export const openSyncRun = defineMcpTool({
 
 export const closeSyncRun = defineMcpTool({
   name: "close_sync_run",
-  title: "Fechar uma rodada de sincronizacao",
+  title: "Close a sync run",
   description:
-    "Fecha o SyncRun com status 'ok' ou 'failed' e devolve os contadores finais (filesSeen, filesSent, entitiesWritten, failures). " +
-    "Use no fim da sincronizacao, mesmo quando houve falha — uma rodada que fica 'running' para sempre e ruido na auditoria. " +
-    "Os contadores enviados aqui SOMAM aos que as tools ja acumularam.",
+    "Closes the SyncRun with status 'ok' or 'failed' and returns the final counters (filesSeen, filesSent, entitiesWritten, failures). " +
+    "Use it at the end of the sync, even when something failed: a run left 'running' forever is noise in the audit. " +
+    "The counters sent here ADD to the ones the tools already accumulated.",
   scopes: ["sync:write"],
   inputSchema: {
     syncRunId: syncRunIdSchema,
@@ -607,15 +607,18 @@ function sentDocumentBlockMessage(blocks: SentDocumentBlock[], status: string): 
 
 export const revertSyncRun = defineMcpTool({
   name: "revert_sync_run",
-  title: "Desfazer uma rodada de sincronizacao",
+  title: "Undo a sync run",
   description:
-    "DESTRUTIVO. Reaplica, na ordem inversa, o valor anterior de cada fato gravado por uma rodada: o que a rodada CRIOU e apagado, o que ela ALTEROU volta ao valor de antes. " +
-    "Exige confirm='reverter' para nao ser disparado por engano. So funciona em rodadas ja fechadas (ok/failed) — feche antes com close_sync_run. " +
-    "Visibilidade nunca e revertida (promover para publico e decisao humana na UI). " +
-    "As regras do dossie valem aqui tambem: voltar a um estagio aberto remove o motivo de encerramento gravado depois da rodada (e registra qual na linha do tempo), e a situacao de uma entrevista acompanha a data restaurada. O que a regra nao deixa voltar aparece em 'falhas', com o motivo; o que ela mudou alem do valor anterior, em 'ajustes'. " +
-    "Esta tool nao escreve no Google Calendar: o compromisso de uma entrevista cuja data (ou etapa) voltou ou saiu fica pendente no dossie, e o de uma entrevista apagada continua no Google; os dois casos aparecem em 'ajustes'. " +
-    "Os registros de SyncState escritos pela rodada sao apagados, para que a proxima chamada de check_sync_state peca os arquivos de novo. " +
-    "Uma rodada que criou uma candidatura que depois recebeu documento enviado nao se reverte: documento enviado nao se apaga, nem a candidatura que o guarda. A tool recusa sem desfazer nada e sem marcar a rodada; o dryRun mostra o motivo em 'plano.bloqueios'.",
+    "DESTRUCTIVE. Reapplies, in reverse order, the previous value of every fact written by a run: what the run CREATED is deleted, what it CHANGED goes back to its earlier value. " +
+    "Requires confirm='reverter' so it is never fired by mistake. " +
+    "It works only on runs already closed (ok/failed); close it first with close_sync_run. " +
+    "Visibility is never reverted (making something public is a human decision in the UI). " +
+    "The dossier rules apply here too: going back to an open stage removes the closure reason recorded after the run (and the timeline records which one), and an interview's status follows the restored date. " +
+    "What the rules do not let go back appears in 'falhas', with the reason; what they changed beyond the previous value, in 'ajustes'. " +
+    "This tool does not write to Google Calendar: the calendar entry of an interview whose date (or kind and round) went back or was removed stays pending in the dossier, and the entry of a deleted interview remains in Google; both cases appear in 'ajustes'. " +
+    "The SyncState records written by the run are deleted, so the next check_sync_state call asks for the files again. " +
+    "A run that created an application which later received a sent document cannot be reverted: a sent document is never deleted, nor is the application that holds it. " +
+    "The tool refuses without undoing anything and without marking the run; dryRun shows the reason in 'plano.bloqueios'.",
   scopes: ["sync:write"],
   inputSchema: {
     syncRunId: syncRunIdSchema,

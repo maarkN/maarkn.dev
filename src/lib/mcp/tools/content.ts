@@ -123,13 +123,14 @@ async function writeBullets(
 
 export const upsertExperience = defineMcpTool({
   name: "upsert_experience",
-  title: "Criar ou atualizar um vinculo profissional",
+  title: "Create or update a work experience",
   description:
-    "Upsert de uma experiencia (dossie de '02 - Experiencias') pela CHAVE NATURAL 'slug' — minusculo, sem espaco. Sem slug a chamada e recusada; nao existe create_experience. " +
-    "Na criacao, 'publicName' e 'roleTitle' sao obrigatorios. 'realName' guarda o nome real do cliente e e inelegivel para o indice publico por regra do banco. " +
-    "Os dossies en-US NAO sao traducao do pt-BR: envie 'dossierEnMd' com o texto en-US real do vault, nunca uma traducao automatica de 'dossierPtMd'. " +
-    "Aceita 'bullets' (com a camada explicita: dossier | linkedin_strider | cv_master_xyz) e 'skills' (conectadas por slug, de forma ADITIVA — nada e desconectado). " +
-    "Tudo nasce privado; nao existe argumento de visibilidade.",
+    "Upserts an experience (dossier of '02 - Experiencias') by its NATURAL KEY 'slug', lowercase and without spaces. Without slug the call is refused; there is no create_experience. " +
+    "On creation, 'publicName' and 'roleTitle' are required. " +
+    "'realName' keeps the real name of the client and is ineligible for the public index by a database rule. " +
+    "The en-US dossiers are NOT translations of the pt-BR ones: send 'dossierEnMd' with the real en-US text of the vault, never a machine translation of 'dossierPtMd'. " +
+    "It accepts 'bullets' (with the explicit layer: dossier | linkedin_strider | cv_master_xyz) and 'skills' (connected by slug, ADDITIVELY: nothing is disconnected). " +
+    "Everything is born private; there is no visibility argument.",
   scopes: ["content:write"],
   inputSchema: {
     slug: keySchema.describe("CHAVE NATURAL: slug do vinculo (ex.: 'sevencred', 'acme'). Obrigatorio."),
@@ -272,13 +273,14 @@ export const upsertExperience = defineMcpTool({
 
 export const upsertProject = defineMcpTool({
   name: "upsert_project",
-  title: "Criar ou atualizar um projeto de carreira",
+  title: "Create or update a career project",
   description:
-    "Upsert de um PROJETO DE CARREIRA (o dossie privado, model CareerProject) pela CHAVE NATURAL 'slug'. Sem slug a chamada e recusada. " +
-    "Nao confunda com a vitrine publica do site (model Project): esta tool nao escreve nela; mudancas no site sao propostas com upsert_project_draft. Para amarrar os dois, informe 'portfolioProjectSlug' — o slug do projeto publico ja existente. " +
-    "'publicName' e o nome anonimizado exposto (ex.: 'fintech-loan-api'); 'realName' e o nome real do cliente e nunca vai para o indice publico. " +
-    "Marque 'ndaProtected' quando houver NDA: o banco impede promover para publico nesse caso. " +
-    "Aceita 'bullets' (com camada explicita) e 'skills' (conexao aditiva por slug). Tudo nasce privado.",
+    "Upserts a CAREER PROJECT (the private dossier, model CareerProject) by its NATURAL KEY 'slug'. Without slug the call is refused. " +
+    "Not to be confused with the public showcase of the site (model Project): this tool does not write there; changes to the site are proposed with upsert_project_draft. " +
+    "To tie the two, give 'portfolioProjectSlug', the slug of a public project that already exists. " +
+    "'publicName' is the anonymized name that is shown (e.g. 'fintech-loan-api'); 'realName' is the real name of the client and never goes to the public index. " +
+    "Set 'ndaProtected' when there is an NDA: the database then prevents making it public. " +
+    "It accepts 'bullets' (with an explicit layer) and 'skills' (additive connection by slug). Everything is born private.",
   scopes: ["content:write"],
   inputSchema: {
     slug: keySchema.describe("CHAVE NATURAL: slug do projeto (ex.: 'fintech-loan-api'). Obrigatorio."),

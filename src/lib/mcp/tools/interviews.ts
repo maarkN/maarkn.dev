@@ -66,13 +66,16 @@ function pendingAnswer(pending: StalePending) {
 
 export const upsertInterview = defineMcpTool({
   name: "upsert_interview",
-  title: "Criar ou atualizar uma entrevista",
+  title: "Create or update an interview",
   description:
-    "Upsert de uma entrevista de uma candidatura pela CHAVE NATURAL 'sourceKey' (ex.: 'epilot#interview#1'): repetir a mesma chamada nao cria outra, e campos omitidos nao sao apagados. A candidatura precisa existir; esta tool nunca cria uma. " +
-    "Registre TODAS as entrevistas que o recrutador anunciou, mesmo sem data: sem 'scheduledAt' ela nasce 'planned' (prevista), e 'orderIndex' da a ordem no processo. Nao invente entrevistas que ninguem anunciou. " +
-    "Situacoes: planned (prevista, sem data), scheduled (marcada, com data e hora), completed (realizada, com data) e cancelled. Sem 'status', a data decide: uma prevista que ganha data vira marcada, e uma marcada com scheduledAt: null volta a prevista. Marcar ou dar como realizada sem data e recusado. " +
-    "Esta tool nao escreve no Google Calendar: com a agenda conectada, uma data dada, mudada ou tirada, ou a etapa mudada de uma entrevista que tem compromisso, deixa pendente o que falta la ('compromissoPendente' na resposta, com 'falta': criar, atualizar ou remover o compromisso). [ tentar de novo ] no dossie envia qualquer um; com o escopo calendar:write, 'schedule_interview' envia criar e atualizar, e 'unschedule_interview' envia remover. Uma entrevista realizada guarda o compromisso que tem, e so o dossie o atualiza ('comoResolver' diz o caminho de cada uma). " +
-    "Para registrar que algo ja aconteceu (um e-mail, uma resposta) use 'log_application_event'.",
+    "Upserts an interview of an application by its NATURAL KEY 'sourceKey' (e.g. 'epilot#interview#1'): repeating the same call creates no other, and omitted fields are not erased. " +
+    "The application must exist; this tool never creates one. " +
+    "Record EVERY interview the recruiter announced, even without a date: without 'scheduledAt' it is born 'planned', and 'orderIndex' gives its order in the process. Do not invent interviews nobody announced. " +
+    "Statuses: planned (no date), scheduled (with date and time), completed (with date) and cancelled. Without 'status', the date decides: a planned interview that gets a date becomes scheduled, and a scheduled one with scheduledAt: null goes back to planned. Scheduling or completing without a date is refused. " +
+    "This tool does not write to Google Calendar: with the calendar connected, a date given, changed or removed, or a changed kind or round of an interview that has a calendar entry, leaves pending what Google still lacks ('compromissoPendente' in the answer, with 'falta': create, update or remove the entry). " +
+    "`[ tentar de novo ]` in the dossier sends any of them; with the calendar:write scope, 'schedule_interview' sends create and update, and 'unschedule_interview' sends remove. " +
+    "A completed interview keeps the entry it has, and only the dossier updates it ('comoResolver' gives the way for each one). " +
+    "To record that something already happened (an e-mail, a reply) use 'log_application_event'.",
   scopes: ["applications:write"],
   inputSchema: {
     folderName: keySchema.describe("CHAVE NATURAL da candidatura. Obrigatorio; a candidatura precisa existir."),

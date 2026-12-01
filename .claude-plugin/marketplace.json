@@ -1,0 +1,17 @@
+{
+  "name": "maarkn-dev",
+  "owner": {
+    "name": "Marco Filho",
+    "url": "https://maarkn.dev"
+  },
+  "metadata": {
+    "description": "Agent skills for the maarkn.dev backoffice."
+  },
+  "plugins": [
+    {
+      "name": "maarkn-dev",
+      "source": "./plugins/maarkn-dev",
+      "description": "Operate the maarkn.dev backoffice through its MCP server: applications, interviews, the week, jobs, resumes and drafts of the projects of the site."
+    }
+  ]
+}

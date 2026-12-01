@@ -132,11 +132,15 @@ function auditOfWeek(answer: Record<string, unknown>): Record<string, unknown> {
 
 export const listCalendar = defineMcpTool({
   name: "list_calendar",
-  title: "Ver a semana do Google Calendar",
+  title: "See the week of the Google Calendar",
   description:
-    "Le ao vivo a semana (segunda a domingo) dos calendarios que Marco escolheu, mais 'Entrevistas'. Compromisso pessoal vem SO como 'ocupado', com inicio e fim; titulo, descricao, local e participantes ficam de fora. Os do calendario 'Entrevistas' vem com empresa, etapa e horario, e o texto deles vem cercado como nao confiavel. " +
-    "Esta leitura NAO e so leitura: antes de responder, as entrevistas ligadas a um compromisso acompanham o Google, inclusive as que o compromisso levou para outra semana. Se o compromisso foi movido, a entrevista ganha o horario novo; se foi apagado, ela volta a prevista (nunca e excluida); o historico registra cada mudanca, em nome desta chave. 'acompanhouOGoogle' lista o que mudou. " +
-    "Se o Google falhar, a resposta diz o motivo e ainda lista as entrevistas conhecidas no banco. Nada da agenda pessoal e gravado, nem na auditoria.",
+    "Reads live the week (Monday to Sunday) of the calendars Marco chose, plus 'Entrevistas'. " +
+    "A personal entry comes ONLY as busy ('ocupado'), with start and end; title, description, location and attendees are left out. " +
+    "The entries of the 'Entrevistas' calendar come with company, kind and round, and time, and their text comes fenced as untrusted. " +
+    "This read is NOT read-only: before answering, the interviews linked to an entry follow Google, including those the entry moved to another week. If the entry was moved, the interview takes the new time; if it was deleted, the interview goes back to planned (it is never deleted); the history records each change, in the name of this key. " +
+    "'acompanhouOGoogle' lists what changed. " +
+    "If Google fails, the answer says why and still lists the interviews known to the database. " +
+    "Nothing of the personal calendar is written, not even to the audit.",
   scopes: ["calendar:read"],
   inputSchema: {
     semana: z.iso
@@ -251,11 +255,12 @@ async function recordHistory(applicationId: string, ctx: McpToolContext, type: s
 
 export const scheduleInterview = defineMcpTool({
   name: "schedule_interview",
-  title: "Marcar uma entrevista na agenda",
+  title: "Schedule an interview on the calendar",
   description:
-    "Marca (ou remarca) uma entrevista ja registrada, pela CHAVE NATURAL 'sourceKey': grava data e hora na entrevista e cria ou move o compromisso dela no calendario 'Entrevistas' do Google, SEM participantes e SEM enviar convite ou notificacao a ninguem. " +
-    "A entrevista e gravada primeiro: se o Google falhar, ela fica marcada e a resposta traz a pendencia; chamar de novo com os mesmos argumentos tenta outra vez. Repetir a chamada nao cria outro compromisso. " +
-    "Entrevista realizada ou cancelada nao se marca por aqui (use 'upsert_interview'). Para tirar a data, use 'unschedule_interview'.",
+    "Schedules (or reschedules) an interview that is already recorded, by its NATURAL KEY 'sourceKey': it writes the date and time on the interview and creates or moves its entry in the 'Entrevistas' calendar of Google, WITHOUT attendees and WITHOUT sending an invitation or a notification to anyone. " +
+    "The interview is written first: if Google fails, it stays scheduled and the answer carries what is pending; calling again with the same arguments tries again. " +
+    "Repeating the call creates no other entry. " +
+    "A completed or cancelled interview is not scheduled here (use 'upsert_interview'). To remove the date, use 'unschedule_interview'.",
   scopes: ["calendar:write"],
   inputSchema: {
     sourceKey: sourceKeyField,
@@ -325,11 +330,13 @@ export const scheduleInterview = defineMcpTool({
 
 export const unscheduleInterview = defineMcpTool({
   name: "unschedule_interview",
-  title: "Desmarcar uma entrevista",
+  title: "Unschedule an interview",
   description:
-    "Tira a data de uma entrevista marcada, pela CHAVE NATURAL 'sourceKey': ela volta a prevista, com as anotacoes preservadas, e NUNCA e excluida. O compromisso dela sai do calendario 'Entrevistas' (o Google o guarda na lixeira), sem avisar ninguem. " +
-    "E tambem a tool que envia a remocao que 'upsert_interview' deixou pendente ('falta: remover'): numa entrevista ja prevista, ou cancelada, so o compromisso sai, e a entrevista fica como esta (a cancelada guarda a data). " +
-    "Se o Google falhar, a entrevista fica desmarcada e a resposta traz a pendencia; chamar de novo tenta outra vez. Entrevista realizada nao se desmarca.",
+    "Removes the date of a scheduled interview, by its NATURAL KEY 'sourceKey': it goes back to planned, with its notes kept, and is NEVER deleted. " +
+    "Its entry leaves the 'Entrevistas' calendar (Google keeps it in the trash), without telling anyone. " +
+    "It is also the tool that sends the removal that 'upsert_interview' left pending ('falta: remover'): on an interview that is already planned, or cancelled, only the entry leaves, and the interview stays as it is (a cancelled one keeps its date). " +
+    "If Google fails, the interview stays unscheduled and the answer carries what is pending; calling again tries again. " +
+    "A completed interview cannot be unscheduled.",
   scopes: ["calendar:write"],
   inputSchema: { sourceKey: sourceKeyField },
   annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: true },
