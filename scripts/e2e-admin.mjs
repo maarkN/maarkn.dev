@@ -23,6 +23,7 @@ const PHONE = 768;
 /** As telas sem id; as de um registro são lidas das listas. */
 const SCREENS = [
   "/admin",
+  "/admin/agenda",
   "/admin/applications",
   "/admin/applications/board",
   "/admin/applications/new",

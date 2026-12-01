@@ -103,7 +103,7 @@ function env(name) {
   return value;
 }
 
-/* ── o roteiro: as 18 rotas + os overlays que só existem depois de um clique ─ */
+/* ── o roteiro: as rotas, as abas do dossiê e os overlays que só existem depois de um clique ─ */
 
 /* Os ids das rotas de detalhe são DESCOBERTOS em tempo de execução, lidos da
    própria listagem do admin depois do login. Chumbar id é ter uma régua que
@@ -124,7 +124,7 @@ const ID_KINDS = {
   project: {
     env: "A11Y_PROJECT_ID",
     list: "/admin/projects",
-    pattern: String.raw`^/admin/projects/(?!new$)([^/?#]+)`,
+    pattern: String.raw`^/admin/projects/(?!new$|drafts$)([^/?#]+)/edit`,
     fallback: "a11yproj0000000000000001",
   },
   generation: {
@@ -133,7 +133,18 @@ const ID_KINDS = {
     pattern: String.raw`^/admin/generator/([^/?#]+)`,
     fallback: "a11ygen00000000000000001",
   },
+  /* O slug de um projeto com rascunho aberto: a lista o oferece em
+     "Rascunhos para revisar". Sem nenhum, a revisão mostra o estado vazio. */
+  draft: {
+    env: "A11Y_DRAFT_SLUG",
+    list: "/admin/projects",
+    pattern: String.raw`^/admin/projects/drafts/([^/?#]+)`,
+    fallback: "jobradar-ai",
+  },
 };
+
+/* As abas do dossiê, pelo endereço (`?tab=`): cada uma é uma superfície. */
+const DOSSIER_TABS = ["jobCompany", "interviews", "history", "documents", "requirements", "screening", "honesty", "checklist"];
 
 const ROUTES = [
   { name: "login", path: "/admin/login" },
@@ -142,12 +153,19 @@ const ROUTES = [
   { name: "applications:board", path: "/admin/applications/board" },
   { name: "applications:new", path: "/admin/applications/new" },
   { name: "applications:detail", needs: "application", path: (id) => `/admin/applications/${id}` },
+  ...DOSSIER_TABS.map((tab) => ({
+    name: `applications:detail:${tab}`,
+    needs: "application",
+    path: (id) => `/admin/applications/${id}?tab=${tab}`,
+  })),
   { name: "applications:edit", needs: "application", path: (id) => `/admin/applications/${id}/edit` },
   { name: "jobs", path: "/admin/jobs" },
   { name: "contacts", path: "/admin/contacts" },
   { name: "projects", path: "/admin/projects" },
   { name: "projects:new", path: "/admin/projects/new" },
   { name: "projects:edit", needs: "project", path: (id) => `/admin/projects/${id}/edit` },
+  { name: "projects:draft", needs: "draft", path: (slug) => `/admin/projects/drafts/${slug}` },
+  { name: "agenda", path: "/admin/agenda" },
   { name: "generator", path: "/admin/generator" },
   { name: "generator:detail", needs: "generation", path: (id) => `/admin/generator/${id}` },
   { name: "api-keys", path: "/admin/api-keys" },
@@ -197,33 +215,54 @@ const ROUTES = [
     expect: '[data-slot="tooltip-content"]',
     only: () => WIDTH >= 768 && WIDTH < 1360,
   },
+  /* O dossiê. Os gatilhos levam `data-dossier-action`: valem nos dois idiomas. */
+  {
+    name: "overlay:painel do dossiê",
+    path: "/admin/applications",
+    openSelector: 'tbody a[href^="/admin/applications/"]:not([href$="/edit"])',
+  },
   {
     name: "overlay:dialog registrar evento",
     needs: "application",
     path: (id) => `/admin/applications/${id}`,
-    openText: "registrar evento",
+    openSelector: '[data-dossier-action="event"]',
   },
   {
-    name: "overlay:dialog editar campos-chave",
+    name: "overlay:dialog editar campos",
     needs: "application",
     path: (id) => `/admin/applications/${id}`,
-    openText: "editar campos-chave",
+    openSelector: '[data-dossier-action="fields"]',
+  },
+  {
+    name: "overlay:dialog texto da empresa",
+    needs: "application",
+    path: (id) => `/admin/applications/${id}?tab=jobCompany`,
+    openSelector: '[data-dossier-action="text-project"]',
+  },
+  {
+    name: "overlay:dialog registrar entrevista",
+    needs: "application",
+    path: (id) => `/admin/applications/${id}?tab=interviews`,
+    openSelector: '[data-dossier-action="add-interview"]',
+  },
+  {
+    name: "overlay:dialog anexar documento enviado",
+    needs: "application",
+    path: (id) => `/admin/applications/${id}?tab=documents`,
+    openSelector: '[data-dossier-action="attach"]',
+  },
+  /* Projetos: a janela de descartar um rascunho. */
+  {
+    name: "overlay:alert-dialog descartar rascunho",
+    needs: "draft",
+    path: (slug) => `/admin/projects/drafts/${slug}`,
+    openSelector: '[data-draft-actions] [data-slot="alert-dialog-trigger"]',
   },
 ];
 
-/* O Sheet (`ApplicationQuickSheet`) NÃO está montado em nenhuma rota — o
-   `grep` só o encontra na própria definição e num comentário. Ele NÃO entra
-   no roteiro por padrão: uma superfície cujo gatilho não existe seria medida
-   como duplicata da rota de detalhe e contada como limpa, inflando o total
-   com uma superfície que ninguém consegue abrir. Quando o Sheet voltar a ser
-   montado, `A11Y_SHEET_PATH=/admin/…` o traz de volta à varredura. */
-if (process.env.A11Y_SHEET_PATH) {
-  ROUTES.push({
-    name: "overlay:sheet inspecionar",
-    path: process.env.A11Y_SHEET_PATH,
-    openSelector: 'button[aria-label^="Inspecionar"]',
-  });
-}
+/* O painel do dossiê é a rota interceptada `applications/@panel/(.)[id]`: só
+   existe numa navegação a partir da lista ou do quadro, por isso entra como
+   overlay aberto pelo link da linha, e não como rota carregada. */
 
 /* ── sondas injetadas ────────────────────────────────────────────────────── */
 

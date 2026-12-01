@@ -1058,7 +1058,11 @@ export function DossierTabs({
 
   return (
     <Tabs defaultValue={tab} className="gap-6">
-      <TabsList variant="line" aria-label={t.label} className="h-auto w-full flex-wrap justify-start gap-x-1 gap-y-2 border-b border-border">
+      <TabsList
+        variant="line"
+        aria-label={t.label}
+        className="h-auto w-full flex-wrap justify-start gap-x-1 gap-y-2 border-b border-border group-data-[orientation=horizontal]/tabs:h-auto"
+      >
         {DOSSIER_TABS.map((value) => (
           <TabsTrigger
             key={value}

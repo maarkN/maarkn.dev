@@ -115,7 +115,7 @@ export function EventDialog({
   return (
     <FormDialog
       trigger={
-        <Button variant="outline">
+        <Button variant="outline" data-dossier-action="event">
           <CalendarPlus aria-hidden="true" />
           {words.open}
         </Button>
@@ -221,7 +221,7 @@ export function FieldsDialog({
   return (
     <FormDialog
       trigger={
-        <Button variant="outline">
+        <Button variant="outline" data-dossier-action="fields">
           <Pencil aria-hidden="true" />
           {words.open}
         </Button>
@@ -320,7 +320,7 @@ export function TextDialog({
   return (
     <FormDialog
       trigger={
-        <Button variant="outline" size="sm">
+        <Button variant="outline" size="sm" data-dossier-action={`text-${kind}`}>
           <Pencil aria-hidden="true" />
           {label}
         </Button>
@@ -376,7 +376,7 @@ export function AddInterviewDialog({
   return (
     <FormDialog
       trigger={
-        <Button>
+        <Button data-dossier-action="add-interview">
           <Plus aria-hidden="true" />
           {words.add}
         </Button>
@@ -458,7 +458,7 @@ export function ScheduleDialog({
   return (
     <FormDialog
       trigger={
-        <Button variant="ghost" size="icon-sm" aria-label={label} title={label}>
+        <Button variant="ghost" size="icon-sm" aria-label={label} title={label} data-dossier-action="schedule">
           <CalendarClock aria-hidden="true" />
         </Button>
       }
@@ -525,7 +525,7 @@ export function AttachDocumentDialog({
   return (
     <FormDialog
       trigger={
-        <Button>
+        <Button data-dossier-action="attach">
           <FilePlus2 aria-hidden="true" />
           {words.attach}
         </Button>

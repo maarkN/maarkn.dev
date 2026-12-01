@@ -130,7 +130,7 @@ export function AgendaWeekView({
           <h2 className="font-title text-xl font-[560]">{view.heading}</h2>
         </nav>
         {writable && (
-          <Button onClick={() => setCreating({ start: "" })}>
+          <Button onClick={() => setCreating({ start: "" })} data-agenda-create="">
             <CalendarPlus aria-hidden="true" />
             {words.form.create}
           </Button>

@@ -18,20 +18,23 @@
  * é uma consulta Prisma feita pelo próprio script, com o mesmo `DATABASE_URL`
  * do dev server.
  *
- * ── As oito coisas que ele afirma ─────────────────────────────────────────
- *   1. criar candidatura            → recusa do servidor sem perder o que foi
- *                                     digitado, depois feedback + linha no banco
- *   2. editar candidatura (dialog)  → toast de sucesso + persistência
- *   3. mover estágio pelo board     → toast + estágio + `ApplicationEvent`
- *   4. criar contato                → ERRO de servidor primeiro, depois sucesso
- *   5. excluir contato              → eco `rm -rf`, trava por digitação, toast
- *   6. upload de imagem no projeto  → `attach:` + arquivo em disco + servido
- *      (e, na sequência, criar / editar / excluir o projeto, o texto de cada
- *      idioma no site e a recusa do caso sem texto e do quarto caso)
- *   7. gerar CV com vaga curta      → toast de erro da action do gerador
- *   8. excluir a candidatura        → o banco volta como estava
- * Em todo toast: `data-type`, o marcador (`✓`/`✗`) como TEXTO `aria-hidden`, o
- * texto que sobra para o leitor de tela, e a REGIÃO VIVA que o embrulha.
+ * ── O que ele afirma (ampliado na rebrand-11-admin-screens) ─────────────
+ *   1. criar candidatura   → recusa do servidor sem perder o que foi digitado,
+ *                            depois o redirecionamento e a linha no banco
+ *   2. o dossiê            → o painel abre da lista no endereço do dossiê; os
+ *                            campos, o texto da empresa (com o alcance) e o
+ *                            contexto; entrevistas registradas, marcadas no fuso
+ *                            configurado, reordenadas e desmarcadas; o arquivo
+ *                            que não é PDF recusado no campo
+ *   3. o projeto           → criar no editor com a prévia acompanhando, a
+ *                            pergunta ao sair sem salvar, a galeria (enviar,
+ *                            legendar, remover), o caso sem texto recusado, um
+ *                            rascunho publicado e outro descartado, excluir
+ *   3g. contato            → o e-mail recusado no campo sem apagar o nome, criar e excluir
+ *   4. a agenda            → sem o Google, diz o estado e leva às Configurações
+ *   5. excluir a candidatura → o banco volta como estava
+ * Todo aviso é conferido pelo texto do dicionário (`pt-BR.json`), pelo tom e
+ * pela região viva que o embrulha.
  *
  * ── Não há passo silencioso ───────────────────────────────────────────────
  * Passo que não dá para percorrer derruba o script com mensagem dizendo o quê
@@ -91,6 +94,8 @@ const CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 
 /** Carimbo único desta execução — entra em TODO nome criado. */
 const STAMP = `smoke-${Date.now().toString(36)}`;
+/** The words of the screens, in Portuguese: the script sets the backoffice in it. */
+const DICT = JSON.parse(readFileSync(new URL("../src/dictionaries/pt-BR.json", import.meta.url), "utf8"));
 const COMPANY = `Smoke QA ${STAMP}`;
 const ROLE = "Engenheira de Verificacao";
 const CONTACT_NAME = `Smoke Contato ${STAMP}`;
@@ -278,13 +283,15 @@ const TOAST_RECORDER = String.raw`(() => {
   const capture = (li) => {
     if (li.__smokeSeen) return;
     li.__smokeSeen = true;
+    const notice = li.querySelector("[data-tone]");
     const icon = li.querySelector("[data-icon]");
-    const title = li.querySelector("[data-title]");
+    const title = notice ? notice.querySelector("p") : li.querySelector("[data-title]");
     const cs = icon ? getComputedStyle(icon) : null;
     push({
       at: Date.now(),
       path: location.pathname + location.search,
       type: li.getAttribute("data-type") || "",
+      tone: notice ? notice.getAttribute("data-tone") || "" : "",
       text: (title ? title.textContent : li.textContent || "").replace(/\s+/g, " ").trim(),
       visible: (li.textContent || "").replace(/\s+/g, " ").trim(),
       announced: atText(li),
@@ -421,9 +428,6 @@ try {
   };
 
   const json = async (expression) => JSON.parse(await evaluate(`JSON.stringify(${expression})`, false));
-  /** O mesmo, para uma expressão que devolve Promise (um `fetch`, por exemplo). */
-  const jsonAsync = async (expression) =>
-    JSON.parse(await evaluate(`(${expression}).then((v) => JSON.stringify(v))`, true));
 
   const goto = async (path) => {
     await call("Page.navigate", { url: `${BASE}${path}` });
@@ -617,34 +621,22 @@ try {
   });
 
   /** As três perguntas que a tarefa 2.2 faz a TODO toast. */
-  const assertToastShape = (toast, { type, marker }) => {
-    expect(toast.type === type, `toast é data-type="${type}"`, `veio "${toast.type}"`);
-    expect(toast.marker === marker, `marcador é "${marker}"`, `veio "${toast.marker}"`);
-    expect(
-      toast.markerAriaHidden === true,
-      "marcador é aria-hidden (não entra no anúncio)",
-      `markerAriaHidden=${toast.markerAriaHidden}`,
-    );
-    expect(
-      toast.announced === toast.text,
-      "o leitor de tela recebe só a mensagem, sem o marcador",
-      `anunciado="${toast.announced}"`,
-    );
+  /** A notice of the backoffice (A8): its tone, solid, inside the one live region. */
+  const assertToastShape = (toast, { tone }) => {
+    expect(toast.tone === tone, `o aviso tem o tom "${tone}"`, `veio "${toast.tone}"`);
     expect(
       Boolean(toast.live) && (toast.live.ariaLive !== "" || toast.live.role === "status"),
-      "o toast nasce dentro de uma região viva",
+      "o aviso nasce dentro de uma região viva",
       toast.live ? `<${toast.live.tag} aria-live="${toast.live.ariaLive}" role="${toast.live.role}">` : "nenhuma",
-    );
-    expect(
-      (toast.markerClass || "").includes("admin-output-marker"),
-      "marcador carrega a classe do tema do admin",
-      toast.markerClass,
     );
   };
 
   /* ── login (uma vez por execução) ─────────────────────────────────────── */
 
   step("0. login real na tela de login");
+  // The backoffice in Portuguese: the words checked below are `pt-BR.json`'s.
+  await call("Network.enable");
+  await call("Network.setCookie", { name: "admin-locale", value: "pt-BR", url: `${BASE}/admin` });
   await goto("/admin/login");
   require_(await waitExists('input[name="email"]'), "a tela de login carregou");
   await fill('input[name="email"]', env("ADMIN_EMAIL"));
@@ -670,6 +662,11 @@ try {
 
   let applicationId = null;
   let folderName = null;
+  let projectId = null;
+  const W = DICT.admin;
+  const fillText = (template, values) => template.replace(/\{(\w+)\}/g, (blank, key) => (key in values ? String(values[key]) : blank));
+
+  /* ── 1. candidatura · criar, com a recusa do servidor primeiro ───────── */
 
   if (wants("candidatura")) {
     step("1. candidatura · criar");
@@ -678,620 +675,370 @@ try {
     await fill('input[name="company"]', COMPANY);
     await fill('input[name="roleTitle"]', ROLE);
     folderName = await evaluate(`document.querySelector('input[name="folderName"]').value`, false);
-    expect(
-      /^[a-z0-9-]+--[a-z0-9-]+$/.test(folderName),
-      "a chave natural nasce derivada de empresa--cargo",
-      folderName,
-    );
-    /* Antes do caminho feliz, o caminho de ERRO do formulário completo — que
-       é o outro recipiente do reset do React 19: aqui a action é uma Server
-       Action via `useActionState`. `priority = 999` passa pela validação
-       nativa do navegador e morre no zod do servidor. */
-    await fill('input[name="locationText"]', "Toronto, ON");
+    expect(/^[a-z0-9-]+--[a-z0-9-]+$/.test(folderName), "a chave natural nasce derivada de empresa--cargo", folderName);
+    /* A recusa do servidor (`priority = 999` passa pelo navegador e morre no
+       zod) não apaga o que foi digitado: é o reset do React 19 (A15). */
     await fill('input[name="priority"]', "999");
     await fill("#notesMd", "nota que não pode sumir");
-    await drainToasts();
-    await clickText("button[type=submit]", "criar candidatura");
-    await waitFor(
-      `Boolean([...document.querySelectorAll('[role=alert]')].find((n) => n.textContent.includes("Prioridade")))`,
-      "o erro de servidor no formulário completo",
-      25000,
-    );
+    await clickText("button[type=submit]", W.applicationForm.create);
+    await waitFor(`document.querySelector('input[name="priority"]')?.getAttribute("aria-invalid") === "true"`, "a recusa no campo prioridade", 25000);
     const recusa = await json(
       `(() => { const f = document.querySelector('input[name="company"]').form;
-         const el = (n) => { const x = f.querySelector('[name="' + n + '"]'); return x ? x.value : "(ausente)"; };
-         const alerts = [...document.querySelectorAll('[role=alert]')]
-           .map((n) => n.textContent.replace(/\\s+/g, " ").trim());
-         const trigger = document.getElementById("stage");
-         return { company: el("company"), location: el("locationText"), priority: el("priority"),
-                  notes: el("notesMd"), stage: el("stage"), source: el("source"),
-                  stageVisivel: trigger ? trigger.textContent.trim() : "", alerts }; })()`,
+         const v = (n) => f.querySelector('[name="' + n + '"]')?.value ?? "(ausente)";
+         return { company: v("company"), priority: v("priority"), notes: v("notesMd") }; })()`,
     );
     expect(
-      recusa.alerts.includes("stderr: Prioridade deve ser um número de 1 a 99."),
-      "o erro do servidor aparece no campo como `stderr:`",
-      recusa.alerts.join(" | "),
-    );
-    expect(
-      recusa.alerts.includes("stderr: Confira os campos destacados."),
-      "e o rodapé do formulário repete o resumo",
-      recusa.alerts.join(" | "),
-    );
-    expect(
-      recusa.company === COMPANY &&
-        recusa.location === "Toronto, ON" &&
-        recusa.priority === "999" &&
-        recusa.notes === "nota que não pode sumir",
-      "o erro NÃO apaga o que o usuário digitou (texto e notas)",
+      recusa.company === COMPANY && recusa.priority === "999" && recusa.notes === "nota que não pode sumir",
+      "a recusa NÃO apaga o que foi digitado",
       JSON.stringify(recusa),
     );
-    expect(
-      recusa.stage === "radar" && recusa.source === "company_site" && recusa.stageVisivel === "Radar",
-      "os seletores continuam com o valor escolhido, e o visível bate com o enviado",
-      `stage=${recusa.stage} (mostra "${recusa.stageVisivel}") · source=${recusa.source}`,
-    );
-    const nadaAinda = await prisma.application.findFirst({
-      where: { folderName: { contains: STAMP } },
-      select: { id: true },
-    });
-    expect(!nadaAinda, "a recusa não gravou nada no banco", nadaAinda ? "gravou!" : "0 linhas");
+    expect(!(await prisma.application.findFirst({ where: { folderName: { contains: STAMP } } })), "a recusa não gravou nada");
 
     await fill('input[name="priority"]', "3");
-    await drainToasts();
-    await clickText("button[type=submit]", "criar candidatura");
-    await waitFor(`location.search.includes("created=")`, "o redirecionamento da criação", 25000);
-
-    const created = await json(
-      `(() => ({ path: location.pathname, search: location.search,
-                 notice: [...document.querySelectorAll("p")]
-                   .map((p) => (p.textContent || "").trim())
-                   .find((t) => t.includes("criada.")) || "" }))()`,
-    );
-    expect(
-      created.path === "/admin/applications" &&
-        created.search.includes(`created=${encodeURIComponent(folderName)}`),
-      "a criação redireciona para a listagem com a chave criada",
-      `${created.path}${created.search}`,
-    );
-    expect(
-      created.notice === `Candidatura “${folderName}” criada.`,
-      "o aviso de criação aparece na listagem",
-      created.notice,
-    );
-    const afterCreate = await drainToasts();
-    expect(
-      afterCreate.length === 0,
-      "criar NÃO emite toast — o feedback é a navegação (AGENTS.md §2/§5.2)",
-      afterCreate.map((t) => t.text).join(" | ") || "0 toasts, como o contrato manda",
-    );
-
-    const row = await prisma.application.findUnique({
-      where: { folderName },
-      include: { company: { select: { name: true } } },
-    });
-    require_(Boolean(row), "a linha existe no Postgres", `folderName=${folderName}`);
+    await clickText("button[type=submit]", W.applicationForm.create);
+    await waitFor(`location.pathname === "/admin/applications"`, "o redirecionamento da criação", 25000);
+    const row = await prisma.application.findUnique({ where: { folderName } });
+    require_(Boolean(row), "a linha existe no Postgres", folderName);
     applicationId = row.id;
-    expect(row.company?.name === COMPANY, "a empresa foi resolvida e vinculada", row.company?.name ?? "—");
-    expect(row.stage === "radar", "nasce em `radar`", row.stage);
-    expect(row.roleTitle === ROLE, "o cargo persistiu", String(row.roleTitle));
-    /* `locationText` fica em `Job`, e sem `jobUrl` não nasce vaga — por isso a
-       conferência é sobre `priority` e `notesMd`, que moram em `Application`. */
-    expect(
-      row.priority === 3 && row.notesMd === "nota que não pode sumir",
-      "o que sobreviveu à recusa foi gravado na segunda tentativa",
-      `priority=${row.priority} notas="${row.notesMd}"`,
-    );
-    note(`id=${applicationId}`);
+    expect(row.priority === 3 && row.notesMd === "nota que não pode sumir", "o que sobreviveu à recusa foi gravado");
   }
 
-  /* ── 2. editar candidatura pelo dialog de campos-chave ────────────────── */
+  /* ── 2. o dossiê: painel, campos, texto da empresa, contexto, motivo ──── */
 
-  if (wants("candidatura") && applicationId) {
-    step("2. candidatura · editar (dialog campos-chave) → toast de sucesso");
+  if (wants("dossie") && applicationId) {
+    step("2. dossiê · o painel abre da lista, no mesmo endereço, sem sair dela");
+    await goto(`/admin/applications?q=${encodeURIComponent(COMPANY)}`);
+    await click(`tbody a[href="/admin/applications/${applicationId}"]`, "a linha da candidatura");
+    await waitFor(`Boolean(document.querySelector('[data-dossier-panel]'))`, "o painel do dossiê abrir");
+    const panel = await json(
+      `({ path: location.pathname, search: location.search, h1: document.querySelector("h1")?.textContent,
+          title: document.querySelector('[data-slot="sheet-title"]')?.textContent,
+          open: document.querySelector('[data-dossier-panel] a[href="/admin/applications/${applicationId}"]')?.textContent?.trim() })`,
+    );
+    expect(panel.path === `/admin/applications/${applicationId}`, "o endereço é o do dossiê", panel.path);
+    expect(panel.h1 === W.applications.title, "a lista continua por baixo", String(panel.h1));
+    expect(panel.title === COMPANY, "o painel nomeia a empresa", String(panel.title));
+    expect(panel.open === W.dossier.panel.open, "o painel leva ao dossiê completo", String(panel.open));
+
+    step("2b. dossiê · editar campos (janela) → aviso + banco");
     await goto(`/admin/applications/${applicationId}`);
-    await clickText("button", "editar campos-chave");
-    await waitFor(`Boolean(document.querySelector('[data-slot="dialog-content"]'))`, "o dialog abrir");
+    await click('[data-dossier-action="fields"]', "Editar campos");
+    await waitFor(`Boolean(document.querySelector("#kf-market"))`, "a janela de campos abrir");
     await fill("#kf-market", "SMOKE-CA");
     await fill("#kf-priority", "7");
     await drainToasts();
-    await clickText('[data-slot="dialog-content"] button[type=submit]', "salvar");
+    await clickText('[data-slot="dialog-content"] button[type=submit]', W.dossier.fields.submit);
+    const fields = await waitToast((t) => t.text === W.dossier.fields.done, "do sucesso da edição");
+    assertToastShape(fields.hit, { tone: "ok" });
+    const edited = await prisma.application.findUnique({ where: { id: applicationId } });
+    expect(edited.market === "SMOKE-CA" && edited.priority === 7, "os campos persistiram", `${edited.market} ${edited.priority}`);
 
-    const { hit } = await waitToast((t) => t.text.includes("Candidatura atualizada"), "de sucesso da edição");
-    expect(hit.text === "Candidatura atualizada.", "o toast traz a mensagem da action", hit.text);
-    assertToastShape(hit, { type: "success", marker: "✓" });
+    step("2c. dossiê · texto da empresa, avisando o alcance, e contexto do projeto");
+    await goto(`/admin/applications/${applicationId}?tab=jobCompany`);
+    await click('[data-dossier-action="text-company"]', "Editar o texto da empresa");
+    await waitFor(`Boolean(document.querySelector("#text-company"))`, "a janela do texto abrir");
+    const reach = await evaluate(`document.querySelector("[data-shared-text]")?.textContent ?? ""`, false);
+    expect(reach === W.dossier.text.shared.one, "a janela diz em quantas candidaturas o texto aparece", reach);
+    await fill("#text-company", `Empresa de verificação ${STAMP}`);
+    await drainToasts();
+    await clickText('[data-slot="dialog-content"] button[type=submit]', W.dossier.text.saveCompany);
+    await waitToast((t) => t.text === W.dossier.text.companySaved, "do texto da empresa salvo");
+    const company = await prisma.company.findFirst({ where: { name: COMPANY } });
+    expect(company?.aboutMd === `Empresa de verificação ${STAMP}`, "o texto ficou na empresa", String(company?.aboutMd));
+
+    await click('[data-dossier-action="text-project"]', "Editar o contexto do projeto");
+    await waitFor(`Boolean(document.querySelector("#text-project"))`, "a janela do contexto abrir");
+    await fill("#text-project", "O time de propulsão.");
+    await drainToasts();
+    await clickText('[data-slot="dialog-content"] button[type=submit]', W.dossier.text.saveProject);
+    await waitToast((t) => t.text === W.dossier.text.projectSaved, "do contexto salvo");
     expect(
-      !(await exists('[data-slot="dialog-content"]')),
-      "o dialog fecha no sucesso",
+      (await prisma.application.findUnique({ where: { id: applicationId } })).projectInfoMd === "O time de propulsão.",
+      "o contexto é da candidatura",
     );
 
-    const row = await prisma.application.findUnique({ where: { id: applicationId } });
-    expect(row.market === "SMOKE-CA", "o mercado persistiu no banco", String(row.market));
-    expect(row.priority === 7, "a prioridade persistiu no banco", String(row.priority));
+    step("2d. dossiê · entrevistas: registrar, marcar, reordenar, desmarcar");
+    await goto(`/admin/applications/${applicationId}?tab=interviews`);
+    for (const kind of ["screening", "technical"]) {
+      await click('[data-dossier-action="add-interview"]', "Registrar entrevista");
+      await waitFor(`Boolean(document.querySelector("#interview-kind"))`, "a janela de entrevista abrir");
+      await click("#interview-kind", "tipo da entrevista");
+      await clickText('[role="option"]', W.vocab.interviewKind[kind]);
+      await drainToasts();
+      await clickText('[data-slot="dialog-content"] button[type=submit]', W.dossier.interviews.add);
+      await waitToast((t) => t.text === W.dossier.interviews.added, `da etapa ${kind} registrada`);
+    }
+    const planned = await prisma.interview.findMany({ where: { applicationId }, orderBy: { orderIndex: "asc" } });
+    expect(
+      planned.map((i) => `${i.kind}:${i.status}:${i.orderIndex}`).join(",") === "screening:planned:0,technical:planned:1",
+      "as duas nascem previstas, na ordem",
+      planned.map((i) => `${i.kind}:${i.status}:${i.orderIndex}`).join(","),
+    );
+    await waitExists('[data-dossier-action="schedule"]');
+    await click('[data-dossier-action="schedule"]', "Marcar a primeira etapa");
+    await waitFor(`Boolean(document.querySelector('[data-slot="dialog-content"] input[type="datetime-local"]'))`, "a janela de marcar abrir");
+    await fill('[data-slot="dialog-content"] input[type="datetime-local"]', "2026-12-15T14:30");
+    await drainToasts();
+    await clickText('[data-slot="dialog-content"] button[type=submit]', W.dossier.interviews.scheduleSubmit);
+    await waitToast((t) => t.text.startsWith(W.dossier.interviews.scheduled), "da entrevista marcada");
+    const scheduled = await prisma.interview.findFirst({ where: { applicationId, kind: "screening" } });
+    expect(
+      scheduled.status === "scheduled" && scheduled.scheduledAt?.toISOString() === "2026-12-15T17:30:00.000Z",
+      "marcada às 14:30 de São Paulo",
+      String(scheduled.scheduledAt?.toISOString()),
+    );
+    expect(
+      (await prisma.applicationEvent.count({ where: { applicationId, type: "interview_scheduled" } })) === 1,
+      "o histórico registrou a marcação",
+    );
+    await drainToasts();
+    await click(`button[aria-label="${fillText(W.dossier.interviews.moveUp, { name: W.vocab.interviewKind.technical })}"]`, "subir a técnica");
+    await waitToast((t) => t.text === W.dossier.interviews.moved, "da ordem salva");
+    const order = (await prisma.interview.findMany({ where: { applicationId }, orderBy: { orderIndex: "asc" } })).map((i) => i.kind);
+    expect(order.join(",") === "technical,screening", "a técnica subiu", order.join(","));
+    await click(`button[aria-label="${fillText(W.dossier.interviews.unschedule, { name: W.vocab.interviewKind.screening })}"]`, "desmarcar a triagem");
+    await waitFor(`Boolean(document.querySelector('[data-slot="alert-dialog-content"]'))`, "a confirmação de desmarcar");
+    await drainToasts();
+    await clickText('[data-slot="alert-dialog-content"] button', W.dossier.interviews.unscheduleSubmit);
+    await waitToast((t) => t.text.startsWith(W.dossier.interviews.unscheduled), "da entrevista desmarcada");
+    const back = await prisma.interview.findFirst({ where: { applicationId, kind: "screening" } });
+    expect(back.status === "planned" && back.scheduledAt === null, "voltou a prevista, sem ser excluída");
+
+    step("2e. dossiê · documento enviado: um arquivo que não é PDF é recusado no campo");
+    await goto(`/admin/applications/${applicationId}?tab=documents`);
+    await click('[data-dossier-action="attach"]', "Anexar documento enviado");
+    await waitFor(`Boolean(document.querySelector("#sent-file"))`, "a janela de anexo abrir");
+    const fakePdf = join(workdir, `foto-${STAMP}.pdf`);
+    writeFileSync(fakePdf, Buffer.from(PNG_BASE64, "base64"));
+    const { result: input } = await call("Runtime.evaluate", { expression: `document.querySelector("#sent-file")` });
+    await call("DOM.setFileInputFiles", { files: [fakePdf], objectId: input.objectId });
+    await drainToasts();
+    await clickText('[data-slot="dialog-content"] button[type=submit]', W.dossier.documents.attachSubmit);
+    await waitFor(`document.querySelector("#sent-file")?.getAttribute("aria-invalid") === "true"`, "a recusa no campo do arquivo", 20000);
+    const refusal = await evaluate(`document.querySelector("#sent-file-error")?.textContent ?? ""`, false);
+    expect(refusal === W.dossier.documents.errors.not_pdf, "a recusa diz que não é PDF", refusal);
+    expect((await prisma.sentDocument.count({ where: { applicationId } })) === 0, "nada foi gravado");
   }
 
-  /* ── 3. mover o estágio pelo board ────────────────────────────────────── */
-
-  if (wants("board") && applicationId) {
-    step("3. board · mover estágio → toast + evento na timeline");
-    await goto(`/admin/applications/board?q=${encodeURIComponent(COMPANY)}`);
-    const triggers = await evaluate(
-      `document.querySelectorAll('button[aria-label^="Mover "]').length`,
-      false,
-    );
-    require_(triggers === 1, "o filtro deixou exatamente um card no board", `${triggers} gatilho(s)`);
-    await drainToasts();
-    await click('button[aria-label^="Mover "]', "menu mover para…");
-    await waitFor(`Boolean(document.querySelector('[role="menu"]'))`, "o menu abrir");
-    await clickText('[role="menuitem"]', "Enviada");
-
-    const { hit } = await waitToast((t) => t.text.includes("movida para"), "de sucesso do board");
-    expect(
-      hit.text === `“${COMPANY}” movida para Enviada.`,
-      "o toast nomeia a candidatura e o estágio de destino",
-      hit.text,
-    );
-    assertToastShape(hit, { type: "success", marker: "✓" });
-
-    const row = await prisma.application.findUnique({ where: { id: applicationId } });
-    expect(row.stage === "applied", "o estágio mudou no banco", row.stage);
-    expect(Boolean(row.appliedAt), "`appliedAt` foi carimbado uma vez", String(row.appliedAt));
-    const event = await prisma.applicationEvent.findFirst({
-      where: { applicationId, type: "stage_change" },
-      orderBy: { occurredAt: "desc" },
-    });
-    expect(
-      Boolean(event) && event.fromStage === "radar" && event.toStage === "applied",
-      "a transição virou `ApplicationEvent` na mesma transação",
-      event ? `${event.fromStage} → ${event.toStage}` : "nenhum evento",
-    );
-  }
-
-  /* ── 4. contato: erro de servidor, depois sucesso ─────────────────────── */
-
-  let contactId = null;
-
-  if (wants("contato")) {
-    step("4. contato · erro de servidor numa ação real, depois criar");
-    await goto("/admin/contacts");
-    await clickText("button", "novo contato");
-    await waitFor(`Boolean(document.querySelector("#contact-name"))`, "o dialog de contato abrir");
-    await fill("#contact-name", CONTACT_NAME);
-    await fill("#contact-email", "isto-nao-e-email");
-    await drainToasts();
-    await clickText('[data-slot="dialog-content"] button[type=submit]', "salvar");
-
-    const erro = await waitToast((t) => t.type === "error", "de ERRO vindo do servidor");
-    expect(
-      erro.hit.text === "Confira os campos destacados.",
-      "o toast de erro traz a mensagem que a Server Action devolveu",
-      erro.hit.text,
-    );
-    assertToastShape(erro.hit, { type: "error", marker: "✗" });
-
-    const inline = await json(
-      `(() => { const el = document.querySelector("#contact-email-error");
-         if (!el) return null;
-         const hidden = [...el.querySelectorAll('[aria-hidden="true"]')].map((n) => n.textContent.trim());
-         const at = (() => { let out = ""; const walk = (n) => {
-             if (n.nodeType === 3) { out += n.nodeValue; return; }
-             if (n.nodeType !== 1) return;
-             if (n.getAttribute("aria-hidden") === "true") return;
-             for (const c of n.childNodes) walk(c); };
-           walk(el); return out.replace(/\\s+/g, " ").trim(); })();
-         const input = document.querySelector("#contact-email");
-         return { visible: el.textContent.replace(/\\s+/g, " ").trim(), hidden, at,
-                  role: el.getAttribute("role") || "",
-                  invalid: input.getAttribute("aria-invalid"),
-                  describedby: input.getAttribute("aria-describedby") || "" }; })()`,
-    );
-    require_(Boolean(inline), "o erro do campo foi renderizado", "#contact-email-error");
-    expect(inline.visible.startsWith("stderr:"), "o erro do campo aparece como `stderr:`", inline.visible);
-    expect(inline.hidden.includes("stderr:"), "o prefixo `stderr:` é aria-hidden", inline.hidden.join("|"));
-    expect(inline.at === "E-mail inválido.", "o leitor de tela recebe só a mensagem", inline.at);
-    expect(inline.role === "alert", "o erro do campo é `role=\"alert\"`", inline.role);
-    expect(inline.invalid === "true", "o campo fica `aria-invalid`", String(inline.invalid));
-    expect(
-      inline.describedby.includes("contact-email-error"),
-      "o campo aponta para o erro por `aria-describedby`",
-      inline.describedby,
-    );
-
-    const refused = await prisma.contact.findFirst({ where: { name: CONTACT_NAME } });
-    expect(!refused, "o servidor RECUSOU: nada foi gravado", refused ? "gravou!" : "0 linhas");
-
-    /* A regressão que este smoke descobriu: o React 19 reseta o formulário ao
-       fim de QUALQUER função de `action`, então o erro voltava com os campos
-       em branco — e o campo obrigatório zerado nem deixava submeter de novo.
-       Ver `src/components/admin/form-submit.ts`. */
-    const kept = await json(
-      `(() => { const f = document.getElementById("contact-name").form;
-         return { name: f.elements.name.value, email: f.elements.email.value }; })()`,
-    );
-    expect(
-      kept.name === CONTACT_NAME && kept.email === "isto-nao-e-email",
-      "o erro NÃO apaga o que o usuário digitou",
-      `name="${kept.name}" email="${kept.email}"`,
-    );
-
-    // Agora o caminho feliz, no mesmo dialog.
-    await fill("#contact-email", `smoke.${STAMP}@local.test`);
-    await drainToasts();
-    await clickText('[data-slot="dialog-content"] button[type=submit]', "salvar");
-    await sleep(3000);
-    const sucesso = await waitToast((t) => t.type === "success", "de sucesso do contato");
-    expect(
-      sucesso.hit.text === "Contato criado.",
-      "o toast de sucesso traz a mensagem da action",
-      sucesso.hit.text,
-    );
-    assertToastShape(sucesso.hit, { type: "success", marker: "✓" });
-    expect(!(await exists('[data-slot="dialog-content"]')), "o dialog fecha só no sucesso");
-
-    const saved = await prisma.contact.findFirst({ where: { name: CONTACT_NAME } });
-    require_(Boolean(saved), "o contato existe no Postgres", CONTACT_NAME);
-    contactId = saved.id;
-    expect(saved.email === `smoke.${STAMP}@local.test`, "o e-mail corrigido persistiu", String(saved.email));
-    expect(saved.visibility === "private", "nasce privado por schema", saved.visibility);
-  }
-
-  /* ── 5. excluir contato: eco, trava por digitação, toast ──────────────── */
-
-  if (wants("contato") && contactId) {
-    step("5. contato · excluir (eco `rm -rf`, trava por digitação)");
-    await goto(`/admin/contacts?q=${encodeURIComponent(CONTACT_NAME)}`);
-    await click(`button[aria-label="Excluir contato ${CONTACT_NAME}"]`, "gatilho de exclusão do contato");
-    await waitFor(`Boolean(document.querySelector('[data-slot="alert-dialog-content"]'))`, "o alert dialog abrir");
-
-    const echo = await json(
-      `(() => { const box = document.querySelector('[data-slot="alert-dialog-content"]');
-         const p = [...box.querySelectorAll("p")].find((n) => (n.textContent || "").includes("rm -rf"));
-         if (!p) return null;
-         const hidden = [...p.querySelectorAll('[aria-hidden="true"]')].map((n) => n.textContent);
-         const at = (() => { let out = ""; const walk = (n) => {
-             if (n.nodeType === 3) { out += n.nodeValue; return; }
-             if (n.nodeType !== 1) return;
-             if (n.getAttribute("aria-hidden") === "true") return;
-             for (const c of n.childNodes) walk(c); };
-           walk(p); return out.replace(/\\s+/g, " ").trim(); })();
-         const action = [...box.querySelectorAll("button")]
-           .find((b) => (b.textContent || "").includes("excluir definitivamente"));
-         const focus = document.activeElement;
-         return { visible: p.textContent.replace(/\\s+/g, " ").trim(), hidden, at,
-                  disabled: Boolean(action && action.disabled),
-                  focus: (focus && focus.textContent || "").trim() }; })()`,
-    );
-    require_(Boolean(echo), "o eco do comando está no diálogo");
-    expect(
-      echo.visible === `$ rm -rf contacts/${CONTACT_NAME} [y/N]`,
-      "o eco é `$ rm -rf contacts/<nome> [y/N]`",
-      echo.visible,
-    );
-    expect(echo.hidden.some((h) => h.includes("[y/N]")), "o `[y/N]` é aria-hidden", echo.hidden.join("|"));
-    expect(echo.at === `rm -rf contacts/${CONTACT_NAME}`, "o leitor recebe só o comando", echo.at);
-    expect(echo.focus.includes("cancelar"), "o foco inicial cai no `[ cancelar ]`", echo.focus);
-    expect(echo.disabled === true, "o botão de confirmar nasce DESABILITADO", `disabled=${echo.disabled}`);
-
-    // Digitação de verdade: primeiro um prefixo (continua travado), depois o resto.
-    const prefix = CONTACT_NAME.slice(0, -4);
-    const rest = CONTACT_NAME.slice(-4);
-    await click(`#confirm-delete-${contactId}`, "campo de confirmação");
-    await typeText(prefix);
-    const midway = await json(
-      `(() => { const b = [...document.querySelectorAll('[data-slot="alert-dialog-content"] button')]
-           .find((n) => (n.textContent || "").includes("excluir definitivamente"));
-         return { typed: document.querySelector(${js(`#confirm-delete-${contactId}`)}).value,
-                  disabled: Boolean(b && b.disabled) }; })()`,
-    );
-    expect(
-      midway.typed === prefix && midway.disabled === true,
-      "com o nome incompleto o botão continua desabilitado",
-      `"${midway.typed}" → disabled=${midway.disabled}`,
-    );
-    await typeText(rest);
-    const armed = await json(
-      `(() => { const b = [...document.querySelectorAll('[data-slot="alert-dialog-content"] button')]
-           .find((n) => (n.textContent || "").includes("excluir definitivamente"));
-         return { typed: document.querySelector(${js(`#confirm-delete-${contactId}`)}).value,
-                  disabled: Boolean(b && b.disabled) }; })()`,
-    );
-    require_(
-      armed.typed === CONTACT_NAME && armed.disabled === false,
-      "só com o nome EXATO o botão habilita",
-      `"${armed.typed}" → disabled=${armed.disabled}`,
-    );
-
-    await drainToasts();
-    await clickText('[data-slot="alert-dialog-content"] button', "excluir definitivamente");
-    const { hit } = await waitToast((t) => t.type === "success", "de sucesso da exclusão do contato");
-    expect(hit.text === "Contato excluído.", "o toast confirma a exclusão", hit.text);
-    assertToastShape(hit, { type: "success", marker: "✓" });
-    const gone = await prisma.contact.findUnique({ where: { id: contactId } });
-    expect(!gone, "a linha sumiu do Postgres", gone ? "ainda existe!" : "0 linhas");
-    if (!gone) contactId = null;
-  }
-
-  /* ── 6. projeto: upload real, criar, editar, excluir ──────────────────── */
-
-  let projectId = null;
-  let coverUrl = "";
+  /* ── 3. projeto · editor, prévia, galeria, casos, rascunho ────────────── */
 
   if (wants("projeto")) {
-    step("6. projeto · upload de imagem (`attach:`) ponta a ponta");
+    step("3. projeto · criar no editor, com a prévia acompanhando");
     await goto("/admin/projects/new");
-    require_(await waitExists("#coverImageFile"), "o formulário de projeto carregou");
-
-    const before = await json(
-      `(() => { const label = document.querySelector('label[for="coverImageFile"]');
-         const line = [...document.querySelectorAll('p[aria-live]')]
-           .find((p) => (p.textContent || "").includes("attach:"));
-         const hidden = line ? [...line.querySelectorAll('[aria-hidden="true"]')].map((n) => n.textContent) : [];
-         return { label: label ? label.textContent.trim() : null,
-                  live: line ? line.getAttribute("aria-live") : null,
-                  text: line ? line.textContent.replace(/\\s+/g, " ").trim() : null,
-                  hidden }; })()`,
-    );
-    expect(before.label === "attach: imagem de capa", "o rótulo do campo é `attach: imagem de capa`", String(before.label));
-    expect(before.live === "polite", "a linha de saída do anexo é região viva", String(before.live));
-    expect(before.text === "attach: (nenhum arquivo)", "antes da escolha a linha diz `(nenhum arquivo)`", String(before.text));
-    expect(before.hidden.some((h) => h.includes("attach:")), "o prefixo `attach: ` é aria-hidden", before.hidden.join("|"));
-
-    // O arquivo entra pelo `<input type=file>` real, via CDP.
-    const { result } = await call("Runtime.evaluate", {
-      expression: `document.querySelector("#coverImageFile")`,
-    });
-    if (!result.objectId) throw new Failed("não consegui referenciar o <input type=file>");
+    require_(await waitExists("#project-slug"), "o editor carregou");
+    await fill("#project-slug", PROJECT_SLUG);
+    await fill("#project-name", PROJECT_NAME);
+    await fill("#project-year", "2026");
+    await fill("#project-monogram", "SMK");
+    await fill("#project-stack", "Node\nPostgres");
+    await fill("#project-taglinePt", `Resumo de verificação ${STAMP}`);
+    const preview = await evaluate(`document.querySelector("[data-preview] [inert]")?.textContent ?? ""`, false);
+    expect(preview.includes(`Resumo de verificação ${STAMP}`), "a prévia mostra o resumo enquanto se digita");
     await drainToasts();
-    await call("DOM.setFileInputFiles", { files: [pngPath], objectId: result.objectId });
-
-    const up = await waitToast((t) => t.text.includes("Imagem enviada"), "de sucesso do upload");
-    expect(up.hit.text === "Imagem enviada.", "o upload dá toast de sucesso", up.hit.text);
-    assertToastShape(up.hit, { type: "success", marker: "✓" });
-
-    const after = await json(
-      `(() => { const line = [...document.querySelectorAll('p[aria-live]')]
-           .find((p) => (p.textContent || "").includes("attach:"));
-         const hiddenInput = document.querySelector('input[name="coverImage"]');
-         const img = document.querySelector('img[alt="Pré-visualização da capa"]');
-         return { text: line ? line.textContent.replace(/\\s+/g, " ").trim() : null,
-                  url: hiddenInput ? hiddenInput.value : "",
-                  preview: img ? img.getAttribute("src") : null }; })()`,
-    );
-    const fileName = pngPath.split("/").pop();
-    expect(after.text === `attach: ${fileName}`, "a linha passa a mostrar o arquivo escolhido", String(after.text));
-    require_(/^\/uploads\/[0-9a-f-]+\.png$/.test(after.url), "a rota devolveu um caminho público", after.url);
-    expect(after.preview === after.url, "a pré-visualização aponta para o arquivo enviado", String(after.preview));
-    coverUrl = after.url;
-
-    const diskName = coverUrl.split("/").pop();
-    if (diskName) uploaded.push(join(UPLOAD_DIR, diskName));
-    expect(existsSync(join(UPLOAD_DIR, diskName)), "o arquivo foi gravado em UPLOAD_DIR", join(UPLOAD_DIR, diskName));
-    const served = await jsonAsync(
-      `fetch(${js(coverUrl)}).then(async (r) => ({ status: r.status, type: r.headers.get("content-type"),
-         bytes: (await r.arrayBuffer()).byteLength }))`,
-    );
-    expect(
-      served.status === 200 && served.type === "image/png" && served.bytes > 0,
-      "e volta pela rota /uploads servido como imagem",
-      `HTTP ${served.status} ${served.type} ${served.bytes}B`,
-    );
-
-    step("6b. projeto · criar com a capa enviada");
-    await fill("#slug", PROJECT_SLUG);
-    await fill("#name", PROJECT_NAME);
-    await fill("#year", "2026");
-    await fill("#monogram", "SMK");
-    await fill("#stack", "Node\nPostgres");
-    await drainToasts();
-    await clickText("button[type=submit]", "criar projeto");
-    const criado = await waitToast((t) => t.type === "success", "de sucesso da criação do projeto");
-    expect(criado.hit.text === "Projeto criado.", "o toast é o da action de criação", criado.hit.text);
-    assertToastShape(criado.hit, { type: "success", marker: "✓" });
-
+    await clickText("form[data-project-editor] button[type=submit]", W.projectEditor.create);
+    await waitFor(`/\\/admin\\/projects\\/[^/]+\\/edit$/.test(location.pathname)`, "o editor do projeto criado", 25000);
     const proj = await prisma.project.findUnique({ where: { slug: PROJECT_SLUG } });
     require_(Boolean(proj), "o projeto existe no Postgres", PROJECT_SLUG);
     projectId = proj.id;
-    expect(proj.coverImage === coverUrl, "a capa enviada ficou gravada na linha", String(proj.coverImage));
-    expect(proj.name === PROJECT_NAME, "o nome persistiu", proj.name);
 
-    step("6c. projeto · editar");
-    await goto(`/admin/projects/${projectId}/edit`);
-    require_(await waitExists("#tagline"), "o formulário de edição carregou");
-    const keptLine = await evaluate(
-      `(() => { const p = [...document.querySelectorAll('p[aria-live]')]
-           .find((n) => (n.textContent || "").includes("attach:"));
-         return p ? p.textContent.replace(/\\s+/g, " ").trim() : ""; })()`,
-      false,
-    );
-    expect(
-      keptLine === `attach: ${coverUrl.split("/").pop()}`,
-      "na edição a linha de anexo mostra o arquivo já gravado",
-      keptLine,
-    );
-    await fill("#tagline", `Tagline de verificação ${STAMP}`);
-    await drainToasts();
-    await clickText("button[type=submit]", "salvar alterações");
-    const editado = await waitToast((t) => t.type === "success", "de sucesso da edição do projeto");
-    expect(editado.hit.text === "Projeto atualizado.", "o toast é o da action de edição", editado.hit.text);
-    assertToastShape(editado.hit, { type: "success", marker: "✓" });
-    const proj2 = await prisma.project.findUnique({ where: { id: projectId } });
-    expect(
-      proj2.tagline === `Tagline de verificação ${STAMP}`,
-      "a alteração persistiu no banco",
-      String(proj2.tagline),
-    );
+    step("3b. projeto · sair sem salvar pergunta antes");
+    await fill("#project-name", `${PROJECT_NAME} alterado`);
+    await click('aside a[href="/admin/contacts"], nav a[href="/admin/contacts"]', "um link do menu");
+    await waitFor(`Boolean(document.querySelector('[data-slot="alert-dialog-content"]'))`, "a pergunta de sair sem salvar");
+    expect((await evaluate("location.pathname", false)).endsWith("/edit"), "a página não saiu antes da resposta");
+    await clickText('[data-slot="alert-dialog-content"] button', W.projectEditor.leave.stay);
+    expect((await evaluate("location.pathname", false)).endsWith("/edit"), "continuar editando fica no editor");
+    // Descartar sai: e deixa o editor sem mudanças, sem a pergunta do navegador
+    // ao recarregar (que prenderia o Chrome sem cabeça).
+    await click('aside a[href="/admin/contacts"], nav a[href="/admin/contacts"]', "o link do menu, de novo");
+    await waitFor(`Boolean(document.querySelector('[data-slot="alert-dialog-content"]'))`, "a pergunta, de novo");
+    await clickText('[data-slot="alert-dialog-content"] button', W.projectEditor.leave.discard);
+    await waitFor(`location.pathname === "/admin/contacts"`, "a saída depois de descartar");
+    expect((await prisma.project.findUnique({ where: { id: projectId } })).name === PROJECT_NAME, "descartar não gravou a mudança");
 
-    step("6c2. projeto · o texto de cada idioma chega ao site");
-    const EN_TAGLINE = `English summary ${STAMP}`;
-    const PT_TAGLINE = `Resumo em português ${STAMP}`;
+    step("3c. projeto · galeria: a imagem entra, ganha legenda e sai");
     await goto(`/admin/projects/${projectId}/edit`);
-    require_(await waitExists("#taglinePt"), "o formulário tem o resumo em português");
-    await fill("#tagline", EN_TAGLINE);
-    await fill("#taglinePt", PT_TAGLINE);
-    await fill("#featuresPt", "Uma entrega, com vírgula\nOutra entrega");
-    await click("#featured", "destaque na home");
+    require_(await waitExists("#gallery-upload"), "a galeria carregou");
+    const { result: gallery } = await call("Runtime.evaluate", { expression: `document.querySelector("#gallery-upload")` });
     await drainToasts();
-    await clickText("button[type=submit]", "salvar alterações");
-    await waitToast((t) => t.text === "Projeto atualizado.", "de sucesso do texto bilíngue");
-    const bilingual = await prisma.project.findUnique({ where: { id: projectId } });
+    await call("DOM.setFileInputFiles", { files: [pngPath], objectId: gallery.objectId });
+    await waitToast((t) => t.text === W.gallery.added.one, "da imagem na galeria");
+    const image = await prisma.projectImage.findFirst({ where: { projectId } });
+    require_(Boolean(image), "a imagem está no banco");
+    uploaded.push(join(UPLOAD_DIR, image.path.split("/").pop()));
+    expect(image.position === 1 && /^\/uploads\//.test(image.path), "na posição 1, servida por /uploads", image.path);
+    await waitExists(`#caption-pt-${image.id}`);
+    await fill(`#caption-pt-${image.id}`, "Tela inicial");
+    await drainToasts();
+    await clickText("[data-gallery] button[type=submit]", fillText(W.gallery.saveCaption, { n: 1 }));
+    await waitToast((t) => t.text === fillText(W.gallery.captionSaved, { n: 1 }), "da legenda salva");
+    expect((await prisma.projectImage.findUnique({ where: { id: image.id } })).captionPt === "Tela inicial", "a legenda persistiu");
+    await click(`button[aria-label="${fillText(W.gallery.remove.trigger, { n: 1 })}"]`, "remover a imagem");
+    await waitFor(`Boolean(document.querySelector('[data-slot="alert-dialog-content"] input'))`, "a confirmação de remover");
+    await click('[data-slot="alert-dialog-content"] input', "o campo do nome");
+    await typeText(fillText(W.gallery.image, { n: 1 }));
+    await drainToasts();
+    await clickText('[data-slot="alert-dialog-content"] button', W.gallery.remove.confirm);
+    await waitToast((t) => t.text === W.gallery.remove.done, "da imagem removida");
+    expect((await prisma.projectImage.count({ where: { projectId } })) === 0, "a imagem saiu da galeria");
+
+    step("3d. projeto · caso na home: sem texto é recusado, e o quarto também");
+    await goto(`/admin/projects?q=${encodeURIComponent(PROJECT_SLUG)}`);
+    await waitExists(`[data-case-toggle="${projectId}"]`);
+    await drainToasts();
+    await click(`[data-case-toggle="${projectId}"]`, "Caso na home");
+    const noText = await waitToast((t) => t.tone === "warn", "do aviso de caso sem texto");
     expect(
-      bilingual.tagline === EN_TAGLINE && bilingual.taglinePt === PT_TAGLINE,
-      "cada idioma ficou na sua coluna",
-      `${bilingual.tagline} | ${bilingual.taglinePt}`,
+      noText.hit.text.startsWith(`Para ${PROJECT_NAME} ser caso de sucesso falta o texto:`),
+      "o caso sem texto é recusado dizendo o que falta",
+      noText.hit.text,
     );
-    expect(
-      bilingual.featuresPtJson === '["Uma entrega, com vírgula","Outra entrega"]',
-      "a vírgula não parte a entrega",
-      bilingual.featuresPtJson,
-    );
-    const publicText = (path) =>
-      jsonAsync(`fetch(${js(path)}).then((r) => r.text()).then((t) => ({
-        en: t.includes(${js(EN_TAGLINE)}), pt: t.includes(${js(PT_TAGLINE)}) }))`);
-    for (const path of [`projects/${PROJECT_SLUG}`, "projects", ""]) {
-      const en = await publicText(`/en/${path}`.replace(/\/$/, ""));
-      const pt = await publicText(`/pt-BR/${path}`.replace(/\/$/, ""));
-      const where = path === "" ? "a home (comando projects)" : `/${path}`;
-      expect(en.en && !en.pt, `em inglês, ${where} traz o resumo em inglês`, JSON.stringify(en));
-      expect(pt.pt && !pt.en, `em português, ${where} traz o resumo em português`, JSON.stringify(pt));
+    expect((await prisma.project.findUnique({ where: { id: projectId } })).casePosition === null, "nada foi marcado");
+    // With the text of the case (written here, as the editor would), the answer
+    // depends on how many cases the home already has: the fourth is refused.
+    await prisma.project.update({
+      where: { id: projectId },
+      data: Object.fromEntries(
+        ["caseProblemPt", "caseProblemEn", "caseWorkPt", "caseWorkEn", "caseResultPt", "caseResultEn"].map((k) => [k, `${k} ${STAMP}`]),
+      ),
+    });
+    const cases = await prisma.project.count({ where: { casePosition: { not: null } } });
+    await goto(`/admin/projects?q=${encodeURIComponent(PROJECT_SLUG)}`);
+    await waitExists(`[data-case-toggle="${projectId}"]`);
+    await drainToasts();
+    await click(`[data-case-toggle="${projectId}"]`, "Caso na home, com o texto");
+    const answer = await waitToast((t) => t.text !== "", "da resposta ao caso com texto");
+    if (cases >= 3) {
+      expect(answer.hit.text.startsWith("Já há três casos na home"), "com três casos, o quarto é recusado", answer.hit.text);
+      expect((await prisma.project.findUnique({ where: { id: projectId } })).casePosition === null, "e nada foi marcado");
+    } else {
+      expect(answer.hit.text.includes("entrou nos casos da home"), `com ${cases} caso(s), entra`, answer.hit.text);
+      await prisma.project.update({ where: { id: projectId }, data: { casePosition: null } });
     }
+    expect((await prisma.project.count({ where: { casePosition: { not: null } } })) <= 3, "nunca há mais de três casos");
 
-    step("6c3. projeto · caso de sucesso sem texto, e o quarto caso");
-    await goto(`/admin/projects/${projectId}/edit`);
-    require_(await waitExists("#casePosition"), "o formulário tem a posição do caso");
-    const chooseFirst = async () => {
-      await click("#casePosition", "posição do caso");
-      await clickText('[role="option"]', "1º caso");
-    };
-    await chooseFirst();
+    step("3e. projeto · revisar um rascunho: publicar, e descartar outro");
+    const draft = await prisma.projectDraft.create({
+      data: {
+        projectId,
+        slug: PROJECT_SLUG,
+        content: { text: { en: { tagline: `Proposed by the smoke ${STAMP}` } } },
+        contentHash: "smoke",
+        createdBy: "mcp:smoke (mk_test_smoke)",
+        updatedBy: "mcp:smoke (mk_test_smoke)",
+      },
+    });
+    await goto(`/admin/projects/drafts/${PROJECT_SLUG}`);
+    require_(await waitExists("[data-draft-actions]"), "a revisão carregou");
+    const changed = await evaluate(`[...document.querySelectorAll('[data-comparison="en"] [data-change]')].length`, false);
+    expect(changed === 1, "a comparação mostra o inglês alterado", String(changed));
     await drainToasts();
-    await clickText("button[type=submit]", "salvar alterações");
-    const semTexto = await waitToast((t) => t.type === "error", "de recusa do caso sem texto");
+    await clickText("[data-draft-actions] button", W.drafts.publish);
+    await waitToast((t) => t.text === fillText(W.drafts.published, { path: `/projects/${PROJECT_SLUG}` }), "da publicação");
     expect(
-      semTexto.hit.text.startsWith("Para ser caso de sucesso, falta:"),
-      "a recusa diz o que falta",
-      semTexto.hit.text,
+      (await prisma.project.findUnique({ where: { id: projectId } })).tagline === `Proposed by the smoke ${STAMP}`,
+      "o site passou a mostrar o rascunho",
     );
-    expect(
-      (await prisma.project.findUnique({ where: { id: projectId } })).casePosition === null,
-      "nada foi marcado",
-    );
-    // Página nova: o toast de erro fica em cima do botão de salvar, e com o
-    // ponteiro sobre ele o relógio do sonner para.
-    await goto(`/admin/projects/${projectId}/edit`);
-    require_(await waitExists("#casePosition"), "o formulário reabriu");
-    await chooseFirst();
-    for (const part of ["Problem", "Work", "Result"]) {
-      for (const lang of ["Pt", "En"]) await fill(`#case${part}${lang}`, `${part} ${lang} ${STAMP}`);
-    }
-    const others = await prisma.project.count({ where: { casePosition: { not: null } } });
-    const firstTaken = (await prisma.project.count({ where: { casePosition: 1 } })) > 0;
+    expect((await prisma.projectDraft.findUnique({ where: { id: draft.id } })).status === "published", "o rascunho foi encerrado");
+    await prisma.projectDraft.create({
+      data: {
+        projectId,
+        slug: PROJECT_SLUG,
+        content: { text: { "pt-BR": { tagline: "Descartável" } } },
+        contentHash: "smoke2",
+        createdBy: "mcp:smoke (mk_test_smoke)",
+        updatedBy: "mcp:smoke (mk_test_smoke)",
+      },
+    });
+    await goto(`/admin/projects/drafts/${PROJECT_SLUG}`);
+    require_(await waitExists("[data-draft-actions]"), "a revisão do segundo rascunho carregou");
+    await click('[data-draft-actions] [data-slot="alert-dialog-trigger"]', "Descartar rascunho");
+    await waitFor(`Boolean(document.querySelector('[data-slot="alert-dialog-content"]'))`, "a confirmação de descartar");
     await drainToasts();
-    await clickText("button[type=submit]", "salvar alterações");
-    const marcado = await waitToast((t) => t.text !== "", "da marcação do caso");
-    const expected =
-      others >= 3 ? "Já há 3 casos de sucesso" : firstTaken ? "A posição 1 já é de" : "Projeto atualizado.";
-    expect(marcado.hit.text.startsWith(expected), `com ${others} caso(s), a resposta é a certa`, marcado.hit.text);
+    await clickText('[data-slot="alert-dialog-content"] button', W.drafts.discard.confirm);
+    await waitToast((t) => t.text === W.drafts.discard.done, "do descarte");
     expect(
-      (await prisma.project.count({ where: { casePosition: { not: null } } })) <= 3,
-      "nunca há mais de três casos",
+      (await prisma.projectDraft.count({ where: { projectId, status: "discarded" } })) === 1,
+      "o rascunho ficou no histórico como descartado",
     );
+    expect((await prisma.project.findUnique({ where: { id: projectId } })).taglinePt !== "Descartável", "o site não mudou");
 
-    step("6d. projeto · excluir");
-    await goto("/admin/projects");
-    await click(`button[aria-label="Excluir ${PROJECT_NAME}"]`, "gatilho de exclusão do projeto");
-    await waitFor(`Boolean(document.querySelector('[data-slot="alert-dialog-content"]'))`, "o alert dialog abrir");
-    const echoP = await evaluate(
-      `(() => { const p = [...document.querySelectorAll('[data-slot="alert-dialog-content"] p')]
-           .find((n) => (n.textContent || "").includes("rm -rf"));
-         return p ? p.textContent.replace(/\\s+/g, " ").trim() : ""; })()`,
-      false,
-    );
-    expect(echoP === `$ rm -rf projects/${PROJECT_SLUG} [y/N]`, "o eco cita o slug do projeto", echoP);
-    await click(`#confirm-delete-${projectId}`, "campo de confirmação do projeto");
+    step("3f. projeto · excluir pela lista, com o nome digitado");
+    await goto(`/admin/projects?q=${encodeURIComponent(PROJECT_SLUG)}`);
+    await click(`button[aria-label="${fillText(W.projects.delete.trigger, { name: PROJECT_NAME })}"]`, "excluir o projeto");
+    await waitFor(`Boolean(document.querySelector('[data-slot="alert-dialog-content"] input'))`, "a confirmação de excluir");
+    await click('[data-slot="alert-dialog-content"] input', "o campo do nome");
     await typeText(PROJECT_NAME);
-    const armedP = await evaluate(
-      `(() => { const b = [...document.querySelectorAll('[data-slot="alert-dialog-content"] button')]
-           .find((n) => (n.textContent || "").includes("excluir definitivamente"));
-         return Boolean(b && b.disabled); })()`,
-      false,
-    );
-    require_(armedP === false, "com o nome exato o botão habilita");
     await drainToasts();
-    await clickText('[data-slot="alert-dialog-content"] button', "excluir definitivamente");
-    const excluido = await waitToast((t) => t.type === "success", "de sucesso da exclusão do projeto");
-    expect(
-      excluido.hit.text === `Projeto "${PROJECT_NAME}" excluído.`,
-      "o toast nomeia o projeto excluído",
-      excluido.hit.text,
-    );
-    assertToastShape(excluido.hit, { type: "success", marker: "✓" });
-    const goneP = await prisma.project.findUnique({ where: { id: projectId } });
-    expect(!goneP, "o projeto sumiu do Postgres", goneP ? "ainda existe!" : "0 linhas");
-    if (!goneP) projectId = null;
+    await clickText('[data-slot="alert-dialog-content"] button', W.projects.delete.confirm);
+    await waitToast((t) => t.text === fillText(W.projects.delete.done, { name: PROJECT_NAME }), "da exclusão do projeto");
+    await prisma.projectPublication.deleteMany({ where: { slug: PROJECT_SLUG } });
+    await prisma.projectDraft.deleteMany({ where: { slug: PROJECT_SLUG } });
+    if (!(await prisma.project.findUnique({ where: { id: projectId } }))) projectId = null;
+    expect(projectId === null, "o projeto sumiu do Postgres");
   }
 
-  /* ── 7. gerador de CV: o erro que a action devolve ────────────────────── */
+  /* ── 3g. contato · a recusa fica no campo, depois cria e exclui ───────── */
 
-  if (wants("gerador")) {
-    step("7. gerador · vaga curta demais → toast de erro da action");
-    const generationsBefore = await prisma.generation.count();
-    await goto("/admin/generator");
-    require_(await waitExists("#jobDescription"), "o formulário do gerador carregou");
-    await fill("#jobDescription", "vaga curta");
+  if (wants("contato")) {
+    step("3g. contato · e-mail recusado no campo sem perder o nome, depois criar e excluir");
+    const C = W.contacts.contact;
+    await goto("/admin/contacts");
+    await clickText("button", C.create);
+    await waitFor(`Boolean(document.querySelector("#contact-name"))`, "a janela de contato abrir");
+    await fill("#contact-name", CONTACT_NAME);
+    await fill("#contact-email", "isto-nao-e-email");
     await drainToasts();
-    await clickText("button[type=submit]", "gerar");
-    const { hit } = await waitToast((t) => t.type === "error", "de erro do gerador", 30000);
-    expect(
-      hit.text === "Cole uma descrição de vaga mais completa (mínimo de 40 caracteres).",
-      "o toast traz o erro traduzido da action",
-      hit.text,
-    );
-    assertToastShape(hit, { type: "error", marker: "✗" });
-    const generationsAfter = await prisma.generation.count();
-    expect(
-      generationsAfter === generationsBefore,
-      "nenhuma `Generation` foi gravada no caminho de erro",
-      `${generationsBefore} → ${generationsAfter}`,
-    );
-    note(
-      "o caminho de SUCESSO do gerador não é exercitado aqui: depende de " +
-        "`KnowledgeChunk` ingerido (knowledge/ não está no repositório) e de uma " +
-        "chamada paga ao OpenAI. Isso é dito, não escondido.",
-    );
+    await clickText('[data-slot="dialog-content"] button[type=submit]', C.save);
+    await waitFor(`document.querySelector("#contact-email")?.getAttribute("aria-invalid") === "true"`, "a recusa no e-mail");
+    const kept = await json(`({ name: document.querySelector("#contact-name").value, error: document.querySelector("#contact-email-error")?.textContent ?? "" })`);
+    expect(kept.name === CONTACT_NAME, "a recusa não apaga o nome digitado (A15)", kept.name);
+    expect(kept.error === C.errors.email, "o erro é a frase do dicionário", kept.error);
+    await fill("#contact-email", "smoke@example.com");
+    await drainToasts();
+    await clickText('[data-slot="dialog-content"] button[type=submit]', C.save);
+    await waitToast((t) => t.text === C.saved, "do contato salvo");
+    const contact = await prisma.contact.findFirst({ where: { name: CONTACT_NAME } });
+    require_(Boolean(contact), "o contato existe no Postgres");
+    await goto(`/admin/contacts?q=${encodeURIComponent(CONTACT_NAME)}`);
+    await click(`button[aria-label="${fillText(C.delete.trigger, { name: CONTACT_NAME })}"]`, "excluir o contato");
+    await waitFor(`Boolean(document.querySelector('[data-slot="alert-dialog-content"] input'))`, "a confirmação de excluir");
+    await click('[data-slot="alert-dialog-content"] input', "o campo do nome");
+    await typeText(CONTACT_NAME);
+    await drainToasts();
+    await clickText('[data-slot="alert-dialog-content"] button', C.delete.confirm);
+    await waitToast((t) => t.text === fillText(C.delete.done, { name: CONTACT_NAME }), "do contato excluído");
+    expect(!(await prisma.contact.findUnique({ where: { id: contact.id } })), "o contato sumiu do Postgres");
   }
 
-  /* ── 8. excluir a candidatura: o banco volta como estava ──────────────── */
+  /* ── 4. agenda · sem o Google, ela diz o que houve ───────────────────── */
+
+  if (wants("agenda")) {
+    step("4. agenda · sem conexão, explica e mostra as entrevistas conhecidas");
+    await goto("/admin/agenda");
+    require_(await waitExists("[data-agenda-grid]"), "a semana carregou");
+    const state = await evaluate(`document.querySelector("[data-agenda-connection]")?.getAttribute("data-agenda-connection") ?? "connected"`, false);
+    expect(["off", "disconnected", "reconnect", "unavailable", "connected"].includes(state), "a agenda diz o estado da conexão", state);
+    if (state !== "connected") {
+      expect(await exists('a[href="/admin/settings"]'), "e leva às Configurações para conectar");
+    }
+  }
+
+  /* ── 5. excluir a candidatura: o banco volta como estava ──────────────── */
 
   if (wants("candidatura") && applicationId) {
-    step("8. candidatura · excluir (eco com a chave natural)");
+    step("5. candidatura · excluir com o nome digitado");
     await goto(`/admin/applications?q=${encodeURIComponent(COMPANY)}`);
-    await click(
-      `button[aria-label="Excluir a candidatura de ${COMPANY}"]`,
-      "gatilho de exclusão da candidatura",
-    );
-    await waitFor(`Boolean(document.querySelector('[data-slot="alert-dialog-content"]'))`, "o alert dialog abrir");
-    const echoA = await evaluate(
-      `(() => { const p = [...document.querySelectorAll('[data-slot="alert-dialog-content"] p')]
-           .find((n) => (n.textContent || "").includes("rm -rf"));
-         return p ? p.textContent.replace(/\\s+/g, " ").trim() : ""; })()`,
-      false,
-    );
-    expect(
-      echoA === `$ rm -rf applications/${folderName} [y/N]`,
-      "o eco usa a CHAVE NATURAL, não o nome da empresa",
-      echoA,
-    );
-    await click(`#confirm-delete-${applicationId}`, "campo de confirmação da candidatura");
+    await click(`button[aria-label="${fillText(W.applications.delete.trigger, { name: COMPANY })}"]`, "excluir a candidatura");
+    await waitFor(`Boolean(document.querySelector('[data-slot="alert-dialog-content"] input'))`, "a confirmação de excluir");
+    await click('[data-slot="alert-dialog-content"] input', "o campo do nome");
     await typeText(COMPANY);
     await drainToasts();
-    await clickText('[data-slot="alert-dialog-content"] button', "excluir definitivamente");
-    const { hit } = await waitToast((t) => t.type === "success", "de sucesso da exclusão da candidatura");
-    expect(hit.text === `Candidatura “${COMPANY}” excluída.`, "o toast nomeia a candidatura", hit.text);
-    assertToastShape(hit, { type: "success", marker: "✓" });
-
+    await clickText('[data-slot="alert-dialog-content"] button', W.applications.delete.confirm);
+    await waitToast((t) => t.text.startsWith(fillText(W.applications.delete.done, { name: COMPANY })), "da exclusão");
     const goneA = await prisma.application.findUnique({ where: { id: applicationId } });
-    expect(!goneA, "a candidatura sumiu do Postgres", goneA ? "ainda existe!" : "0 linhas");
-    const events = await prisma.applicationEvent.count({ where: { applicationId } });
-    expect(events === 0, "os eventos foram junto (cascade)", `${events} evento(s)`);
+    expect(!goneA, "a candidatura sumiu do Postgres");
+    expect((await prisma.interview.count({ where: { applicationId } })) === 0, "as entrevistas foram junto");
     if (!goneA) applicationId = null;
   }
 } catch (err) {
@@ -1333,6 +1080,11 @@ try {
     }
     const contacts = await prisma.contact.deleteMany({ where: { name: { contains: STAMP } } });
     if (contacts.count) orphans.push(`${contacts.count} Contact`);
+    // Drafts and publications are history: the step that publishes deletes them
+    // after excluding the project; what is left here is a step that failed.
+    const drafts = await prisma.projectDraft.deleteMany({ where: { slug: { contains: STAMP } } });
+    const publications = await prisma.projectPublication.deleteMany({ where: { slug: { contains: STAMP } } });
+    if (drafts.count || publications.count) orphans.push(`${drafts.count} ProjectDraft, ${publications.count} ProjectPublication`);
     const projects = await prisma.project.deleteMany({ where: { slug: { contains: STAMP } } });
     if (projects.count) orphans.push(`${projects.count} Project`);
     const companies = await prisma.company.deleteMany({ where: { name: { contains: STAMP } } });

@@ -43,7 +43,10 @@ export function DossierPanel({
           <SheetTitle>{title}</SheetTitle>
           <SheetDescription className="text-sm">{description}</SheetDescription>
         </SheetHeader>
-        <div className="min-h-0 flex-1 overflow-y-auto p-4">{children}</div>
+        {/* Scrolls on its own: a stop of the keyboard, named after the panel. */}
+        <div role="region" aria-label={title} tabIndex={0} className="min-h-0 flex-1 overflow-y-auto p-4 outline-none focus-visible:ring-2 focus-visible:ring-ring">
+          {children}
+        </div>
         <SheetFooter className="border-t border-border sm:flex-row sm:justify-end">
           <Button asChild>
             <a href={`/admin/applications/${encodeURIComponent(id)}`}>

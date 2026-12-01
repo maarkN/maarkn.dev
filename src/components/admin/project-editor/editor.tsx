@@ -416,7 +416,7 @@ export function ProjectEditor({
               const suffix = lang === "pt-BR" ? "Pt" : "";
               return (
                 <div key={lang} className="grid content-start gap-5" lang={lang} data-text-lang={lang}>
-                  <h3 className="font-medium">{words.languages[lang]}</h3>
+                  <h2 className="font-medium">{words.languages[lang]}</h2>
                   {text(`tagline${suffix}` as keyof EditorProject, f.tagline, { rows: 2, help: `${f.taglineHelp} ${f.blankHelp}` })}
                   {text(`description${suffix}` as keyof EditorProject, f.description, { rows: 6, help: f.descriptionHelp })}
                   {text(`role${suffix}` as keyof EditorProject, f.role, { rows: 4 })}
@@ -446,7 +446,7 @@ export function ProjectEditor({
               const suffix = lang === "pt-BR" ? "Pt" : "En";
               return (
                 <div key={lang} className="grid content-start gap-5" lang={lang}>
-                  <h3 className="font-medium">{words.languages[lang]}</h3>
+                  <h2 className="font-medium">{words.languages[lang]}</h2>
                   {text(`caseProblem${suffix}` as keyof EditorProject, f.caseProblem, { rows: 3 })}
                   {text(`caseWork${suffix}` as keyof EditorProject, f.caseWork, { rows: 3 })}
                   {text(`caseResult${suffix}` as keyof EditorProject, f.caseResult, { rows: 3 })}
@@ -467,9 +467,9 @@ export function ProjectEditor({
         </div>
       </form>
 
-      <aside className="min-w-0 xl:sticky xl:top-[calc(var(--admin-top,4rem)+1rem)] xl:self-start">
+      <div className="min-w-0 xl:sticky xl:top-[calc(var(--admin-top,4rem)+1rem)] xl:self-start">
         <ProjectPreview row={row} seed={seed} labels={preview} words={{ ...words.preview, languages: words.languages }} />
-      </aside>
+      </div>
 
       <AlertDialog open={leaving !== null} onOpenChange={(open) => !open && setLeaving(null)}>
         <AlertDialogContent>
