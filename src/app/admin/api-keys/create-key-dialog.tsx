@@ -56,7 +56,7 @@ import {
 } from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
 import {
-  MCP_READ_PRESET,
+  MCP_KEY_TEMPLATES,
   MCP_SCOPES,
   MCP_SCOPE_LABELS,
   MCP_WRITE_SCOPES,
@@ -81,10 +81,6 @@ const EXPIRY_OPTIONS: { value: string; label: string }[] = [
 ];
 
 const DEFAULT_EXPIRY = "90";
-
-// The calendar scopes are opt-in: "só leitura" does not hand Marco's week to
-// a key by accident.
-const READ_SCOPES = MCP_READ_PRESET;
 
 function isWrite(scope: McpScope): boolean {
   return MCP_WRITE_SCOPES.includes(scope);
@@ -330,15 +326,22 @@ export function CreateKeyDialog({ disabled }: { disabled?: boolean }) {
                       apontar, então quem amarra o nome à lista é o
                       `aria-labelledby` do `role="group"` logo abaixo. */}
                   <Label id="key-scopes-label">Escopos</Label>
-                  <div className="flex gap-1">
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="xs"
-                      onClick={() => setScopes([...READ_SCOPES])}
-                    >
-                      [ só leitura ]
-                    </Button>
+                  <div className="flex flex-wrap justify-end gap-1">
+                    {/* Templates (agent-02): a click replaces the checked
+                        scopes. Only "publicação" carries portfolio:publish,
+                        and none carries the calendar, which stays opt-in. */}
+                    {MCP_KEY_TEMPLATES.map((template) => (
+                      <Button
+                        key={template.id}
+                        type="button"
+                        variant="ghost"
+                        size="xs"
+                        aria-describedby="key-templates-help"
+                        onClick={() => setScopes([...template.scopes])}
+                      >
+                        [ {template.label} ]
+                      </Button>
+                    ))}
                     <Button
                       type="button"
                       variant="ghost"
@@ -353,6 +356,13 @@ export function CreateKeyDialog({ disabled }: { disabled?: boolean }) {
                   Não há herança: <code>applications:write</code> não concede{" "}
                   <code>applications:read</code>. Marque os dois quando precisar
                   dos dois.
+                </FieldHelp>
+                <FieldHelp id="key-templates-help">
+                  Modelos: <strong>dia a dia</strong> é a chave das skills de
+                  agente; <strong>publicação</strong> é a chave à parte que só
+                  publica rascunhos revisados. A agenda (
+                  <code>calendar:read</code>, <code>calendar:write</code>) não
+                  entra em modelo nenhum: marque pelo nome.
                 </FieldHelp>
 
                 <div

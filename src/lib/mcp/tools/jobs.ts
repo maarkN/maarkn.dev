@@ -50,14 +50,14 @@ const techInputSchema = z.object({
 
 export const upsertJob = defineMcpTool({
   name: "upsert_job",
-  title: "Criar ou atualizar uma vaga",
+  title: "Create or update a job",
   description:
-    "Upsert de uma vaga pela CHAVE NATURAL 'sourceUrl' (URL do anuncio). Sem sourceUrl a chamada e recusada — nao existe create_job. " +
-    "A URL e canonicalizada no servidor (fragmento removido, barra final redundante removida), entao a mesma vaga enviada com '#apply' numa rodada e sem ele na outra continua sendo UMA linha. " +
-    "Na criacao, 'title' e obrigatorio. Campos omitidos NAO sao apagados. " +
-    "Pode criar/atualizar a empresa junto (bloco 'company', chave natural companyFolderName = pasta do vault) e a stack exigida ('techs', deduplicada por (vaga, tech)). " +
-    "'sponsorship' e criterio eliminatorio de primeira classe: use 'not_applicable_b2b' para vaga remota contractor e nao confunda com 'silent' (vaga que simplesmente nao fala do assunto). " +
-    "Tudo nasce privado; nao existe argumento de visibilidade.",
+    "Upserts a job by its NATURAL KEY 'sourceUrl' (the URL of the posting). Without sourceUrl the call is refused; there is no create_job. " +
+    "The URL is canonicalized on the server (fragment and redundant trailing slash removed), so the same job sent with '#apply' in one run and without it in the next is still ONE row. " +
+    "On creation, 'title' is required. Omitted fields are NOT erased. " +
+    "It can create or update the company along with it ('company' block, natural key companyFolderName = the vault folder) and the required stack ('techs', deduplicated by (job, tech)). " +
+    "'sponsorship' is a first-class elimination criterion: use 'not_applicable_b2b' for a remote contractor job and do not confuse it with 'silent' (a job that simply does not mention it). " +
+    "Everything is born private; there is no visibility argument.",
   scopes: ["jobs:write"],
   inputSchema: {
     sourceUrl: urlSchema.describe("CHAVE NATURAL: URL do anuncio da vaga. Obrigatoria."),
@@ -226,11 +226,11 @@ export const upsertJob = defineMcpTool({
 
 export const searchJobs = defineMcpTool({
   name: "search_jobs",
-  title: "Buscar vagas no radar",
+  title: "Search jobs on the radar",
   description:
-    "Lista vagas com filtros server-side e paginacao. Filtre por texto (titulo, empresa, local), mercado, sinal de patrocinio, vaga ativa, fit minimo e pasta da empresa. " +
-    "As duas rotas de contratacao sao filtraveis SEPARADAMENTE: 'not_applicable_b2b' e a rota remota contractor (nao precisa de patrocinio) e nao deve ser confundida com as rotas que exigem autorizacao. " +
-    "Por padrao NAO devolve o corpo da descricao (use includeDescription=true quando precisar mesmo, para nao gastar contexto a toa).",
+    "Lists jobs with server-side filters and pagination. Filter by text (title, company, location), market, sponsorship signal, active job, minimum fit and company folder. " +
+    "The two hiring routes are filterable SEPARATELY: 'not_applicable_b2b' is the remote contractor route (it needs no sponsorship) and must not be confused with the routes that require authorization. " +
+    "By default it does NOT return the body of the description (use includeDescription=true only when it is really needed, so as not to waste context).",
   scopes: ["jobs:read"],
   inputSchema: {
     query: shortSchema.optional().describe("Texto livre: casa com titulo, nome da empresa e local."),

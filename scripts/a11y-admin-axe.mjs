@@ -181,6 +181,13 @@ const ROUTES = [
     path: (id) => `/admin/applications/${id}`,
     openText: "editar campos-chave",
   },
+  {
+    // The key templates (agent-02): the dialog opens disabled without
+    // MCP_KEY_PEPPER, so run with it set.
+    name: "overlay:dialog nova chave",
+    path: "/admin/api-keys",
+    openText: "nova chave",
+  },
 ];
 
 /* O Sheet (`ApplicationQuickSheet`) NÃO está montado em nenhuma rota — o

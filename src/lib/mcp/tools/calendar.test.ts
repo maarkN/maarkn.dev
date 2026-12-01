@@ -329,7 +329,7 @@ describe("list_calendar", () => {
   it("says it may write: what the reconciliation writes carries the tool and the key", async () => {
     const tool = (await listTools()).find((entry) => entry.name === "list_calendar")!;
     expect(tool.annotations).toMatchObject({ readOnlyHint: false, destructiveHint: false, idempotentHint: true });
-    expect(tool.description).toContain("NAO e so leitura");
+    expect(tool.description).toContain("This read is NOT read-only");
 
     await ok("schedule_interview", { sourceKey: "acme#interview#1", scheduledAt: "2026-12-03T14:00:00-03:00" }, WRITER);
     const eventId = String(db.rows.interviewCalendarLink()[0]!.eventId);

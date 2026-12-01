@@ -46,7 +46,18 @@ Toda rota interna sobreviveu ao redesign com as mesmas URLs, metadata e conteúd
 
 Ele fala a mesma língua visual do terminal público, e isso é decisão, não enfeite: barra de status em estilo tmux, árvore de diretórios, breadcrumb escrito como o comando que abriu a tela, `cd ..` no rodapé, listagens pintadas como saída de `ls` (etiquetas em colchete como `[applied]`, uma coluna decorativa de índice `001`, colunas monoespaçadas medidas em `ch`), erro de campo impresso como `stderr:` e toast como uma linha de saída. Ele **não** é um terminal: não há prompt para digitar nem motor de comandos — as telas continuam formulários e tabelas. Toda cor sai da paleta Dracula em `src/app/admin/admin.css`, onde cada desvio carrega o contraste medido.
 
-A acessibilidade é mantida em AA também na superfície privada, e medida em vez de suposta. O `scripts/a11y-admin-axe.mjs` dirige o Chrome headless pelas 18 rotas mais os cinco overlays que só existem depois de um clique (o `Sheet` fica de fora enquanto não estiver montado em rota nenhuma; `A11Y_SHEET_PATH=` o traz de volta): axe-core por padrão, `--keyboard` para o percurso de foco (foco sempre visível, sem fuga do diálogo, Escape devolvendo o foco ao gatilho), `--motion` para `prefers-reduced-motion: reduce` (com `--motion no-preference` como controle negativo) e `--width 390` para a varredura estreita. O Lighthouse de acessibilidade dá 100 em `/admin/login` e `/admin/applications`. Como o vocabulário de token do shadcn só resolve dentro de `.admin-root`, o `scripts/check-admin-utilities.ts` roda dentro do `pnpm lint` e reprova o build se uma dessas utilities vazar para o site público.
+A acessibilidade é mantida em AA também na superfície privada, e medida em vez de suposta. O `scripts/a11y-admin-axe.mjs` dirige o Chrome headless pelas 18 rotas mais os seis overlays que só existem depois de um clique (o `Sheet` fica de fora enquanto não estiver montado em rota nenhuma; `A11Y_SHEET_PATH=` o traz de volta): axe-core por padrão, `--keyboard` para o percurso de foco (foco sempre visível, sem fuga do diálogo, Escape devolvendo o foco ao gatilho), `--motion` para `prefers-reduced-motion: reduce` (com `--motion no-preference` como controle negativo) e `--width 390` para a varredura estreita. O Lighthouse de acessibilidade dá 100 em `/admin/login` e `/admin/applications`. Como o vocabulário de token do shadcn só resolve dentro de `.admin-root`, o `scripts/check-admin-utilities.ts` roda dentro do `pnpm lint` e reprova o build se uma dessas utilities vazar para o site público.
+
+### Skills de agente (plugin do Claude Code)
+
+O backoffice também é operado conversando com um agente. `plugins/maarkn-dev` é um plugin do Claude Code com treze skills (registrar, atualizar, listar e mostrar candidaturas, registrar um evento e anexar o PDF enviado, marcar entrevistas e mostrar a semana, triar e salvar vagas, gerar currículo, propor e publicar rascunhos dos projetos do site) que só chamam tools do servidor MCP, que confere escopo, limite e audita cada chamada. O repositório é o marketplace dele:
+
+```
+/plugin marketplace add maarkN/maarkn.dev
+/plugin install maarkn-dev@maarkn-dev
+```
+
+O plugin lê o endereço e a chave do ambiente: `MAARKN_MCP_URL` (`https://<domínio>/api/mcp`) e `MAARKN_MCP_KEY`. São duas chaves, criadas em `/admin/api-keys` a partir dos modelos da tela: a do dia a dia (`[ dia a dia ]`, mais `calendar:read` e `calendar:write` marcados pelo nome para a agenda), que nunca publica, e a de publicação (`[ publicação ]`), guardada fora do perfil do shell e usada só numa sessão aberta para rodar `/maarkn-dev:review-and-publish`. Instalação, as skills e as regras delas estão em [`plugins/maarkn-dev/README.md`](./plugins/maarkn-dev/README.md).
 
 ### SEO e performance
 
@@ -231,6 +242,8 @@ src/
 ├── dictionaries/en.json · pt-BR.json
 ├── i18n/config.ts
 └── proxy.ts                        # roteamento de locale (o middleware do Next 16)
+.claude-plugin/marketplace.json     # o repositório como marketplace do Claude Code
+plugins/maarkn-dev/                 # o plugin: skills de agente sobre o servidor MCP (ver o README dele)
 prisma/                             # schema, migrations, seed
 scripts/                            # check-dictionaries, check-admin-utilities (lint), ingest-knowledge,
                                     # sync-projects, fill-project-text, align-english-text, check-commands-doc,
