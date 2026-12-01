@@ -188,7 +188,7 @@ export async function agendaView(args: {
   const dayNames = Object.fromEntries(
     layout.days.map((day) => {
       const date = new Date(`${day.date}T00:00:00Z`);
-      return [day.date, { long: format.formatWeekday(date, "long"), short: format.formatWeekday(date, "short") }];
+      return [day.date, { long: format.formatDay(date, "long"), short: format.formatDay(date, "short") }];
     }),
   );
 

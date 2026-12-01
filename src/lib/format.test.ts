@@ -119,3 +119,22 @@ describe("the time zone", () => {
     expect(createFormat({ locale: "en", timeZone: "Mars/Olympus" }).formatDateTime(LOGGED)).toBe("Aug 3, 2026, 22:30");
   });
 });
+
+describe("formatDay (the columns of the week)", () => {
+  // A calendar day: UTC midnight, the same day in any configured zone.
+  const day = new Date("2026-11-30T00:00:00Z");
+
+  it("names the day with its weekday, long or short, in each language", () => {
+    const pt = createFormat({ locale: "pt-BR", timeZone: "America/Sao_Paulo" });
+    const en = createFormat({ locale: "en", timeZone: "America/Sao_Paulo" });
+    expect(pt.formatDay(day)).toBe("segunda-feira, 30/11");
+    expect(pt.formatDay(day, "short")).toBe("seg., 30/11");
+    expect(en.formatDay(day)).toBe("Monday, Nov 30");
+    expect(en.formatDay(day, "short")).toBe("Mon, Nov 30");
+    expect(pt.formatDay(null)).toBe(EMPTY);
+  });
+
+  it("does not move the day with the zone", () => {
+    expect(createFormat({ locale: "pt-BR", timeZone: "Pacific/Auckland" }).formatDay(day, "short")).toBe("seg., 30/11");
+  });
+});
