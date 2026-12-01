@@ -60,6 +60,8 @@ const INSTRUCTIONS = [
   "1. Nao existe create_*. Toda escrita e upsert_* com CHAVE NATURAL obrigatoria",
   "   (Application.folderName, Job.sourceUrl, Document.filePath, Experience.slug,",
   "   CareerProject.slug, Company.folderName, Interview.sourceKey). Sem a chave, a tool recusa.",
+  "   A excecao e attach_sent_document: o documento enviado e identificado pela candidatura",
+  "   (folderName) e pelo sha256 do PDF, e nunca muda nem e apagado depois de gravado.",
   "2. Nenhuma tool aceita visibilidade. Tudo nasce private; promover para publico",
   "   e acao humana na UI do admin. Enviar um campo `visibility` faz a requisicao",
   "   inteira ser recusada.",
@@ -109,12 +111,14 @@ export function buildMcpServer(options: BuildMcpServerOptions): McpServer {
           ip,
           userAgent,
         };
+        // O que TODA linha de auditoria desta chamada guarda dos argumentos.
+        const auditedArgs = argsForAudit(tool, args);
 
         // 1. escopo, no servidor, por tool. Semantica any-of.
         if (accepted.length > 0 && !hasAnyScope(auth.scopes, accepted)) {
           await recordDenied({
             ...base,
-            args,
+            args: auditedArgs,
             reason: "missing_scope",
             latencyMs: Date.now() - startedAt,
           });
@@ -133,7 +137,7 @@ export function buildMcpServer(options: BuildMcpServerOptions): McpServer {
           if (budget.firstBreach) {
             await recordDenied({
               ...base,
-              args,
+              args: auditedArgs,
               reason: budget.reason === "rate_limited" ? "rate_limited" : "unavailable",
               latencyMs: Date.now() - startedAt,
             });
@@ -147,7 +151,7 @@ export function buildMcpServer(options: BuildMcpServerOptions): McpServer {
         }
 
         // 3. auditoria ANTES da execucao — e sem ela a tool nao roda.
-        const auditId = await startAudit({ ...base, args });
+        const auditId = await startAudit({ ...base, args: auditedArgs });
         if (!auditId) {
           return errorResult(
             "Servidor MCP indisponivel: a auditoria nao pode ser gravada, entao a " +
@@ -210,6 +214,20 @@ export function buildMcpServer(options: BuildMcpServerOptions): McpServer {
   }
 
   return server;
+}
+
+/**
+ * Os argumentos que a auditoria recebe: os da tool, ou o resumo que ela
+ * declara em `auditArgs` (ver `tool.ts`). Um resumo que falha vira marcador —
+ * cair de volta nos argumentos crus seria gravar justamente o que ele esconde.
+ */
+function argsForAudit(tool: AnyMcpTool, args: unknown): unknown {
+  if (!tool.auditArgs) return args;
+  try {
+    return tool.auditArgs(args as Parameters<NonNullable<AnyMcpTool["auditArgs"]>>[0]);
+  } catch {
+    return { argumentos: "[resumo indisponivel: omitidos da auditoria]" };
+  }
 }
 
 /**

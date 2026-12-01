@@ -8,6 +8,8 @@ import {
   closureReasonRemovedNote,
 } from "@/lib/applications";
 import { db } from "@/lib/db";
+import { orderSentDocuments, sentDocumentPath } from "@/lib/sent-documents";
+import { SENT_DOCUMENT_META_SELECT } from "@/lib/sent-documents-store";
 import { defineMcpTool, jsonResult, McpToolError, type McpToolContext } from "@/lib/mcp/tool";
 import { maskContactPii, maskContactPiiHead } from "@/lib/mcp/redact";
 import {
@@ -1097,8 +1099,9 @@ export const getApplication = defineMcpTool({
   name: "get_application",
   title: "Ler o dossie completo de uma candidatura",
   description:
-    "Devolve uma candidatura pelo folderName, com empresa, vaga, contexto do projeto, motivo de encerramento, entrevistas na ordem do processo, checklist, triagem, matriz de requisitos, avisos de honestidade, linha do tempo e a lista de documentos. " +
+    "Devolve uma candidatura pelo folderName, com empresa, vaga, contexto do projeto, motivo de encerramento, entrevistas na ordem do processo, checklist, triagem, matriz de requisitos, avisos de honestidade, linha do tempo, a lista de documentos e os documentos enviados. " +
     "O corpo dos documentos so vem com includeDocumentContent=true (pode ser grande). " +
+    "Dos documentos enviados (o PDF que o recrutador recebeu) vem so nome, tipo, tamanho, hash, data de envio e o endereco do backoffice, do mais recente ao mais antigo de cada tipo, com 'atual' no mais recente; o arquivo nunca vem, nem com includeDocumentContent. " +
     "Por decisao de minimizacao, e-mail e telefone de contatos NAO sao devolvidos por esta porta — apenas nome, cargo, canal e se ha contato registrado. O mesmo vale para a prosa livre (notas, resumo, corpo de eventos, documentos): e-mail e telefone de terceiros saem mascarados. Esses dados ficam na UI do admin.",
   scopes: ["applications:read"],
   inputSchema: {
@@ -1130,6 +1133,11 @@ export const getApplication = defineMcpTool({
             sentAt: true,
             contentMd: args.includeDocumentContent,
           },
+        },
+        // Metadados, nunca `content`: o arquivo nao sai por esta porta.
+        sentDocuments: {
+          select: SENT_DOCUMENT_META_SELECT,
+          orderBy: [{ sentAt: "desc" }, { createdAt: "desc" }],
         },
         contacts: {
           select: {
@@ -1226,6 +1234,16 @@ export const getApplication = defineMcpTool({
         ...doc,
         contentMd: maskContactPii(doc.contentMd as string | null | undefined),
         sentAt: doc.sentAt ? doc.sentAt.toISOString() : null,
+      })),
+      documentosEnviados: orderSentDocuments(row.sentDocuments).map((doc) => ({
+        id: doc.id,
+        kind: doc.kind,
+        fileName: doc.fileName,
+        sizeBytes: doc.sizeBytes,
+        sha256: doc.sha256,
+        sentAt: doc.sentAt.toISOString(),
+        atual: doc.current,
+        endereco: sentDocumentPath(row.id, doc.id),
       })),
       // Minimizacao deliberada: o MCP nao e a porta para PII de terceiros.
       contatos: row.contacts.map((contact) => ({

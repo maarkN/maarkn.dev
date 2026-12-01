@@ -41,6 +41,7 @@ import {
   closureReasonRemovedNote,
   slugPart,
 } from "@/lib/applications";
+import { sentDocumentsBlockDeletion } from "@/lib/sent-documents";
 import type { ActionResult } from "./action-result";
 
 export type AppActionState =
@@ -400,6 +401,13 @@ export async function deleteApplication(id: string): Promise<ActionResult> {
   if (!dbConfigured) {
     return { ok: false, message: "Banco indisponível. Configure DATABASE_URL." };
   }
+  // O documento enviado segura a candidatura: a chave dele e `ON DELETE
+  // RESTRICT` (migracao `sent_documents`, decidido por Marco em 2026-11-29).
+  // A recusa e esperada, entao vem com o motivo e sem linha de erro no log.
+  const blocked = async () => {
+    const count = await db.sentDocument.count({ where: { applicationId: id } });
+    return count > 0 ? sentDocumentsBlockDeletion(count) : null;
+  };
   let label: string;
   // As entrevistas e os vinculos com o Google vao em cascata, mas esta acao nao
   // escreve no Google (proposta do design.md, a revisar no QA final de Marco):
@@ -412,8 +420,13 @@ export async function deleteApplication(id: string): Promise<ActionResult> {
     console.error("[admin] count calendar links failed", safeDbError(err));
   }
   try {
-    // Apaga a candidatura e o que so existe dentro dela (documentos, eventos,
-    // checklist, entrevistas — `onDelete: Cascade`). Empresa e vaga
+    const reason = await blocked();
+    if (reason) return { ok: false, message: reason };
+    // Apaga a candidatura e o que so existe dentro dela: eventos, entrevistas
+    // (e os vinculos delas com o Google), checklist, perguntas de triagem,
+    // cobertura de requisitos e notas de honestidade (`onDelete: Cascade`).
+    // Textos do vault (`Document`), artefatos, contatos, verificacoes e
+    // curriculos gerados ficam, sem a candidatura (`SetNull`). Empresa e vaga
     // SOBREVIVEM: sao entidades proprias, compartilhadas por outras
     // candidaturas.
     const row = await db.application.delete({
@@ -422,6 +435,10 @@ export async function deleteApplication(id: string): Promise<ActionResult> {
     });
     label = row.company?.name ?? row.folderName;
   } catch (err) {
+    // Um documento anexado entre a contagem e o DELETE: o banco recusou pelo
+    // mesmo motivo, e a tela diz qual.
+    const reason = await blocked().catch(() => null);
+    if (reason) return { ok: false, message: reason };
     // A action nao lanca (contrato `ActionResult`, AGENTS.md §2): sem este
     // catch a UI daria toast de sucesso numa exclusao que falhou.
     console.error("[admin] delete application failed", safeDbError(err));

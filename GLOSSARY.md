@@ -31,8 +31,8 @@ _Avoid_: Status, estado
 Algo que aconteceu com a candidatura, registrado na linha do tempo. Não tem futuro.
 _Avoid_: Evento (sozinho), compromisso
 
-**Documento enviado**:
-O PDF exato que o recrutador recebeu. Não muda depois do envio.
+**Documento enviado** (`SentDocument`):
+O PDF exato que o recrutador recebeu, currículo ou carta, guardado com a candidatura. Não muda nem é apagado depois do envio: mandar outro arquivo cria outro documento, e o anterior fica no histórico.
 _Avoid_: Currículo (sozinho), anexo
 
 **Motivo de encerramento** (`ClosureReason`):

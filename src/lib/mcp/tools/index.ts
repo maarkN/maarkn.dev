@@ -21,6 +21,7 @@ import {
 } from "@/lib/mcp/tools/applications";
 import { upsertInterview } from "@/lib/mcp/tools/interviews";
 import { listCalendar, scheduleInterview, unscheduleInterview } from "@/lib/mcp/tools/calendar";
+import { attachSentDocumentTool } from "@/lib/mcp/tools/sent-documents";
 import { searchJobs, upsertJob } from "@/lib/mcp/tools/jobs";
 import { upsertExperience, upsertProject } from "@/lib/mcp/tools/content";
 import { getProfileFacts } from "@/lib/mcp/tools/profile";
@@ -39,7 +40,9 @@ import { generateResume } from "@/lib/mcp/tools/resume";
  *
  * Lembretes que valem para toda tool nova:
  *   - nao existe `create_*`: escrita e `upsert_*` (ou uma acao como
- *     `schedule_interview`) sobre uma chave natural obrigatoria;
+ *     `schedule_interview`) sobre uma chave natural obrigatoria (a
+ *     excecao e `attach_sent_document`, que nunca atualiza: a chave e a
+ *     candidatura mais o sha256 do arquivo);
  *   - nenhuma tool aceita `visibility` (o guard do route handler recusa antes);
  *   - toda entrada passa por zod restritivo — o agente e entrada nao confiavel.
  */
@@ -104,6 +107,7 @@ export const MCP_TOOLS: AnyMcpTool[] = [
   updateApplicationStage,
   logApplicationEvent,
   upsertInterview,
+  attachSentDocumentTool,
   upsertExperience,
   upsertProject,
   // agenda (Google Calendar, escopos calendar:*)

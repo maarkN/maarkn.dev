@@ -162,4 +162,43 @@ describe("DeleteApplicationButton", () => {
     await flushFocusRestore();
     expect(document.activeElement).toBe(trigger());
   });
+
+  it("diz o que vai junto sem prometer que documento sai: eventos e checklist vão, documentos não", () => {
+    open();
+    const text = dialog()!.textContent ?? "";
+    expect(text).toContain("Eventos, entrevistas e checklist desta candidatura vão junto");
+    expect(text).not.toMatch(/Documentos[^.]*vão junto/);
+  });
+});
+
+describe("DeleteApplicationButton com documento enviado", () => {
+  function openBlocked(sentDocuments: number) {
+    act(() => root.render(<DeleteApplicationButton {...PROPS} sentDocuments={sentDocuments} />));
+    act(() => {
+      trigger().focus();
+      trigger().click();
+    });
+  }
+
+  it("diz que a candidatura tem documento enviado e por isso não pode ser excluída", () => {
+    openBlocked(1);
+    expect(dialog()!.textContent).toContain(
+      "Esta candidatura tem 1 documento enviado e por isso não pode ser excluída: documento enviado não se apaga, nem a candidatura que o guarda.",
+    );
+  });
+
+  it("não oferece a exclusão: nem o campo do nome, nem o botão, nem o eco do rm", () => {
+    openBlocked(2);
+    expect(dialog()!.textContent).toContain("tem 2 documentos enviados");
+    expect(document.querySelector("#confirm-delete-app-1")).toBeNull();
+    expect(document.querySelector('[data-slot="alert-dialog-action"]')).toBeNull();
+    expect(dialog()!.textContent).not.toContain("rm -rf");
+    expect(footerCancel().textContent).toBe("[ fechar ]");
+    expect(deleteApplication).not.toHaveBeenCalled();
+  });
+
+  it("o padrão continua sendo sair: o foco cai no [ fechar ]", () => {
+    openBlocked(1);
+    expect(document.activeElement).toBe(footerCancel());
+  });
 });

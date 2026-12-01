@@ -1,6 +1,7 @@
 import "server-only";
 import type { Prisma } from "@prisma/client";
 import { db, dbConfigured } from "@/lib/db";
+import { SENT_DOCUMENT_META_SELECT } from "@/lib/sent-documents-store";
 
 /**
  * Carga do dossiê completo de UMA candidatura — a consulta que alimenta
@@ -20,7 +21,10 @@ import { db, dbConfigured } from "@/lib/db";
  * markdown inteiro do CV e da carta, por candidatura, para desenhar uma tabela
  * de metadados. O mesmo vale para `Job.requirementsMd`. As colunas longas só
  * entram onde a tela realmente as mostra: `Job.descriptionMd`,
- * `Company.aboutMd` e `projectInfoMd`, no bloco de contexto.
+ * `Company.aboutMd` e `projectInfoMd`, no bloco de contexto. O documento
+ * enviado vem só com metadados (`SENT_DOCUMENT_META_SELECT`): o PDF sai pela
+ * rota `./sent-documents/[documentId]`, nunca pelo payload da página. A tela
+ * que os lista é da `rebrand-11-admin-screens`.
  *
  * ── Ordenação ──────────────────────────────────────────────────────────────
  * Fixada aqui, não na tela: `events` em ordem CRONOLÓGICA ascendente (a
@@ -111,6 +115,11 @@ const DOSSIER_SELECT = {
       visibility: true,
     },
     orderBy: [{ kind: "asc" }, { filePath: "asc" }],
+  },
+  // Do mais recente ao mais antigo; `orderSentDocuments` marca o atual de cada tipo.
+  sentDocuments: {
+    select: SENT_DOCUMENT_META_SELECT,
+    orderBy: [{ sentAt: "desc" }, { createdAt: "desc" }],
   },
   artifacts: {
     select: {

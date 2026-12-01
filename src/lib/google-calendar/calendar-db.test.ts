@@ -53,7 +53,14 @@ describe.skipIf(!SERVER)("the calendar tables on a real Postgres", () => {
 
   beforeEach(async () => {
     vi.restoreAllMocks();
-    await db.$executeRawUnsafe(`TRUNCATE "GoogleCalendarConnection", "InterviewCalendarLink", "Interview", "Application", "Company" CASCADE`);
+    // DELETE, not TRUNCATE ... CASCADE: the cascade from "Application" reaches
+    // "SentDocument", whose trigger (migration `sent_documents`) refuses any
+    // TRUNCATE. The links and interviews go with their application.
+    await db.$executeRawUnsafe(`DELETE FROM "GoogleCalendarConnection"`);
+    await db.$executeRawUnsafe(`DELETE FROM "InterviewCalendarLink"`);
+    await db.$executeRawUnsafe(`DELETE FROM "Interview"`);
+    await db.$executeRawUnsafe(`DELETE FROM "Application"`);
+    await db.$executeRawUnsafe(`DELETE FROM "Company"`);
     google = createFakeGoogle({
       calendars: [{ id: "marco@example.com", summary: "marco@example.com", accessRole: "owner", primary: true }],
       appCalendarIds: ["c_entrevistas"],
