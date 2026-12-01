@@ -4,17 +4,14 @@ import { HoloAnchor } from "@/components/holo/link";
 import styles from "@/components/site/channels/channels.module.css";
 import pageStyles from "@/components/site/page.module.css";
 import { getDictionary, hasLocale } from "@/i18n/config";
-import { routeAlternates } from "@/lib/seo";
+import { pageMetadata } from "@/lib/seo";
 import { site } from "@/lib/site";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/links">): Promise<Metadata> {
   const { lang } = await params;
   if (!hasLocale(lang)) return {};
-  return {
-    title: "Links",
-    description: "All the ways to find and reach Marco Filho on the internet.",
-    alternates: routeAlternates(lang, "/links"),
-  };
+  const { site } = await getDictionary(lang);
+  return pageMetadata(lang, "/links", { title: site.pages.links, description: site.meta.links });
 }
 
 const strip = (url: string) => url.replace(/^https?:\/\//i, "");

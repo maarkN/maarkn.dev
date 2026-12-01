@@ -16,7 +16,7 @@ import { getDictionary, hasLocale } from "@/i18n/config";
 import { fill } from "@/lib/admin/text";
 import { langAttr } from "@/lib/project-text";
 import { getAllProjects } from "@/lib/projects-repo";
-import { routeAlternates } from "@/lib/seo";
+import { pageMetadata } from "@/lib/seo";
 import { nextProject, similarProjects } from "@/lib/site/projects";
 
 export const dynamic = "force-dynamic";
@@ -26,11 +26,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/projects/[
   if (!hasLocale(lang)) return {};
   const project = (await getAllProjects(lang)).find((p) => p.slug === slug);
   if (!project) return {};
-  return {
-    title: project.name,
-    description: project.tagline?.value ?? "",
-    alternates: routeAlternates(lang, `/projects/${slug}`),
-  };
+  return pageMetadata(lang, `/projects/${slug}`, { title: project.name, description: project.tagline?.value ?? "" });
 }
 
 /**

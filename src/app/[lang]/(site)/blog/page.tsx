@@ -8,19 +8,15 @@ import { getDictionary, hasLocale } from "@/i18n/config";
 import { counted } from "@/lib/admin/text";
 import { getPosts } from "@/lib/ghost";
 import { pageHref } from "@/lib/site/pages";
-import { routeAlternates } from "@/lib/seo";
+import { pageMetadata } from "@/lib/seo";
 
 export const revalidate = 300;
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/blog">): Promise<Metadata> {
   const { lang } = await params;
   if (!hasLocale(lang)) return {};
-  return {
-    title: "Writing",
-    description:
-      "Field notes from Marco Filho on building products, AI, architecture and the discipline of shipping.",
-    alternates: routeAlternates(lang, "/blog"),
-  };
+  const dict = await getDictionary(lang);
+  return pageMetadata(lang, "/blog", { title: dict.site.pages.blog, description: dict.blog.sub });
 }
 
 /**

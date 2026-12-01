@@ -28,18 +28,18 @@ describe("sitemap", () => {
     expect(urls.some((u) => u.includes("/chat"))).toBe(false);
   });
 
-  it("lists home, the four listings, projects, career and posts per locale", async () => {
+  it("lists home, the four listings, the summary, projects, career and posts per locale", async () => {
     const urls = await paths();
     for (const l of ["en", "pt-BR"]) {
-      for (const p of ["", "/projects", "/career", "/blog", "/links"]) {
+      for (const p of ["", "/projects", "/career", "/summary", "/blog", "/links"]) {
         expect(urls).toContain(`/${l}${p}`);
       }
       expect(urls).toContain(`/${l}/projects/db-only-project`);
       expect(urls).toContain(`/${l}/blog/hello-world`);
       for (const t of timeline) expect(urls).toContain(`/${l}/career/${t.slug}`);
     }
-    // 1 home + 4 listings + 2 projects + N career + 2 posts, times 2 locales
-    expect(urls).toHaveLength((1 + 4 + 2 + timeline.length + 2) * 2);
+    // 1 home + 4 listings + the summary + 2 projects + N career + 2 posts, times 2 locales
+    expect(urls).toHaveLength((1 + 4 + 1 + 2 + timeline.length + 2) * 2);
     expect(new Set(urls).size).toBe(urls.length);
   });
 
