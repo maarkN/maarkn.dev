@@ -10,7 +10,7 @@ Ver proposal.md e `docs/design/backoffice.md`. A página atual do dossiê faz um
 
 ## Decisions
 
-- **Uma leitura do dossiê para painel e página**, com o painel por rota interceptada, para o endereço ser sempre o mesmo.
+- **Uma leitura do dossiê para painel e página**, com o painel por rota interceptada, para o endereço ser sempre o mesmo. O Next intercepta mais do que o dossiê: numa navegação a partir de qualquer tela das candidaturas, todo endereço um segmento abaixo delas, `board` e `new` inclusive. Os rewrites `dossierPanelScope` (`next.config.ts`) deixam a interceptação só para o dossiê, a partir da lista e do quadro; nenhum endereço muda.
 - **A prévia usa os componentes do site**, com os dados do formulário. Um componente só de prévia divergiria.
 - **A agenda desenha a própria grade.** Uma biblioteca de calendário pesaria e brigaria com o desenho; são cinco dias e uma coluna por sobreposição.
 - **Marcar é otimista só na tela**: a pendência do Google vem do servidor.

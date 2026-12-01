@@ -4,7 +4,7 @@
 
 ## 2. Dossiê
 
-- [x] 2.1 Página e painel a partir da mesma leitura, com as abas de `docs/design/backoffice.md`; 404 real para id inexistente; testes
+- [x] 2.1 Página e painel a partir da mesma leitura, com as abas de `docs/design/backoffice.md`; 404 real para id inexistente; testes, também pelos cliques entre lista, quadro, criação e edição (`admin:caminhos`)
 - [x] 2.2 Editar empresa, contexto e motivo, com aviso de que o texto da empresa vale para outras candidaturas; testes
 - [x] 2.3 Entrevistas previstas e marcadas, reordenar, marcar, remarcar e pendência do Google; testes (o compromisso criado, movido e removido de verdade no calendário “Entrevistas” do Google conectado adiado em 2026-12-01 para o QA final de Marco)
 - [x] 2.4 Anexar, ver e consultar o histórico do documento enviado; testes de arquivo inválido e acima do limite (anexar e abrir um PDF real de uma candidatura adiado em 2026-12-01 para o QA final de Marco: o documento enviado não se apaga, e o smoke não grava um)

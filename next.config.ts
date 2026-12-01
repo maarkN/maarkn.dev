@@ -116,6 +116,48 @@ export const shortLinks = [
   },
 ];
 
+type Rewrite = NonNullable<Extract<Awaited<ReturnType<NonNullable<NextConfig["rewrites"]>>>, { beforeFiles?: unknown }>["beforeFiles"]>[number];
+
+/**
+ * The dossier opens as a panel from the list and from the board, and from
+ * nowhere else (spec application-dossier). The panel is the intercepted route
+ * `src/app/admin/applications/@panel/(.)[id]`, and the rewrite Next makes for
+ * it takes, on a client navigation from ANY screen of the applications (the
+ * `Next-Url` header the router sends), every address one segment below them:
+ * `[id]` matches `board` and `new` too, which opened a dossier called "board"
+ * or "new" (a 404) over the list, and the way back to a dossier from its own
+ * form opened the panel over the form.
+ *
+ * Next puts its rewrite after these and goes on through every `beforeFiles`
+ * rewrite after one matches, so a rewrite to the same address would not stop
+ * it. These send the navigations that must not open the panel one segment
+ * further, to `…/_page` (never a route: a `_` folder is private), where Next's
+ * rewrite does not reach; after the static files, the `afterFiles` one brings
+ * them back to their page. Only the path moves: the headers, which Next checks
+ * the request's `_rsc` against, stay as the router sent them. A load of the
+ * address sends no `Next-Url` and never comes here. Exported for
+ * `src/lib/dossier-panel-scope.test.ts`; `admin:caminhos` in
+ * `scripts/e2e-admin.mjs` clicks through it.
+ */
+export const dossierPanelScope: { beforeFiles: Rewrite[]; afterFiles: Rewrite[] } = {
+  beforeFiles: [
+    {
+      // The board and the new application's form are screens, from anywhere.
+      source: "/admin/applications/:segment(board|new)",
+      has: [{ type: "header", key: "next-url" }],
+      destination: "/admin/applications/:segment/_page",
+    },
+    {
+      // A dossier is its page when the navigation starts anywhere else among the applications.
+      source: "/admin/applications/:segment",
+      has: [{ type: "header", key: "next-url", value: "/admin/applications/.+" }],
+      missing: [{ type: "header", key: "next-url", value: "/admin/applications/board" }],
+      destination: "/admin/applications/:segment/_page",
+    },
+  ],
+  afterFiles: [{ source: "/admin/applications/:segment/_page", destination: "/admin/applications/:segment" }],
+};
+
 /**
  * Sent on every response. Exported for `src/lib/security-headers.test.ts`.
  */
@@ -216,6 +258,9 @@ const nextConfig: NextConfig = {
   },
   async redirects() {
     return shortLinks;
+  },
+  async rewrites() {
+    return dossierPanelScope;
   },
 };
 

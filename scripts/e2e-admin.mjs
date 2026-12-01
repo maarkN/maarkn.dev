@@ -979,6 +979,110 @@ async function board(page, t) {
 }
 
 /**
+ * Os caminhos entre as telas das candidaturas, pelos links da tela (rebrand-11).
+ * O painel do dossiê é uma rota interceptada, e o Next intercepta só numa
+ * navegação do cliente: carregar o endereço nunca mostra o que um clique mostra.
+ * Por isso aqui ninguém usa `open` para chegar ao destino; cada passo clica num
+ * link de verdade e confere que o documento não recarregou.
+ *
+ * O painel abre da lista (filtrada ou não) e do quadro, e de mais lugar nenhum:
+ * o quadro e o formulário da candidatura nova são telas, não um dossiê chamado
+ * "board" ou "new", e o dossiê, aberto do próprio formulário, é a página.
+ */
+async function paths(page, t) {
+  const h1 = `document.querySelector("main h1")?.textContent.trim()`;
+  const panel = `document.querySelector("[data-dossier-panel]")`;
+  const same = `window.__sameDocument === true`;
+  const mark = () => page.evaluate(`window.__sameDocument = true`);
+  /** Clica e espera o endereço novo e o título da tela que chegou: um 404 também tem título. */
+  const follow = async (selector, path, label) => {
+    const before = await page.evaluate(h1);
+    await mark();
+    await page.click(selector);
+    await page.waitFor(`location.pathname === ${js(path)} && ${h1} !== ${js(before)}`, label, 10000);
+    await sleep(200);
+  };
+  const screen = async (path, label) => {
+    await page.open(path);
+    await hydrated(page);
+    t.equal(await page.evaluate(h1), label, `${path} carregado`);
+  };
+
+  /* A lista: "Quadro" e "Nova candidatura". */
+  await enter(page, "/admin/applications");
+  await listed(page);
+  await follow('main [role=group] a[href^="/admin/applications/board"]', "/admin/applications/board", "o quadro");
+  t.equal(await page.evaluate(h1), "Quadro de candidaturas", "Quadro, na lista, abre o quadro");
+  t.ok(await page.evaluate(`${same} && ${panel} === null`), "sem recarregar e sem painel");
+
+  /* O quadro: "Nova candidatura". */
+  await follow('main a[href="/admin/applications/new"]', "/admin/applications/new", "a candidatura nova");
+  t.equal(await page.evaluate(h1), "Nova candidatura", "Nova candidatura, no quadro, abre o formulário");
+  t.ok(await page.evaluate(`${same} && ${panel} === null && document.querySelector("main form") !== null`), "o formulário, sem recarregar");
+
+  await screen("/admin/applications", "Candidaturas");
+  await listed(page);
+  await follow('main a[href="/admin/applications/new"]', "/admin/applications/new", "a candidatura nova");
+  t.equal(await page.evaluate(h1), "Nova candidatura", "Nova candidatura, na lista, abre o formulário");
+  t.ok(await page.evaluate(same), "sem recarregar");
+
+  /* Criar → Candidatura, com a lista na tela. */
+  await screen("/admin/applications", "Candidaturas");
+  await mark();
+  await page.evaluate(`${shown("[data-create]")}.focus()`);
+  await page.press("Enter");
+  await page.waitFor(`${overlay} !== null`, "criar");
+  await sleep(150);
+  await page.press("Enter");
+  await page.waitFor(`location.pathname === "/admin/applications/new" && ${h1} === "Nova candidatura"`, "o formulário pelo menu Criar", 10000);
+  t.ok(await page.evaluate(`${same} && ${panel} === null`), "Criar → Candidatura, da lista, abre o formulário");
+
+  /* Da lista filtrada, o painel, com a lista por baixo e o filtro onde estava. */
+  await screen("/admin/applications", "Candidaturas");
+  await listed(page);
+  const [company, dossier] = await page.evaluate(`(() => { const a = ${$("tbody .admin-row-link")}; return [a.textContent.trim(), a.getAttribute("href")] })()`);
+  await screen(`/admin/applications?q=${encodeURIComponent(company)}`, "Candidaturas");
+  await listed(page);
+  await mark();
+  await page.click(`tbody .admin-row-link[href="${dossier}"]`);
+  await page.waitFor(`location.pathname === ${js(dossier)} && ${panel} !== null`, "o painel", 10000);
+  t.equal(
+    await page.evaluate(`[${h1}, ${$("#filter-q")}?.value, ${same}]`),
+    ["Candidaturas", company, true],
+    "da lista filtrada, o painel abre sobre ela, sem recarregar",
+  );
+  await page.press("Escape");
+  await page.waitFor(`location.pathname === "/admin/applications" && ${panel} === null`, "fechar o painel", 8000);
+  t.ok(await page.evaluate(`new URLSearchParams(location.search).get("q") === ${js(company)}`), "e fecha de volta à lista filtrada");
+
+  /* Do quadro, o painel, sobre o quadro. */
+  await screen("/admin/applications/board", "Quadro de candidaturas");
+  const ready = `(() => { const el = ${$("[data-card] [data-card-link]")}; return el && Object.keys(el).some((key) => key.startsWith("__reactProps")) })()`;
+  await page.waitFor(ready, "o quadro hidratado", 15000);
+  const card = await page.evaluate(`${$("[data-card] [data-card-link]")}.getAttribute("href")`);
+  await mark();
+  await page.click("[data-card] [data-card-link]");
+  await page.waitFor(`location.pathname === ${js(card)} && ${panel} !== null`, "o painel sobre o quadro", 10000);
+  t.ok(await page.evaluate(`${h1} === "Quadro de candidaturas" && ${same}`), "do quadro, o painel abre sobre ele");
+
+  /* Do formulário de edição, o dossiê pelo caminho é a página, não o painel. */
+  await screen(`${dossier}/edit`, company);
+  await mark();
+  await page.click(`nav ol a[href="${dossier}"]`);
+  await page.waitFor(
+    `location.pathname === ${js(dossier)} && (${panel} !== null || document.querySelector("[data-dossier-tab]") !== null)`,
+    "o dossiê",
+    10000,
+  );
+  await sleep(200);
+  t.ok(
+    await page.evaluate(`${panel} === null && document.querySelector("[data-dossier-tab]") !== null && ${same}`),
+    "do formulário, o caminho leva à página do dossiê, sem recarregar",
+  );
+  t.equal(page.errors, [], "nenhum erro no console");
+}
+
+/**
  * A visão geral (rebrand-10): período e rota no endereço, cada número um link
  * para a lista já cortada, os gráficos lidos pelo teclado e como tabela, as
  * abas do painel ao lado, e nos três temas e dois idiomas, sem violação, sem
@@ -1095,6 +1199,7 @@ export function adminCases({ width, height }) {
     ["admin:aparencia", look],
     ["admin:acoes-chaves", keyActions],
     ["admin:quadro", board],
+    ["admin:caminhos", paths],
     ["admin:visao-geral", overview],
     ["admin:site", apart],
   ].map(([name, run]) => ({ name, run: (page, t) => run(page, t, size) }));
