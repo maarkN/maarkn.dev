@@ -100,6 +100,9 @@ CDN/WAF in front of Traefik, raise it to `2` **in the same change**, or those
 limits quietly stop limiting. `LOGIN_TRUSTED_PROXY_HOPS` overrides it for the
 login path only and falls back to `TRUSTED_PROXY_HOPS`, then to `1`.
 
+`HOLO_REFERENCE` is never set here: `1` builds the internal reference of the
+hologram primitives (`/[lang]/holo`), which only `pnpm dev` and local checks use.
+
 Everything else the app reads at runtime — including the `/api/mcp` variables
 (`MCP_KEY_PEPPER`, `MCP_ALLOWED_ORIGINS`, the `MCP_RATE_*` limits,
 `MCP_MAX_BODY_BYTES`, `MCP_MAX_BATCH_MESSAGES`) — is documented in
@@ -396,7 +399,7 @@ calendar the app did not create, and the server refuses it before asking. **Do n
 writable with these scopes, and the backoffice ignores it even with that name. The
 backoffice finds its own again by the id it keeps, also when it is hidden from the list in
 Google Calendar; if it was deleted in Google, it creates another (when connecting, on
-`[ procurar de novo ]`, or when an interview is marked). The compromissos of the deleted one
+"Procurar de novo", or when an interview is marked). The compromissos of the deleted one
 went with it: their interviews go back to planned on the next read, and one marked again
 gets its compromisso in the new "Entrevistas".
 
@@ -434,18 +437,18 @@ account of the maarkn.dev organization that can edit the project:
    app uses the origin of the request plus `/api/admin/google-calendar/callback`.
 5. **Restart the app** so it reads the new variables:
    `docker compose -f docker-compose.prod.yml up -d app`.
-6. **Connect.** `/admin/settings` → `[ conectar conta google ]` → choose the `@maarkn.dev`
+6. **Connect.** `/admin/settings` → "Conectar conta Google" → choose the `@maarkn.dev`
    account → consent to the three permissions (all boxes; a partial grant connects
    nothing) → back on the settings screen, "Entrevistas" now exists in that account.
-   Choose the calendars the week shows → `[ salvar calendários ]`.
+   Choose the calendars the week shows → "Salvar calendários".
 7. **Check.** With an MCP key that has `calendar:write` (scopes `calendar:read` and
    `calendar:write` are opt-in: no existing key has them), `schedule_interview` an
    interview and confirm the compromisso appears in "Entrevistas", with no guests and no
    e-mail sent. `list_calendar` with `calendar:read` shows personal compromissos only as
    "ocupado". The vault sync (`upsert_interview`) never writes to Google: an interview that
    gets its date there shows "falta criar o compromisso" in the dossier, and
-   `[ tentar de novo ]` sends it. One whose date the sync takes away shows "falta remover
-   o compromisso": `[ tentar de novo ]`, or `unschedule_interview` with a `calendar:write`
+   "Tentar de novo" sends it. One whose date the sync takes away shows "falta remover
+   o compromisso": "Tentar de novo", or `unschedule_interview` with a `calendar:write`
    key, removes it (`schedule_interview` only creates or moves one).
 
 **Calendars of a Gmail account** show in the list (and so in the week) once they are shared
@@ -462,7 +465,7 @@ removed at [myaccount.google.com/permissions](https://myaccount.google.com/permi
 makes the backoffice ask to connect again; the interviews stay. A connection granted with
 other scopes (the ones asked before `calendar.app.created`) also asks to connect again.
 A date the vault sync changes while Google is disconnected, on an interview that already
-has a compromisso, stays pending in the dossier: connect again, then `[ tentar de novo ]`.
+has a compromisso, stays pending in the dossier: connect again, then "Tentar de novo".
 Deleting an application in the backoffice does not touch Google: its compromissos stay in
 "Entrevistas", and the message of the deletion says how many, to delete there by hand.
 To turn the integration off, remove the variables and restart.
@@ -471,6 +474,72 @@ To turn the integration off, remove the variables and restart.
 **Publish app** so the status is **In production** (in *Testing* the refresh token expires
 after seven days). The app stays unverified, and Google shows "Google hasn't verified this
 app" once per connection (*Advanced → Go to …*).
+
+## 11. The deploy of the redesign (once)
+The redesign of the site and the backoffice reaches `main` in one merge
+(`rebrand-12-cutover`) and is deployed by the usual workflow. What that deploy
+changes in production, besides the code:
+- **No new variable.** The redesign reads the same environment as the version
+  before it; `.env` stays as it is.
+- **One migration, additive**: a new value, `discarded`, in the enum of the
+  project drafts. The previous version only reads open drafts, so it works on the
+  migrated database: going back is reverting the code, as below.
+- **Addresses.** None disappears. `/[lang]?cmd=…` now goes to `/[lang]/terminal?cmd=…`
+  and `/[lang]/chat` to the home with the assistant open, both temporary redirects. A
+  browser that kept the old permanent redirect of `/[lang]/chat` (to `?cmd=ask`) lands
+  on the CLI version instead, which still answers.
+- **Nothing to purge** in Cloudflare: pages are `no-store` there ([§9](#9-cdn-cache-cloudflare)),
+  and the new icons, share cards and scripts have new addresses or are read by the
+  networks again.
+
+**Rehearse it first, with a copy of the database, off the droplet.** The copy holds
+personal data: keep it on your machine, out of any repository, and delete it at the end.
+```bash
+# On the droplet: a copy of the live database (read only), then fetch it.
+cd /home/maarkn/maarkn.dev
+docker compose -f docker-compose.prod.yml exec -T postgres \
+  sh -c 'pg_dump -Fc -U "$POSTGRES_USER" -d "$POSTGRES_DB"' > ~/db-backups/rehearsal.dump
+# On your machine:
+scp <droplet>:db-backups/rehearsal.dump /tmp/rehearsal.dump
+docker run -d --name rehearsal-pg -e POSTGRES_USER=maarkn -e POSTGRES_PASSWORD=rehearsal \
+  -e POSTGRES_DB=maarkn -p 127.0.0.1:5499:5432 pgvector/pgvector:pg17
+export DATABASE_URL="postgresql://maarkn:rehearsal@127.0.0.1:5499/maarkn?schema=public"
+docker exec -i rehearsal-pg pg_restore -U maarkn -d maarkn --no-owner --no-acl < /tmp/rehearsal.dump
+
+# 1. The version in production, as it is: the commit `main` points at.
+git switch --detach origin/main && pnpm install --frozen-lockfile
+env -u DATABASE_URL pnpm build && AUTH_SECRET=$(openssl rand -base64 32) pnpm exec next start -p 5090
+#    open /en, /pt-BR/projects and /admin (your real password: the copy has your user)
+
+# 2. The deploy: what `deploy.yml` does, in its order.
+git switch --detach origin/feat/rebranding && pnpm install --frozen-lockfile
+env -u DATABASE_URL pnpm build
+pnpm exec prisma migrate deploy && pnpm db:fill-project-text   # what the `migrate` service runs
+AUTH_SECRET=$(openssl rand -base64 32) pnpm exec next start -p 5090
+#    the checks below, against http://localhost:5090 (5050 is `pnpm dev`'s)
+
+# 3. The way back, code only: the previous version on the migrated copy.
+git switch --detach origin/main && pnpm install --frozen-lockfile
+env -u DATABASE_URL pnpm build && AUTH_SECRET=$(openssl rand -base64 32) pnpm exec next start -p 5090
+#    the same pages open; a draft discarded in step 2 does not break anything
+
+# 4. The way back, with the data: the dump into a new database, as in
+#    "Going back to a pre-deploy dump" below, then step 1 again.
+
+docker rm -f -v rehearsal-pg && rm /tmp/rehearsal.dump   # and ~/db-backups/rehearsal.dump on the droplet
+```
+The checks, in step 2 and after the real deploy: the public pages in both languages
+(`pnpm test:e2e` with `E2E_BASE`), the contact form, the assistant, the sign-in, the
+overview, an application's dossier, the agenda with Google connected, an MCP call with
+the daily key, the projects' text as it was in both languages, the sitemap and a share
+card. Then, in production only, Lighthouse on a phone profile for the home, the projects,
+a project and the career, and the previews of a link in the validators of LinkedIn and X.
+
+**The way back in production** is the same as for any deploy: revert the merge on
+`main` (`git revert -m 1 <merge>`, through a pull request) and let the deploy run; the
+data stays. Restore a dump only if the data itself has to go back
+([below](#going-back-to-a-pre-deploy-dump)); the deploy of the redesign took the newest
+`pre-deploy-*.dump` before migrating.
 
 ## Persistence & backups
 - **Uploaded images** → `maarkn-uploads` volume (`/data/uploads` in the app).
