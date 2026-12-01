@@ -139,15 +139,19 @@ export async function FiguresSection({ scope, filters, labels, format }: Section
   ];
 
   return (
-    <ul aria-label={labels.figures.label} className="grid grid-cols-2 items-end gap-x-6 gap-y-8 sm:grid-cols-5">
+    <ul
+      aria-label={labels.figures.label}
+      className="grid grid-cols-2 items-end gap-x-6 gap-y-8 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto_minmax(0,1fr)_minmax(0,1fr)]"
+    >
       {before.map(({ key, ...item }) => (
         <FigureLink key={key} {...item} />
       ))}
       <li className="col-span-2 sm:col-span-1" data-figure="rate">
         <Link href={sentHref} className="group flex flex-col items-center gap-1 text-center">
-          <span className="relative block w-36">
+          {/* The number sits in the hollow of the half ring, clear of its ticks. */}
+          <span className="relative block w-40">
             <Gauge rate={rate} className="w-full" />
-            <span className="absolute inset-x-0 bottom-0 font-text text-4xl leading-none font-[640]">
+            <span className="absolute bottom-0 left-1/2 -translate-x-1/2 font-text text-3xl leading-none font-[640]">
               {rate === null ? EMPTY : formatPercent(rate, 0)}
             </span>
           </span>

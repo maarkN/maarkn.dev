@@ -77,7 +77,7 @@ describe("the numbers", () => {
   it("each take to its list, already cut, with the route", async () => {
     held.results.figures = { failed: false, toTriage: 9, ready: 4, sent: 20, replied: 11, interviews: 3 };
     const page = await html(sections.FiguresSection(props({ route: "remote_b2b" })));
-    const links = [...page.matchAll(/<a [^>]*href="([^"]+)"[^>]*>(?:(?!<\/a>).)*?class="admin-row-link[^"]*">([^<]+)</gs)].map(([, href, name]) => [
+    const links = [...page.matchAll(/<a [^>]*href="([^"]+)"[^>]*>(?:(?!<\/a>)[\s\S])*?class="admin-row-link[^"]*">([^<]+)</g)].map(([, href, name]) => [
       name,
       href.replaceAll("&amp;", "&"),
     ]);
