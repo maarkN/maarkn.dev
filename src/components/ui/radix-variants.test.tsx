@@ -30,8 +30,10 @@ function sources(dir: string): string[] {
 }
 
 describe("Tailwind variants of the Radix primitives", () => {
+  // The primitives of `ui/` are Radix; a component of its own may set a
+  // `data-active` of its own (the charts do), and that variant is real there.
   it("name only attributes Radix writes", () => {
-    const root = join(process.cwd(), "src", "components");
+    const root = join(process.cwd(), "src", "components", "ui");
     const offenders = sources(root).flatMap((file) =>
       readFileSync(file, "utf8")
         .split("\n")
