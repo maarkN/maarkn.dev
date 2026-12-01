@@ -481,9 +481,14 @@ The redesign of the site and the backoffice reaches `main` in one merge
 changes in production, besides the code:
 - **No new variable.** The redesign reads the same environment as the version
   before it; `.env` stays as it is.
-- **One migration, additive**: a new value, `discarded`, in the enum of the
-  project drafts. The previous version only reads open drafts, so it works on the
-  migrated database: going back is reverting the code, as below.
+- **Additive migrations only.** From `b838733`, the commit production ran before the
+  redesign (`main` moved on while production was down), there are four: sent
+  documents, the Google Calendar, project drafts and the `discarded` status of a
+  draft. The previous version ignores the new tables and columns, so it works on the
+  migrated database: going back is reverting the code, as below. One difference
+  after going back: the database protects a sent document (a trigger and a
+  restrictive foreign key), so the previous version cannot delete an application
+  that has one. It shows its generic error and nothing is lost.
 - **Addresses.** None disappears. `/[lang]?cmd=…` now goes to `/[lang]/terminal?cmd=…`
   and `/[lang]/chat` to the home with the assistant open, both temporary redirects. A
   browser that kept the old permanent redirect of `/[lang]/chat` (to `?cmd=ask`) lands
@@ -517,7 +522,8 @@ docker compose -f docker-compose.prod.yml exec -T postgres \
 
 # On your machine, from your checkout: the dump, a worktree and a Postgres, all three new.
 scp <droplet>:db-backups/rehearsal.dump /tmp/rehearsal.dump
-git fetch origin && git worktree add --detach /tmp/maarkn-rehearsal origin/main
+PROD=$(ssh <droplet> 'git -C <app dir> rev-parse HEAD')   # the commit production runs: b838733 for the redesign
+git fetch origin && git worktree add --detach /tmp/maarkn-rehearsal "$PROD"
 cd /tmp/maarkn-rehearsal
 docker run -d --name rehearsal-pg -e POSTGRES_USER=maarkn -e POSTGRES_PASSWORD=rehearsal \
   -e POSTGRES_DB=maarkn -p 127.0.0.1:5499:5432 pgvector/pgvector:pg17
@@ -528,13 +534,15 @@ docker exec -i rehearsal-pg pg_restore -U maarkn -d maarkn --no-owner --no-acl \
 export DATABASE_URL="postgresql://maarkn:rehearsal@127.0.0.1:5499/maarkn?schema=public"
 export AUTH_SECRET="$(openssl rand -base64 32)" MCP_KEY_PEPPER="$(openssl rand -base64 48)"
 
-# 1. The version in production, as it is: the commit `main` points at.
+# 1. The version in production, as it is: the commit the droplet runs, which is not
+#    `main` when `main` moved on without a deploy.
 pnpm install --frozen-lockfile && env -u DATABASE_URL pnpm build
 pnpm exec next start -H 127.0.0.1 -p 5090   # 127.0.0.1: the copy is not served to your network
 #    open /en, /pt-BR/projects and /admin (your real password: the copy has your user); Ctrl-C
 
 # 2. The deploy: what `deploy.yml` does, in its order.
-git switch --detach origin/feat/rebranding   # inside the rehearsal's worktree
+git switch --detach origin/main   # inside the rehearsal's worktree: the commit the deploy takes,
+                                  # main after the cutover merge
 pnpm install --frozen-lockfile && env -u DATABASE_URL pnpm build
 pnpm exec prisma migrate deploy && pnpm db:fill-project-text   # what the `migrate` service runs
 pnpm exec next start -H 127.0.0.1 -p 5090
@@ -544,10 +552,10 @@ pnpm exec next start -H 127.0.0.1 -p 5090
 #    step 3 must read past the new status
 
 # 3. The way back, code only: the previous version on the migrated copy.
-git switch --detach origin/main
+git switch --detach "$PROD"
 pnpm install --frozen-lockfile && env -u DATABASE_URL pnpm build
 pnpm exec next start -H 127.0.0.1 -p 5090
-#    the same pages open, the projects and their drafts included; Ctrl-C
+#    the same pages open, the projects included; Ctrl-C
 
 # 4. The way back with the data: the pre-deploy dump (here, the copy) into a new
 #    database, then the swap, as in "Going back to a pre-deploy dump" below.
@@ -559,7 +567,7 @@ docker exec rehearsal-pg psql -U maarkn -d postgres -v ON_ERROR_STOP=1 \
   -c 'ALTER DATABASE maarkn_restore RENAME TO maarkn'
 docker exec rehearsal-pg psql -U maarkn -d maarkn -tAc \
   'SELECT migration_name FROM _prisma_migrations ORDER BY migration_name DESC LIMIT 1'
-#    20261129121143_project_drafts (main's newest), not 20261201120000_project_draft_discarded;
+#    the newest migration of $PROD (20261124160000_dossier_fields for b838733), none of the four above;
 #    then step 3's build, on the restored database
 pnpm exec next start -H 127.0.0.1 -p 5090
 

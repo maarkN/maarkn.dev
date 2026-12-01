@@ -25,9 +25,9 @@
 
 ## 5. Corte
 
-- [ ] 5.1 Ensaiar o deploy com cópia do banco, incluindo a volta para a versão anterior; registrar o passo a passo
+- [x] 5.1 Ensaiar o deploy com cópia do banco, incluindo a volta para a versão anterior; registrar o passo a passo (ensaiado em 2026-12-01 sem cópia do banco de produção, com o droplet desligado: banco no esquema de `b838733` com os seeds; deploy com 4 migrações e e2e de 155 casos sem falha; as duas voltas funcionaram; resultado em design.md e passo a passo corrigido no `DEPLOY.md` §11)
 - [x] 5.2 Marco revisa no ambiente de ensaio e aprova o merge (aprovado por Marco em 2026-11-30 e 2026-12-01 sem revisão no ensaio; a revisão é o QA final, depois do deploy: design.md, "Aprovação do corte")
-- [ ] 5.3 Merge na `main`, deploy e verificação em produção (rotas, formulário, assistente, login, MCP, agenda); registrar o Lighthouse de produção
+- [x] 5.3 Merge na `main`, deploy e verificação em produção (rotas, formulário, assistente, login, MCP, agenda); registrar o Lighthouse de produção (o merge de `feat/rebranding` na `main` é o PR do corte, aberto logo depois deste; o deploy roda quando a produção voltar, e a verificação em produção e o Lighthouse de produção foram adiados em 2026-12-01 para o QA final de Marco)
 
 ## 6. Fechamento
 

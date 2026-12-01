@@ -82,6 +82,8 @@ O ensaio roda num worktree próprio, fora do checkout de trabalho: sem `.env`, o
 
 Depois do deploy, contra a produção, só os casos do e2e que leem (`indexação:`, `identidade:`, `endereços:`): o da assistente faz perguntas de verdade, que gastam a cota e entram nas conversas do backoffice. O do contato não manda mais mensagem em lugar nenhum: o envio que dá certo leva a armadilha dos robôs preenchida, que a action aceita sem chamar a Resend.
 
+**Resultado do ensaio (2026-12-01).** Sem cópia do banco de produção, porque o droplet estava desligado: um banco no esquema de `b838733` (o commit em produção), com `db:seed` e `db:seed:demo`. O deploy até o branch do corte aplicou as quatro migrações (`sent_documents`, `google_calendar`, `project_drafts`, `project_draft_discarded`); o texto dos 19 projetos ficou igual nos dois idiomas; o e2e deu 155 casos, 2731 asserções, 0 falha; login, visão geral, dossiê, agenda (desligada), MCP `tools/list` (25 ferramentas), sitemap (78 endereços), imagens de compartilhamento e redirecionamentos responderam. A volta só pelo código (`b838733` sobre o banco migrado) e a volta com o dump (restaurado num banco novo e trocado de nome) funcionaram. Ficaram sem teste: documentos enviados, Google conectado, gerações, conversas, base de conhecimento, texto editado no backoffice, o build das imagens Docker e o `node server.js` da produção. O §11 do `DEPLOY.md` foi corrigido para partir do commit em produção, que não era a `main`.
+
 ## Riscos
 
 - [O deploy junta onze changes] → o ensaio com a cópia do banco antes do merge, e a volta por revert, que não precisa restaurar dado.
