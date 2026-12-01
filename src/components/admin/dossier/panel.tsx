@@ -32,9 +32,16 @@ export function DossierPanel({
   const [open, setOpen] = useState(true);
   // The row or card that opened it: the panel comes by a navigation, not by a
   // trigger of its own, so the focus is given back to it by hand on closing.
-  const [opener] = useState<HTMLElement | null>(() =>
-    typeof document === "undefined" ? null : (document.activeElement as HTMLElement | null),
-  );
+  // A click that does not move the focus (Safari, a script) leaves the body
+  // active: then the link to this dossier on the screen below is the opener.
+  const [opener] = useState<HTMLElement | null>(() => {
+    if (typeof document === "undefined") return null;
+    const active = document.activeElement as HTMLElement | null;
+    return active && active !== document.body ? active : null;
+  });
+  const giveFocusBack = () =>
+    (opener?.isConnected ? opener : null) ??
+    document.querySelector<HTMLElement>(`a[href="/admin/applications/${CSS.escape(id)}"]`);
   return (
     <Sheet
       open={open}
@@ -48,9 +55,10 @@ export function DossierPanel({
         className="w-full gap-0 data-[side=right]:sm:max-w-2xl"
         data-dossier-panel={id}
         onCloseAutoFocus={(event) => {
-          if (!opener?.isConnected) return;
+          const target = giveFocusBack();
+          if (!target) return;
           event.preventDefault();
-          opener.focus();
+          target.focus();
         }}
       >
         <SheetHeader className="border-b border-border">
