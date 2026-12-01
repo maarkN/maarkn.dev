@@ -21,7 +21,10 @@
  * ── O que ele afirma (ampliado na rebrand-11-admin-screens) ─────────────
  *   1. criar candidatura   → recusa do servidor sem perder o que foi digitado,
  *                            depois o redirecionamento e a linha no banco
- *   2. o dossiê            → o painel abre da lista no endereço do dossiê; os
+ *   1b. a vaga promovida   → vira candidatura selecionada, com o histórico, e a
+ *                            linha não oferece criar de novo (verificação 31)
+ *   2. o dossiê            → o painel abre da lista no endereço do dossiê; o
+ *                            estágio movido, com o rastro (verificação 27); os
  *                            campos, o texto da empresa (com o alcance) e o
  *                            contexto; entrevistas registradas, marcadas no fuso
  *                            configurado, reordenadas e desmarcadas; o arquivo
@@ -101,6 +104,8 @@ const ROLE = "Engenheira de Verificacao";
 const CONTACT_NAME = `Smoke Contato ${STAMP}`;
 const PROJECT_NAME = `Smoke Projeto ${STAMP}`;
 const PROJECT_SLUG = `smoke-projeto-${STAMP}`;
+const JOB_TITLE = `Vaga de verificação ${STAMP}`;
+const JOB_COMPANY = `Smoke Vaga ${STAMP}`;
 
 /* ── segredos: do ambiente, nunca do repositório ─────────────────────────── */
 
@@ -703,6 +708,39 @@ try {
     expect(row.priority === 3 && row.notesMd === "nota que não pode sumir", "o que sobreviveu à recusa foi gravado");
   }
 
+  /* ── 1b. vaga · promovida vira candidatura (verificação 31) ────────────── */
+
+  if (wants("vaga")) {
+    step("1b. vaga · promovida vira candidatura (verificação 31)");
+    const company = await prisma.company.create({
+      data: { name: JOB_COMPANY, folderName: `smoke-vaga-${STAMP}` },
+    });
+    const job = await prisma.job.create({
+      data: { title: JOB_TITLE, sourceUrl: `https://example.com/jobs/${STAMP}`, companyId: company.id },
+    });
+    await goto(`/admin/jobs?q=${encodeURIComponent(STAMP)}`);
+    const promote = `button[aria-label="${fillText(W.jobs.promote, { job: `${JOB_TITLE}, ${JOB_COMPANY}` })}"]`;
+    require_(await waitExists(promote), "a vaga aparece no radar com o botão de criar a candidatura");
+    await drainToasts();
+    await click(promote, "criar candidatura a partir da vaga");
+    await waitToast((t) => t.text === fillText(W.jobs.promoted, { name: JOB_COMPANY }), "da candidatura criada");
+    const promoted = await prisma.application.findFirst({
+      where: { jobId: job.id },
+      include: { events: true },
+    });
+    expect(Boolean(promoted), "a candidatura existe, ligada à vaga");
+    expect(promoted?.stage === "shortlisted", "e nasce selecionada, fora do radar", String(promoted?.stage));
+    expect(
+      promoted?.events.some((e) => e.type === "stage_change" && e.toStage === "shortlisted"),
+      "com a entrada no histórico",
+    );
+    await waitFor(`!document.querySelector(${JSON.stringify(promote)})`, "o botão sair da linha promovida");
+    ok("a linha da vaga não oferece criar de novo");
+    if (promoted) await prisma.application.delete({ where: { id: promoted.id } });
+    await prisma.job.delete({ where: { id: job.id } });
+    expect(!(await prisma.application.findFirst({ where: { jobId: job.id } })), "a candidatura de verificação saiu do Postgres");
+  }
+
   /* ── 2. o dossiê: painel, campos, texto da empresa, contexto, motivo ──── */
 
   if (wants("dossie") && applicationId) {
@@ -719,6 +757,23 @@ try {
     expect(panel.h1 === W.applications.title, "a lista continua por baixo", String(panel.h1));
     expect(panel.title === COMPANY, "o painel nomeia a empresa", String(panel.title));
     expect(panel.open === W.dossier.panel.open, "o painel leva ao dossiê completo", String(panel.open));
+
+    step("2a. dossiê · mudar o estágio, com o rastro no histórico (verificação 27)");
+    await goto(`/admin/applications/${applicationId}`);
+    const before = (await prisma.application.findUnique({ where: { id: applicationId } })).stage;
+    const target = before === "screening" ? "interview" : "screening";
+    await click(`button[aria-label="${W.dossier.stage.label}"]`, "o estágio");
+    await clickText('[role="option"]', W.vocab.stage[target]);
+    await drainToasts();
+    await clickText("main button", W.dossier.stage.move);
+    await waitToast((t) => t.text === fillText(W.dossier.stage.moved, { stage: W.vocab.stage[target] }), "do estágio movido");
+    const moved = await prisma.application.findUnique({ where: { id: applicationId } });
+    expect(moved.stage === target, `a candidatura foi de ${before} para ${target}`, moved.stage);
+    const trail = await prisma.applicationEvent.findFirst({
+      where: { applicationId, type: "stage_change", toStage: target },
+      orderBy: { createdAt: "desc" },
+    });
+    expect(trail?.fromStage === before, "o histórico registrou de onde e para onde", `${trail?.fromStage} → ${trail?.toStage}`);
 
     step("2b. dossiê · editar campos (janela) → aviso + banco");
     await goto(`/admin/applications/${applicationId}`);
@@ -1087,6 +1142,8 @@ try {
     if (drafts.count || publications.count) orphans.push(`${drafts.count} ProjectDraft, ${publications.count} ProjectPublication`);
     const projects = await prisma.project.deleteMany({ where: { slug: { contains: STAMP } } });
     if (projects.count) orphans.push(`${projects.count} Project`);
+    const jobs = await prisma.job.deleteMany({ where: { title: { contains: STAMP } } });
+    if (jobs.count) orphans.push(`${jobs.count} Job`);
     const companies = await prisma.company.deleteMany({ where: { name: { contains: STAMP } } });
     if (companies.count) byDesign.push(`${companies.count} Company (a exclusão da candidatura preserva a empresa)`);
   } catch (err) {
