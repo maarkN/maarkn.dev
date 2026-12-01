@@ -8,7 +8,9 @@
  *   3. the default is not to go ahead: the cancel button has the focus, and
  *      `Esc` closes without deleting and gives the focus back to the opener;
  *   4. a refusal of the server keeps the window open, says why and offers to
- *      try again; the action is only called by the button.
+ *      try again; the action is only called by the button;
+ *   5. a record that cannot be deleted (`blocked`) gets the same window, which
+ *      says why and only closes.
  */
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
@@ -46,7 +48,7 @@ const confirm = () => document.querySelector<HTMLButtonElement>('[data-slot="ale
 const cancel = () => document.querySelector<HTMLButtonElement>('[data-slot="alert-dialog-cancel"]')!;
 const field = () => dialog()!.querySelector<HTMLInputElement>("input")!;
 
-function open() {
+function open(blocked?: string) {
   act(() =>
     root.render(
       <WithAdminWords>
@@ -57,6 +59,7 @@ function open() {
           lost="Ela sai do funil com o histórico."
           confirmLabel="Excluir candidatura"
           triggerLabel="Excluir a candidatura Acme"
+          blocked={blocked}
           action={action}
         />
       </WithAdminWords>,
@@ -150,5 +153,24 @@ describe("ConfirmDelete", () => {
     const notice = custom.mock.calls[0][0]("id") as { props: { title: string; action?: { label: string } } };
     expect(notice.props.title).toBe("Não foi possível excluir a candidatura.");
     expect(notice.props.action?.label).toBe("Tentar de novo");
+  });
+
+  it("when blocked, says why, offers only close with the focus, and closes with Esc", async () => {
+    open("Esta candidatura tem 1 documento enviado e por isso não pode ser excluída.");
+    const text = dialog()!.textContent ?? "";
+    expect(text).toContain("Esta candidatura tem 1 documento enviado e por isso não pode ser excluída.");
+    expect(text).not.toContain("Ela sai do funil com o histórico.");
+    expect(text).not.toContain("Não dá para desfazer.");
+    expect(dialog()!.querySelector("input")).toBeNull();
+    expect(confirm()).toBeNull();
+    expect(cancel().textContent).toBe("Fechar");
+    expect(document.activeElement).toBe(cancel());
+    act(() => {
+      document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+    });
+    expect(dialog()).toBeNull();
+    expect(action).not.toHaveBeenCalled();
+    await settle();
+    expect(document.activeElement).toBe(trigger());
   });
 });

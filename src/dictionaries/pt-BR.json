@@ -1923,7 +1923,11 @@
       "delete": {
         "trigger": "Excluir a candidatura {name}",
         "title": "Excluir a candidatura {name}?",
-        "lost": "Ela sai do funil com o histórico, as entrevistas, os documentos e o checklist. A empresa e a vaga continuam.",
+        "lost": "Eventos, entrevistas e checklist desta candidatura vão junto; a empresa, a vaga, os contatos e os textos do vault permanecem.",
+        "blocked": {
+          "one": "Esta candidatura tem 1 documento enviado e por isso não pode ser excluída: documento enviado não se apaga, nem a candidatura que o guarda.",
+          "many": "Esta candidatura tem {count} documentos enviados e por isso não pode ser excluída: documento enviado não se apaga, nem a candidatura que o guarda."
+        },
         "folder": "Pasta no vault: {key}.",
         "confirm": "Excluir candidatura",
         "done": "Candidatura “{name}” excluída.",

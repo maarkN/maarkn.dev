@@ -1,13 +1,13 @@
-# Spec Delta
+# sent-documents Specification
 
 ## Purpose
 
 Guarda o PDF exato que o recrutador recebeu, com acesso restrito ao backoffice e sem alteração depois do envio.
 
-## ADDED Requirements
+## Requirements
 
 ### Requirement: Anexar documento enviado
-Uma candidatura SHALL aceitar currículo e carta em PDF de até 2 MB, com a data de envio.
+Uma candidatura SHALL aceitar currículo e carta em PDF de até 3 MB (3.145.728 bytes), com a data de envio, e no máximo 10 documentos enviados, os dois tipos somados.
 
 #### Scenario: Anexo válido
 - **WHEN** um PDF de 200 kB é anexado como currículo
@@ -17,9 +17,17 @@ Uma candidatura SHALL aceitar currículo e carta em PDF de até 2 MB, com a data
 - **WHEN** um arquivo com extensão de PDF e conteúdo de outro tipo é anexado
 - **THEN** é recusado com a explicação e nada é gravado
 
+#### Scenario: No limite
+- **WHEN** um PDF de exatamente 3 MB é anexado por um agente
+- **THEN** é aceito e guardado
+
 #### Scenario: Acima do limite
-- **WHEN** o arquivo passa de 2 MB
+- **WHEN** o arquivo passa de 3 MB, ainda que por um byte
 - **THEN** é recusado dizendo o limite
+
+#### Scenario: Teto por candidatura
+- **WHEN** uma candidatura que já tem 10 documentos enviados recebe outro arquivo, ainda que em chamadas simultâneas
+- **THEN** ele é recusado dizendo o teto, e a candidatura continua com 10
 
 ### Requirement: Imutável depois do envio
 Um documento com data de envio MUST NOT ser alterado nem excluído. Anexar outro do mesmo tipo SHALL manter o anterior no histórico.
@@ -31,6 +39,10 @@ Um documento com data de envio MUST NOT ser alterado nem excluído. Anexar outro
 #### Scenario: Tentativa de alterar
 - **WHEN** se tenta alterar ou excluir um documento enviado
 - **THEN** a operação é recusada
+
+#### Scenario: Excluir a candidatura que o guarda
+- **WHEN** se tenta excluir uma candidatura que tem documento enviado, no backoffice ou revertendo a rodada de sincronização que a criou
+- **THEN** a operação é recusada dizendo que a candidatura tem documento enviado, e nada é desfeito
 
 ### Requirement: Acesso restrito
 O conteúdo do documento MUST ser servido apenas a quem tem sessão no backoffice, sem cache compartilhado e fora de qualquer endereço público.

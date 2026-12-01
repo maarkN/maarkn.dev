@@ -41,7 +41,7 @@ export const MCP_SCOPE_LABELS: Record<McpScope, string> = {
   "sync:write": "Abrir/fechar rodadas de sincronizacao e gravar sync state",
   "applications:read": "Ler candidaturas, entrevistas, eventos e checklists",
   "applications:write":
-    "Criar/atualizar candidaturas (upsert por folderName) e entrevistas",
+    "Criar/atualizar candidaturas (upsert por folderName) e entrevistas; anexar o documento enviado (PDF)",
   "jobs:read": "Ler vagas e o radar",
   "jobs:write": "Criar/atualizar vagas (upsert por sourceUrl)",
   "content:read": "Ler experiencias, projetos de carreira, skills e posts",

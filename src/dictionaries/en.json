@@ -1924,7 +1924,11 @@
       "delete": {
         "trigger": "Delete the application {name}",
         "title": "Delete the application {name}?",
-        "lost": "It leaves the funnel with its history, interviews, documents and checklist. The company and the job stay.",
+        "lost": "Its events, interviews and checklist go with it; the company, the job, the contacts and the texts from the vault stay.",
+        "blocked": {
+          "one": "This application has 1 sent document, so it cannot be deleted: a sent document is never deleted, and neither is the application that holds it.",
+          "many": "This application has {count} sent documents, so it cannot be deleted: a sent document is never deleted, and neither is the application that holds it."
+        },
         "folder": "Vault folder: {key}.",
         "confirm": "Delete application",
         "done": "Application “{name}” deleted.",

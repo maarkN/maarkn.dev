@@ -30,7 +30,7 @@ import { z } from "zod";
 import { Prisma } from "@prisma/client";
 import { auth } from "@/lib/auth";
 import { getAdminLabels } from "@/lib/admin/request";
-import { fill } from "@/lib/admin/text";
+import { counted, fill } from "@/lib/admin/text";
 import { db, dbConfigured } from "@/lib/db";
 import { safeDbError } from "@/lib/safe-error";
 import {
@@ -403,17 +403,34 @@ export async function deleteApplication(id: string): Promise<ActionResult> {
   if (!dbConfigured) {
     return { ok: false, message: common.noDatabase };
   }
+  // O documento enviado segura a candidatura: a chave dele e `ON DELETE
+  // RESTRICT` (migracao `sent_documents`, decidido por Marco em 2026-11-29).
+  // A recusa e esperada, entao vem com o motivo (a frase do dialogo,
+  // `admin.applications.delete.blocked`) e sem linha de erro no log.
+  const blocked = async () => {
+    const count = await db.sentDocument.count({ where: { applicationId: id } });
+    return count > 0 ? counted(words.delete.blocked, count) : null;
+  };
   let label: string;
   try {
-    // Apaga a candidatura e o que so existe dentro dela (documentos, eventos,
-    // checklist — `onDelete: Cascade`). Empresa e vaga SOBREVIVEM: sao
-    // entidades proprias, compartilhadas por outras candidaturas.
+    const reason = await blocked();
+    if (reason) return { ok: false, message: reason };
+    // Apaga a candidatura e o que so existe dentro dela: eventos, entrevistas,
+    // checklist, perguntas de triagem, cobertura de requisitos e notas de
+    // honestidade (`onDelete: Cascade`). Textos do vault (`Document`),
+    // artefatos, contatos, verificacoes e curriculos gerados ficam, sem a
+    // candidatura (`SetNull`). Empresa e vaga SOBREVIVEM: sao entidades
+    // proprias, compartilhadas por outras candidaturas.
     const row = await db.application.delete({
       where: { id },
       select: { folderName: true, company: { select: { name: true } } },
     });
     label = row.company?.name ?? row.folderName;
   } catch (err) {
+    // Um documento anexado entre a contagem e o DELETE: o banco recusou pelo
+    // mesmo motivo, e a tela diz qual.
+    const reason = await blocked().catch(() => null);
+    if (reason) return { ok: false, message: reason };
     // A action nao lanca (contrato `ActionResult`, AGENTS.md §2): sem este
     // catch a UI daria toast de sucesso numa exclusao que falhou.
     console.error("[admin] delete application failed", safeDbError(err));

@@ -28,6 +28,10 @@ import { useNotify } from "./notify";
  *
  * `action` is a REFERENCE to a Server Action, which is serializable: a Server
  * Component can pass it, and the `id` travels apart (AGENTS.md §6).
+ *
+ * A record that cannot be deleted (an application that holds a sent document)
+ * opens the same window with `blocked`: it says why and offers only "Fechar",
+ * which has the focus. No field, no button that deletes.
  */
 export function ConfirmDelete({
   id,
@@ -40,6 +44,7 @@ export function ConfirmDelete({
   trigger,
   icon: Icon = Trash2,
   pendingLabel,
+  blocked,
   action,
 }: {
   id: string;
@@ -64,6 +69,8 @@ export function ConfirmDelete({
   icon?: LucideIcon;
   /** "Revogando…"; "Excluindo…" by default. */
   pendingLabel?: string;
+  /** Why the record cannot be deleted. Set, the window says it and only closes. */
+  blocked?: ReactNode;
   /** Receives the id, and what was typed, for an action that checks it again. */
   action: (id: string, typed: string) => Promise<ActionResult>;
 }) {
@@ -113,43 +120,55 @@ export function ConfirmDelete({
                 {subject}
               </span>
             )}
-            {lost} {common.confirm.lost}
+            {blocked ?? (
+              <>
+                {lost} {common.confirm.lost}
+              </>
+            )}
           </AlertDialogDescription>
         </AlertDialogHeader>
 
-        <div className="space-y-2">
-          <Label htmlFor={field} className="block">
-            {before}
-            <strong className="font-semibold break-all">{name}</strong>
-            {after}
-          </Label>
-          <Input
-            id={field}
-            value={typed}
-            onChange={(event) => setTyped(event.target.value)}
-            autoComplete="off"
-            autoCapitalize="none"
-            spellCheck={false}
-            disabled={isPending}
-          />
-        </div>
+        {blocked ? (
+          <AlertDialogFooter>
+            <AlertDialogCancel>{common.close}</AlertDialogCancel>
+          </AlertDialogFooter>
+        ) : (
+          <>
+            <div className="space-y-2">
+              <Label htmlFor={field} className="block">
+                {before}
+                <strong className="font-semibold break-all">{name}</strong>
+                {after}
+              </Label>
+              <Input
+                id={field}
+                value={typed}
+                onChange={(event) => setTyped(event.target.value)}
+                autoComplete="off"
+                autoCapitalize="none"
+                spellCheck={false}
+                disabled={isPending}
+              />
+            </div>
 
-        <AlertDialogFooter>
-          <AlertDialogCancel disabled={isPending}>{common.cancel}</AlertDialogCancel>
-          <AlertDialogAction
-            variant="destructive"
-            disabled={!matches || isPending}
-            onClick={(event) => {
-              // The action closes the window on click; held open to show the
-              // pending state and a refusal without the window going away.
-              event.preventDefault();
-              run();
-            }}
-          >
-            <Icon aria-hidden="true" />
-            {isPending ? (pendingLabel ?? common.confirm.pending) : confirmLabel}
-          </AlertDialogAction>
-        </AlertDialogFooter>
+            <AlertDialogFooter>
+              <AlertDialogCancel disabled={isPending}>{common.cancel}</AlertDialogCancel>
+              <AlertDialogAction
+                variant="destructive"
+                disabled={!matches || isPending}
+                onClick={(event) => {
+                  // The action closes the window on click; held open to show the
+                  // pending state and a refusal without the window going away.
+                  event.preventDefault();
+                  run();
+                }}
+              >
+                <Icon aria-hidden="true" />
+                {isPending ? (pendingLabel ?? common.confirm.pending) : confirmLabel}
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </>
+        )}
       </AlertDialogContent>
     </AlertDialog>
   );
