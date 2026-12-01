@@ -9,7 +9,9 @@
  * O que depende de largura usa a do comando: nomes no menu a partir de 1360 px,
  * ícones de 768 a 1359, barra na base abaixo disso. Nenhum caso conta com uma
  * quantidade de registros; só `admin:acesso` quer um de cada, e é o que as
- * fixtures criam.
+ * fixtures criam. `admin:visao-geral` quer alguma candidatura que se mexeu nas
+ * últimas seis semanas para ler o gráfico; sem nenhuma, confere a frase que o
+ * substitui.
  */
 import { randomInt } from "node:crypto";
 import { axeSource, measureContrast } from "./e2e-holo.mjs";
@@ -973,6 +975,88 @@ async function board(page, t) {
   t.equal(page.errors, [], "nenhum erro no console");
 }
 
+/**
+ * A visão geral (rebrand-10): período e rota no endereço, cada número um link
+ * para a lista já cortada, os gráficos lidos pelo teclado e como tabela, as
+ * abas do painel ao lado, e nos três temas e dois idiomas, sem violação, sem
+ * texto apagado e sem rolagem horizontal.
+ */
+async function overview(page, t, { width }) {
+  const source = axeSource();
+  const loaded = `document.querySelectorAll('main [data-list-state="loading"]').length === 0`;
+  for (const theme of THEMES) {
+    for (const lang of ["pt-BR", "en"]) {
+      await enter(page, "/admin", { theme, lang });
+      await page.waitFor(loaded, "as seções da visão geral", 20000);
+      await page.hover({ x: 4, y: 4 });
+      await page.evaluate(`document.activeElement.blur()`);
+      await sleep(400);
+      const label = `${theme}, ${lang}`;
+      t.equal(await page.evaluate(`document.querySelectorAll("h1").length`), 1, `${label}: um h1`);
+      t.ok((await page.evaluate(`document.documentElement.scrollWidth`)) <= width, `${label}: sem rolagem horizontal`);
+      t.equal(await page.evaluate(`document.querySelectorAll('[data-list-state="failed"]').length`), 0, `${label}: nenhuma seção falhou`);
+      await page.evaluate(`${source}; 0`);
+      t.equal(await violations(page), [], `${label}: axe sem violação`);
+      /* Tela a tela: a captura da página inteira muda a altura da janela, e o que
+         segue a janela sairia do lugar. O topo e a barra da base, que ficam por
+         cima do que rola, saem enquanto isso: o texto passa por baixo deles. */
+      const bars = `[...document.querySelectorAll("header, nav")].filter((el) => !el.closest("main"))`;
+      await page.evaluate(`${bars}.forEach((el) => el.style.setProperty("visibility", "hidden"))`);
+      const { view, total } = await page.evaluate(`({ view: innerHeight, total: document.documentElement.scrollHeight })`);
+      for (let top = 0; top < total; top += view - 80) {
+        await page.evaluate(`scrollTo({ top: ${top}, behavior: "instant" })`);
+        await sleep(250);
+        await measureContrast(page, t, `${label}, visão geral a ${top} px`, "main", 1);
+      }
+      await page.evaluate(`${bars}.forEach((el) => el.style.removeProperty("visibility")); scrollTo({ top: 0, behavior: "instant" })`);
+    }
+  }
+
+  await enter(page, "/admin?weeks=6");
+  await page.waitFor(loaded, "as seções", 20000);
+  const figures = await page.evaluate(`[...document.querySelectorAll("main ul[aria-label] > li a")].map((a) => a.getAttribute("href"))`);
+  t.equal(figures.length, 5, "cinco números, cada um um link");
+  t.ok(figures.includes("/admin/applications?column=ready"), "Prontas abre a lista na coluna", figures);
+
+  /* A rota vale para o endereço, e os links dos números a levam. */
+  await page.click(`main [role=group] a[href="/admin?weeks=6&route=remote_b2b"]`);
+  await page.waitFor(`location.search === "?weeks=6&route=remote_b2b"`, "a rota no endereço");
+  await page.waitFor(`${loaded} && ${$('main [role=group] a[aria-current="true"][href$="route=remote_b2b"]')} !== null`, "a rota marcada", 20000);
+  const cut = await page.evaluate(`[...document.querySelectorAll("main ul[aria-label] > li a")].map((a) => a.getAttribute("href"))`);
+  t.ok(cut.includes("/admin/applications?column=ready&route=remote_b2b"), "o número leva a rota para a lista", cut);
+  t.ok(await page.evaluate(`!document.querySelector('[data-chart="columns"]')`), "com uma rota, as perguntas não aparecem sem corte");
+
+  /* O gráfico de envios: teclado e tabela. */
+  const line = `[data-chart="line"]`;
+  if (await page.evaluate(`${$(line)} !== null`)) {
+    await page.evaluate(`${$(line)}.focus()`);
+    const last = await page.evaluate(`${$(line)}.getAttribute("aria-valuetext")`);
+    await page.press("ArrowLeft");
+    const before = await page.evaluate(`${$(line)}.getAttribute("aria-valuetext")`);
+    t.ok(last && before && last !== before, "← lê a semana anterior", `${last} | ${before}`);
+    t.equal(await page.evaluate(`${$(line)}.getAttribute("aria-valuenow")`), "5", "a quinta das seis semanas");
+    await page.evaluate(`document.querySelector("#overview-weekly").closest("section").querySelector("button[aria-pressed]").click()`);
+    await page.waitFor(`document.querySelector("#overview-weekly").closest("section").querySelector("table") !== null`, "a tabela");
+    t.equal(
+      await page.evaluate(`document.querySelector("#overview-weekly").closest("section").querySelectorAll("tbody tr").length`),
+      6,
+      "a tabela tem as seis semanas",
+    );
+  } else {
+    t.ok(await page.evaluate(`${$("[data-chart-state=empty]")} !== null`), "sem envio, o gráfico diz isso");
+  }
+
+  /* As abas do painel: setas trocam, e o painel é a próxima parada. */
+  await page.evaluate(`document.querySelector("#proximos-passos [role=tab][aria-selected=true]").focus()`);
+  await page.press("ArrowRight");
+  t.equal(
+    await page.evaluate(`document.activeElement.getAttribute("role") + " " + document.activeElement.getAttribute("aria-selected")`),
+    "tab true",
+    "→ seleciona a aba seguinte",
+  );
+  t.equal(page.errors, [], "nenhum erro no console");
+}
+
 /** Os textos do backoffice não saem em página nenhuma do site. */
 async function apart(page, t) {
   for (const path of ["/en", "/pt-BR", "/en/projects", "/pt-BR/career", "/pt-BR/terminal", "/en/blog"]) {
@@ -1008,6 +1092,7 @@ export function adminCases({ width, height }) {
     ["admin:aparencia", look],
     ["admin:acoes-chaves", keyActions],
     ["admin:quadro", board],
+    ["admin:visao-geral", overview],
     ["admin:site", apart],
   ].map(([name, run]) => ({ name, run: (page, t) => run(page, t, size) }));
 }
