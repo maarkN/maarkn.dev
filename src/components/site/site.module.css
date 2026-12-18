@@ -60,15 +60,14 @@ a.skip {
   --control-pad: 12px;
   flex: none;
 }
+/* N1 is 76×32: 38px wide, the shape as tall as the capitals beside it, and
+   inside the 44px square of a button that only has the mark. */
 .mark {
-  width: 22px;
-  height: 22px;
-  fill: none;
-  stroke: var(--ink);
-  stroke-width: 2px;
-}
-.markInner {
-  stroke: var(--beam);
+  flex: none;
+  width: auto;
+  height: 16px;
+  aspect-ratio: 76 / 32;
+  fill: #ff5919;
 }
 .wordmark {
   font-family: var(--type-title);
@@ -470,8 +469,7 @@ a.skip {
     --control-pad: 10px;
   }
   .mark {
-    width: 18px;
-    height: 18px;
+    height: 14px;
   }
 }
 

@@ -302,6 +302,11 @@ span.entry.soon {
 .topAccount {
   display: none;
 }
+/* The mark (N1, 76×32) in the 34px square of the top. */
+.topBrand svg {
+  width: 28px;
+  height: auto;
+}
 
 .search.search {
   --control-height: 44px;
