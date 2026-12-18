@@ -1,4 +1,4 @@
-import { siteThemeBootScript } from "./site-theme";
+import { n1BootScript } from "./n1/motion-preference";
 
 /** Storage keys of the CLI version's palette and font. */
 export const THEME_KEY = "maarkn-theme";
@@ -17,8 +17,11 @@ const cliBootScript = `
 `;
 
 /**
- * The single inline script of the site: both preferences, one after the other,
- * each in its own scope. `[lang]/layout.tsx` renders it as a plain <script> at
- * the top of <body>, which the parser runs before anything is painted.
+ * The single inline script of the site: the CLI version's palette and font,
+ * then N1's reduced motion and the browser's bar, each in its own scope.
+ * `[lang]/layout.tsx` renders it as a plain <script> at the top of <body>,
+ * which the parser runs before anything is painted. The site has one look, so
+ * a theme saved by the old site is left in storage, unread here: it is the
+ * backoffice's, whose layout runs `siteThemeBootScript` (src/lib/site-theme.ts).
  */
-export const themeBootScript = cliBootScript + siteThemeBootScript;
+export const themeBootScript = cliBootScript + n1BootScript;

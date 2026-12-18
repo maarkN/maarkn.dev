@@ -5,19 +5,18 @@ import { fontVars } from "../fonts";
 import { ThemeProvider } from "@/components/theme-provider";
 import { ConsoleEgg } from "@/components/dev/console-egg";
 import { getDictionary, hasLocale, locales, defaultLocale, type Locale } from "@/i18n/config";
-import { THEME_COLOR_FALLBACK } from "@/lib/site-theme";
+import { N1_BAR } from "@/lib/n1/motion-preference";
 import { themeBootScript } from "@/lib/theme-boot";
 import { SITE_URL, SITE_NAME, SITE_ICONS, AUTHOR, KEYWORDS, ogLocale, websiteLd, personLd } from "@/lib/seo";
 
 /**
- * The browser's bar follows the theme: these are what it shows without
- * JavaScript (the site then follows the system); the boot script puts the
- * theme's colour, or the CLI version's, ahead of them before the first paint.
- * No `colorScheme`: two of the three themes are dark and one is light, and the
- * page paints its own background in each.
+ * The browser's bar is the top of N1, the site's one look, also without
+ * JavaScript; the boot script puts the CLI version's colour ahead of it on its
+ * address, before the first paint. No `colorScheme`: the CLI version has a
+ * light palette, and each page paints its own background.
  */
 export const viewport: Viewport = {
-  themeColor: THEME_COLOR_FALLBACK,
+  themeColor: N1_BAR,
 };
 
 export async function generateMetadata({

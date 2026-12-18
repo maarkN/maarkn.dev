@@ -29,9 +29,11 @@ const CSP_ENFORCED = [
  * Why it is not enforcing yet — two known blockers, both of which will show up
  * in the violation reports until they are fixed:
  *
- *  1. `script-src 'self'` — `src/app/[lang]/layout.tsx` renders the theme
- *     bootstrap (`themeBootScript`, the CLI version's palette and the site's
- *     theme) as one inline `<script>`, to avoid a flash of the wrong theme.
+ *  1. `script-src 'self'` — `src/app/[lang]/layout.tsx` renders the boot
+ *     script (`themeBootScript`: the CLI version's palette, the site's reduced
+ *     motion and the browser's bar) as one inline `<script>`, so the first
+ *     paint is already right; the backoffice's layout does the same with its
+ *     theme.
  *     Enforcing this needs a per-request nonce, which in Next means adding a
  *     `middleware.ts` that generates the nonce and rewrites the CSP header on
  *     every request. This repo has no middleware today, so that is a change of
