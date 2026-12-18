@@ -117,11 +117,29 @@ Decisões técnicas tomadas ao construir a base, onde ela difere ou detalha T2 a
 - **Referências de desenvolvimento sem layout próprio.** `holo/` e `n1/` se vestem na própria página: um layout que só existe em `*.dev.tsx` quebra a checagem de tipos de um `pnpm build` rodado depois de um `pnpm dev` (os tipos de rota gerados divergem).
 - **Fontes.** Os subconjuntos foram feitos com `fonttools subset` 4.69.1 (o mesmo `pyftsubset`), o Anton sem hinting (14,8 KB; só aparece grande) e a Space Grotesk com o eixo de peso inteiro (27,4 KB). Nenhuma das duas tem ✓, e o Anton não tem ↗: o texto em Anton não usa esses símbolos.
 
+### Implementação do chrome e do motor (grupo 3)
+
+Decisões técnicas tomadas ao construir o chrome, o motor e o esqueleto da home, onde elas diferem ou detalham T1, T2, T6, T9, T12 a T14 e T18.
+
+- **Pastas.** As cascas da home ficam em `src/components/n1/sections/<área>/` (`race/` para largada, engenharia e desempenho; `garage/` para projetos; `talk/`; `flight/` para como trabalho e stack; `career/` para trajetória, sobre mim e contato), uma pasta por grupo dono, e não em `src/components/n1/home/`. A casca comum é `sections/shell.tsx`. O som fica em `src/components/n1/sound/` (`sound.ts`, o estado; `engine.ts`, o Web Audio, só por `import()`). A janela do Resumo é `sections/career/overview-window.tsx`, que o grupo 8 preenche. As listas de arquivos dos grupos 4 a 10 em `tasks.md` seguem essas pastas.
+- **Motor.** A matemática é pura em `src/lib/n1/motion/` (`math.ts`, `hero.ts`, `speed.ts`, `masthead.ts`); o agendador é `src/components/n1/motion/scene.ts`. Uma cena registra `read` e `write`; `requestScene` pede um único `requestAnimationFrame`, em que todas as cenas perto da tela leem e depois todas escrevem; uma escrita que devolve `true` pede o quadro seguinte, o que o movimento reduzido corta. Os ouvintes de rolagem, redimensionamento, visibilidade e do atributo `data-motion` só existem enquanto há cena. `measure` guarda a caixa em coordenadas do documento e só a lê de novo depois de um `ResizeObserver`. Cena com elemento só roda com `data-near` (um `IntersectionObserver` com meia tela de margem), e os ciclos CSS de um `[data-scene]` sem `data-near` ficam pausados (`n1.css`). A suavização do velocímetro é a do protótipo (0,21 por quadro de 60 Hz) normalizada pelo intervalo: `1 - (1 - 0,21)^(dt / 16,67)`.
+- **Revelação.** O HTML do servidor traz `data-enter=""`, o quadro final. Só no cliente, e só para o que está fora da tela, `observeReveal` troca para `ready` (escondido) e, ao entrar, para `seen`. Receber o foco revela na hora. Com movimento reduzido nada é escondido. `RevealRoot` no chrome observa os `[data-enter=""]` de `#content` a cada página.
+- **Topo.** Entre 1031 e 1260 px as palavras do som ficam só para o leitor de tela e os espaços encolhem, para que Engenharia caiba até 1031 px (medido em toda largura de 1031 a 1500 px, em PT e EN: nenhuma sobreposição, tudo numa linha, folga mínima de 12 px). O botão do menu e os controles que dependem de JavaScript (som, Rádio, hora, "Reduzir movimento") têm `data-js` e só aparecem com `data-ready`. A busca entra no topo, ao lado do som, com `aria-keyshortcuts`, e no menu do celular; o protótipo não tinha busca.
+- **Resumo.** Antes da hidratação e sem JavaScript, é um link para `/summary`; depois, um botão que abre a janela.
+- **Botão do Rádio.** Fica fora do `<header>`: o `backdrop-filter` do topo prenderia um filho `position: fixed` à caixa dele. O estado rolado chega ao botão por `html[data-n1-scrolled]`, que o topo escreve. Até o grupo 9, o botão abre o painel da assistente do site antigo, baixado no primeiro clique e vestido por um `.site-root site-island` próprio; enquanto ele está montado, as regras `:root:has(.site-root)` de `site.css` valem para o documento.
+- **Janelas e escolhas.** A janela do kit fecha sem esperar a animação quando um link dentro dela leva a outro lugar (capturado antes do clique do próprio link) e quando a busca escolhe um resultado: a página deixa de ser inerte antes de o destino receber o foco.
+- **Rodapé.** Na home, ele se deita sobre o fim do contato, como no protótipo: o rodapé mede a própria altura (`--foot-room`, com um valor de CSS antes da medida) e a última seção reserva esse espaço. A linha do rodapé para antes do lugar do botão do Rádio.
+- **Páginas antigas.** Ficam dentro do chrome N1 até o grupo 10, sem `siteFontVars` (2.3: nenhuma página do site baixa Hubot Sans nem Mona Sans): os títulos e textos delas caem nas fontes substitutas declaradas em `site.css`. O `.shell` do layout zera `--site-rail` e `--site-base`, dá a `--site-top` a altura do topo N1 e empurra o `main.site-root` para baixo dele.
+- **Busca.** O índice perde os temas e ganha as seções novas (`SEARCHED_SECTIONS`, todas menos a largada, com os nomes de `site.n1.chrome.sections`); o tipo `theme` de `SearchTarget` fica até o grupo 11. Como a seção Projetos agora tem o nome da página, uma seção com o nome de uma página vem logo depois dela (`search.ts`). A frase sem resultado vai ao Rádio (`openAssistant`).
+- **Som.** O `AudioContext` nasce e chama `resume()` dentro do clique, antes do `import()` do motor, para valer como gesto do visitante. Desligado em toda carga, nada salvo; para com a aba oculta.
+- **Movimento reduzido.** `arrival.ts` e o botão "Voltar ao início" leem só `html[data-motion="reduce"]`. Limite conhecido até o grupo 11: o `@media (prefers-reduced-motion: reduce)` de `site.css` ainda corta as transições de página com `!important` quando o sistema pede movimento reduzido, mesmo que o visitante tenha escolhido "Ativar animações".
+- **Transição entre páginas.** `<ViewTransition default="none">` envolve só a página, com `update` por tipo (`n1-forward`, `n1-back` e, sem tipo, `n1-page`) e `"none"` antes da hidratação. O topo (`n1-top`) e o botão do Rádio (`n1-radio`) têm nome próprio e não animam. Com movimento reduzido, nenhuma animação de `::view-transition-*`.
+
 ## Migração
 
 O site N1 é construído ao lado do antigo, em `src/components/n1/**`, `src/lib/n1/**` e `src/app/n1.css`, e troca só os pontos de montagem:
 
-1. **Fundação (grupos 2 e 3).** O grupo 3 troca o chrome em `src/app/[lang]/(site)/layout.tsx` e a home por cascas de seção com os ids de T12. As páginas internas antigas continuam funcionando dentro do chrome novo até o grupo 10: o layout ainda importa `site.css` e aplica `siteFontVars` a elas, que seguem com `.site-root`.
+1. **Fundação (grupos 2 e 3).** O grupo 3 troca o chrome em `src/app/[lang]/(site)/layout.tsx` e a home por cascas de seção com os ids de T12. As páginas internas antigas continuam funcionando dentro do chrome novo até o grupo 10: o layout ainda importa `site.css`, e elas seguem com `.site-root`, sem `siteFontVars` (ver "Implementação do chrome e do motor").
 2. **Seções e páginas (grupos 4 a 10), em paralelo.** Cada grupo tem os seus diretórios e a sua subárvore do dicionário (T6), e não edita `src/components/site/**`, que o backoffice e a Versão CLI ainda importam.
 3. **Integração (grupo 11).** Apaga o que só o site antigo usava e reescreve documentação e e2e. Cada remoção espera uma busca por importadores voltar vazia, e os gates rodam depois de cada bloco removido.
 
@@ -230,3 +248,11 @@ O elemento de LCP é texto do HTML em todas.
 | top | 640 | 43,8 KB | 71,5 KB |
 | top | 960 | 80,8 KB | 130,4 KB |
 | doctorx.svg | — | — | 3,8 KB (SVG) |
+
+### Chrome e motor (grupo 3)
+
+- JavaScript próprio da home com o chrome N1 e as cascas de seção (`n1:orçamento`, `pnpm build` sem `DATABASE_URL` e `next start`, 1440×900): 19,2 kB gzip em 5 arquivos, abaixo dos 60 kB. Busca, som, Resumo e Rádio não entram: só descem quando abertos.
+- `n1:som no clique`: nenhum script novo antes do clique no som; o clique baixa o motor de áudio, e a carga seguinte começa desligada.
+- `n1:home parada`: com a home parada por 5 s depois da carga, nenhum `requestAnimationFrame` pedido; a rolagem volta a pedir.
+- Topo medido em toda largura de 1031 a 1500 px, em PT e EN: nenhuma sobreposição, tudo numa linha, folga mínima de 12 px (em 1031 px).
+- Âncoras: `/pt-BR#about`, `/en#projects`, `/en#contact`, `/pt-BR#experience` (trajetória), `/en#cases` (projetos) e `/en#solve` (como trabalho) chegam à seção; `/en#tech` chega ao stack sem JavaScript; `/en#nowhere` abre no topo; sem JavaScript, a home mostra as dez cascas em ordem.
