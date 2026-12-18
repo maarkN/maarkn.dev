@@ -350,7 +350,8 @@
 :root[data-motion="reduce"] .n1-root,
 :root[data-motion="reduce"] .n1-root *,
 :root[data-motion="reduce"] .n1-root *::before,
-:root[data-motion="reduce"] .n1-root *::after {
+:root[data-motion="reduce"] .n1-root *::after,
+:root[data-motion="reduce"] .n1-root *::backdrop {
   animation: none !important;
   transition-duration: 0s !important;
   transition-delay: 0s !important;

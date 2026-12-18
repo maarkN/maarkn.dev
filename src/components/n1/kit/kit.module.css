@@ -1,0 +1,502 @@
+/* The controls of N1 (docs/design/fundamentos.md, "N1"). Every colour is a
+   token of src/app/n1.css, so the same control reads on dark and on paper.
+   Motion is the tokens' durations: n1.css turns all of it off when
+   html[data-motion="reduce"]. */
+
+/* ── icon ────────────────────────────────────────────────────────────────── */
+
+.icon {
+  display: block;
+  flex: none;
+  width: 1.25em;
+  height: 1.25em;
+  overflow: visible;
+  transition: transform var(--dur-icon) var(--ease);
+}
+
+/* ── buttons: a pill, with words ─────────────────────────────────────────── */
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.1em;
+  min-height: clamp(51px, 6.4vh, 63px);
+  padding: 0 1.62em;
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill);
+  font-family: var(--face-text);
+  font-size: var(--size-action);
+  font-weight: 650;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+  text-align: center;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition:
+    scale var(--dur-press) ease-out,
+    color var(--dur-color),
+    background-color var(--dur-color),
+    border-color var(--dur-color),
+    box-shadow 250ms;
+}
+.button:active:not(:disabled, [aria-disabled="true"]) {
+  scale: 0.96;
+}
+.button:disabled,
+.button[aria-disabled="true"] {
+  cursor: default;
+  opacity: 0.5;
+}
+
+.primary {
+  background: var(--orange);
+  color: var(--on-orange);
+}
+@media (hover: hover) {
+  .primary:hover:not(:disabled) {
+    background: var(--orange-hover);
+    box-shadow: 0 6px 40px -12px #ff5b1b7d;
+  }
+}
+
+/* Outlined: the second action next to a primary. */
+.ghost {
+  border-color: var(--edge);
+  color: var(--text);
+}
+@media (hover: hover) {
+  .ghost:hover:not(:disabled) {
+    background: var(--fill);
+    border-color: var(--fill);
+    color: var(--on-fill);
+  }
+}
+
+/* Solid, the size of the top: "Contato" in the top. Light on dark, dark on paper. */
+.light {
+  min-height: 43px;
+  padding: 0 1.42em;
+  gap: 15px;
+  background: var(--fill);
+  color: var(--on-fill);
+  font-size: inherit;
+}
+@media (hover: hover) {
+  .light:hover:not(:disabled) {
+    background: var(--orange);
+    color: var(--on-orange);
+  }
+}
+
+/* Words only, with an icon: "Baixar CV", "Ver todos". The colour is the answer. */
+.text {
+  min-height: 46px;
+  padding: 0;
+  gap: 9px;
+  color: var(--text);
+}
+@media (hover: hover) {
+  .text:hover {
+    color: var(--accent);
+  }
+}
+
+.compact {
+  min-height: 44px;
+  padding: 0 18px;
+  gap: 9px;
+}
+
+@media (hover: hover) {
+  .button:hover [data-icon="down"],
+  .button:hover [data-icon="download"] {
+    transform: translateY(3px);
+  }
+  .button:hover [data-icon="ne"],
+  .button:hover [data-icon="right"] {
+    transform: translate(2px, -2px);
+  }
+  .button:hover [data-icon="right"] {
+    transform: translateX(3px);
+  }
+}
+
+/* ── a round button with an icon only ────────────────────────────────────── */
+
+.circle {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--edge);
+  border-radius: 50%;
+  color: var(--text);
+  font-size: 15px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition:
+    scale var(--dur-press) ease-out,
+    color var(--dur-color),
+    background-color var(--dur-color),
+    border-color var(--dur-color);
+}
+.circle:active:not(:disabled) {
+  scale: 0.94;
+}
+.circle[aria-pressed="true"] {
+  background: var(--fill);
+  border-color: var(--fill);
+  color: var(--on-fill);
+}
+@media (hover: hover) {
+  .circle:hover:not(:disabled) {
+    background: var(--fill);
+    border-color: var(--fill);
+    color: var(--on-fill);
+  }
+}
+.circle:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+.circleSmall {
+  width: 36px;
+  height: 36px;
+  font-size: 13px;
+}
+
+/* ── a link inside running text ──────────────────────────────────────────── */
+
+.inline {
+  color: var(--accent);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.22em;
+  text-decoration-color: color-mix(in srgb, currentColor 55%, transparent);
+  transition:
+    color var(--dur-color),
+    text-decoration-color var(--dur-color);
+}
+@media (hover: hover) {
+  .inline:hover {
+    text-decoration-color: currentColor;
+  }
+}
+.inline [data-icon] {
+  display: inline-block;
+  width: 0.9em;
+  height: 0.9em;
+  margin-left: 0.15em;
+  vertical-align: -0.05em;
+}
+
+/* ── kicker: the label above a title, with the orange stripes ────────────── */
+
+.kicker {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  margin: 0 0 clamp(20px, 3vh, 34px);
+  font-family: var(--face-mono);
+  font-size: var(--size-mono);
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: 0.085em;
+  text-transform: uppercase;
+  color: var(--text);
+}
+.kicker::before {
+  content: "";
+  flex: none;
+  width: 24px;
+  height: 12px;
+  margin-left: 3px;
+  background: repeating-linear-gradient(90deg, var(--orange) 0 5px, transparent 5px 8px);
+  transform: skew(-28deg);
+}
+[data-surface="paper"] .kicker::before {
+  background: repeating-linear-gradient(90deg, var(--accent-2) 0 5px, transparent 5px 8px);
+}
+
+/* ── chips: a filter, pressed or not ─────────────────────────────────────── */
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 9px 16px;
+  border: 1px solid var(--edge-2);
+  border-radius: var(--radius-chip);
+  color: var(--text);
+  font-family: var(--face-text);
+  font-size: 14px;
+  font-weight: 550;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition:
+    scale var(--dur-press) ease-out,
+    color var(--dur-color),
+    background-color var(--dur-color),
+    border-color var(--dur-color);
+}
+.chip:active {
+  scale: 0.96;
+}
+.chip[aria-pressed="true"] {
+  background: var(--fill);
+  border-color: var(--fill);
+  color: var(--on-fill);
+}
+@media (hover: hover) {
+  .chip:hover {
+    background: var(--fill);
+    border-color: var(--fill);
+    color: var(--on-fill);
+  }
+}
+.chipCount {
+  font-family: var(--face-mono);
+  font-size: 12px;
+  opacity: 0.72;
+}
+
+/* ── accordion: <details>, which opens without JavaScript ────────────────── */
+
+.accordion {
+  border-top: 1px solid var(--line);
+}
+.accordion:last-child {
+  border-bottom: 1px solid var(--line);
+}
+.summary {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 54px;
+  padding: 14px 2px;
+  list-style: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.summary::-webkit-details-marker {
+  display: none;
+}
+.summaryText {
+  flex: 1;
+  min-width: 0;
+}
+.summary [data-icon="plus"] {
+  transition: transform var(--dur-icon) var(--ease);
+}
+.accordion[open] > .summary [data-icon="plus"] {
+  transform: rotate(45deg);
+}
+@media (hover: hover) {
+  .summary:hover {
+    color: var(--accent);
+  }
+}
+.panel {
+  padding: 0 2px 22px;
+}
+.accordion[open] > .panel {
+  animation: n1-reveal var(--dur-reveal) var(--ease);
+}
+
+/* ── field ───────────────────────────────────────────────────────────────── */
+
+.field {
+  display: block;
+  font-size: 15px;
+}
+.field + .field {
+  margin-top: 16px;
+}
+.fieldLabel {
+  display: block;
+  color: var(--text);
+}
+.input {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  margin-top: 7px;
+  padding: 12px 14px;
+  border: 1px solid var(--edge-2);
+  border-radius: var(--radius-field);
+  background: var(--field);
+  color: var(--text);
+  font: inherit;
+  font-size: 16px; /* below 16px, iOS zooms the page into the field */
+  line-height: 1.45;
+  resize: vertical;
+  transition: border-color var(--dur-color);
+}
+[data-surface="paper"] .input {
+  background: #ffffff;
+}
+.input::placeholder {
+  color: var(--text-3);
+  opacity: 1;
+}
+@media (hover: hover) {
+  .input:hover {
+    border-color: var(--edge);
+  }
+}
+.input:focus-visible {
+  outline-offset: 2px;
+}
+.input[aria-invalid="true"] {
+  border-color: var(--accent);
+}
+.hint,
+.error {
+  display: block;
+  margin-top: 7px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--text-3);
+}
+.error {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* ── window ──────────────────────────────────────────────────────────────── */
+
+/* The element is only the layer: the panel inside is what shows, so what is
+   fixed inside the window (its notice) is fixed to the screen, and a click
+   on the element itself is a click outside the panel. */
+.dialog {
+  width: min(var(--dialog-width, 510px), calc(100% - 34px));
+  max-width: none;
+  max-height: none;
+  margin: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  overflow: visible;
+  overscroll-behavior: contain;
+}
+.dialog::backdrop {
+  background: var(--scrim);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  animation: n1-fade var(--dur-reveal) var(--ease);
+}
+.dialog[data-closing]::backdrop {
+  opacity: 0;
+  transition: opacity 180ms var(--ease);
+}
+.dialogPanel {
+  position: relative;
+  max-height: calc(100dvh - 44px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 28px;
+  border: 1px solid #ffffff2b;
+  border-radius: var(--radius-panel);
+  background: var(--panel);
+  box-shadow: 0 20px 90px #000a;
+  animation: n1-reveal var(--dur-reveal) var(--ease);
+}
+.dialogHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 20px;
+}
+.dialogTitle {
+  margin: 0;
+  font-size: clamp(32px, 3.1vw, 55px);
+  line-height: 0.95;
+}
+@media (max-width: 760px) {
+  .dialogPanel {
+    padding: 20px;
+  }
+}
+
+/* ── notice: the result of an action, at the foot of the screen ──────────── */
+
+.noticeOutlet {
+  position: fixed;
+  inset: auto 0 calc(35px + env(safe-area-inset-bottom)) 0;
+  z-index: var(--z-note);
+  display: flex;
+  justify-content: center;
+  padding: 0 17px;
+  pointer-events: none;
+}
+.notice {
+  max-width: min(100%, 560px);
+  padding: 12px 22px;
+  border-radius: var(--radius-note);
+  background: var(--note);
+  color: var(--on-note);
+  font-family: var(--face-text);
+  font-size: 15px;
+  font-weight: 550;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  box-shadow: 0 15px 40px #0005;
+  opacity: 0;
+  transform: translateY(40px);
+  transition:
+    opacity 220ms,
+    transform 280ms var(--ease);
+}
+.notice[data-visible] {
+  opacity: 1;
+  transform: none;
+}
+/* A value to copy by hand: it can be selected, and waits while the pointer or the focus is on it. */
+.notice[data-value] {
+  pointer-events: auto;
+  user-select: all;
+  font-family: var(--face-mono);
+  font-size: 14px;
+}
+
+/* ── the kit's own motion ────────────────────────────────────────────────── */
+
+@keyframes n1-reveal {
+  from {
+    opacity: 0.1;
+    transform: translateY(10px);
+  }
+}
+@keyframes n1-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (forced-colors: active) {
+  .chip[aria-pressed="true"],
+  .circle[aria-pressed="true"] {
+    border-width: 3px;
+  }
+  .dialogPanel,
+  .notice {
+    border: 1px solid CanvasText;
+  }
+}
