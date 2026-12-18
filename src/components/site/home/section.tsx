@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { clsx } from "clsx";
 import { HoloTag } from "@/components/holo/tag";
-import { sectionHref, type SectionKey } from "@/lib/site/pages";
+import { sectionHref, type LegacySectionKey as SectionKey } from "@/lib/site/pages";
 import { shape, SHAPE_BOX, type ShapeKey } from "@/lib/site/shapes";
 import styles from "./home.module.css";
 

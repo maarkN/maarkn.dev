@@ -4,7 +4,7 @@ import { usePathname, useSearchParams } from "next/navigation";
 import { Suspense, type ComponentProps, type MouseEvent } from "react";
 import { HoloAnchor, HoloLink } from "@/components/holo/link";
 import { localizedHref, otherLocale, rememberLocale, type TerminalLocale } from "@/lib/terminal/locale";
-import { pageHref, sectionHref, type PageKey, type SectionKey } from "@/lib/site/pages";
+import { pageHref, sectionHref, type LegacySectionKey, type PageKey, type SectionKey } from "@/lib/site/pages";
 import { terminalHref } from "@/lib/terminal/address";
 import { arriveAgain } from "./arrival";
 
@@ -31,7 +31,7 @@ export const pageLink = (locale: string, page: PageKey) => ({
 });
 
 /** What makes a link one to a section of the home, from anywhere. */
-export const sectionLink = (locale: string, section: SectionKey) => linkTo(sectionHref(locale, section));
+export const sectionLink = (locale: string, section: SectionKey | LegacySectionKey) => linkTo(sectionHref(locale, section));
 
 /** To a page of the site, framed. */
 export function PageLink({
@@ -47,7 +47,7 @@ export function SectionLink({
   locale,
   section,
   ...props
-}: Omit<ComponentProps<typeof HoloLink>, "href"> & { locale: string; section: SectionKey }) {
+}: Omit<ComponentProps<typeof HoloLink>, "href"> & { locale: string; section: SectionKey | LegacySectionKey }) {
   return <HoloLink {...props} {...sectionLink(locale, section)} />;
 }
 

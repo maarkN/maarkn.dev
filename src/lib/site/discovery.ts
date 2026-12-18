@@ -1,4 +1,4 @@
-import { SECTIONS, type SectionKey } from "./pages";
+import { LEGACY_SECTIONS as SECTIONS, type LegacySectionKey as SectionKey } from "./pages";
 
 /**
  * Which sections of the home the visitor has found, for the rail

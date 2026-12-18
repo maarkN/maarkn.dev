@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import { currentSection, isFound } from "@/lib/site/discovery";
-import { SECTIONS, type SectionKey } from "@/lib/site/pages";
+import { LEGACY_SECTIONS as SECTIONS, type LegacySectionKey as SectionKey } from "@/lib/site/pages";
 import { onRail, railNow, readSection, type RailState } from "@/components/site/rail-state";
 
 /** How far down the screen a section's top has to come for it to be the one being read. */

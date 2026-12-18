@@ -3,15 +3,18 @@ import type { Dictionary, Locale } from "@/i18n/config";
 import { langAttr } from "@/lib/project-text";
 import { getAllProjects } from "@/lib/projects-repo";
 import { site } from "@/lib/site";
-import { SITE_THEMES } from "@/lib/site-theme";
 import { terminalHref } from "@/lib/terminal/address";
 import { timeline } from "@/lib/timeline";
 import { PAGES, pageHref, SECTIONS, sectionHref } from "./pages";
 import { SEARCH_KINDS, type SearchItem } from "./search";
 
+/** The sections the search offers: all but the start, which is the home itself. */
+export const SEARCHED_SECTIONS = SECTIONS.filter((section) => section !== "start");
+
 /**
  * What the search finds, in one language, from the same sources as the pages:
- * a project that enters the portfolio enters the search. Plain data.
+ * a project that enters the portfolio enters the search. Plain data. The site
+ * has one look, so there is no theme to find (T13).
  */
 export async function buildSearchIndex(dict: Dictionary, locale: Locale): Promise<SearchItem[]> {
   const t = dict.site;
@@ -21,10 +24,10 @@ export async function buildSearchIndex(dict: Dictionary, locale: Locale): Promis
   const other = locale === "en" ? "pt-BR" : "en";
 
   const items: SearchItem[] = [
-    ...SECTIONS.map((section) => ({
+    ...SEARCHED_SECTIONS.map((section) => ({
       id: `section-${section}`,
       kind: "section" as const,
-      title: t.sections[section],
+      title: t.n1.chrome.sections[section],
       terms: terms.sections[section],
       target: { type: "page" as const, href: sectionHref(locale, section) },
     })),
@@ -58,13 +61,6 @@ export async function buildSearchIndex(dict: Dictionary, locale: Locale): Promis
       detail: [roles[entry.key]?.role, entry.period].filter(Boolean).join(" · "),
       terms: [...entry.tech, roles[entry.key]?.role ?? ""].filter(Boolean),
       target: { type: "page" as const, href: `${pageHref(locale, "career")}/${entry.slug}` },
-    })),
-    ...SITE_THEMES.map((theme) => ({
-      id: `theme-${theme}`,
-      kind: "theme" as const,
-      title: t.theme.names[theme],
-      terms: [theme, ...terms.themes[theme]],
-      target: { type: "theme" as const, theme },
     })),
     {
       id: "language",

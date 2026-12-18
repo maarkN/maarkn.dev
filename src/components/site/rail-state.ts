@@ -2,7 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 import { all, load, NONE, reach, reveal, store, type Found } from "@/lib/site/discovery";
-import type { SectionKey } from "@/lib/site/pages";
+import type { LegacySectionKey as SectionKey } from "@/lib/site/pages";
 
 /**
  * What the rail and the menu at the base show: the sections found, and the one

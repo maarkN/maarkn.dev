@@ -6,7 +6,7 @@ import { clsx } from "clsx";
 import { HoloButton } from "@/components/holo/button";
 import { HoloTag } from "@/components/holo/tag";
 import { isFound } from "@/lib/site/discovery";
-import { currentPage, SECTIONS } from "@/lib/site/pages";
+import { currentPage, LEGACY_SECTIONS as SECTIONS } from "@/lib/site/pages";
 import { sectionLink } from "./links";
 import { revealAll, revealSection, useRail } from "./rail-state";
 import type { SiteLabels } from "./labels";

@@ -23,11 +23,52 @@ export const TOP_PAGES: readonly PageKey[] = ["career", "projects", "summary", "
 export const pageHref = (locale: string, page: PageKey) => `/${locale}${PATHS[page]}`;
 
 /**
- * The eight sections of the home, in the order they are read, by their anchor.
- * Three of them are the anchors of the old one-page home (`#about`,
- * `#projects`, `#contact`), so a link that carries one still lands there.
+ * The sections of the home, in the order they are read, by their anchor (the
+ * same in both languages). `#about`, `#projects` and `#contact` are the
+ * anchors of the homes before, so a link that carries one still lands there;
+ * the other old anchors are `OLD_ANCHORS`.
  */
 export const SECTIONS = [
+  "start",
+  "engineering",
+  "performance",
+  "projects",
+  "talk",
+  "method",
+  "stack",
+  "career",
+  "about",
+  "contact",
+] as const;
+export type SectionKey = (typeof SECTIONS)[number];
+
+/**
+ * The sections the top names, in order. One without an item belongs to the
+ * item before it (the talk to the projects, the stack to the method).
+ */
+export const NAV_SECTIONS = ["engineering", "projects", "method", "career", "about"] as const satisfies readonly SectionKey[];
+export type NavSectionKey = (typeof NAV_SECTIONS)[number];
+
+/** The light sections; the others are dark. */
+export const PAPER_SECTIONS: readonly SectionKey[] = ["projects", "career"];
+
+/**
+ * The anchors of the home before N1 that are not a section any more, and the
+ * section each one lands on (an empty target at its start, with its margin).
+ */
+export const OLD_ANCHORS = {
+  experience: "career",
+  cases: "projects",
+  solve: "method",
+  process: "method",
+  tech: "stack",
+} as const satisfies Record<string, SectionKey>;
+
+/**
+ * The eight sections of the home before N1, for its modules (the rail, the
+ * menu at the base, the projection), which stay until they are removed.
+ */
+export const LEGACY_SECTIONS = [
   "about",
   "experience",
   "cases",
@@ -37,9 +78,9 @@ export const SECTIONS = [
   "projects",
   "contact",
 ] as const;
-export type SectionKey = (typeof SECTIONS)[number];
+export type LegacySectionKey = (typeof LEGACY_SECTIONS)[number];
 
-export const sectionHref = (locale: string, section: SectionKey) => `/${locale}#${section}`;
+export const sectionHref = (locale: string, section: SectionKey | LegacySectionKey) => `/${locale}#${section}`;
 
 /** The page the visitor is on; `exact` is false inside it (a project, a post). */
 export function currentPage(pathname: string): { page: PageKey; exact: boolean } | null {

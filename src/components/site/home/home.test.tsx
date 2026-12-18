@@ -10,7 +10,7 @@ import { resolveCase, resolveText } from "@/lib/project-text";
 import { projects as seed, successCaseSlugs } from "@/lib/projects";
 import type { RepoProject } from "@/lib/projects-repo";
 import { site } from "@/lib/site";
-import { SECTIONS } from "@/lib/site/pages";
+import { LEGACY_SECTIONS as SECTIONS } from "@/lib/site/pages";
 import { timeline } from "@/lib/timeline";
 import { toolkit } from "@/lib/toolkit";
 import { About } from "./about";

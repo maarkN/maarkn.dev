@@ -8,7 +8,7 @@ import { controlClass, HoloButton } from "@/components/holo/button";
 import { HoloFrame } from "@/components/holo/frame";
 import { HoloLink } from "@/components/holo/link";
 import { isFound } from "@/lib/site/discovery";
-import { ariaCurrent, currentPage, PAGES, SECTIONS } from "@/lib/site/pages";
+import { ariaCurrent, currentPage, LEGACY_SECTIONS as SECTIONS, PAGES } from "@/lib/site/pages";
 import { pageLink, sectionLink } from "./links";
 import { progressOf } from "./rail";
 import { revealAll, revealSection, useRail } from "./rail-state";

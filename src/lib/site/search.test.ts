@@ -72,6 +72,12 @@ describe("search", () => {
     expect(search(list, "personal").map(({ id }) => id)).toEqual(["section"]);
   });
 
+  it("puts a page before a section of the home that has the same name", () => {
+    const list = [item("section", "section", "Projects"), item("page", "page", "Projects")];
+    expect(search(list, "projects").map(({ id }) => id)).toEqual(["page", "section"]);
+    expect(search(list, "").map(({ id }) => id)).toEqual(["section", "page"]);
+  });
+
   it("suggests where to go when nothing was typed, not the whole catalogue", () => {
     expect(ids("")).toEqual(["contact", "career", "projects", "dracula", "cv"]);
     expect(ids("   ")).toEqual(ids(""));

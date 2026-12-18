@@ -10,7 +10,7 @@
  */
 import { decode, flight, guide, lead, type Rect } from "@/lib/projection/choreography";
 import { isFound } from "@/lib/site/discovery";
-import { SECTIONS, type SectionKey } from "@/lib/site/pages";
+import { LEGACY_SECTIONS as SECTIONS, type LegacySectionKey as SectionKey } from "@/lib/site/pages";
 import { onRail, railNow, type RailState } from "@/components/site/rail-state";
 import type { Projection } from "./projection";
 

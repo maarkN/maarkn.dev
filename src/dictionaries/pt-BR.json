@@ -1042,7 +1042,14 @@
             "e-mail",
             "WhatsApp",
             "mensagem"
-          ]
+          ],
+          "start": ["início", "abertura", "largada", "Marco Filho"],
+          "engineering": ["IA", "revisão", "código", "engenharia"],
+          "performance": ["desempenho", "velocidade", "CRM", "Imobitech"],
+          "talk": ["Talk+", "Nectar", "telefonia", "API", "transcrição"],
+          "method": ["como trabalho", "método", "processo", "etapas", "protótipo"],
+          "stack": ["stack", "tecnologias", "ferramentas", "linguagens"],
+          "career": ["trajetória", "experiências", "empresas", "cargos", "carreira"]
         },
         "cli": [
           "terminal",
@@ -1434,6 +1441,114 @@
         "title": "Esta nota não está aqui",
         "text": "O endereço não corresponde a nenhuma nota. Todas estão na lista.",
         "list": "Ver todas as notas"
+      }
+    },
+    "n1": {
+      "chrome": {
+        "skip": "Pular para o conteúdo",
+        "brand": {
+          "label": "maarkn.dev, início",
+          "name": "maarkn",
+          "domain": ".dev"
+        },
+        "nav": "Seções",
+        "overview": "Resumo",
+        "sections": {
+          "start": "Início",
+          "engineering": "Engenharia",
+          "performance": "Desempenho",
+          "projects": "Projetos",
+          "talk": "Talk+",
+          "method": "Como trabalho",
+          "stack": "Stack",
+          "career": "Trajetória",
+          "about": "Sobre mim",
+          "contact": "Contato"
+        },
+        "menu": "Menu",
+        "pagesLabel": "Páginas do site",
+        "sound": {
+          "off": "Som off",
+          "on": "Som on",
+          "unavailable": "Sem áudio"
+        },
+        "language": "EN",
+        "contact": "Contato",
+        "radio": {
+          "label": "Rádio",
+          "ask": "Perguntar no Rádio: “{query}”"
+        },
+        "footer": {
+          "label": "Rodapé",
+          "place": "GYN",
+          "zone": "BRT",
+          "clock": "Hora em Goiânia",
+          "reduce": "Reduzir movimento",
+          "enable": "Ativar animações",
+          "top": "Voltar ao início"
+        },
+        "close": "Fechar",
+        "copied": "Copiado",
+        "failed": {
+          "text": "Esta parte não carregou. Confira a conexão.",
+          "reload": "Recarregar"
+        }
+      },
+      "start": {
+        "place": "Goiânia, Brasil",
+        "name": "Marco Filho",
+        "role": "Senior Full Stack Engineer / Tech Lead",
+        "lead": "Lidero um time de quatro devs na Imobitech e construo produtos web e mobile, da arquitetura à produção."
+      },
+      "engineering": {
+        "kicker": "Engenharia · IA e produto",
+        "title": "O que reviso ao usar IA."
+      },
+      "performance": {
+        "kicker": "Desempenho · Imobitech",
+        "title": "Um CRM mais rápido."
+      },
+      "projects": {
+        "kicker": "Trabalhos selecionados · Web e mobile",
+        "title": "Projetos."
+      },
+      "talk": {
+        "kicker": "Nectar CRM · 2024",
+        "title": "Talk+"
+      },
+      "method": {
+        "kicker": "Como trabalho",
+        "title": "Antes do código."
+      },
+      "stack": {
+        "kicker": "Ferramentas e tecnologias",
+        "title": "Minha stack."
+      },
+      "career": {
+        "kicker": "2020 até hoje",
+        "title": "Trajetória."
+      },
+      "about": {
+        "kicker": "Sobre mim",
+        "title": "Prazer, Marco."
+      },
+      "contact": {
+        "kicker": "Contato · Goiânia, Brasil",
+        "title": "Vamos conversar?"
+      },
+      "overview": {
+        "title": "Marco Filho.",
+        "placeholder": "O resumo de um minuto chega aqui. Enquanto isso, ele está na página do resumo.",
+        "page": "Abrir o resumo em 1 minuto"
+      },
+      "radio": {
+        "title": "Rádio"
+      },
+      "pages": {
+        "back": "Voltar"
+      },
+      "notFound": {
+        "title": "Fora da pista."
       }
     },
     "channels": {
