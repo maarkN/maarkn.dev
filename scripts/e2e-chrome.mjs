@@ -207,10 +207,11 @@ async function rebuilt(page, t) {
   await run("cd blog");
   await arrive(page, "/en/blog");
   t.ok(await page.evaluate(`!!document.querySelector("main h1") && !document.querySelector("main a[href^='/en/terminal']")`), "cd blog abre as notas, sem o retorno por comando");
-  /* As páginas não voltam mais por comando: a Versão CLI é aberta pelo topo. */
-  await page.click("header a[href='/en/terminal']");
+  /* As páginas não voltam mais por comando: a Versão CLI é aberta pelo rodapé
+     (e, no celular, pelo menu do topo). */
+  await page.click("footer a[href='/en/terminal']");
   await arrive(page, "/en/terminal");
-  t.ok(true, "o topo volta à Versão CLI");
+  t.ok(true, "o rodapé volta à Versão CLI");
   t.equal(page.errors, [], "nenhum erro no console");
 }
 
@@ -256,20 +257,23 @@ async function roundTrip(page, t, width) {
   };
   const from = "/pt-BR/projects?cat=ai";
   await site(page, from, { theme: "light" });
-  t.ok(await page.evaluate(visible('header a[href="/pt-BR/terminal"]')), "botão da Versão CLI no topo");
-  await page.click('header a[href="/pt-BR/terminal"]');
-  await back(from, "pelo topo: volta à página em que estava, com o filtro");
+  /* No topo do N1 a Versão CLI fica no menu do celular; em toda largura, no rodapé. */
+  if (width < 1031) {
+    await page.click("header button[aria-controls]");
+    await page.waitFor(visible('header nav a[href="/pt-BR/terminal"]'), "o menu aberto", 3000);
+    await page.click('header nav a[href="/pt-BR/terminal"]');
+    await back(from, "pelo menu do topo: volta à página em que estava, com o filtro");
+  }
+
+  await page.click('footer a[href="/pt-BR/terminal"]');
+  await back(from, "pelo rodapé: volta à página em que estava, com o filtro");
 
   await openSearch(page, "versao cli");
   await page.press("Enter");
   await back(from, "pela busca: idem");
 
-  await page.click('footer a[href="/pt-BR/terminal"]');
-  await back(from, "pelo rodapé: idem");
-  t.equal(await page.evaluate(`document.documentElement.dataset.siteTheme`), "light", "o site continua em claro suave");
-
   /* Troca de idioma na Versão CLI: a volta é à mesma página, no idioma novo. */
-  await page.click('header a[href="/pt-BR/terminal"]');
+  await page.click('footer a[href="/pt-BR/terminal"]');
   await page.waitFor(`document.activeElement?.id === "cmd"`, "o prompt", 8000);
   await page.type("lang en");
   await page.press("Enter");
@@ -284,7 +288,7 @@ async function roundTrip(page, t, width) {
   await page.click("header a");
   await arrive(page, "/pt-BR");
   t.ok(true, "sem página anterior, volta à home");
-  t.ok(await page.evaluate(visible(width < PAGES_IN_TOP ? "nav summary" : "header nav")), "com a estrutura do site");
+  t.ok(await page.evaluate(`!!document.querySelector("header nav") && ${visible("footer a[href='/pt-BR/terminal']")}`), "com a estrutura do site");
   t.equal(page.errors, [], "nenhum erro no console");
 }
 

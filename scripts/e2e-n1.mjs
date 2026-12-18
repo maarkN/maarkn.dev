@@ -1,7 +1,9 @@
 /**
  * Casos do N1 em scripts/e2e-site.mjs (change n1-redesign): o orçamento de
- * JavaScript da home, o som baixado só no clique e a home parada sem quadro
- * do motor.
+ * JavaScript da home, o som baixado só no clique, a home parada sem quadro do
+ * motor nem recálculo de layout, as fontes de cada página, o botão do Rádio
+ * (parado com movimento reduzido e sem deslocar a página ao rolar), a
+ * impressão antes da rolagem e a passagem entre páginas.
  *
  * O orçamento lê o .next/build-manifest.json deste checkout: vale contra o
  * `pnpm start` daqui. Convive com `projeção:orçamento` até o grupo 11, que
@@ -85,16 +87,163 @@ async function soundOnClick(page, t) {
 
 /* ── a home parada ──────────────────────────────────────────────────────── */
 
+/** Os contadores do Chrome: quantas vezes o layout e o estilo foram recalculados. */
+async function metrics(page) {
+  const { metrics: list } = await page.call("Performance.getMetrics");
+  return Object.fromEntries(list.map(({ name, value }) => [name, value]));
+}
+
 async function still(page, t) {
   await site(page, "/en", { before: COUNT_FRAMES });
+  await page.call("Performance.enable", {});
+  /* O pulso do Rádio (de 1,6 s a 9,6 s da carga) repinta, sem recalcular o layout. */
   await sleep(1500);
   const start = await page.evaluate("window.__n1Frames");
+  const before = await metrics(page);
   await sleep(5000);
+  const after = await metrics(page);
   const asked = (await page.evaluate("window.__n1Frames")) - start;
   t.equal(asked, 0, "com a home parada por 5 s, nenhum quadro é pedido");
+  /* O relógio do rodapé muda a cada minuto: no máximo uma vez nesses 5 s. */
+  const layouts = after.LayoutCount - before.LayoutCount;
+  const styles = after.RecalcStyleCount - before.RecalcStyleCount;
+  t.ok(
+    layouts <= 2,
+    "e nenhum quadro recalcula o layout (a volta rápida do Resumo corre no compositor)",
+    `${layouts} layouts, ${styles} recálculos de estilo`,
+  );
   await page.evaluate("window.scrollBy(0, 600)");
   await sleep(400);
   t.ok((await page.evaluate("window.__n1Frames")) > start, "e a rolagem pede quadros");
+  t.equal(page.errors, [], "nenhum erro no console");
+}
+
+/* ── as fontes ──────────────────────────────────────────────────────────── */
+
+const FONT_FILE = /\.(woff2?|otf|ttf)(\?|$)/;
+/** "SpaceGrotesk_latin-s.p.0o3n….woff2" → "SpaceGrotesk". */
+const family = (file) => file.split(/[_.-]/)[0];
+
+async function fonts(page, t) {
+  for (const path of ["/pt-BR", "/en/projects", "/en/career", "/pt-BR/summary"]) {
+    const fetched = [];
+    const off = page.on("Network.requestWillBeSent", ({ request }) => {
+      if (FONT_FILE.test(request.url)) fetched.push(request.url.split("/").pop());
+    });
+    await site(page, path);
+    await page.waitFor(`document.fonts.status === "loaded"`, "as fontes", 5000);
+    await sleep(800);
+    off();
+    const preloaded = await page.evaluate(
+      `[...document.querySelectorAll('link[rel="preload"][as="font"]')].map((l) => l.href.split("/").pop())`,
+    );
+    t.equal(
+      [...new Set(preloaded.map(family))].sort(),
+      ["Anton", "CascadiaCode", "SpaceGrotesk"],
+      `${path}: só Anton, Space Grotesk e Cascadia Code pré-carregadas`,
+    );
+    t.equal(
+      fetched.filter((file) => /hubot|mona|daddy/i.test(file)),
+      [],
+      `${path}: nenhuma requisição a Hubot Sans, Mona Sans ou DaddyTimeMono`,
+    );
+  }
+  t.equal(page.errors, [], "nenhum erro no console");
+}
+
+/* ── o botão do Rádio ───────────────────────────────────────────────────── */
+
+const FULL = `document.querySelector("[data-radio=full]")`;
+const COMPACT = `document.querySelector("[data-radio=compact]")`;
+const PING = `getComputedStyle(${FULL}, "::after").animationName`;
+const shown = (button) => `${button}.checkVisibility({ visibilityProperty: true, opacityProperty: true })`;
+
+async function radioStill(page, t) {
+  await site(page, "/en");
+  await page.waitFor(`!!${FULL}`, "o botão do Rádio", 5000);
+  t.ok(/ping/.test(await page.evaluate(PING)), "o botão do Rádio pulsa depois da carga", await page.evaluate(PING));
+
+  await site(page, "/en", { motion: "reduce" });
+  await page.waitFor(`!!${FULL}`, "o botão do Rádio", 5000);
+  t.equal(await page.evaluate(`document.documentElement.getAttribute("data-motion")`), "reduce", "o sistema pede movimento reduzido");
+  t.equal(await page.evaluate(PING), "none", "e o botão não pulsa");
+
+  await site(page, "/en");
+  await page.waitFor(`!!${FULL}`, "o botão do Rádio", 5000);
+  const reduce = JSON.stringify(en.site.n1.chrome.footer.reduce);
+  await page.evaluate(`[...document.querySelectorAll("footer button")].find((b) => b.textContent === ${reduce}).click()`);
+  t.equal(await page.evaluate(PING), "none", "pelo rodapé, também não");
+  t.equal(page.errors, [], "nenhum erro no console");
+}
+
+/** Os deslocamentos de layout sem toque, clique ou tecla recente, com quem se deslocou. */
+const WATCH_SHIFTS = `(() => {
+  window.__n1Shifts = [];
+  new PerformanceObserver((list) => {
+    for (const entry of list.getEntries()) {
+      if (entry.hadRecentInput) continue;
+      const nodes = (entry.sources || []).map((s) => s.node && (s.node.nodeName + " " + (s.node.getAttribute?.("aria-label") || s.node.className || "")));
+      window.__n1Shifts.push({ value: entry.value, nodes });
+    }
+  }).observe({ type: "layout-shift", buffered: true });
+})();`;
+
+async function radioWithoutShift(page, t) {
+  await site(page, "/en", { before: WATCH_SHIFTS });
+  await page.waitFor(`!!${FULL}`, "o botão do Rádio", 5000);
+  await sleep(600);
+  const from = await page.evaluate("window.__n1Shifts.length");
+  t.ok(await page.evaluate(shown(FULL)), "no alto da página, o botão com o nome");
+  for (let lap = 1; lap <= 2; lap++) {
+    await page.scroll({ to: 640 });
+    await sleep(500);
+    t.ok(await page.evaluate(`document.documentElement.hasAttribute("data-n1-scrolled") && ${shown(COMPACT)} && !${shown(FULL)}`), `rolado (${lap}): o círculo`);
+    await page.scroll({ to: "top" });
+    await sleep(500);
+    t.ok(await page.evaluate(`${shown(FULL)} && !${shown(COMPACT)}`), `de volta ao alto (${lap}): o botão com o nome`);
+  }
+  const shifts = (await page.evaluate("window.__n1Shifts")).slice(from);
+  const total = shifts.reduce((sum, shift) => sum + shift.value, 0);
+  t.equal(Number(total.toFixed(4)), 0, "passar de 48 px e voltar não desloca a página", JSON.stringify(shifts));
+  t.equal(page.errors, [], "nenhum erro no console");
+}
+
+/* ── a impressão ────────────────────────────────────────────────────────── */
+
+async function print(page, t) {
+  await site(page, "/en");
+  await sleep(400);
+  const waiting = await page.evaluate(`document.querySelectorAll('#content [data-enter="ready"]').length`);
+  t.ok(waiting > 0, "antes da rolagem, há blocos esperando para entrar", `${waiting}`);
+  await page.call("Emulation.setEmulatedMedia", { media: "print" });
+  const hidden = await page.evaluate(
+    `[...document.querySelectorAll("#content [data-enter]")].filter((el) => getComputedStyle(el).opacity !== "1").map((el) => el.textContent.trim().slice(0, 40))`,
+  );
+  t.equal(hidden, [], "no papel, todos os blocos aparecem");
+  await page.call("Emulation.setEmulatedMedia", { media: "" });
+  t.equal(page.errors, [], "nenhum erro no console");
+}
+
+/* ── a passagem entre páginas ───────────────────────────────────────────── */
+
+async function passage(page, t) {
+  await site(page, "/en");
+  const seen = await page.evaluate(`(async () => {
+    const seen = new Set();
+    document.querySelector('footer a[href="/en/career"]').click();
+    const end = performance.now() + 1500;
+    while (performance.now() < end) {
+      for (const animation of document.getAnimations()) {
+        const pseudo = animation.effect?.pseudoElement;
+        if (pseudo?.startsWith("::view-transition")) seen.add(pseudo);
+      }
+      await new Promise((resolve) => requestAnimationFrame(resolve));
+    }
+    return [...seen];
+  })()`);
+  t.ok(seen.some((pseudo) => !pseudo.includes("(root)")), "a página passa numa transição", seen.join(", "));
+  t.equal(seen.filter((pseudo) => pseudo.includes("(root)")), [], "o que não tem nome (o rodapé, o fundo) troca de uma vez");
+  t.equal(await page.evaluate("location.pathname"), "/en/career", "e chega à carreira");
   t.equal(page.errors, [], "nenhum erro no console");
 }
 
@@ -103,5 +252,10 @@ export function n1Cases() {
     { name: "n1:orçamento", run: budget },
     { name: "n1:som no clique", run: soundOnClick },
     { name: "n1:home parada", run: still },
+    { name: "n1:fontes", run: fonts },
+    { name: "n1:rádio parado com movimento reduzido", run: radioStill },
+    { name: "n1:rádio sem deslocar a página", run: radioWithoutShift },
+    { name: "n1:impressão antes da rolagem", run: print },
+    { name: "n1:passagem entre páginas", run: passage },
   ];
 }
