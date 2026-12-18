@@ -55,8 +55,10 @@ function apply(theme: SiteTheme) {
  * of the public site, or the CLI version's when it is the one on screen. The boot script did it on the load;
  * this follows a change of theme and a client navigation between the site and
  * the CLI version. The meta is created again if a navigation took it away.
+ * `color` is for who knows it: N1's chrome, around a page that may still be of
+ * the site before N1 (src/components/n1/chrome/bar.ts).
  */
-export function paintThemeColor() {
+export function paintThemeColor(color?: string) {
   const head = document.head;
   let meta = head.querySelector<HTMLMetaElement>(`meta[${THEME_COLOR_ATTR}]`);
   if (!meta) {
@@ -68,7 +70,7 @@ export function paintThemeColor() {
   const cli = document.querySelector("[data-terminal-route]") !== null;
   // A page of N1, the public site's one look, has the bar of its top whatever the theme.
   const n1 = !cli && document.querySelector(".n1-root:not(.n1-island)") !== null;
-  meta.content = n1 ? N1_BAR : themeColor(currentTheme(), cli);
+  meta.content = color ?? (n1 ? N1_BAR : themeColor(currentTheme(), cli));
 }
 
 /**

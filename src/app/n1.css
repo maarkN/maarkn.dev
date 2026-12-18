@@ -285,8 +285,11 @@
   color: var(--on-select);
   background: var(--select);
 }
-/* Seen on dark and on paper alike: `--focus` follows the surface. */
-:where(.n1-root) :focus-visible {
+/* Seen on dark and on paper alike: `--focus` follows the surface. An island
+   that is itself the control (the skip link, the Rádio button) has the ring
+   too; the page root is only focused for a reader, and has none. */
+:where(.n1-root) :focus-visible,
+:where(.n1-island):focus-visible {
   outline: 3px solid var(--focus);
   outline-offset: 5px;
 }
@@ -357,10 +360,19 @@
 /* ── passing between pages (chrome/page-transition.tsx, T9) ─────────────── */
 /* The page that leaves fades; the one that comes rises a little as it
    appears, under 300 ms. The top and the Rádio button have names of their own
-   and do not move. No `@view-transition`: a change of language, a document
-   load, is immediate. */
+   and do not move; what has no name (the foot, the ground) changes at once,
+   without the browser's cross-fade. No `@view-transition`: a change of
+   language, a document load, is immediate. */
 ::view-transition {
   pointer-events: none;
+}
+::view-transition-group(root),
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+}
+::view-transition-old(root) {
+  display: none;
 }
 ::view-transition-group(.n1-page),
 ::view-transition-group(.n1-forward),
@@ -382,18 +394,22 @@
   animation: n1-page-back 260ms cubic-bezier(0.2, 0, 0, 1) both;
 }
 ::view-transition-group(n1-top),
-::view-transition-group(n1-radio) {
+::view-transition-group(n1-radio),
+::view-transition-group(n1-radio-compact) {
   z-index: 1;
   animation: none;
 }
 ::view-transition-old(n1-top),
 ::view-transition-new(n1-top),
 ::view-transition-old(n1-radio),
-::view-transition-new(n1-radio) {
+::view-transition-new(n1-radio),
+::view-transition-old(n1-radio-compact),
+::view-transition-new(n1-radio-compact) {
   animation: none;
 }
 ::view-transition-old(n1-top),
-::view-transition-old(n1-radio) {
+::view-transition-old(n1-radio),
+::view-transition-old(n1-radio-compact) {
   display: none;
 }
 @keyframes n1-page-out {
@@ -429,7 +445,11 @@
 :root[data-motion="reduce"]:has(.n1-root) {
   scroll-behavior: auto;
 }
+/* `.n1-root::before` and `::after` too: an island can be the control itself
+   (the Rádio button's ping is its own `::after`). */
 :root[data-motion="reduce"] .n1-root,
+:root[data-motion="reduce"] .n1-root::before,
+:root[data-motion="reduce"] .n1-root::after,
 :root[data-motion="reduce"] .n1-root *,
 :root[data-motion="reduce"] .n1-root *::before,
 :root[data-motion="reduce"] .n1-root *::after,
@@ -445,9 +465,16 @@
 }
 
 /* ── on paper there is only the page ───────────────────────────────────── */
+/* Every block reaches the paper, also one the reveal still holds below the
+   screen (`data-enter="ready"`), printed before the page was scrolled. */
 @media print {
   .n1-root.n1-island {
     display: none !important;
+  }
+  .n1-root [data-enter] {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
   }
   .n1-root,
   .n1-root [data-surface="paper"] {

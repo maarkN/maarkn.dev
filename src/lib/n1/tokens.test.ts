@@ -87,7 +87,19 @@ describe("the N1 tokens", () => {
   it("follow one switch for reduced motion, the attribute of the boot script", () => {
     const css = readFileSync("src/app/n1.css", "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
     expect(css).not.toMatch(/prefers-reduced-motion/);
-    expect(css).toMatch(/:root\[data-motion="reduce"\] \.n1-root \*/);
+    // The rule that stops every animation and transition reaches the root's
+    // own pseudo-elements too: an island can be the control (the Rádio's ping).
+    const stop = css.split("}").find((rule) => /animation: none !important/.test(rule) && /\.n1-root \*/.test(rule));
+    const selectors = stop!.split("{")[0]!.split(",").map((selector) => selector.trim());
+    for (const target of [".n1-root", ".n1-root::before", ".n1-root::after", ".n1-root *", ".n1-root *::before", ".n1-root *::after"]) {
+      expect(selectors).toContain(`:root[data-motion="reduce"] ${target}`);
+    }
+  });
+
+  it("put every block on paper, also one the reveal still holds below the screen", () => {
+    const css = readFileSync("src/app/n1.css", "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+    const print = css.slice(css.indexOf("@media print"));
+    expect(print).toMatch(/\.n1-root \[data-enter\] \{\s*opacity: 1 !important;\s*transform: none !important;/);
   });
 
   it("are what the TypeScript side paints with (the bar, the share cards)", () => {

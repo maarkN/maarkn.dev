@@ -31,7 +31,14 @@ function Anchor({ locale, short, name, className, search }: Props & { search: st
     if (section) event.currentTarget.href = `${href}#${section}`;
   };
   return (
-    <a className={className ?? styles.language} href={href} hrefLang={next} lang={next} aria-label={name} onClick={onClick}>
+    <a
+      className={className ?? styles.language}
+      href={href}
+      hrefLang={next}
+      lang={next}
+      aria-label={`${short}, ${name}`}
+      onClick={onClick}
+    >
       {short}
     </a>
   );
@@ -44,7 +51,9 @@ function AnchorHere(props: Props) {
 
 /**
  * The same page in the other language: its abbreviation ("EN" in Portuguese,
- * "PT" in English) and its full name for screen readers, in that language. A
+ * "PT" in English), and for screen readers the abbreviation and the full name,
+ * in that language ("EN, English": the name holds what is seen, so a voice
+ * command that says "EN" finds it). A
  * document load on purpose (`LanguageLink` in src/components/site/links.tsx
  * says why); the search and the filter of the address go along, and on the
  * home the section being read.

@@ -105,11 +105,14 @@
   gap: 2.5vw;
 }
 
+/* 44 px tall, as the other targets of the top and the foot: the words alone
+   are 16 to 25 px. */
 .brand,
 .footBrand {
   display: flex;
   flex: none;
   align-items: center;
+  min-height: 44px;
   gap: 11px;
   font-size: var(--size-brand);
   line-height: 1;
@@ -177,24 +180,39 @@
   transition: color var(--dur-color);
 }
 .lap {
+  position: relative;
+  display: block;
   flex: none;
   width: 39px;
-  overflow: visible;
+  aspect-ratio: 80 / 42;
   color: #fff;
   transition: color var(--dur-color);
 }
-.lap circle {
-  offset-path: path(
-    "M9 28 29 8Q33 4 40 5L69 10C77 11 76 19 70 20L53 22Q48 22 49 27C50 36 46 40 40 36L29 28Q25 25 21 29L15 35C9 40 2 35 9 28Z"
-  );
-  offset-distance: 0%;
-  animation: lap 4s linear infinite;
-  filter: drop-shadow(0 0 4px #ff4e00);
+.lap svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
 }
-@keyframes lap {
-  to {
-    offset-distance: 100%;
-  }
+/* As big as the drawing: `translate` in % of itself is a point of the track
+   (the keyframes at the end of this file). At rest, the start of the track. */
+.lapDot {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transform: translate(11.25%, 66.67%);
+  animation: lap 4s linear infinite;
+}
+.lapDot::before {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 12.5%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  content: "";
+  border-radius: 50%;
+  background: #ff5b1b;
+  box-shadow: 0 0 2px #ff4e00;
 }
 .overview:hover,
 .overview:hover .lap {
@@ -539,7 +557,7 @@
   }
   .language {
     font-size: 13px;
-    min-width: 23px;
+    min-width: 24px;
   }
 }
 @media (max-width: 390px) {
@@ -566,6 +584,13 @@
 }
 
 /* ── the Rádio button ─────────────────────────────────────────────────── */
+/* Two buttons, one shown at a time (radio-trigger.tsx): the full one, with
+   the name, at the bottom right; and `.compact`, the icon in a circle, once
+   the top is scrolled: in the corner, or up in the top on a phone. Neither
+   box ever changes, by scroll or by width, so passing from one to the other
+   is opacity and scale only and the page never shifts (spec `site-motion`,
+   "Movimento sem deslocar a página"). The one not shown is `visibility:
+   hidden`: out of the focus order, of the reader and of the pointer. */
 .radio {
   position: fixed;
   right: clamp(24px, 3.2vw, 80px);
@@ -587,7 +612,12 @@
   font-weight: 600;
   backdrop-filter: blur(15px);
   box-shadow: 0 6px 24px #0002;
+  /* The full one folds towards the corner where the compact one opens. */
+  transform-origin: 100% 50%;
   transition:
+    opacity 240ms var(--ease),
+    transform 320ms var(--ease),
+    visibility 0s,
     scale var(--dur-press) ease-out,
     border-color var(--dur-color),
     background-color var(--dur-color);
@@ -618,19 +648,30 @@
     box-shadow: 0 0 0 10px transparent;
   }
 }
-@media (min-width: 761px) {
-  :global(:root[data-n1-scrolled]) .radio {
-    width: 46px;
-    height: 46px;
-    right: max(10px, calc(2.95vw - 23px));
-    padding: 0;
-  }
-  :global(:root[data-n1-scrolled]) .radioWords {
-    display: none;
-  }
+.radio.compact {
+  width: 46px;
+  height: 46px;
+  right: max(10px, calc(2.95vw - 23px));
+  padding: 0;
+  transform-origin: 50% 50%;
+}
+/* The form that is not shown: it fades and folds, then leaves the page. */
+:global(:root[data-n1-scrolled]) .radio:not(.compact),
+:global(:root:not([data-n1-scrolled])) .compact {
+  opacity: 0;
+  transform: scale(0.6);
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity 160ms var(--ease),
+    transform 240ms var(--ease),
+    visibility 0s 240ms,
+    scale var(--dur-press) ease-out,
+    border-color var(--dur-color),
+    background-color var(--dur-color);
 }
 @media (min-width: 761px) and (max-width: 1120px) {
-  :global(:root[data-n1-scrolled]) .radio {
+  .radio.compact {
     width: 38px;
     height: 38px;
     right: 3px;
@@ -656,9 +697,10 @@
     bottom: max(16px, env(safe-area-inset-bottom));
     width: 44px;
     height: 44px;
+    transform-origin: 50% 50%;
   }
-  /* Up into the top, beside the mark, whose name gives it the room. */
-  :global(:root[data-n1-scrolled]) .radio {
+  /* Up in the top, beside the mark, whose name gives it the room. */
+  .radio.compact {
     top: calc((var(--head) - 41px) / 2);
     left: calc(var(--gutter) + 53px);
     right: auto;
@@ -668,7 +710,7 @@
     height: 41px;
     background: #16181c;
   }
-  :global(:root[data-n1-scrolled]) .radio::after {
+  .radio.compact::after {
     display: none;
   }
 }
@@ -787,7 +829,9 @@
     gap: 10px 8px;
     padding: 15px 0 0;
   }
+  /* The row of the mark and the time: 24 px, the least a target may be. */
   .footBrand {
+    min-height: 24px;
     font-size: 17px;
   }
   .clock {
@@ -821,4 +865,193 @@
 /* ── the page's own notices ───────────────────────────────────────────── */
 .notices {
   display: contents;
+}
+
+/* ── the fast lap's keyframes ──────────────────────────────────────────── */
+/* Written by `lapKeyframes()` (src/lib/n1/motion/lap.ts): 60 points of the
+   track at equal distances. `lap.test.ts` fails when they drift apart. */
+@keyframes lap {
+  0% {
+    transform: translate(11.25%, 66.67%);
+  }
+  1.67% {
+    transform: translate(13.85%, 61.71%);
+  }
+  3.33% {
+    transform: translate(16.46%, 56.75%);
+  }
+  5% {
+    transform: translate(19.06%, 51.78%);
+  }
+  6.67% {
+    transform: translate(21.67%, 46.82%);
+  }
+  8.33% {
+    transform: translate(24.27%, 41.86%);
+  }
+  10% {
+    transform: translate(26.88%, 36.9%);
+  }
+  11.67% {
+    transform: translate(29.48%, 31.94%);
+  }
+  13.33% {
+    transform: translate(32.09%, 26.98%);
+  }
+  15% {
+    transform: translate(34.69%, 22.02%);
+  }
+  16.67% {
+    transform: translate(37.35%, 17.17%);
+  }
+  18.33% {
+    transform: translate(40.5%, 13.6%);
+  }
+  20% {
+    transform: translate(44.05%, 11.77%);
+  }
+  21.67% {
+    transform: translate(47.72%, 11.48%);
+  }
+  23.33% {
+    transform: translate(51.37%, 12.36%);
+  }
+  25% {
+    transform: translate(55%, 13.55%);
+  }
+  26.67% {
+    transform: translate(58.63%, 14.74%);
+  }
+  28.33% {
+    transform: translate(62.26%, 15.93%);
+  }
+  30% {
+    transform: translate(65.89%, 17.12%);
+  }
+  31.67% {
+    transform: translate(69.52%, 18.32%);
+  }
+  33.33% {
+    transform: translate(73.15%, 19.51%);
+  }
+  35% {
+    transform: translate(76.78%, 20.7%);
+  }
+  36.67% {
+    transform: translate(80.41%, 21.89%);
+  }
+  38.33% {
+    transform: translate(84.04%, 23.08%);
+  }
+  40% {
+    transform: translate(87.67%, 24.29%);
+  }
+  41.67% {
+    transform: translate(91.02%, 27.08%);
+  }
+  43.33% {
+    transform: translate(93.18%, 32.62%);
+  }
+  45% {
+    transform: translate(93.07%, 39.5%);
+  }
+  46.67% {
+    transform: translate(90.86%, 44.98%);
+  }
+  48.33% {
+    transform: translate(87.48%, 47.62%);
+  }
+  50% {
+    transform: translate(83.82%, 48.44%);
+  }
+  51.67% {
+    transform: translate(80.17%, 49.26%);
+  }
+  53.33% {
+    transform: translate(76.51%, 50.08%);
+  }
+  55% {
+    transform: translate(72.85%, 50.9%);
+  }
+  56.67% {
+    transform: translate(69.19%, 51.72%);
+  }
+  58.33% {
+    transform: translate(65.53%, 52.42%);
+  }
+  60% {
+    transform: translate(62.14%, 54.79%);
+  }
+  61.67% {
+    transform: translate(61.05%, 61.27%);
+  }
+  63.33% {
+    transform: translate(61.41%, 68.24%);
+  }
+  65% {
+    transform: translate(61.31%, 75.25%);
+  }
+  66.67% {
+    transform: translate(60.44%, 82.04%);
+  }
+  68.33% {
+    transform: translate(58.28%, 87.62%);
+  }
+  70% {
+    transform: translate(54.8%, 89.36%);
+  }
+  71.67% {
+    transform: translate(51.32%, 87.22%);
+  }
+  73.33% {
+    transform: translate(48.26%, 83.31%);
+  }
+  75% {
+    transform: translate(45.29%, 79.18%);
+  }
+  76.67% {
+    transform: translate(42.31%, 75.06%);
+  }
+  78.33% {
+    transform: translate(39.33%, 70.93%);
+  }
+  80% {
+    transform: translate(36.35%, 66.8%);
+  }
+  81.67% {
+    transform: translate(33.06%, 63.81%);
+  }
+  83.33% {
+    transform: translate(29.46%, 64.65%);
+  }
+  85% {
+    transform: translate(26.46%, 68.66%);
+  }
+  86.67% {
+    transform: translate(23.85%, 73.62%);
+  }
+  88.33% {
+    transform: translate(21.25%, 78.58%);
+  }
+  90% {
+    transform: translate(18.63%, 83.51%);
+  }
+  91.67% {
+    transform: translate(15.47%, 87.06%);
+  }
+  93.33% {
+    transform: translate(11.86%, 88.09%);
+  }
+  95% {
+    transform: translate(8.61%, 85.14%);
+  }
+  96.67% {
+    transform: translate(7.63%, 78.6%);
+  }
+  98.33% {
+    transform: translate(8.93%, 72.1%);
+  }
+  100% {
+    transform: translate(11.25%, 66.67%);
+  }
 }

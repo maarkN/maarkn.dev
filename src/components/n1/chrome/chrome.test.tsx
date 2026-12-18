@@ -6,7 +6,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { NoticeOutlet } from "@/components/n1/kit/notice";
 import en from "@/dictionaries/en.json";
 import ptBR from "@/dictionaries/pt-BR.json";
-import { MOTION_ATTR, MOTION_KEY } from "@/lib/n1/motion-preference";
+import { SCROLLED_ATTR } from "@/lib/n1/motion/masthead";
+import { MOTION_ATTR, MOTION_KEY, N1_BAR } from "@/lib/n1/motion-preference";
+import { CLI_PAGE } from "@/lib/site-theme";
+import { useN1Bar } from "./bar";
 import { NAV_SECTIONS } from "@/lib/site/pages";
 import { Footer } from "./footer";
 import { n1Labels } from "./labels";
@@ -110,7 +113,7 @@ describe("top", () => {
       "Sobre mim",
       "Buscar",
       "Som off",
-      "English",
+      "EN, English",
       "Contato",
       "Menu",
     ]);
@@ -201,6 +204,33 @@ describe("top", () => {
     act(() => wide.listeners.forEach((listener) => listener()));
     closed();
   });
+
+  it("takes the focus into the phone menu, whose items come before its button, and closes when the focus leaves the top", () => {
+    masthead("pt-BR");
+    const button = $<HTMLButtonElement>("button[aria-controls]");
+    const page = document.createElement("a");
+    page.href = "#behind";
+    document.body.append(page);
+
+    act(() => button.focus());
+    act(() => button.click());
+    expect(button.getAttribute("aria-expanded")).toBe("true");
+    // The first item of the menu, the Resumo, has the focus: Tab walks the menu, then the controls.
+    expect(document.activeElement?.textContent).toBe("Resumo");
+    expect($("nav").contains(document.activeElement)).toBe(true);
+
+    // Within the top (the mark, the controls, the button) it stays open.
+    act(() => $<HTMLAnchorElement>("header a[aria-label]").focus());
+    act(() => button.focus());
+    expect(button.getAttribute("aria-expanded")).toBe("true");
+
+    // Out of the top, to the page the menu covers: it closes.
+    act(() => page.focus());
+    expect(button.getAttribute("aria-expanded")).toBe("false");
+    expect(html.hasAttribute("data-n1-menu")).toBe(false);
+    expect(document.activeElement).toBe(page);
+    page.remove();
+  });
 });
 
 describe("footer", () => {
@@ -237,14 +267,60 @@ describe("footer", () => {
 
 describe("Rádio button", () => {
   const radio = <RadioTrigger locale="en" label={LABELS.en.radio.label} assistant={LABELS.en.assistant} />;
+  afterEach(() => html.removeAttribute(SCROLLED_ATTR));
 
-  it("does not exist before the page answers, and opens a window once it does", () => {
+  it("does not exist before the page answers, and opens a window once it does, in either form", () => {
     expect(renderToString(radio)).toBe("");
     render(radio);
-    const button = $("button");
-    expect(button.getAttribute("aria-label")).toBe(LABELS.en.radio.label);
-    expect(button.getAttribute("aria-haspopup")).toBe("dialog");
-    expect(button.getAttribute("aria-expanded")).toBe("false");
+    const buttons = $$("button");
+    expect(buttons.map((button) => button.dataset.radio)).toEqual(["full", "compact"]);
+    for (const button of buttons) {
+      expect(button.getAttribute("aria-label")).toBe(LABELS.en.radio.label);
+      expect(button.getAttribute("aria-haspopup")).toBe("dialog");
+      expect(button.getAttribute("aria-expanded")).toBe("false");
+    }
+    // Each form keeps its own name while the page passes: one name per element.
+    expect(buttons.map((button) => button.style.viewTransitionName)).toEqual(["n1-radio", "n1-radio-compact"]);
+  });
+
+  it("takes the focus along when the top scrolls and the other form shows", async () => {
+    render(radio);
+    const [full, compact] = [$("[data-radio=full]"), $("[data-radio=compact]")];
+    act(() => full.focus());
+    await act(async () => html.setAttribute(SCROLLED_ATTR, ""));
+    expect(document.activeElement).toBe(compact);
+    await act(async () => html.removeAttribute(SCROLLED_ATTR));
+    expect(document.activeElement).toBe(full);
+
+    // A focus elsewhere stays where it is.
+    const other = document.createElement("button");
+    document.body.append(other);
+    act(() => other.focus());
+    await act(async () => html.setAttribute(SCROLLED_ATTR, ""));
+    expect(document.activeElement).toBe(other);
+    other.remove();
+  });
+});
+
+describe("the browser's bar", () => {
+  function Chrome() {
+    useN1Bar();
+    return null;
+  }
+
+  it("is the top of N1 again when the chrome comes back from the CLI version, around an old page too", () => {
+    const meta = document.createElement("meta");
+    meta.name = "theme-color";
+    meta.setAttribute("data-theme-color", "");
+    meta.content = CLI_PAGE;
+    document.head.append(meta);
+    const old = document.createElement("main");
+    old.className = "site-root";
+    document.body.append(old);
+    render(<Chrome />);
+    expect(meta.content).toBe(N1_BAR);
+    meta.remove();
+    old.remove();
   });
 });
 

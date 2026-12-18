@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore, type ComponentType } from "react";
 import type { OverviewWindowProps } from "@/components/n1/sections/career/overview-window";
+import { LAP, LAP_BOX } from "@/lib/n1/motion/lap";
 import type { TerminalLocale } from "@/lib/terminal/locale";
 import { useHydrated } from "./hydrated";
 import type { N1Labels } from "./labels";
@@ -50,15 +51,19 @@ export function OverviewHost({ locale, labels }: { locale: TerminalLocale; label
   ) : null;
 }
 
-/** The track of the prototype's fast lap, which the orange dot runs around. */
-export const LAP = "M9 28 29 8Q33 4 40 5L69 10C77 11 76 19 70 20L53 22Q48 22 49 27C50 36 46 40 40 36L29 28Q25 25 21 29L15 35C9 40 2 35 9 28Z";
-
+/**
+ * The prototype's fast lap: the track, and the orange dot that runs it. The
+ * dot is a layer over the drawing, moved by `transform` (src/lib/n1/motion/lap.ts),
+ * so it runs on the compositor and costs the page nothing while it waits.
+ */
 function Lap() {
   return (
-    <svg className={styles.lap} viewBox="0 0 80 42" fill="none" aria-hidden="true" focusable="false">
-      <path d={LAP} stroke="currentColor" strokeWidth="3" strokeLinejoin="round" />
-      <circle r="5" fill="#ff5b1b" />
-    </svg>
+    <span className={styles.lap} aria-hidden="true">
+      <svg viewBox={`0 0 ${LAP_BOX.width} ${LAP_BOX.height}`} fill="none" focusable="false">
+        <path d={LAP} stroke="currentColor" strokeWidth="3" strokeLinejoin="round" />
+      </svg>
+      <i className={styles.lapDot} />
+    </span>
   );
 }
 

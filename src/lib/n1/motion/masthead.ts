@@ -5,6 +5,12 @@ export const SCROLLED_AT = 48;
 
 export const isScrolled = (scrollY: number) => scrollY > SCROLLED_AT;
 
+/**
+ * `html` attribute while the top is scrolled: the top writes it, and the Rádio
+ * button shows its compact form by it (chrome/chrome.module.css).
+ */
+export const SCROLLED_ATTR = "data-n1-scrolled";
+
 /** The orange line under the top: how much of the page has been read, 0–1 (0 on a page shorter than the screen). */
 export function readingProgress(scrollY: number, scrollHeight: number, viewport: number): number {
   const room = scrollHeight - viewport;

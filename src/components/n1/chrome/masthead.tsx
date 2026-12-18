@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, useState, type MouseEvent } from "react";
 import { Icon } from "@/components/n1/kit/icon";
 import { measure, requestScene, useScene } from "@/components/n1/motion";
-import { currentItem, isScrolled, readingProgress } from "@/lib/n1/motion/masthead";
+import { currentItem, isScrolled, readingProgress, SCROLLED_ATTR } from "@/lib/n1/motion/masthead";
 import { currentPage, NAV_SECTIONS, PAGES, pageHref, type NavSectionKey, type PageKey } from "@/lib/site/pages";
 import { terminalHref } from "@/lib/terminal/address";
 import type { TerminalLocale } from "@/lib/terminal/locale";
@@ -28,8 +28,6 @@ const MENU_PAGES = PAGES.filter((page) => page !== "home");
 /** Still while the page passes (n1.css, `n1-top`); inline because a CSS module would rename it. */
 const STILL = { viewTransitionName: "n1-top" } as const;
 
-/** `html` attribute while the top is scrolled: the Rádio button reads it (chrome.module.css). */
-const SCROLLED_ATTR = "data-n1-scrolled";
 /** `html` attribute while the phone menu is open: the page behind does not scroll (n1.css). */
 const MENU_ATTR = "data-n1-menu";
 
@@ -49,6 +47,7 @@ export function Masthead({ locale, labels }: { locale: TerminalLocale; labels: N
   const hydrated = useHydrated();
   const header = useRef<HTMLElement>(null);
   const menuButton = useRef<HTMLButtonElement>(null);
+  const nav = useRef<HTMLElement>(null);
   const navId = useId();
   const [expanded, setExpanded] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -97,29 +96,42 @@ export function Masthead({ locale, labels }: { locale: TerminalLocale; labels: N
 
   useEffect(() => () => document.documentElement.removeAttribute(SCROLLED_ATTR), []);
 
-  // The phone menu: closes on Esc (the focus back on its button), on a tap
-  // outside the top, and when the screen grows past the phone layout.
+  // The phone menu. Its items come before its button in the HTML (they are
+  // the sections of the top on a wide screen), so opening it takes the focus
+  // to the first of them: Tab then walks the menu, the controls and the
+  // button, in the order they are seen. It closes on Esc (the focus back on
+  // its button), on a tap outside the top, when the focus leaves the top (the
+  // page behind it is covered), and when the screen grows past the phone
+  // layout.
   useEffect(() => {
     if (!expanded) return;
     const root = document.documentElement;
+    const top = header.current;
     root.setAttribute(MENU_ATTR, "");
+    nav.current?.querySelector<HTMLElement>("a[href], button")?.focus({ preventScroll: true });
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key !== "Escape") return;
       setExpanded(false);
       menuButton.current?.focus();
     };
     const onPointerDown = (event: PointerEvent) => {
-      if (event.target instanceof Node && !header.current?.contains(event.target)) setExpanded(false);
+      if (event.target instanceof Node && !top?.contains(event.target)) setExpanded(false);
+    };
+    // Only a focus that goes somewhere else in the page: switching windows leaves it open.
+    const onFocusOut = (event: FocusEvent) => {
+      if (event.relatedTarget instanceof Node && !top?.contains(event.relatedTarget)) setExpanded(false);
     };
     const wide = window.matchMedia("(min-width: 1031px)");
     const onWide = () => wide.matches && setExpanded(false);
     document.addEventListener("keydown", onKeyDown);
     document.addEventListener("pointerdown", onPointerDown);
+    top?.addEventListener("focusout", onFocusOut);
     wide.addEventListener("change", onWide);
     return () => {
       root.removeAttribute(MENU_ATTR);
       document.removeEventListener("keydown", onKeyDown);
       document.removeEventListener("pointerdown", onPointerDown);
+      top?.removeEventListener("focusout", onFocusOut);
       wide.removeEventListener("change", onWide);
     };
   }, [expanded]);
@@ -156,7 +168,7 @@ export function Masthead({ locale, labels }: { locale: TerminalLocale; labels: N
           <BrandWords name={labels.brand.name} domain={labels.brand.domain} />
         </Link>
 
-        <nav id={navId} className={styles.nav} aria-label={labels.nav} onClick={onNavClick}>
+        <nav ref={nav} id={navId} className={styles.nav} aria-label={labels.nav} onClick={onNavClick}>
           <OverviewTrigger label={labels.overview.trigger} summaryHref={pageHref(locale, "summary")} />
           {NAV_SECTIONS.map(item)}
           <div className={styles.menuMore}>
