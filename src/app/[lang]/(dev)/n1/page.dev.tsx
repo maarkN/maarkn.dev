@@ -1,25 +1,34 @@
+import type { Metadata } from "next";
 import { N1Image } from "@/components/n1/image/n1-image";
 import { Accordion } from "@/components/n1/kit/accordion";
 import { ButtonAnchor } from "@/components/n1/kit/button";
 import { Icon } from "@/components/n1/kit/icon";
 import { Kicker } from "@/components/n1/kit/kicker";
 import { InlineAnchor } from "@/components/n1/kit/link";
+import { NoticeOutlet } from "@/components/n1/kit/notice";
 import { ICON_PATHS, type IconName } from "@/lib/n1/icons";
 import { N1_IMAGES, N1_VECTORS, type N1ImageName } from "@/lib/n1/images";
 import { readN1Dark, readN1PaperOverrides } from "@/lib/n1/tokens";
+import { n1FontVars } from "../../../n1-fonts";
 import { Interactive } from "./reference";
 import styles from "./reference.module.css";
+import "../../../n1.css";
+
+export const metadata: Metadata = {
+  title: "N1",
+};
 
 /**
  * The N1 reference: tokens, faces, every control of the kit and every image,
- * on the dark surface and on paper. Not a public screen (`*.dev.tsx`).
+ * on the dark surface and on paper, dressed as the public site is. Not a
+ * public screen (`*.dev.tsx`).
  */
 export default function N1Page() {
   const dark = readN1Dark();
   const paper = readN1PaperOverrides();
   const colours = Object.entries(dark).filter(([, value]) => value.startsWith("#"));
   return (
-    <>
+    <main id="content" tabIndex={-1} className={`n1-root ${n1FontVars}`}>
       {(["dark", "paper"] as const).map((surface) => (
         <section key={surface} className={styles.section} data-surface={surface === "paper" ? "paper" : undefined}>
           <div className="frame">
@@ -94,6 +103,7 @@ export default function N1Page() {
           </ul>
         </div>
       </section>
-    </>
+      <NoticeOutlet />
+    </main>
   );
 }
