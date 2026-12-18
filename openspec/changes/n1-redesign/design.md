@@ -103,6 +103,20 @@ Escritas pelos agentes de especificação a partir de D1 a D15. Também são pro
 
 - **T18. Parte baixada ao abrir que não chega** (spec `site-delivery`). Demos, Rádio, som e busca chegam por `import()`. Um só ajudante do chrome (`src/components/n1/chrome/`) envolve esses `import()`: quando um falha (rede caída ou chunk de um build que saiu do ar), mostra um aviso no idioma da página, com "Recarregar", e deixa o controle que pediu pronto para tentar de novo; nada de recarregar sozinho. Os grupos 5 e 9 usam o mesmo ajudante.
 
+### Implementação da base (grupo 2)
+
+Decisões técnicas tomadas ao construir a base, onde ela difere ou detalha T2 a T5, T15 e T17.
+
+- **Imagens sem `sharp`.** O `sharp` não é importável direto com o pnpm (está só sob o Next) e a base não acrescenta dependências: `scripts/n1-images.ts` usa as ferramentas de linha de comando `dwebp`, `cwebp` (libwebp, a mesma decodificação do navegador para o recorte), `avifenc` (libavif) e `ffmpeg` (redimensionamento lanczos), e para com uma mensagem quando falta uma. O recorte é uma função pura (`src/lib/n1/cut.ts`), testada. Além do carro visto de cima e do capacete, o carro do túnel de vento também é recortado (o protótipo o misturava com `screen`). Larguras: 640, 960, 1440 e 1920 abaixo da original, mais a própria original quando passa de 1,15× a maior delas; os ícones das demos em 128 e 256 (o do agente em 144) e a foto em 460. Trocar por `sharp` em `devDependencies` é reversível e fica para Marco decidir.
+- **AVIF no Turbopack.** O Turbopack 16.4.5 avisa "AVIF image not supported" e publica o arquivo como está, com hash, sem prévia borrada: é o que se quer. O aviso aparece no build quando uma rota de produção importar `src/lib/n1/images.ts`. A lista é lida só no servidor: cada `import` estático de imagem leva uma prévia que iria no JavaScript de um componente cliente.
+- **Movimento reduzido.** `full` é a ausência do atributo (o CSS só lê `[data-motion="reduce"]`). O script de boot também escuta a mudança do sistema enquanto não há escolha salva; uma escolha feita na visita marca `data-motion-choice` no `<html>`, para valer mesmo com o armazenamento bloqueado. O `<html>` do layout de `[lang]` não recebe mais `data-site-theme`: até o grupo 11 tirar o site antigo, as páginas antigas recebem o tema salvo só depois da hidratação (`SiteThemeSync`), e os casos `theme:` do e2e que medem o tema do site no primeiro quadro falham por isso; eles passam a medir o movimento e a barra do N1 quando o chrome N1 chegar (grupo 3).
+- **Janela.** O `<dialog>` é só a camada; o painel dentro dele é o que aparece e anima. Assim o aviso que a janela carrega fica fixo na tela (um `transform` no `<dialog>` o prenderia à janela) e um clique no próprio elemento é um clique fora. O fechamento espera a animação do painel (180 ms) e é imediato com movimento reduzido. O aviso é uma pilha de saídas: a do layout e a de cada janela aberta, e só a de cima mostra o texto.
+- **Acordeão** é `<details>`/`<summary>`: abre sem JavaScript e é achado pela busca do navegador. Só a abertura anima; o fechamento é imediato.
+- **Botão `light`** usa `--fill`/`--on-fill`: claro no escuro e escuro no papel, onde o branco do protótipo sumiria.
+- **Imagem de compartilhamento.** O fundo é `--deep-2` (`#0a0b0d`, o mesmo da barra do navegador), e não `#090a0b`, a placa dos ícones; o título longo quebra em até três linhas com o corpo por comprimento (120, 96, 76 ou 60 px). As instâncias Hubot Sans e Mona Sans `*.og.ttf` saíram; os woff2 ficam para o backoffice.
+- **Referências de desenvolvimento sem layout próprio.** `holo/` e `n1/` se vestem na própria página: um layout que só existe em `*.dev.tsx` quebra a checagem de tipos de um `pnpm build` rodado depois de um `pnpm dev` (os tipos de rota gerados divergem).
+- **Fontes.** Os subconjuntos foram feitos com `fonttools subset` 4.69.1 (o mesmo `pyftsubset`), o Anton sem hinting (14,8 KB; só aparece grande) e a Space Grotesk com o eixo de peso inteiro (27,4 KB). Nenhuma das duas tem ✓, e o Anton não tem ↗: o texto em Anton não usa esses símbolos.
+
 ## Migração
 
 O site N1 é construído ao lado do antigo, em `src/components/n1/**`, `src/lib/n1/**` e `src/app/n1.css`, e troca só os pontos de montagem:
@@ -144,3 +158,75 @@ O site N1 é construído ao lado do antigo, em `src/components/n1/**`, `src/lib/
 ## Resultados
 
 <!-- Preenchido no QA (grupo 12) e nos gates (grupo 13): medidas, capturas e o que ficou para o QA final de Marco. -->
+
+### Ponto de partida (grupo 1, antes de qualquer mudança)
+
+Medido em `7f68af0` + artefatos da change, com `next start` local.
+
+- `pnpm lint`: passa (843 pares de contraste em três temas; o mais justo, `--beam-2` sobre `--sunk` no claro, 4,51). `pnpm build` sem `DATABASE_URL`: passa. `pnpm test`: 2.919 testes passam e 1 falha por tempo, `boot-overlay.test.tsx` ("first visit: types the six lines over 3–5s"), que passa sozinho em 10 de 10 execuções.
+- JavaScript próprio da home com a projeção no ar (`projeção:orçamento`): 49,8 kB gzip, de 60.
+- Lighthouse 12.8.2, celular, mediana de 3 (`scripts/lighthouse.mjs`):
+
+| Página | Modo | Nota | LCP | FCP | TBT | CLS |
+|---|---|---|---|---|---|---|
+| `/en` | simulate | 87 | 3,92 s | 1,37 s | 96 ms | 0 |
+| `/en` | devtools | 96 | 1,71 s | 1,71 s | 184 ms | 0 |
+| `/en/projects` | simulate | 89 | 3,70 s | 1,21 s | 17 ms | 0 |
+| `/en/projects` | devtools | 98 | 1,76 s | 1,76 s | 92 ms | 0 |
+| `/en/projects/remote-harness` | simulate | 88 | 3,85 s | 1,21 s | 16 ms | 0 |
+| `/en/projects/remote-harness` | devtools | 98 | 1,81 s | 1,81 s | 44 ms | 0 |
+| `/en/career` | simulate | 89 | 3,70 s | 1,21 s | 16 ms | 0 |
+| `/en/career` | devtools | 99 | 1,74 s | 1,74 s | 42 ms | 0 |
+
+O elemento de LCP é texto do HTML em todas.
+
+### Base visual (grupo 2)
+
+- JavaScript próprio da home depois da base: 50,1 kB gzip (o script de boot e a cor da barra).
+- `check-contrast`: 913 pares, 70 deles do N1, todos no mínimo; no N1 o mais justo é `--edge` sobre `--deep-0`, 3,42 (mínimo 3), e, entre textos, `--accent` sobre o papel, 5,16.
+- O CV do protótipo é o mesmo arquivo de `public/cv/marco-filho.pdf` (MD5 igual): nada a trocar.
+- Imagens em `src/assets/n1/`: 1.649 KB em AVIF e 2.422 KB em WebP, somando todas as larguras. O carro da largada no celular é `top-640.avif`, 43,8 KB (o original, sem perdas, tem 837 KB).
+
+| Imagem | Largura | AVIF | WebP |
+|---|---|---|---|
+| agent | 144 | 2,2 KB | 2,1 KB |
+| app-dg | 128 | 1,2 KB | 1,6 KB |
+| app-dg | 256 | 1,8 KB | 3,0 KB |
+| app-dx | 128 | 1,9 KB | 2,5 KB |
+| app-dx | 256 | 2,7 KB | 4,9 KB |
+| app-rh | 128 | 1,6 KB | 2,1 KB |
+| app-rh | 256 | 2,3 KB | 4,2 KB |
+| cabin | 640 | 15,1 KB | 22,2 KB |
+| cabin | 960 | 26,7 KB | 39,4 KB |
+| cabin | 1440 | 47,2 KB | 66,1 KB |
+| cabin | 1817 | 65,7 KB | 87,1 KB |
+| cockpit | 640 | 22,0 KB | 37,6 KB |
+| cockpit | 960 | 40,8 KB | 66,3 KB |
+| cockpit | 1440 | 72,0 KB | 111,4 KB |
+| cockpit | 1672 | 89,1 KB | 134,3 KB |
+| flightdeck | 640 | 16,9 KB | 24,6 KB |
+| flightdeck | 960 | 32,4 KB | 45,7 KB |
+| flightdeck | 1440 | 60,3 KB | 81,8 KB |
+| flightdeck | 1774 | 81,1 KB | 104,4 KB |
+| hangar | 640 | 17,8 KB | 27,7 KB |
+| hangar | 960 | 33,9 KB | 52,9 KB |
+| hangar | 1440 | 65,5 KB | 98,2 KB |
+| hangar | 1817 | 96,4 KB | 138,1 KB |
+| helmet | 640 | 31,3 KB | 53,1 KB |
+| helmet | 960 | 58,0 KB | 96,5 KB |
+| helmet | 1402 | 97,5 KB | 146,8 KB |
+| intercom | 640 | 20,0 KB | 24,5 KB |
+| intercom | 960 | 38,4 KB | 47,4 KB |
+| intercom | 1122 | 48,3 KB | 59,1 KB |
+| phones | 640 | 23,1 KB | 37,1 KB |
+| phones | 960 | 46,0 KB | 73,5 KB |
+| phones | 1402 | 84,2 KB | 128,1 KB |
+| pilot | 460 | 11,7 KB | 12,5 KB |
+| racer | 640 | 22,5 KB | 36,3 KB |
+| racer | 960 | 39,7 KB | 65,9 KB |
+| racer | 1440 | 72,3 KB | 116,3 KB |
+| tarmac | 640 | 35,7 KB | 44,6 KB |
+| tarmac | 960 | 99,3 KB | 120,9 KB |
+| top | 640 | 43,8 KB | 71,5 KB |
+| top | 960 | 80,8 KB | 130,4 KB |
+| doctorx.svg | — | — | 3,8 KB (SVG) |
