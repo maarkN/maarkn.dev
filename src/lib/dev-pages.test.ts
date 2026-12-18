@@ -14,12 +14,13 @@ describe("internal pages", () => {
     const production = routes(pageExtensions({ NODE_ENV: "production" }));
     expect(production).toContain("[lang]/(site)/page.tsx");
     expect(production.filter((file) => file.includes(".dev."))).toEqual([]);
-    expect(production.filter((file) => file.includes("holo"))).toEqual([]);
+    expect(production.filter((file) => file.includes("holo") || file.includes("(dev)"))).toEqual([]);
   });
 
   it("are routes in development, and in a build that asks for them", () => {
     for (const env of [{ NODE_ENV: "development" }, { NODE_ENV: "production", HOLO_REFERENCE: "1" }]) {
       expect(routes(pageExtensions(env))).toContain("[lang]/(dev)/holo/page.dev.tsx");
+      expect(routes(pageExtensions(env))).toContain("[lang]/(dev)/n1/page.dev.tsx");
     }
   });
 
