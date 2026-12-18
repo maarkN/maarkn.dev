@@ -45,6 +45,14 @@ Encerrada: `rebrand-12-cutover` leva a branch à `main` de uma vez, e a branch d
 
 Podem andar em paralelo: a trilha A com a B; o site (10 a 14) com o backoffice (15 a 18).
 
+## Trilha C: `feat/f1-redesign`
+
+O redesign N1 do site público é uma change só, grande demais para entrar em partes na `main`: o site muda de visual de uma vez. Vive em `feat/f1-redesign` e chega à `main` por um único pull request, no fim. Correções que entrarem na `main` enquanto isso são trazidas para a branch antes do PR.
+
+| Ordem | Change | Depende de |
+|---|---|---|
+| 20 | `n1-redesign` (ADR 0006 substitui o 0001) | nenhuma |
+
 ## Arquivar
 
 Arquivar na ordem da tabela, uma por vez, dentro de cada trilha. Como nenhum requisito é alterado por duas changes, a ordem entre as trilhas não conflita, desde que a `main` seja trazida para `feat/rebranding` antes de arquivar uma change que dependa da trilha A.
