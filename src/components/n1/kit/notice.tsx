@@ -16,8 +16,12 @@ export type Note = {
   text: string;
   /** A value the visitor copies by hand (the clipboard was refused): selectable, and it waits longer. */
   value: boolean;
+  /** Something to do about it ("Recarregar"): a button in the notice, which then waits longer. */
+  action?: NoteAction;
   duration: number;
 };
+
+export type NoteAction = { label: string; run: () => void };
 
 const DURATION = 3000;
 const VALUE_DURATION = 9000;
@@ -30,8 +34,8 @@ const listeners = new Set<() => void>();
 const emit = () => listeners.forEach((listener) => listener());
 
 /** Shows a notice. Replaces the one on screen, if any. */
-export function notify(text: string, { value = false }: { value?: boolean } = {}) {
-  note = { id: ++serial, text, value, duration: value ? VALUE_DURATION : DURATION };
+export function notify(text: string, { value = false, action }: { value?: boolean; action?: NoteAction } = {}) {
+  note = { id: ++serial, text, value, action, duration: value || action ? VALUE_DURATION : DURATION };
   emit();
 }
 
@@ -97,6 +101,8 @@ export function NoticeOutlet() {
   const [heldId, setHeldId] = useState<number | null>(null);
   const visible = shown !== null && visibleId === shown.id;
   const held = shown !== null && heldId === shown.id;
+  // A value to copy or an action to take waits while the pointer or the focus is on it.
+  const holds = !!shown && (shown.value || !!shown.action);
 
   useLayoutEffect(() => {
     outlets = [...outlets, id];
@@ -129,13 +135,19 @@ export function NoticeOutlet() {
           className={styles.notice}
           data-visible={visible ? "" : undefined}
           data-value={shown.value ? "" : undefined}
+          data-action={shown.action ? "" : undefined}
           tabIndex={shown.value ? 0 : undefined}
-          onPointerEnter={shown.value ? () => setHeldId(shown.id) : undefined}
-          onPointerLeave={shown.value ? () => setHeldId(null) : undefined}
-          onFocus={shown.value ? () => setHeldId(shown.id) : undefined}
-          onBlur={shown.value ? () => setHeldId(null) : undefined}
+          onPointerEnter={holds ? () => setHeldId(shown.id) : undefined}
+          onPointerLeave={holds ? () => setHeldId(null) : undefined}
+          onFocus={holds ? () => setHeldId(shown.id) : undefined}
+          onBlur={holds ? () => setHeldId(null) : undefined}
         >
           {shown.text}
+          {shown.action && (
+            <button type="button" className={styles.noticeAction} onClick={shown.action.run}>
+              {shown.action.label}
+            </button>
+          )}
         </p>
       )}
     </div>

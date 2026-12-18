@@ -476,6 +476,28 @@
   font-size: 14px;
 }
 
+/* An action about it ("Recarregar"): the notice takes the pointer for its button. */
+.notice[data-action] {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.noticeAction {
+  flex: none;
+  min-height: 34px;
+  padding: 0 14px;
+  border-radius: var(--radius-pill);
+  background: var(--on-note);
+  color: var(--note);
+  font-weight: 650;
+  font-size: 14px;
+}
+.noticeAction:hover {
+  background: var(--orange);
+  color: var(--on-orange);
+}
+
 /* ── the kit's own motion ────────────────────────────────────────────────── */
 
 @keyframes n1-reveal {

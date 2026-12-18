@@ -160,15 +160,19 @@ export function Dialog({
   };
 
   const onClick = (event: MouseEvent<HTMLDialogElement>) => {
-    if (event.target === ref.current) {
-      // Both ends of the click outside: releasing a text selection there must not close it.
-      if (pressedOutside.current) onClose();
-      return;
-    }
-    if (navigates(event.target) && !event.defaultPrevented) {
-      restoreFocus.current = false;
-      onClose();
-    }
+    // Both ends of the click outside: releasing a text selection there must not close it.
+    if (event.target === ref.current && pressedOutside.current) onClose();
+  };
+
+  // A link inside leads elsewhere. Captured before the link's own handler, which may
+  // focus its destination at once: the window goes without fading, so the page is
+  // no longer inert behind it, and the focus stays where the link puts it.
+  const onClickCapture = (event: MouseEvent<HTMLDialogElement>) => {
+    if (event.target === ref.current || !navigates(event.target)) return;
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    restoreFocus.current = false;
+    if (ref.current?.open) ref.current.close();
+    onClose();
   };
 
   return (
@@ -191,6 +195,7 @@ export function Dialog({
         pressedOutside.current = event.target === ref.current;
       }}
       onClick={onClick}
+      onClickCapture={onClickCapture}
     >
       {mounted && (
         <>

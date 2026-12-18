@@ -1,6 +1,6 @@
 "use client";
 import clsx from "clsx";
-import { useId, type InputHTMLAttributes, type TextareaHTMLAttributes } from "react";
+import { useId, type InputHTMLAttributes, type Ref, type TextareaHTMLAttributes } from "react";
 import styles from "./kit.module.css";
 
 type Shared = {
@@ -14,8 +14,14 @@ type Shared = {
   className?: string;
 };
 
-type InputProps = Shared & { multiline?: false } & Omit<InputHTMLAttributes<HTMLInputElement>, "className">;
-type AreaProps = Shared & { multiline: true } & Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, "className">;
+type InputProps = Shared & { multiline?: false; ref?: Ref<HTMLInputElement> } & Omit<
+    InputHTMLAttributes<HTMLInputElement>,
+    "className"
+  >;
+type AreaProps = Shared & { multiline: true; ref?: Ref<HTMLTextAreaElement> } & Omit<
+    TextareaHTMLAttributes<HTMLTextAreaElement>,
+    "className"
+  >;
 
 /** A labelled text field, with its hint and its error tied to it. */
 export function Field(props: InputProps | AreaProps) {
