@@ -1,0 +1,377 @@
+/* ════════════════════════════════════════════════
+   N1 — the public site's one look (docs/design/fundamentos.md, "N1").
+   Imported by the layouts that render `.n1-root`; never by the backoffice
+   (which keeps site.css and its three themes) nor by the CLI version.
+
+   Scope. Every token below lives on `.n1-root`. The mirror on
+   `:root:has(.n1-root:not(.n1-island))` only carries what paints or scrolls
+   outside the subtree (the page under an overscroll, the scroll padding, the
+   scrollbar) and only the layout tokens it needs (`--head`, `--gutter`, `--max`):
+   the colour tokens never reach `:root`, where the CLI version keeps names of
+   its own (`--line`, `--orange`). `.n1-island` is a piece of N1 that leaves the
+   document around it as it is (the top, the foot, the backoffice's preview).
+
+   Surfaces. The site is dark; `[data-surface="paper"]` is a light section.
+   The tokens that depend on the surface (`--text*`, `--line`, `--edge*`,
+   `--accent*`, `--fill`, `--on-fill`, `--focus`) are declared again there, so
+   a component reads one name and is right on both.
+
+   Motion. `html[data-motion="reduce"]` is the only switch (the boot script,
+   src/lib/theme-boot.ts, sets it from the saved choice or the system). No other
+   N1 stylesheet reads `prefers-reduced-motion`.
+
+   `src/lib/n1/tokens.test.ts` compares these tokens with the table of
+   fundamentos.md and checks the scope; `scripts/check-contrast.ts` (in
+   `pnpm lint`) measures the pairs (src/lib/n1/contrast.ts).
+   ════════════════════════════════════════════════ */
+
+/* ── layout: also on the document, for the scroll padding ─────────────────── */
+:is(:root:has(.n1-root:not(.n1-island)), .n1-root) {
+  --gutter: clamp(28px, 6.1vw, 170px);
+  --head: clamp(72px, 9vh, 96px);
+  --max: 1920px;
+}
+@media (max-width: 1200px) {
+  :is(:root:has(.n1-root:not(.n1-island)), .n1-root) {
+    --gutter: 5vw;
+  }
+}
+@media (max-width: 1030px) {
+  :is(:root:has(.n1-root:not(.n1-island)), .n1-root) {
+    --head: 72px;
+  }
+}
+@media (min-width: 761px) and (max-height: 740px) {
+  :is(:root:has(.n1-root:not(.n1-island)), .n1-root) {
+    --head: 68px;
+  }
+}
+@media (max-width: 760px) {
+  :is(:root:has(.n1-root:not(.n1-island)), .n1-root) {
+    --head: 64px;
+    --gutter: 6vw;
+  }
+}
+@media (max-width: 390px) {
+  :is(:root:has(.n1-root:not(.n1-island)), .n1-root) {
+    --gutter: 5vw;
+  }
+}
+
+/* ── colours, faces, curves and layers: the dark surface ────────────────── */
+.n1-root {
+  /* Pages. */
+  --deep: #090a0c;
+  --deep-0: #050608;
+  --deep-1: #08090b;
+  --deep-2: #0a0b0d;
+  --panel: #15171b;
+  --field: #0b0c0f;
+  --paper: #eeefeb;
+
+  /* Fixed colours. */
+  --white: #f6f6f2;
+  --orange: #ff5b1b;
+  --orange-hover: #ff793d;
+  --on-orange: #0b0906;
+  --brand: #ff5919;
+  --ice: #81efdc;
+  --select: #ff935f;
+  --on-select: #0a0908;
+  --note: #f6f6f2;
+  --on-note: #111111;
+  --scrim: #020305a3;
+
+  /* What depends on the surface. */
+  --text: #f6f6f2;
+  --text-2: #ccced3;
+  --text-3: #b2b6bd;
+  --nav: #e2e3e6;
+  --accent: #ff5b1b;
+  --accent-2: #ff5b1b;
+  --line: #ffffff29;
+  --edge: #ffffff60;
+  --edge-2: #ffffff37;
+  --fill: #f6f6f2;
+  --on-fill: #090a0c;
+  --focus: #3bcdb3;
+
+  /* Faces (src/app/n1-fonts.ts). The mono is Cascadia Code, which the
+     [lang] layout already preloads for the CLI version. */
+  --face-display: var(--font-anton), Impact, "Arial Narrow", sans-serif;
+  --face-text: var(--font-space), Arial, sans-serif;
+  --face-mono: var(--font-caskaydia), "Cascadia Code Fallback", "SFMono-Regular", Menlo, Consolas, monospace;
+
+  /* Type scale (prototype base.css; the phone sizes are below). */
+  --size-h1: clamp(110px, min(13.5vw, 18.4svh), 240px);
+  --size-h2: clamp(65px, min(7.8vw, 13vh), 152px);
+  --size-h2-column: clamp(58px, min(6.6vw, 11vh), 124px);
+  --size-mono: clamp(11px, 0.84vw, 14px);
+  --size-body: clamp(17px, 1.32vw, 23px);
+  --size-lead: clamp(16px, min(1.35vw, 2.29vh), 22px);
+  --size-fine: 14px;
+  --size-role: clamp(21px, min(2.03vw, 3.45vh), 36px);
+  --size-action: clamp(15px, 1.05vw, 18px);
+  --size-nav: clamp(14px, 1.02vw, 17px);
+  --size-brand: clamp(19px, 1.46vw, 25px);
+
+  /* Radii. */
+  --radius-pill: 100px;
+  --radius-chip: 40px;
+  --radius-panel: 22px;
+  --radius-note: 12px;
+  --radius-field: 10px;
+
+  /* Curves and durations. */
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+  --ease-launch: cubic-bezier(0.18, 0.66, 0.17, 1);
+  --ease-track: cubic-bezier(0.05, 0.55, 0.2, 1);
+  --ease-name: cubic-bezier(0.17, 0.82, 0.23, 1);
+  --ease-inspect: cubic-bezier(0.22, 0.77, 0.15, 1);
+  --ease-bench: cubic-bezier(0.24, 0.7, 0.19, 1);
+  --dur-press: 150ms;
+  --dur-color: 180ms;
+  --dur-icon: 280ms;
+  --dur-reveal: 320ms;
+  --dur-slide: 245ms;
+  --dur-enter: 820ms;
+  --dur-enter-fade: 580ms;
+
+  /* Layers. Windows are in the top layer, above all of these. */
+  --z-skip: 55;
+  --z-note: 24;
+  --z-radio-top: 18;
+  --z-mast: 15;
+  --z-radio: 13;
+
+  color-scheme: dark;
+}
+
+/* ── the paper surface ──────────────────────────────────────────────────── */
+.n1-root [data-surface="paper"] {
+  --text: #131518;
+  --text-2: #515358;
+  --text-3: #515358;
+  --nav: #131518;
+  /* `--orange` reaches 2.7:1 on paper: text there is this one, icons the second. */
+  --accent: #b23b09;
+  --accent-2: #c3440a;
+  --line: #11131730;
+  --edge: #11131799;
+  --edge-2: #11131760;
+  --fill: #131518;
+  --on-fill: #eeefeb;
+  /* The prototype's #3bcdb3 is 1.7:1 on paper. */
+  --focus: #0b7a6a;
+
+  background: var(--paper);
+  color: var(--text);
+  color-scheme: light;
+}
+
+/* Phone widths. */
+@media (max-width: 760px) {
+  .n1-root {
+    --size-h2: clamp(48px, 12.8vw, 80px);
+    --size-h2-column: clamp(48px, 12.8vw, 80px);
+    --size-mono: 10px;
+    --size-body: 16px;
+    --size-fine: 13px;
+    --size-action: 14px;
+    --size-brand: 18px;
+  }
+}
+
+/* ── the document, while an N1 page is mounted ─────────────────────────── */
+:root:has(.n1-root:not(.n1-island)) {
+  background: #090a0c;
+  color-scheme: dark;
+  scroll-padding-top: var(--head);
+  scrollbar-color: #ffffff4d #090a0c;
+  /* Opening a window hides the scrollbar (kit/dialog.tsx); the gutter stays. */
+  scrollbar-gutter: stable;
+  -webkit-text-size-adjust: 100%;
+}
+:root:has(.n1-root:not(.n1-island)) body {
+  background: #090a0c;
+  transition: none;
+}
+/* A window is open: the page behind it does not scroll (kit/dialog.tsx). */
+:root[data-n1-modal] {
+  overflow: hidden;
+}
+
+/* ── base: zero specificity, so a module's class always wins ─────────────── */
+:where(.n1-root) {
+  /* Nothing in N1 may resolve to the CLI version's face. */
+  --font: var(--face-text);
+  color: var(--text);
+  font: 500 16px/1.5 var(--face-text);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+/* The page, not an island: its own ground, and nothing wider than the screen
+   (`clip`, not `hidden`: a `hidden` ancestor would turn every sticky scene off). */
+:where(.n1-root:not(.n1-island)) {
+  min-height: 100dvh;
+  background: var(--deep);
+  overflow-x: clip;
+}
+:where(.n1-root) :where(*, *::before, *::after) {
+  box-sizing: border-box;
+}
+:where(.n1-root) :where(h1, h2, h3, h4, p, figure, dl, dd, blockquote) {
+  margin: 0;
+}
+:where(.n1-root) :where(h1, h2, .display) {
+  font-family: var(--face-display);
+  font-weight: 400;
+  text-transform: uppercase;
+  line-height: 1.04;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+:where(.n1-root) :where(h1) {
+  font-size: var(--size-h1);
+  letter-spacing: -0.025em;
+  line-height: 1.03;
+}
+:where(.n1-root) :where(h2) {
+  font-size: var(--size-h2);
+}
+:where(.n1-root) :where(a) {
+  color: inherit;
+  text-decoration: none;
+}
+:where(.n1-root) :where(button, input, textarea, select) {
+  font: inherit;
+  color: inherit;
+}
+:where(.n1-root) :where(button) {
+  border: 0;
+  background: none;
+  padding: 0;
+  cursor: pointer;
+  text-align: inherit;
+}
+:where(.n1-root) :where(button:disabled) {
+  cursor: default;
+}
+:where(.n1-root) :where(button, a, input, summary, textarea, select, label) {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+:where(.n1-root) :where(img, svg, video, canvas, picture) {
+  display: block;
+  max-width: 100%;
+  user-select: none;
+}
+:where(.n1-root) :where(img) {
+  -webkit-user-drag: none;
+}
+:where(.n1-root) :where(em) {
+  font-style: normal;
+  color: var(--accent);
+}
+:where(.n1-root) :where(strong, b) {
+  font-weight: 650;
+}
+:where(.n1-root) :where([hidden]:not([hidden="until-found"])) {
+  display: none !important;
+}
+:where(.n1-root) ::selection {
+  color: var(--on-select);
+  background: var(--select);
+}
+/* Seen on dark and on paper alike: `--focus` follows the surface. */
+:where(.n1-root) :focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 5px;
+}
+
+/* ── layout and text helpers ────────────────────────────────────────────── */
+:where(.n1-root) :where(.frame) {
+  width: min(calc(100% - 2 * var(--gutter)), var(--max));
+  margin-inline: auto;
+  position: relative;
+}
+:where(.n1-root) :where(.mono) {
+  font: 500 var(--size-mono) / 1.35 var(--face-mono);
+  letter-spacing: 0.085em;
+  text-transform: uppercase;
+}
+:where(.n1-root) :where(.body, .lead) {
+  font-size: var(--size-body);
+  color: var(--text-2);
+  max-width: 44ch;
+  line-height: 1.55;
+  letter-spacing: -0.02em;
+  font-weight: 450;
+  margin-top: 24px;
+  text-wrap: pretty;
+}
+:where(.n1-root) :where(.lead) {
+  font-size: var(--size-lead);
+  line-height: 1.49;
+  margin-top: 13px;
+}
+:where(.n1-root) :where(.fine) {
+  font-size: var(--size-fine);
+  line-height: 1.55;
+  color: var(--text-3);
+  font-weight: 450;
+  margin-top: 15px;
+}
+@media (max-width: 760px) {
+  :where(.n1-root) :where(.body) {
+    margin-top: 18px;
+    line-height: 1.51;
+  }
+}
+
+/* ── entering on scroll (the motion engine sets the value) ──────────────── */
+/* In the HTML, `data-enter=""` is the last frame: without JavaScript nothing
+   waits for a reveal. The engine sets `ready` before the element reaches the
+   screen and `seen` once it does, one time per element. */
+.n1-root [data-enter] {
+  transition:
+    transform var(--dur-enter) var(--ease),
+    opacity var(--dur-enter-fade);
+}
+.n1-root [data-enter="ready"] {
+  opacity: 0;
+  transform: translateY(36px);
+}
+
+/* ── reduced motion: one switch, set before the first paint ─────────────── */
+:root[data-motion="reduce"]:has(.n1-root) {
+  scroll-behavior: auto;
+}
+:root[data-motion="reduce"] .n1-root,
+:root[data-motion="reduce"] .n1-root *,
+:root[data-motion="reduce"] .n1-root *::before,
+:root[data-motion="reduce"] .n1-root *::after {
+  animation: none !important;
+  transition-duration: 0s !important;
+  transition-delay: 0s !important;
+  scroll-behavior: auto !important;
+}
+:root[data-motion="reduce"] .n1-root [data-enter] {
+  opacity: 1;
+  transform: none;
+}
+
+/* ── on paper there is only the page ───────────────────────────────────── */
+@media print {
+  .n1-root.n1-island {
+    display: none !important;
+  }
+  .n1-root,
+  .n1-root [data-surface="paper"] {
+    --text: #121212;
+    --text-2: #121212;
+    --text-3: #121212;
+    --accent: #121212;
+    background: transparent;
+  }
+}

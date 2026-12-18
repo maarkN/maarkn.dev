@@ -16,11 +16,16 @@ import { themeBootScript } from "./theme-boot";
 
 const root = document.documentElement;
 
-/** The table of docs/design/fundamentos.md: `--c1` / `--c2` share a row. */
+/**
+ * The table of the "Temas" section of docs/design/fundamentos.md: `--c1` /
+ * `--c2` share a row. The "N1" section has tables of its own (n1/tokens.test.ts).
+ */
 function designTable(): Record<string, Tokens> {
   const themes: Record<string, Tokens> = { dusk: {}, light: {}, dracula: {} };
   const columns = Object.keys(themes);
-  for (const line of readFileSync("docs/design/fundamentos.md", "utf8").split("\n")) {
+  const doc = readFileSync("docs/design/fundamentos.md", "utf8");
+  const start = doc.indexOf("\n## Temas");
+  for (const line of doc.slice(start, doc.indexOf("\n## ", start + 1)).split("\n")) {
     const cells = line.split("|").map((cell) => cell.trim());
     const names = cells[1]?.match(/--[a-z0-9-]+/g);
     if (!names) continue;

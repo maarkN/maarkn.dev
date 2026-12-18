@@ -1,5 +1,106 @@
 # Fundamentos
 
+O site público tem um visual só, o **N1** (seção abaixo). As seções seguintes, do princípio à acessibilidade, descrevem o holograma e os três temas, que ficam no backoffice (e no site antigo, até a troca de `n1-redesign` terminar).
+
+## N1 (site público)
+
+Fundo escuro, seções de papel e o laranja da marca. Os tokens vivem em `src/app/n1.css`, sob `.n1-root`; fora dele não existem. O `:root` só recebe, enquanto uma página N1 está montada, o fundo do documento, a margem de rolagem (`--head`) e a calha da barra de rolagem. Um pedaço N1 que não pinta o documento em volta (o topo, o rodapé, a prévia do backoffice) leva também `.n1-island`.
+
+- **Superfícies.** O escuro é o padrão. Uma seção de papel declara `data-surface="paper"`, e os tokens que dependem da superfície (texto, linha, borda, acento, preenchimento e foco) mudam ali; um componente lê o mesmo nome nas duas.
+- **Laranja sobre papel.** `--orange` dá 2,7:1 sobre o papel: ali o texto laranja é `--accent` (`#b23b09`, 5,2:1) e o ícone laranja é `--accent-2` (`#c3440a`, 4,4:1, só para ícone e borda).
+- **Foco.** Contorno de 3 px, a 5 px do elemento, em `--focus`: `#3bcdb3` no escuro e `#0b7a6a` no papel, onde o do protótipo dava 1,7:1. Atinge 3:1 nas duas superfícies, no topo rolado e nas janelas.
+- **Movimento reduzido.** Um atributo só, `data-motion="reduce"` no `<html>`, que o script de boot (`src/lib/theme-boot.ts`) põe antes da primeira pintura: a escolha guardada em `localStorage["maarkn-motion"]` (`reduce` ou `full`) vence o sistema nos dois sentidos; sem escolha, vale o sistema, e a página acompanha uma mudança dele. Com o atributo, `n1.css` desliga toda animação e toda transição do N1, e o que entra com a rolagem já está no lugar. Nenhum outro CSS do N1 lê `prefers-reduced-motion`.
+- **Entrada pela rolagem.** `data-enter` no HTML, vazio: sem JavaScript, nada espera. O motor de movimento põe `ready` antes de o elemento chegar à tela e `seen` quando ele chega, uma vez por elemento.
+- **Fontes.** Anton (títulos, em caixa-alta) e Space Grotesk variável, 300 a 700 (texto), em woff2 latino com `display: optional` e substituta de métrica ajustada (`src/app/n1-fonts.ts`); a monoespaçada é a Cascadia Code, que o layout de `[lang]` já pré-carrega para a Versão CLI. As imagens de compartilhamento usam Anton e as instâncias 500 e 650 da Space Grotesk.
+- **Marca.** O N1 (`MARK`, `src/lib/brand.ts`) em `#ff5919`, que não é o `--orange`. Nos ícones, sobre a placa `#090a0b`.
+- **Imagens.** Em `src/assets/n1/`, AVIF e WebP por largura, com o tamanho de cada uma em `src/lib/n1/images.ts` (`scripts/n1-images.ts`).
+
+`src/lib/n1/tokens.test.ts` compara as tabelas abaixo com `n1.css`, e `scripts/check-contrast.ts` mede os pares (`src/lib/n1/contrast.ts`). Um token novo entra nas duas.
+
+### Cores
+
+| Token | Escuro | Papel | Uso |
+|---|---|---|---|
+| `--deep` | `#090a0c` | — | Página |
+| `--deep-0` | `#050608` | — | Fundo mais escuro (Stack) |
+| `--deep-1` | `#08090b` | — | Fundo das cenas (largada, Talk+, voo) |
+| `--deep-2` | `#0a0b0d` | — | Topo rolado, Sobre mim, barra do navegador |
+| `--panel` | `#15171b` | — | Janela |
+| `--field` | `#0b0c0f` | — | Campo de formulário numa janela |
+| `--paper` | `#eeefeb` | — | Fundo do papel |
+| `--white` | `#f6f6f2` | — | Branco do N1 |
+| `--orange` | `#ff5b1b` | — | Acento: botão primário, linha de leitura, kicker |
+| `--orange-hover` | `#ff793d` | — | Botão primário sob o ponteiro |
+| `--on-orange` | `#0b0906` | — | Texto sobre o laranja |
+| `--brand` | `#ff5919` | — | A marca N1 |
+| `--ice` | `#81efdc` | — | Acento frio: valores e resultados |
+| `--select` | `#ff935f` | — | Fundo do texto selecionado |
+| `--on-select` | `#0a0908` | — | Texto selecionado |
+| `--note` | `#f6f6f2` | — | Fundo do aviso |
+| `--on-note` | `#111111` | — | Texto do aviso |
+| `--scrim` | `#020305a3` | — | O que fica atrás de uma janela |
+| `--text` | `#f6f6f2` | `#131518` | Texto |
+| `--text-2` | `#ccced3` | `#515358` | Texto de apoio |
+| `--text-3` | `#b2b6bd` | `#515358` | Texto miúdo |
+| `--nav` | `#e2e3e6` | `#131518` | Itens do topo |
+| `--accent` | `#ff5b1b` | `#b23b09` | Texto laranja |
+| `--accent-2` | `#ff5b1b` | `#c3440a` | Ícone laranja |
+| `--line` | `#ffffff29` | `#11131730` | Divisória |
+| `--edge` | `#ffffff60` | `#11131799` | Borda de controle |
+| `--edge-2` | `#ffffff37` | `#11131760` | Borda de chip, que o texto identifica |
+| `--fill` | `#f6f6f2` | `#131518` | Preenchimento de controle escolhido ou sob o ponteiro |
+| `--on-fill` | `#090a0c` | `#eeefeb` | Texto sobre o preenchimento |
+| `--focus` | `#3bcdb3` | `#0b7a6a` | Contorno de foco |
+
+### Medidas, tipos, curvas e camadas
+
+Valores do desktop; até 760 px, `--size-h2` e `--size-h2-column` passam a `clamp(48px, 12.8vw, 80px)`, `--size-mono` a 10 px, `--size-body` a 16 px, `--size-fine` a 13 px, `--size-action` a 14 px e `--size-brand` a 18 px. `--gutter` é 5vw até 1200 px, 6vw até 760 px e 5vw até 390 px; `--head` é 72 px até 1030 px, 68 px a partir de 761 px com até 740 px de altura e 64 px até 760 px.
+
+| Token | Valor | Uso |
+|---|---|---|
+| `--gutter` | `clamp(28px, 6.1vw, 170px)` | Margem lateral do `.frame` |
+| `--head` | `clamp(72px, 9vh, 96px)` | Altura do topo e margem de rolagem |
+| `--max` | `1920px` | Largura máxima do `.frame` |
+| `--face-display` | `var(--font-anton), Impact, "Arial Narrow", sans-serif` | Títulos, em caixa-alta |
+| `--face-text` | `var(--font-space), Arial, sans-serif` | Texto, botões, formulários |
+| `--face-mono` | `var(--font-caskaydia), "Cascadia Code Fallback", "SFMono-Regular", Menlo, Consolas, monospace` | Kicker, rótulos, código |
+| `--size-h1` | `clamp(110px, min(13.5vw, 18.4svh), 240px)` | O nome na Abertura |
+| `--size-h2` | `clamp(65px, min(7.8vw, 13vh), 152px)` | Título de seção |
+| `--size-h2-column` | `clamp(58px, min(6.6vw, 11vh), 124px)` | Título de seção em coluna (Engenharia, Desempenho) |
+| `--size-mono` | `clamp(11px, 0.84vw, 14px)` | Kicker e rótulos |
+| `--size-body` | `clamp(17px, 1.32vw, 23px)` | Texto de seção |
+| `--size-lead` | `clamp(16px, min(1.35vw, 2.29vh), 22px)` | Apoio da Abertura |
+| `--size-fine` | `14px` | Texto miúdo |
+| `--size-role` | `clamp(21px, min(2.03vw, 3.45vh), 36px)` | O cargo na Abertura |
+| `--size-action` | `clamp(15px, 1.05vw, 18px)` | Botões e links de ação |
+| `--size-nav` | `clamp(14px, 1.02vw, 17px)` | Topo e controles |
+| `--size-brand` | `clamp(19px, 1.46vw, 25px)` | O nome ao lado da marca |
+| `--radius-pill` | `100px` | Botão |
+| `--radius-chip` | `40px` | Chip |
+| `--radius-panel` | `22px` | Janela |
+| `--radius-note` | `12px` | Aviso |
+| `--radius-field` | `10px` | Campo |
+| `--ease` | `cubic-bezier(0.2, 0, 0, 1)` | Curva de quase tudo |
+| `--ease-launch` | `cubic-bezier(0.18, 0.66, 0.17, 1)` | O carro na largada |
+| `--ease-track` | `cubic-bezier(0.05, 0.55, 0.2, 1)` | A pista na largada |
+| `--ease-name` | `cubic-bezier(0.17, 0.82, 0.23, 1)` | O nome entrando na Abertura |
+| `--ease-inspect` | `cubic-bezier(0.22, 0.77, 0.15, 1)` | A câmera de inspeção do carro |
+| `--ease-bench` | `cubic-bezier(0.24, 0.7, 0.19, 1)` | A barra do Desempenho |
+| `--dur-press` | `150ms` | Botão pressionado |
+| `--dur-color` | `180ms` | Troca de cor |
+| `--dur-icon` | `280ms` | Ícone que se move sob o ponteiro |
+| `--dur-reveal` | `320ms` | Conteúdo que aparece (janela, resultado) |
+| `--dur-slide` | `245ms` | Troca de tela de uma demonstração |
+| `--dur-enter` | `820ms` | Entrada pela rolagem (deslocamento) |
+| `--dur-enter-fade` | `580ms` | Entrada pela rolagem (opacidade) |
+| `--z-skip` | `55` | Link de pular |
+| `--z-note` | `24` | Aviso, sem janela aberta |
+| `--z-radio-top` | `18` | Botão do Rádio no topo, no celular |
+| `--z-mast` | `15` | Topo |
+| `--z-radio` | `13` | Botão do Rádio |
+
+Janelas ficam na camada superior do navegador, acima de tudo isso; o aviso aparece dentro da janela aberta, por cima dela.
+
 ## Princípio
 
 **Só o que é interativo é holograma; conteúdo é sólido.** Moldura, feixe e varredura aparecem em botão, link, card clicável e tag. Texto, número e rótulo nunca ganham moldura. É assim que uma pessoa leiga aprende onde clicar.

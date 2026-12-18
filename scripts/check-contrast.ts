@@ -1,31 +1,43 @@
 /**
- * Contrast of the three themes. The site: every text over every surface it
- * appears on, the edges of the holograms, and the pair of chart series (contrast,
- * lightness, and distance for colour-blind readers). The backoffice: every pair
- * of its own vocabulary.
+ * Contrast of the site and of the backoffice.
+ *
+ * The site (N1, one look): every text over every surface it is written on, dark
+ * and paper, the focus ring, the edge of a control and the solid fills, read
+ * from src/app/n1.css (src/lib/n1/contrast.ts).
+ *
+ * The three themes of src/app/site.css, which the backoffice wears: every text
+ * over every surface it appears on, the edges of the holograms, and the pair of
+ * chart series (contrast, lightness, and distance for colour-blind readers);
+ * and every pair of the backoffice's own vocabulary (src/app/admin/admin.css).
  *
  *   pnpm exec tsx scripts/check-contrast.ts            (also inside `pnpm lint`)
  *   pnpm exec tsx scripts/check-contrast.ts --verbose  (every pair)
  *
- * The colours are read from src/app/site.css and src/app/admin/admin.css, not typed here. Exits 1 and lists
+ * The colours are read from the stylesheets, not typed here. Exits 1 and lists
  * each pair below its minimum.
  */
 import { auditAdmin, readAdminTokens } from "../src/lib/admin/contrast-audit";
+import { auditN1 } from "../src/lib/n1/contrast";
 import { SITE_THEMES } from "../src/lib/site-theme";
 import { readFills, readPalettes } from "../src/lib/site-tokens";
 import { auditTheme, fails } from "../src/lib/theme-audit";
+
+type Row = { theme: string; pair: string; value: number; min: number; max?: number };
 
 const verbose = process.argv.includes("--verbose");
 const palettes = readPalettes();
 const fills = readFills();
 const admin = readAdminTokens();
-const measures = SITE_THEMES.flatMap((theme) => [
-  ...auditTheme(theme, palettes[theme], fills),
-  ...auditAdmin(theme, palettes[theme], admin),
-]);
-const failed = measures.filter(fails);
+const measures: Row[] = [
+  ...auditN1(),
+  ...SITE_THEMES.flatMap((theme) => [
+    ...auditTheme(theme, palettes[theme], fills),
+    ...auditAdmin(theme, palettes[theme], admin),
+  ]),
+];
+const failed = measures.filter((row) => fails(row as Parameters<typeof fails>[0]));
 
-const line = ({ theme, pair, value, min, max }: (typeof measures)[number]) =>
+const line = ({ theme, pair, value, min, max }: Row) =>
   `${theme.padEnd(8)} ${pair.padEnd(62)} ${value.toFixed(2).padStart(6)}  (${
     max === undefined ? `min ${min}` : `${min} to ${max}`
   })`;
@@ -40,6 +52,7 @@ if (failed.length > 0) {
 const closest = measures
   .filter(({ max }) => max === undefined)
   .reduce((a, b) => (b.value / b.min < a.value / a.min ? b : a));
+const n1 = measures.filter(({ theme }) => theme.startsWith("n1")).length;
 console.log(
-  `check-contrast: ${measures.length} pairs in ${SITE_THEMES.length} themes, all in range; closest: ${line(closest).replace(/\s+/g, " ")}`,
+  `check-contrast: ${measures.length} pairs (${n1} of N1, the rest in ${SITE_THEMES.length} themes), all in range; closest: ${line(closest).replace(/\s+/g, " ")}`,
 );
