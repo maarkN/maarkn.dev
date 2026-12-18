@@ -37,9 +37,22 @@ Esta seção foi escrita pela sessão principal. As decisões D1 a D4 vieram de 
 - **D10. Demos do telefone.** As telas de Remote Harness, Dermagenix e DoctorX ficam no código, com dados fictícios, no idioma de cada app: Remote Harness em inglês, Dermagenix e DoctorX em português. O texto em volta (a lista e o painel do caso) vem dos dicionários, e cada app leva à página do projeto. O AGENTS.md registra essa exceção.
 - **D11. Talk+.** As rotas são ilustrativas e ficam nos dicionários, em PT e EN. "Executar exemplo" só simula a resposta, e a seção avisa que aquilo não é o contrato oficial da API.
 - **D12. Trajetória.** "Carreira" vem de `src/lib/timeline.ts`. "Consultoria" e "Autorais" vêm dos projetos (banco, ou o seed quando não há banco).
-- **D13. Textos.** A copy pode melhorar, mas não pode inventar fatos nem números. As fontes são o repositório, `~/workspaces/Career/` e o protótipo.
+- **D13. Textos.** A copy pode melhorar, mas não pode inventar fatos nem números. As fontes são o repositório, o material de carreira de Marco (fora do repositório) e o protótipo.
 - **D14. Som e movimento reduzido.** O som começa desligado (Web Audio). O movimento reduzido segue o sistema e o botão do rodapé. O script de boot, que continua único, aplica a preferência antes da primeira pintura.
 - **D15. Busca.** A busca do site continua, com um botão no cabeçalho e o atalho de teclado, numa janela no visual N1.
+
+### Propostas da sessão principal depois da fundação (2026-12-18, a revisar no QA final)
+
+Respostas às perguntas abertas da especificação e dos grupos 2 e 3.
+
+- **D16. Ícones das demos.** Os ícones de Remote Harness, Dermagenix e DoctorX e o logo do DoctorX entram no repositório. Remote Harness é produto de Marco. Para Dermagenix e DoctorX, Marco já tinha decidido em 2026-12-01 que telas e logos podem ir para o portfólio.
+- **D17. Topo nas páginas internas.** "Projetos" leva à lista de projetos e "Trajetória" à página da carreira, e cada um fica marcado como atual ali. Os outros itens levam às seções da home.
+- **D18. Rodapé e Versão CLI.** O rodapé lista também as páginas (Resumo em 1 minuto, Notas, Links) e a Versão CLI. O link da Versão CLI sai do topo e fica no rodapé, no menu do celular e na busca.
+- **D19. Consultoria.** Não há migração nesta change. O filtro vem dos dados que já existem: projetos para clientes que não estão ligados a uma experiência como funcionário. Se isso não separar os projetos de forma confiável, o filtro fica de fora e o ponto vai ao QA.
+- **D20. Rádio.** O nome do visitante fica só na memória da página e nunca vai ao modelo. Uma persona desconhecida cai na voz neutra, sem erro. As respostas simuladas de cada persona ficam nos dicionários; a simulação neutra de hoje continua no código.
+- **D21. Fonte mono.** O site usa a Cascadia Code, que a Versão CLI já carrega, no lugar da mono do sistema do protótipo.
+- **D22. Nomes.** "Autorais" / "Personal" substitui "Meus" / "Mine" na lista de projetos. O detalhe técnico das rotas do Talk+ também sai em inglês.
+- **D23. LCP.** Se o carro da largada for o elemento LCP e passar de 2,0 s, a decisão (atrasar a entrada do carro ou reduzir a arte) vai ao QA com os números.
 
 <!-- Os agentes de especificação acrescentam abaixo as decisões técnicas (alternativas, migração, desempenho), sem alterar esta seção. -->
 
