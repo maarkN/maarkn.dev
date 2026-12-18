@@ -1,0 +1,27 @@
+/* The flight (how I work) and the stack (group 7). */
+.flight {
+  height: 178svh;
+  background: var(--deep-1);
+  /* It starts under the top, as in the prototype (T12). */
+  scroll-margin-top: calc(-1 * var(--head));
+}
+.flightFrame {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 100svh;
+  padding: calc(var(--head) + 32px) 0 94px;
+}
+.stack {
+  overflow: clip;
+  background: var(--deep-0);
+}
+.stackFrame {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 84svh;
+  padding: clamp(90px, 10vw, 175px) 0;
+}

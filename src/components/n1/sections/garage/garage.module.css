@@ -1,0 +1,24 @@
+/* The garage of projects, on paper (group 5). */
+.garage {
+  overflow: clip;
+  isolation: isolate;
+  background: radial-gradient(ellipse at 55% 40%, #fafbf9 0%, #e8e9e5 75%);
+}
+.garage::before {
+  position: absolute;
+  content: "";
+  inset: 0;
+  z-index: -1;
+  background-image:
+    linear-gradient(90deg, #0001 1px, transparent 1px),
+    linear-gradient(#0001 1px, transparent 1px);
+  background-size: 52px 52px;
+  mask-image: linear-gradient(90deg, transparent 25%, #0009 48%, transparent 81%);
+}
+.showcase {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: calc(100svh - var(--head));
+  padding: clamp(30px, 4.5svh, 76px) 0;
+}

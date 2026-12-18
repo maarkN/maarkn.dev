@@ -1,0 +1,37 @@
+/* The career on paper, about me and the contact (group 8). */
+.career {
+  padding: clamp(60px, 6.7vw, 130px) 0 clamp(82px, 9vw, 165px);
+}
+.pilot {
+  overflow: clip;
+  background: var(--deep-2);
+}
+.pilotFrame {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 90svh;
+  padding: 110px 0;
+}
+.hangar {
+  display: flex;
+  min-height: max(90svh, 675px);
+  isolation: isolate;
+  overflow: clip;
+}
+/* The foot lies over the last `--foot-room` of it (chrome.module.css). */
+.hangarFrame {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 80px 0 calc(var(--foot-room) + 56px);
+}
+@media (max-width: 760px) {
+  .hangar {
+    min-height: max(100svh, 775px);
+  }
+  .hangarFrame {
+    justify-content: flex-start;
+    padding: 80px 0 calc(var(--foot-room) + 40px);
+  }
+}

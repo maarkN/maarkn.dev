@@ -1,0 +1,10 @@
+/* The Resumo window, until group 8 gives it its content. */
+.placeholder {
+  font-size: 17px;
+  line-height: 1.55;
+  color: var(--text-2);
+  max-width: 44ch;
+}
+.page {
+  margin-top: 22px;
+}

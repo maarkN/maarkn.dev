@@ -1,0 +1,51 @@
+/* The race: the opening, the engineering lap and the performance lap (group 4). */
+.race {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  background: var(--deep-1);
+}
+.lap,
+.lap > .frame {
+  min-height: max(100svh, 650px);
+}
+.lap > .frame,
+.frame {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: calc(var(--head) + 32px) 0 94px;
+}
+/* The engineering lap starts under the top, as in the prototype (T12). */
+.engineering {
+  scroll-margin-top: calc(-1 * var(--head));
+}
+.copy {
+  width: 50%;
+}
+.place {
+  margin-bottom: 0;
+}
+.name {
+  margin: 22px 0 26px;
+}
+.name::after {
+  content: ".";
+  color: var(--orange);
+}
+.role {
+  font-size: var(--size-role);
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  line-height: 1.15;
+}
+@media (max-width: 1030px) {
+  .copy {
+    width: 54%;
+  }
+}
+@media (max-width: 760px) {
+  .copy {
+    width: 100%;
+  }
+}

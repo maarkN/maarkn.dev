@@ -1,49 +1,41 @@
 import { notFound } from "next/navigation";
-import { getDictionary, hasLocale } from "@/i18n/config";
-import { AssistantButton } from "@/components/site/assistant/assistant-button";
-import { BaseMenu } from "@/components/site/base-menu";
-import { chromeLabels } from "@/components/site/labels";
+import { Footer } from "@/components/n1/chrome/footer";
+import { n1Labels } from "@/components/n1/chrome/labels";
+import { Masthead } from "@/components/n1/chrome/masthead";
+import { ChromeHosts } from "@/components/n1/chrome/hosts";
+import { N1PageTransition } from "@/components/n1/chrome/page-transition";
+import { RadioTrigger } from "@/components/n1/chrome/radio-trigger";
+import styles from "@/components/n1/chrome/chrome.module.css";
 import { PagePassage } from "@/components/site/page-passage";
-import { PageTransition } from "@/components/site/page-transition";
-import { SiteRail } from "@/components/site/rail";
-import { SiteFooter } from "@/components/site/site-footer";
-import { SiteTop } from "@/components/site/site-top";
-import styles from "@/components/site/site.module.css";
-import { SiteThemeSync } from "@/components/site-theme";
-import { site } from "@/lib/site";
-import { siteFontVars } from "../../site-fonts";
+import { getDictionary, hasLocale } from "@/i18n/config";
+import { n1FontVars } from "../../n1-fonts";
 import "../../site.css";
+import "../../n1.css";
 
 /**
- * Every page of the site: skip link, top, the rail of the home's sections,
- * the page, foot, the assistant and, where the top and the rail have no room,
- * the pages and sections at the base of the screen. One layout for all of
- * them, so none of it is rebuilt on the way from one page to another: the
- * rail keeps what was found, the assistant its conversation.
- *
- * The chrome is dressed by itself (`site-island`), and every page is wrapped
- * in `.site-root`: the home, the projects, the career, the summary, the notes
- * and the links.
+ * Every page of the site, in N1's chrome (spec `site-chrome`): the skip link,
+ * the top, the page, the foot and the Rádio button, with what happens between
+ * pages (focus, scroll, the place the CLI version returns to). The chrome does
+ * not remount between pages, so the sound keeps playing. The pages of the site
+ * before N1 still render here, with their own `site.css`, until group 10 moves
+ * them; the site's faces are N1's only (T5), so they read the fallbacks.
  */
 export default async function SiteLayout({ children, params }: LayoutProps<"/[lang]">) {
   const { lang } = await params;
   if (!hasLocale(lang)) notFound();
-
   const dict = await getDictionary(lang);
-  const labels = chromeLabels(dict.site);
+  const labels = n1Labels(dict.site);
 
   return (
-    <div className={siteFontVars}>
-      <SiteThemeSync />
-      <a href="#content" className={`site-root site-island ${styles.skip}`}>
+    <div className={`${n1FontVars} ${styles.shell}`}>
+      <a href="#content" className={`n1-root n1-island ${styles.skip}`}>
         {labels.skip}
       </a>
-      <SiteTop locale={lang} labels={labels} available={site.available} />
-      <SiteRail locale={lang} labels={labels} />
-      <PageTransition>{children}</PageTransition>
-      <SiteFooter locale={lang} labels={labels} channels={dict.links.links} />
-      <BaseMenu locale={lang} labels={labels} />
-      <AssistantButton locale={lang} labels={labels.assistant} />
+      <Masthead locale={lang} labels={labels} />
+      <N1PageTransition>{children}</N1PageTransition>
+      <Footer locale={lang} labels={labels} />
+      <RadioTrigger locale={lang} label={labels.radio.label} assistant={labels.assistant} />
+      <ChromeHosts locale={lang} labels={labels} />
       <PagePassage />
     </div>
   );

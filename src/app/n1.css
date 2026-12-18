@@ -196,8 +196,10 @@
   background: #090a0c;
   transition: none;
 }
-/* A window is open: the page behind it does not scroll (kit/dialog.tsx). */
-:root[data-n1-modal] {
+/* A window is open: the page behind it does not scroll (kit/dialog.tsx);
+   nor while the phone menu is open (chrome/masthead.tsx). */
+:root[data-n1-modal],
+:root[data-n1-menu] {
   overflow: hidden;
 }
 
@@ -341,6 +343,86 @@
 .n1-root [data-enter="ready"] {
   opacity: 0;
   transform: translateY(36px);
+}
+
+/* ── scenes away from the screen (src/components/n1/motion/scene.ts) ────── */
+/* A section registered as a scene has `data-near` only while it is near the
+   screen: away from it, its CSS loops stop. */
+.n1-root [data-scene]:not([data-near]) *,
+.n1-root [data-scene]:not([data-near]) *::before,
+.n1-root [data-scene]:not([data-near]) *::after {
+  animation-play-state: paused !important;
+}
+
+/* ── passing between pages (chrome/page-transition.tsx, T9) ─────────────── */
+/* The page that leaves fades; the one that comes rises a little as it
+   appears, under 300 ms. The top and the Rádio button have names of their own
+   and do not move. No `@view-transition`: a change of language, a document
+   load, is immediate. */
+::view-transition {
+  pointer-events: none;
+}
+::view-transition-group(.n1-page),
+::view-transition-group(.n1-forward),
+::view-transition-group(.n1-back) {
+  animation: none;
+}
+::view-transition-old(.n1-page),
+::view-transition-old(.n1-forward),
+::view-transition-old(.n1-back) {
+  animation: n1-page-out 140ms cubic-bezier(0.2, 0, 0, 1) both;
+}
+::view-transition-new(.n1-page) {
+  animation: n1-page-in 260ms cubic-bezier(0.2, 0, 0, 1) both;
+}
+::view-transition-new(.n1-forward) {
+  animation: n1-page-forward 260ms cubic-bezier(0.2, 0, 0, 1) both;
+}
+::view-transition-new(.n1-back) {
+  animation: n1-page-back 260ms cubic-bezier(0.2, 0, 0, 1) both;
+}
+::view-transition-group(n1-top),
+::view-transition-group(n1-radio) {
+  z-index: 1;
+  animation: none;
+}
+::view-transition-old(n1-top),
+::view-transition-new(n1-top),
+::view-transition-old(n1-radio),
+::view-transition-new(n1-radio) {
+  animation: none;
+}
+::view-transition-old(n1-top),
+::view-transition-old(n1-radio) {
+  display: none;
+}
+@keyframes n1-page-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes n1-page-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+@keyframes n1-page-forward {
+  from {
+    opacity: 0;
+    transform: translateX(14px);
+  }
+}
+@keyframes n1-page-back {
+  from {
+    opacity: 0;
+    transform: translateX(-14px);
+  }
+}
+:root[data-motion="reduce"]::view-transition-group(*),
+:root[data-motion="reduce"]::view-transition-old(*),
+:root[data-motion="reduce"]::view-transition-new(*) {
+  animation: none !important;
 }
 
 /* ── reduced motion: one switch, set before the first paint ─────────────── */

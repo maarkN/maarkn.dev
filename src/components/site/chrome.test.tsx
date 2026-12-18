@@ -253,13 +253,13 @@ describe("a link to where the visitor already is", () => {
     expect(window.location.hash).toBe("");
   });
 
-  it("does not animate under reduced motion", () => {
-    vi.stubGlobal("matchMedia", () => ({ matches: true, addEventListener() {}, removeEventListener() {} }));
+  it("does not animate under reduced motion, the boot script's switch", () => {
+    document.documentElement.setAttribute("data-motion", "reduce");
     at("/en/projects");
     render(<Page />);
     click($('header a[href="/en/projects"]'));
     expect(answered()).toEqual([{ top: 0, behavior: "instant" }]);
-    vi.unstubAllGlobals();
+    document.documentElement.removeAttribute("data-motion");
   });
 
   it("leaves a filter for the router to take out", () => {

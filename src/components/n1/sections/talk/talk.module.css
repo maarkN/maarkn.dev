@@ -1,0 +1,6 @@
+/* Talk+ (group 6). */
+.api {
+  isolation: isolate;
+  padding: clamp(64px, 6vw, 120px) 0 clamp(90px, 11vw, 175px);
+  background: radial-gradient(ellipse at 14% 54%, #14161a, transparent 61%), var(--deep-1);
+}
