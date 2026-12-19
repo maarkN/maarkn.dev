@@ -25,16 +25,16 @@ Os controles do site, em `src/components/n1/kit/`, desenhados por `kit.module.cs
 | `InlineAnchor` | `link.tsx` | Link dentro do texto para outro site: abre em outra aba e diz isso, com a seta e `newTabLabel` lido depois das palavras |
 | `Chip` | `chip.tsx` | Um filtro, um tema ou uma opção, pressionado ou não, com pelo menos 40 px de altura (os temas do Rádio, os passos e a falha simulada de Como trabalho). `count` mostra quantos há atrás dele |
 | `ChipGroup` | `chip.tsx` | Uma escolha entre poucas (as operações do Desempenho, as rotas do Talk+, os filtros da Trajetória): botões alternáveis num grupo nomeado, sempre um pressionado; pressionar o escolhido não muda nada |
-| `Accordion` | `accordion.tsx` | Uma linha que abre: o `<details>` nativo, que abre sem JavaScript, é achado pela busca do navegador e se anuncia aberto ou fechado. Linhas com o mesmo `name` fecham umas às outras. Só a abertura anima; o `+` vira `−` |
+| `Accordion` | `accordion.tsx` | Uma linha que abre: o `<details>` nativo, que abre sem JavaScript, é achado pela busca do navegador e se anuncia aberto ou fechado. Linhas com o mesmo `name` fecham umas às outras. Só a abertura anima; o `+` gira e vira `×`, ou, com `openIcon="minus"` (a Stack), vira `−` sem girar |
 | `Field` | `field.tsx` | Campo de texto com rótulo visível, dica e erro ligados por `aria-describedby`; `multiline` para área de texto; `invalid` marca sem mensagem quando o erro é do formulário inteiro. Texto em 16 px, para o celular não aproximar a página |
 | `Dialog` | `dialog.tsx` | A janela ([abaixo](#janela)) |
 | `notify`, `copyText`, `NoticeOutlet` | `notice.tsx` | O aviso ([abaixo](#aviso)) |
-| `Kicker` | `kicker.tsx` | O rótulo curto, com as listras laranja, acima do título de uma seção ou janela. É texto, nunca controle |
+| `Kicker` | `kicker.tsx` | O rótulo curto, com as listras laranja, acima do título de uma seção ou janela. É texto, nunca controle. Até 760 px, o espaçamento (0,065em) e a margem (19 px) do protótipo |
 | `Icon` | `icon.tsx` | Um dos 47 ícones de `src/lib/n1/icons.ts`, 1,25em, na cor do texto, sempre `aria-hidden`: o que ele quer dizer está nas palavras ao lado ou no nome do controle |
 
 ## Janela
 
-`Dialog` é o `<dialog>` nativo aberto com `showModal()`: a camada superior do navegador deixa a página inerte atrás dele e o mantém dentro de `.n1-root`, sem portal. Há uma por uso (Resumo, busca, Rádio, mensagem, Playlist, demonstração ampliada, experiência da carreira, galeria), nunca uma janela única que troca de conteúdo.
+`Dialog` é o `<dialog>` nativo aberto com `showModal()`: a camada superior do navegador deixa a página inerte atrás dele e o mantém dentro de `.n1-root`, sem portal. Dentro de uma seção de papel, a `<dialog>` volta aos tokens escuros (`n1.css`; `tokens.test.ts` os mantém iguais aos do escuro, e a impressão também os cobre), então a janela é escura onde quer que abra. Há uma por uso (Resumo, busca, Rádio, mensagem, Playlist, demonstração ampliada, experiência da carreira, galeria), nunca uma janela única que troca de conteúdo.
 
 - **Abre** com o painel subindo e **fecha** esmaecendo (180 ms), as duas imediatas com movimento reduzido. O `<dialog>` é só a camada; o painel dentro dele é o que aparece e anima.
 - **Fecha** com `Esc`, com o botão "Fechar" (`closeLabel`), com um clique fora (uma seleção feita dentro e solta fora não conta) e com um link de dentro que leva a outro lugar; nesse caso o foco segue o link, senão volta a quem abriu.

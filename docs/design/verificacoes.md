@@ -93,10 +93,12 @@ O que `scripts/e2e-site.mjs` e os scripts que ele junta cobrem, no site N1, na V
 132. O JavaScript próprio da home, com o motor e as seções, soma menos de 60 kB comprimidos (lê o `.next/build-manifest.json` do checkout); busca, Rádio, som, Resumo e demonstrações não estão nele.
 133. O motor de som não é baixado na carga, só no clique que liga o som.
 134. Com a home parada por 5 s depois da carga, nenhum quadro é pedido e o layout e o estilo não são recalculados.
-135. Cada página pré-carrega só Anton, Space Grotesk e Cascadia Code, e nenhuma pede Hubot Sans, Mona Sans ou DaddyTimeMono.
+135. Cada página do site pré-carrega só Anton e Space Grotesk, baixa a Cascadia Code uma vez, sem pré-carga, e nenhuma pede Hubot Sans, Mona Sans ou DaddyTimeMono; a Versão CLI pré-carrega e baixa só a Cascadia Code.
 136. O botão do Rádio pulsa depois da carga, e não pulsa com movimento reduzido, pelo sistema ou pelo botão do rodapé; rolar troca o botão com o nome pelo círculo e volta, sem deslocar a página.
 137. Impressa antes de rolar, a página mostra todo bloco que esperava a rolagem para aparecer.
 138. A troca de página passa numa transição, com o topo e o botão do Rádio parados, em menos de 300 ms.
+162. Carregada, um link para uma seção rola suave até ela; recarregada no meio da página ou aberta numa seção, chega de uma vez; com movimento reduzido, nada rola suave (`n1:rolagem`).
+163. Em 390 px, o rótulo de cada seção tem o espaçamento e a margem do protótipo, a área aberta da Stack mostra um menos, e a janela aberta de uma seção de papel tem as cores da superfície escura (`n1:kit no celular`).
 
 **Corrida: Abertura, Engenharia e Desempenho** (`scripts/e2e-n1-race.mjs`, `--only n1:corrida:`)
 
@@ -105,6 +107,8 @@ O que `scripts/e2e-site.mjs` e os scripts que ele junta cobrem, no site N1, na V
 141. O velocímetro fica no lugar; o túnel de vento responde ao teclado; o Desempenho troca de operação e mostra antes e depois.
 142. Com movimento reduzido, sem JavaScript ou sem os scripts das cenas, as três seções ficam legíveis, sem largada e sem nada escondido.
 143. Nenhum deslocamento de layout na carga, na largada nem na rolagem, em 390 e 1440 px.
+164. Com os scripts bloqueados, em 390 e 1440 px, o carro está na primeira pintura, na pose de saída e opaco, e o LCP é uma imagem da cena pintada logo depois de chegar (o carro em 390 px); 5 s depois, a largada acontece sozinha e o carro para na pista (`n1:corrida:carro na primeira pintura`).
+165. A largada parte da pose do HTML do servidor e chega ao repouso sem salto (`n1:corrida:largada da pose do servidor`).
 
 **Projetos e telefone** (`scripts/e2e-n1-garage.mjs`, `--only garagem:`)
 
@@ -140,7 +144,7 @@ O que `scripts/e2e-site.mjs` e os scripts que ele junta cobrem, no site N1, na V
 158. A janela da carreira e os destaques dos projetos respeitam o movimento reduzido, pelo sistema e pela escolha do rodapé, nos dois sentidos.
 159. O resumo impresso cabe numa folha.
 
-**Topo e toque**
+**Topo e toque** (`scripts/e2e-chrome.mjs`, `--only topo:` e `--only busca:aparência`)
 
 160. No celular, nenhum alvo do topo é menor que 24 × 24 px e nada transborda na horizontal; nas seções e nas janelas, os controles têm 44 px.
 161. Todo texto do topo, do menu, da busca, do rodapé e das janelas atinge 4.5:1 contra os pixels atrás dele, no topo transparente e no sólido, e o foco atinge 3:1 no escuro e no papel.

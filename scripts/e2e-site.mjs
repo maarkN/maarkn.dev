@@ -196,7 +196,7 @@ const HERE = `location.pathname + location.search + location.hash`;
 
 /**
  * A âncora está à vista, logo abaixo do que cobre o topo (o `scroll-padding-top`
- * do documento no N1, `--site-top`, mais o `scroll-margin-top` dela), ou a
+ * do documento no N1, `--head`, mais o `scroll-margin-top` dela), ou a
  * página não rola até ela.
  */
 const AT_ANCHOR = `(() => {
