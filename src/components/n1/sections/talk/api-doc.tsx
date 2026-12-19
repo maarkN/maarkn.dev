@@ -72,11 +72,14 @@ export async function copyJson(json: string, pre: Element | null, labels: Pick<D
  * The Talk+ API reference (D11), in the vocabulary of Swagger UI: endpoint
  * groups to filter, one route open at a time, a colour per method, and "try
  * it out" that only shows the route's mock response. Every route is in the
- * server's HTML and opens without JavaScript (a `<details>` each): until the
- * page answers (`data-ready`), every group shows, and the filters and
- * "Executar exemplo" keep their place unseen (`data-js`). Then the first
- * group is the one chosen, as in the prototype; the groups it hides come
- * after it, so nothing on the screen moves.
+ * server's HTML and opens without JavaScript (a `<details>` each). The HTML
+ * is laid out as the first filter, the prototype's, shows it: only the first
+ * group, its title for a screen reader, while the filters and "Executar
+ * exemplo" keep their place unseen (`data-js`) until the page answers
+ * (`data-ready`). So hydrating changes only their visibility, and an anchor
+ * or a scroll restored below Talk+ lands where it was aimed. Without
+ * JavaScript (`scripting: none`), every group shows under its title, and
+ * nothing is kept for the controls that never come.
  */
 export function ApiDoc({
   groups,

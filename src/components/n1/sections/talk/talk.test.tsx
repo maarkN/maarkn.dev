@@ -185,16 +185,29 @@ describe("Talk+ in the server's HTML", () => {
     expect(details.map((d) => d.hasAttribute("open"))).toEqual(routes.map((_, i) => i === 0));
   });
 
-  it("shows every group until the page answers, and the filters and the run button keep their place unseen", async () => {
+  it("is laid out as the page that answers: the first group, while the filters and the run button keep their place unseen", async () => {
     const html = await serverHtml("pt-BR");
     const doc = html.querySelector("[data-talk-doc]")!;
     expect(doc.hasAttribute("data-ready")).toBe(false);
-    // The groups the first filter hides are marked, but only `[data-ready]` hides them.
+    // The groups the first filter hides are hidden from the server on, so an anchor below Talk+ is aimed right.
     expect(html.querySelectorAll("[data-off]")).toHaveLength(4);
-    expect(CSS).toMatch(/\.doc\[data-ready\] \.group\[data-off\] \{\n  display: none;/);
-    expect(CSS).toMatch(/\.doc:not\(\[data-ready\]\) \[data-js\] \{\n  visibility: hidden;/);
+    expect(html.querySelector("[data-talk-doc] [data-all]")).toBeNull();
+    expect(CSS).toMatch(/\n\.group\[data-off\] \{\n  display: none;/);
+    expect(CSS).toMatch(/\n\.groups:not\(\[data-all\]\) \.groupTitle \{\n  position: absolute;/);
+    expect(CSS).not.toMatch(/\[data-ready\][^{]*(\.group|\.groupTitle)/);
+    // Hydrating changes only the visibility of what was kept in its place.
+    expect(CSS).toMatch(/\.doc:not\(\[data-ready\]\) \[data-js\] \{\n  visibility: hidden;\n\}/);
     expect(html.querySelectorAll("[data-js]")).toHaveLength(1 + ROUTES.length);
     expect(html.querySelector("[data-js] [role=group]")!.getAttribute("aria-label")).toBe(WORDS["pt-BR"].talk.doc.filters);
+  });
+
+  it("shows every group under its title without JavaScript and on paper, with no room kept for the controls", () => {
+    const start = CSS.indexOf("@media (scripting: none), print {");
+    expect(start).toBeGreaterThan(-1);
+    const block = CSS.slice(start, CSS.indexOf("\n}\n", start));
+    expect(block).toMatch(/\.group\[data-off\] \{\n    display: grid;/);
+    expect(block).toMatch(/\.groups:not\(\[data-all\]\) \.groupTitle \{\n    position: static;/);
+    expect(block).toMatch(/\.doc \[data-js\],\n  \.tryRow \{\n    display: none;/);
   });
 });
 

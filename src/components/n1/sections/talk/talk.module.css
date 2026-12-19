@@ -77,7 +77,8 @@
   box-shadow: 0 40px 70px #0005;
   transform-origin: 50% 0;
 }
-/* The filters and "Executar exemplo" keep their place until the page answers. */
+/* The filters and "Executar exemplo" keep their place, unseen, until the page
+   answers: hydrating then changes only their visibility, and nothing moves. */
 .doc:not([data-ready]) [data-js] {
   visibility: hidden;
 }
@@ -129,7 +130,7 @@
   gap: 6px;
 }
 .filters button {
-  min-height: 34px;
+  min-height: 38px;
   padding: 8px 13px;
   font-size: 13px;
   font-weight: 650;
@@ -153,7 +154,10 @@
   gap: 8px;
   min-width: 0;
 }
-.doc[data-ready] .group[data-off] {
+/* The server's HTML already lays out as the first filter does (only its group,
+   its title for a screen reader): an anchor below Talk+ is aimed at the layout
+   the page keeps once it answers. */
+.group[data-off] {
   display: none;
 }
 .groupTitle {
@@ -165,7 +169,7 @@
   color: var(--text-3);
 }
 /* One group chosen: its chip names it, and its title stays for a screen reader only. */
-.doc[data-ready] .groups:not([data-all]) .groupTitle {
+.groups:not([data-all]) .groupTitle {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -176,6 +180,28 @@
 .rows {
   display: grid;
   gap: 8px;
+}
+/* Without JavaScript, and on paper: every group, each under its title, and no
+   room kept for the filters and "Executar exemplo", which never come. */
+@media (scripting: none), print {
+  .groups {
+    margin-top: 24px;
+  }
+  .group[data-off] {
+    display: grid;
+  }
+  .groups:not([data-all]) .groupTitle {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
+    white-space: normal;
+  }
+  .doc [data-js],
+  .tryRow {
+    display: none;
+  }
 }
 
 /* A route: the colour of its method on the edge, the badge and the examples. */
@@ -569,13 +595,6 @@
   .doc {
     transform: none !important;
     box-shadow: none;
-  }
-  .doc[data-ready] .group[data-off] {
-    display: grid;
-  }
-  .filters,
-  .tryRow {
-    display: none;
   }
 }
 
