@@ -88,7 +88,9 @@ describe("the career", () => {
     const bars = all(doc, "[data-timeline] ol[aria-label] a");
     expect(bars).toHaveLength(timeline.length);
     const nectar = bars.find((a) => a.getAttribute("href") === "/pt-BR/career/nectar-crm");
-    expect(text(nectar)).toBe("Nectar CRM, Desenvolvedor Sênior (Nível 2), jan 2024 – nov 2024");
+    // Its name is its label: one string, no space the hidden text would add before the comma.
+    expect(nectar?.getAttribute("aria-label")).toBe("Nectar CRM, Desenvolvedor Sênior (Nível 2), jan 2024 – nov 2024");
+    expect(text(nectar)).toBe("Nectar CRM");
     // The years are seen, not read.
     expect(doc.querySelector("[data-timeline] ol[aria-hidden=true]")).not.toBeNull();
   });

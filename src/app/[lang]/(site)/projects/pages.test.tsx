@@ -6,7 +6,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
  * The list and the detail of the projects, from `projects-repo` to the HTML
  * the server sends: what is there without JavaScript. Without a database the
  * seed; with one, its rows. What only the browser does (the highlights passing,
- * the gallery window, copying) is in `components/n1/pages/projects`.
+ * the gallery window, copying) is in `components/n1/pages/projects/projects.test.tsx`.
  */
 
 const held = vi.hoisted(() => ({ configured: false, rows: [] as Record<string, unknown>[] }));
@@ -242,7 +242,9 @@ describe("the detail, on the server", () => {
 
   it("without images shows its icon on the stand and no gallery", async () => {
     const doc = await detail("en", "go-v2-fiscal-backend");
-    expect(doc.querySelector("[data-showroom][aria-hidden=true]")).not.toBeNull();
+    expect(doc.querySelector("header [data-showroom][aria-hidden=true]")).not.toBeNull();
+    // Once, beside the name: not also small before it.
+    expect(doc.querySelectorAll("header [class*=plate]")).toHaveLength(1);
     expect(headings(doc)).not.toContain("Gallery");
     expect(doc.querySelector("section[aria-labelledby=gallery]")).toBeNull();
     /* The only pictures are the icons of the projects around it. */
@@ -278,6 +280,7 @@ describe("the detail, on the server", () => {
     expect([...gallery.querySelectorAll("[lang]")].map((el) => el.getAttribute("lang"))).toEqual(["pt-BR"]);
     expect(doc.querySelector("figure[class*=screen] figcaption")?.textContent).toBe("The board");
     expect(doc.querySelector("[data-showroom]")).toBeNull();
+    expect(doc.querySelectorAll("header [class*=plate]")).toHaveLength(1);
   });
 
   it("is in the language of the page, and marks what only exists in the other", async () => {

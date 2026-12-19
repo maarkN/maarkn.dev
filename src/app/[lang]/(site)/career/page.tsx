@@ -45,6 +45,8 @@ export default async function CareerPage({ params }: PageProps<"/[lang]/career">
   const words = dict.site.n1.pages;
   const t = words.career;
   const numbers = dict.bigNumbers.items;
+  // The labels read on from the number, as the prototype's: "6+ years building…".
+  const after = (label: string) => label.charAt(0).toLocaleLowerCase(lang) + label.slice(1);
   const items = timeline.map((entry) => experienceItem(lang, dict, entry));
   const axis = timelineAxis(timeline, new Date());
 
@@ -64,17 +66,21 @@ export default async function CareerPage({ params }: PageProps<"/[lang]/career">
       {/* The window opens from inside the explorer, so the explorer wraps the
           paper band instead of sitting in it: a window is dark, and the paper
           would lend it its colours. */}
-      <CareerExplorer items={items} labels={{ ...t.detail, ...t.window }}>
+      <CareerExplorer
+        items={items}
+        labels={{ ...t.detail, ...t.window }}
+        titles={{ list: dict.site.pages.career, experience: dict.site.meta.experience }}
+      >
         <div className={`${pageStyles.paper} ${pageStyles.band}`} data-surface="paper">
           <div className="frame">
             <Numbers
               label={t.numbers}
               className={styles.numbersRow}
               items={[
-                { key: "years", value: numbers.years.value, label: numbers.years.label },
-                { key: "projects", value: numbers.projects.value, label: numbers.projects.label },
-                { key: "llm", value: numbers.stacks.value, label: numbers.stacks.label },
-                { key: "mentor", value: t.mentor.value, label: t.mentor.label },
+                { key: "years", value: numbers.years.value, label: after(numbers.years.label) },
+                { key: "projects", value: numbers.projects.value, label: after(numbers.projects.label) },
+                { key: "llm", value: numbers.stacks.value, label: after(numbers.stacks.label) },
+                { key: "mentor", value: t.mentor.value, label: after(t.mentor.label) },
               ]}
             />
 

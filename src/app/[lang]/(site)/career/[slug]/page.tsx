@@ -6,6 +6,7 @@ import { ExperienceDetail } from "@/components/n1/pages/career/detail";
 import { experienceItem } from "@/components/n1/pages/career/items";
 import styles from "@/components/n1/pages/career/career.module.css";
 import { Trail } from "@/components/n1/pages/cover";
+import { lostMetadata } from "@/components/n1/pages/lost";
 import pageStyles from "@/components/n1/pages/page.module.css";
 import { getDictionary, hasLocale, locales } from "@/i18n/config";
 import { neighbours } from "@/lib/site/career";
@@ -20,7 +21,8 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps<"/[lang]/career/[slug]">): Promise<Metadata> {
   const { lang, slug } = await params;
   const entry = timelineBySlug(slug);
-  if (!entry || !hasLocale(lang)) return {};
+  if (!hasLocale(lang)) return {};
+  if (!entry) return lostMetadata(lang);
   const dict = await getDictionary(lang);
   return pageMetadata(lang, `/career/${slug}`, {
     title: dict.site.meta.experience.replace("{company}", entry.company),

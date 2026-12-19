@@ -1678,7 +1678,7 @@
           "figures": {
             "imobitech": {
               "value": "2,419 → 18.8 ms",
-              "label": "on the heaviest inbox query (synthetic base of 200k conversations)"
+              "label": "on the inbox's \"awaiting reply\" count (synthetic base of 200k conversations)"
             },
             "freelance": {
               "value": "11,744",
@@ -1715,6 +1715,7 @@
           },
           "values": {
             "role": "Senior Full Stack Engineer / Tech Lead",
+            "roleLang": "en",
             "seniority": "Senior and technical lead, {years} years",
             "now": "Tech Lead at Imobitech, with my own consultancy alongside",
             "seeking": "Senior backend, full stack, Tech Lead and AI/LLM roles",
@@ -1779,6 +1780,7 @@
         "links": {
           "kicker": "Links · Goiânia, Brazil",
           "role": "Senior Full Stack Engineer / Tech Lead",
+          "roleLang": "en",
           "bio": "I lead a team of four developers at Imobitech and build Go and TypeScript backends, web and mobile apps, and LLM features: RAG, WhatsApp agents, extraction pipelines. Open to senior roles, remote or with relocation.",
           "available": "Open to new opportunities",
           "label": "Channels",
@@ -1796,6 +1798,7 @@
       "notFound": {
         "title": "Off the track.",
         "kicker": "Error 404",
+        "meta": "Page not found",
         "home": "Back to the start",
         "project": {
           "text": "This address is not a project. It may have changed, or the project left the portfolio. Every one of them is on the list.",

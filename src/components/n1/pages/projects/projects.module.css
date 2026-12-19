@@ -155,10 +155,14 @@
   align-items: center;
   gap: 8px;
 }
+/* A rule between the fields, not a dot: a category has its own ("AI · Chatbots"). */
 .cardMeta > span + span::before {
-  content: "·";
-  content: "·" / "";
+  content: "";
+  width: 1px;
+  height: 0.95em;
   margin-right: 2px;
+  background: currentColor;
+  opacity: 0.45;
 }
 .cardStack {
   display: flex;
@@ -515,8 +519,14 @@
 .meta [data-icon] {
   font-size: 16px;
 }
+/* Without images the icon is on its stand, beside the name: once. */
+.top[data-stand] {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+}
 @media (max-width: 600px) {
-  .top {
+  .top,
+  .top[data-stand] {
     grid-template-columns: 1fr;
   }
 }
@@ -551,17 +561,13 @@
   text-transform: none;
   color: var(--text-2);
 }
+/* The stand, with the light under it and the floor's grid fading out. */
 .showroom {
   position: relative;
   display: grid;
   place-items: center;
-  min-height: clamp(300px, 34vw, 560px);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-panel);
-  overflow: hidden;
-  background:
-    radial-gradient(circle at 50% 50%, #ffffff0d 0%, transparent 46%),
-    linear-gradient(180deg, var(--deep-1), var(--deep-0));
+  padding: clamp(10px, 1.4vw, 26px);
+  background: radial-gradient(circle at 50% 50%, #ffffff0d 0%, transparent 62%);
 }
 .showroom::before {
   position: absolute;
@@ -571,6 +577,16 @@
     linear-gradient(90deg, #ffffff08 1px, transparent 1px), linear-gradient(#ffffff08 1px, transparent 1px);
   background-size: 52px 52px;
   mask-image: radial-gradient(circle at 50% 50%, #000 0%, transparent 70%);
+}
+@media (max-width: 600px) {
+  .showroom {
+    order: -1;
+    justify-self: start;
+    padding: 0;
+  }
+  .showroom .stand {
+    width: 128px;
+  }
 }
 
 /* ── the detail: the body, on paper ─────────────────────────────────────── */
@@ -778,18 +794,28 @@
 .viewer {
   margin: 0;
 }
+/* One box for every image, each whole inside it: walking the gallery does
+   not resize the window, move its arrows or make it start or stop scrolling
+   (which would take the focus from it). */
 .viewerStage {
   display: grid;
   place-items: center;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  max-height: calc(100dvh - 300px);
   border-radius: 14px;
   overflow: hidden;
   background: var(--deep-0);
 }
 .viewerStage img {
   width: 100%;
-  height: auto;
-  max-height: calc(100dvh - 260px);
+  height: 100%;
   object-fit: contain;
+}
+@media (max-width: 600px) {
+  .viewerStage {
+    aspect-ratio: 3 / 4;
+  }
 }
 .viewer figcaption {
   display: flex;
@@ -824,6 +850,7 @@
   .garage,
   .toolbar,
   .screenBand,
+  .showroom,
   .more {
     display: none;
   }

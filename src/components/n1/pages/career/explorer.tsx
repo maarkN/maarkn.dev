@@ -13,6 +13,7 @@ import {
 } from "react";
 import { loadPart } from "@/components/n1/chrome/load-part";
 import { plainClick } from "@/components/n1/chrome/links";
+import { fill } from "@/lib/admin/text";
 import type { ExperienceItem } from "./items";
 import type { CareerWindowLabels, CareerWindowProps } from "./window";
 
@@ -52,17 +53,24 @@ function writeAddress(how: "push" | "replace", href: string) {
  * list where it was, and forward opens it again. The router hears none of it,
  * so nothing scrolls, moves the focus or passes as a page.
  *
+ * While the window is open the tab says which experience it is, as its page
+ * would (`titles.experience` where the career's own title was); closing it
+ * gives the career its title back.
+ *
  * Pointing at or focusing an experience, in the timeline or in the list,
  * lights it in the other one.
  */
 export function CareerExplorer({
   items,
   labels,
+  titles,
   className,
   children,
 }: {
   items: ExperienceItem[];
   labels: CareerWindowLabels;
+  /** The career's title, and an experience's (`{company}`), as their pages' metadata say them. */
+  titles: { list: string; experience: string };
   className?: string;
   children: ReactNode;
 }) {
@@ -155,6 +163,21 @@ export function CareerExplorer({
 
   const move = (item: ExperienceItem) => show(item, "replace");
   const current = items.find((item) => item.slug === open) ?? null;
+
+  // The tab's title follows the window. Nothing is given back when the career
+  // leaves with the window open: the next page has written its own.
+  const company = current?.company ?? null;
+  const listTitle = useRef<string | null>(null);
+  useEffect(() => {
+    if (company === null) {
+      if (listTitle.current !== null) document.title = listTitle.current;
+      listTitle.current = null;
+      return;
+    }
+    const before = (listTitle.current ??= document.title);
+    const own = fill(titles.experience, { company });
+    document.title = before.includes(titles.list) ? before.replace(titles.list, own) : own;
+  }, [company, titles.list, titles.experience]);
 
   return (
     <div

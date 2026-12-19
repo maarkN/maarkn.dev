@@ -25,6 +25,46 @@
   scrollbar-width: thin;
   padding-bottom: 6px;
 }
+/* Narrower than the drawing: the edges fade where more of it is hidden, as far
+   as the scroll can still go (a scroll-driven mask, where the browser has it). */
+@supports (animation-timeline: scroll()) {
+  .timeline {
+    mask-image: linear-gradient(
+      90deg,
+      transparent,
+      #000 var(--fade-start, 0px),
+      #000 calc(100% - var(--fade-end, 0px)),
+      transparent
+    );
+    animation: timeline-fade linear both;
+    animation-timeline: scroll(self inline);
+  }
+}
+@property --fade-start {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@property --fade-end {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@keyframes timeline-fade {
+  0% {
+    --fade-start: 0px;
+    --fade-end: 48px;
+  }
+  8%,
+  92% {
+    --fade-start: 48px;
+    --fade-end: 48px;
+  }
+  100% {
+    --fade-start: 48px;
+    --fade-end: 0px;
+  }
+}
 .track {
   --lane-height: 54px;
   position: relative;
@@ -66,6 +106,17 @@
   height: 44px;
   padding-right: 3px;
 }
+/* A short bar shows its whole name while pointed at, focused or lit, over its
+   neighbours; past the middle of the years it grows to the left. */
+.bars li:is(:hover, :focus-within, [data-lit]) {
+  z-index: 1;
+  width: max-content;
+  min-width: max(44px, var(--width));
+}
+.bars li[data-end]:is(:hover, :focus-within, [data-lit]) {
+  left: auto;
+  right: var(--right);
+}
 .bar {
   position: relative;
   display: flex;
@@ -73,7 +124,8 @@
   height: 100%;
   padding: 0 12px;
   border-radius: 8px;
-  overflow: hidden;
+  /* `clip`, not `hidden`: the name sticks to the timeline's edge, not the bar's. */
+  overflow: clip;
   color: var(--on-fill);
   background: var(--fill);
   font-size: 13.5px;
@@ -89,7 +141,11 @@
   color: var(--on-orange);
   background: var(--orange);
 }
+/* While its bar is in view, the name is too: it stays at the edge the
+   timeline scrolled to. */
 .barName {
+  position: sticky;
+  left: 12px;
   overflow: hidden;
   text-overflow: ellipsis;
 }

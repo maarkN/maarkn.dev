@@ -4,6 +4,7 @@ import { ButtonAnchor, ButtonLink } from "@/components/n1/kit/button";
 import { InlineAnchor } from "@/components/n1/kit/link";
 import { Kicker } from "@/components/n1/kit/kicker";
 import { Trail } from "@/components/n1/pages/cover";
+import { lostMetadata } from "@/components/n1/pages/lost";
 import pageStyles from "@/components/n1/pages/page.module.css";
 import { quickAnswers } from "@/components/n1/pages/projects/answers";
 import { projectArt } from "@/components/n1/pages/projects/art";
@@ -28,13 +29,14 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/projects/[
   const { lang, slug } = await params;
   if (!hasLocale(lang)) return {};
   const project = (await getAllProjects(lang)).find((p) => p.slug === slug);
-  if (!project) return {};
+  if (!project) return lostMetadata(lang);
   return pageMetadata(lang, `/projects/${slug}`, { title: project.name, description: project.tagline?.value ?? "" });
 }
 
 /**
  * One project, in N1: the path back, its icon, name and facts, what to do
- * with it; its first image whole, or without images its icon on a stand; then
+ * with it; its first image whole under them, or without images its icon on a
+ * stand beside them (once: not also small before the name); then
  * on paper what it is, Marco's role, what he delivered, the gallery and the
  * quick questions, beside the fact sheet, the links and the way to talk; then
  * similar projects and the next one. Text that only exists in the other
@@ -82,8 +84,8 @@ export default async function ProjectPage({ params }: PageProps<"/[lang]/project
               { label: project.name },
             ]}
           />
-          <div className={styles.top}>
-            <ProjectIcon project={project} art={projectArt(project.slug)} size="lg" />
+          <div className={styles.top} data-stand={images.length > 0 ? undefined : ""}>
+            {images.length > 0 && <ProjectIcon project={project} art={projectArt(project.slug)} size="lg" />}
             <div>
               <Kicker>{fill(d.kicker, { category, year: project.year })}</Kicker>
               <h1 id="project-title" tabIndex={-1} className={pageStyles.title} data-long="">
@@ -116,16 +118,7 @@ export default async function ProjectPage({ params }: PageProps<"/[lang]/project
                 <CopyLink labels={d.actions} />
               </div>
             </div>
-          </div>
-        </div>
-      </header>
-
-      <ProjectGallery name={project.name} images={images} labels={d.gallery}>
-        <div className={styles.screenBand}>
-          <div className="frame" data-enter="">
-            {images.length > 0 ? (
-              <GalleryScreen />
-            ) : (
+            {images.length === 0 && (
               <div className={styles.showroom} aria-hidden="true" data-showroom="">
                 <div className={styles.stand}>
                   <ProjectIcon project={project} art={projectArt(project.slug)} size="xl" />
@@ -134,6 +127,16 @@ export default async function ProjectPage({ params }: PageProps<"/[lang]/project
             )}
           </div>
         </div>
+      </header>
+
+      <ProjectGallery name={project.name} images={images} labels={d.gallery}>
+        {images.length > 0 && (
+          <div className={styles.screenBand}>
+            <div className="frame" data-enter="">
+              <GalleryScreen />
+            </div>
+          </div>
+        )}
 
         <div className={`${pageStyles.paper} ${pageStyles.band}`} data-surface="paper">
           <div className={`frame ${styles.columns}`}>

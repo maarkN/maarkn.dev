@@ -10,8 +10,11 @@ import styles from "./career.module.css";
  * other (`timelineAxis`). Each bar is a link to the experience, named by its
  * company, role and period: the drawing is also a list a screen reader reads
  * and a keyboard goes through, oldest first, as the eye does. The years are
- * seen, not read. Narrower than the drawing, it scrolls on its own; the page
- * does not.
+ * seen, not read. A bar too short for its name shows it whole while pointed
+ * at, focused or lit from the list, growing towards the middle of the years.
+ * Narrower than the drawing, it scrolls on its own (the page does not), with
+ * each name kept in view while its bar is, and an edge that fades where more
+ * of it is hidden.
  */
 export function CareerTimeline({
   axis,
@@ -40,15 +43,23 @@ export function CareerTimeline({
               <li
                 key={bar.slug}
                 data-experience={bar.slug}
-                style={{ "--left": `${bar.left}%`, "--width": `${bar.width}%`, "--lane": bar.lane } as CSSProperties}
+                data-end={bar.left + bar.width / 2 > 50 || undefined}
+                style={
+                  {
+                    "--left": `${bar.left}%`,
+                    "--right": `${Math.max(0, 100 - bar.left - bar.width)}%`,
+                    "--width": `${bar.width}%`,
+                    "--lane": bar.lane,
+                  } as CSSProperties
+                }
               >
-                <Link href={item.href} className={styles.bar} data-open={bar.open || undefined}>
-                  <span className={styles.barName}>
-                    {item.company}
-                    <span className="sr-only">
-                      , {item.role}, {item.period}
-                    </span>
-                  </span>
+                <Link
+                  href={item.href}
+                  className={styles.bar}
+                  data-open={bar.open || undefined}
+                  aria-label={`${item.company}, ${item.role}, ${item.period}`}
+                >
+                  <span className={styles.barName}>{item.company}</span>
                 </Link>
               </li>
             );

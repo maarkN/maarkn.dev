@@ -58,31 +58,49 @@
   outline: 3px solid var(--focus);
   outline-offset: 4px;
 }
+/* The deep ground of the showroom: its light, its floor's grid fading out,
+   and the orange line of a kicker. An image covers all of it. */
 .tile {
-  --tile-from: #4f6ef7;
-  --tile-to: #22d3ee;
+  position: relative;
   display: grid;
   place-items: center;
   aspect-ratio: 12 / 5;
   overflow: hidden;
   background:
-    radial-gradient(circle at 24% 20%, #ffffff26, transparent 55%),
-    linear-gradient(
-      145deg,
-      color-mix(in srgb, var(--tile-from) 70%, #050608),
-      color-mix(in srgb, var(--tile-to) 40%, #050608)
-    );
+    radial-gradient(circle at 50% 42%, #ffffff14 0%, transparent 58%),
+    linear-gradient(180deg, var(--deep-2), var(--deep-0));
+}
+.tile::before {
+  position: absolute;
+  content: "";
+  inset: 0;
+  background-image:
+    linear-gradient(90deg, #ffffff0a 1px, transparent 1px), linear-gradient(#ffffff0a 1px, transparent 1px);
+  background-size: 52px 52px;
+  mask-image: radial-gradient(circle at 50% 50%, #000 0%, transparent 72%);
+}
+.tile::after {
+  position: absolute;
+  content: "";
+  left: clamp(20px, 1.8vw, 30px);
+  bottom: clamp(18px, 1.6vw, 26px);
+  width: 46px;
+  height: 3px;
+  background: var(--orange);
 }
 .tile img {
+  position: relative;
+  z-index: 1;
   width: 100%;
   height: 100%;
   object-fit: cover;
   transition: scale var(--dur-reveal) var(--ease);
 }
 .monogram {
+  position: relative;
   font: 400 clamp(64px, 6.6vw, 118px) / 1 var(--face-display);
   letter-spacing: 0.02em;
-  color: #f6f6f2;
+  color: var(--white);
 }
 .cardBody {
   position: relative;

@@ -53,7 +53,7 @@ export default async function LinksPage({ params }: PageProps<"/[lang]/links">) 
               {site.name}
               <em>.</em>
             </h1>
-            <p className={styles.role}>
+            <p className={styles.role} lang={t.roleLang === lang ? undefined : t.roleLang}>
               {first}
               {rest.map((part) => (
                 <span key={part}>

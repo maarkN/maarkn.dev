@@ -113,6 +113,8 @@
 /* The title of a band: smaller than the page's. */
 .heading {
   font-size: clamp(44px, min(4.9vw, 9svh), 94px);
+  /* Room for a cedilla over the tilde of the line below ("FUNÇÃO POR / FUNÇÃO."). */
+  line-height: 1.1;
 }
 /* A heading of running content ("What it is", "Highlights"): words, not a poster. */
 .subheading {

@@ -63,6 +63,8 @@ export default async function SummaryPage({ params }: PageProps<"/[lang]/summary
   const words = dict.site.n1.pages;
   const t = words.summary;
   const facts = summaryFacts(t, dict.bigNumbers.items.years.value, lang, site.available);
+  // The role is the English title in both languages: read as English.
+  const roleLang = t.values.roleLang === lang ? undefined : t.values.roleLang;
   const latest = timeline.slice(0, RECENT_EXPERIENCES).map((entry) => experienceItem(lang, dict, entry));
   const projects = pageHref(lang, "projects");
   const channel = words.links.channels;
@@ -111,7 +113,7 @@ export default async function SummaryPage({ params }: PageProps<"/[lang]/summary
               {site.name}
               <em>.</em>
             </h1>
-            <p className={styles.role}>
+            <p className={styles.role} lang={roleLang}>
               <RoleLine role={t.values.role} />
             </p>
             <p className={`lead ${pageStyles.lead}`}>{t.lead}</p>
@@ -134,7 +136,9 @@ export default async function SummaryPage({ params }: PageProps<"/[lang]/summary
               {facts.map((fact) => (
                 <div key={fact.key} data-fact={fact.key}>
                   <dt>{fact.label}</dt>
-                  <dd>{fact.items ? <TechList names={fact.items} className={styles.stack} /> : fact.value}</dd>
+                  <dd lang={fact.key === "role" ? roleLang : undefined}>
+                    {fact.items ? <TechList names={fact.items} className={styles.stack} /> : fact.value}
+                  </dd>
                 </div>
               ))}
             </dl>

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ButtonLink } from "@/components/n1/kit/button";
 import { Trail } from "@/components/n1/pages/cover";
+import { lostMetadata } from "@/components/n1/pages/lost";
 import { NoteMeta } from "@/components/n1/pages/notes/note-meta";
 import styles from "@/components/n1/pages/notes/notes.module.css";
 import pageStyles from "@/components/n1/pages/page.module.css";
@@ -25,7 +26,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/blog/[slug
   const { lang, slug } = await params;
   if (!hasLocale(lang)) return {};
   const post = await getPostBySlug(slug);
-  if (!post) return {};
+  if (!post) return lostMetadata(lang);
   const metadata = pageMetadata(lang, `/blog/${slug}`, {
     title: post.title,
     description: post.excerpt,
