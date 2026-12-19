@@ -4,9 +4,9 @@ import { siteCard } from "@/lib/og-route";
 const { generateImageMetadata, Image } = siteCard(({ dict }) => ({
   path: "/summary",
   label: dict.site.pages.summary,
-  status: dict.site.opening.available,
-  title: dict.site.summary.title,
-  subtitle: dict.site.summary.lead,
+  status: dict.site.n1.pages.links.available,
+  title: dict.site.n1.pages.summary.title,
+  subtitle: dict.site.n1.pages.summary.lead,
 }));
 
 export { generateImageMetadata };

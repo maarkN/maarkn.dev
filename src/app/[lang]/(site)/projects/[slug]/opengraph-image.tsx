@@ -6,7 +6,7 @@ const { generateImageMetadata, Image } = siteCard(async ({ locale, slug, dict })
   const p = dict.projects;
   const project = await getProjectBySlug(slug, locale);
   if (!project) {
-    return { path: "/projects", label: dict.site.pages.projects, title: p.page.title, subtitle: p.page.sub };
+    return { path: "/projects", label: dict.site.pages.projects, title: dict.site.n1.pages.projects.title, subtitle: dict.site.n1.pages.projects.lead };
   }
   return {
     path: `/projects/${slug}`,

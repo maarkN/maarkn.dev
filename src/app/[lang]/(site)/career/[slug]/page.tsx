@@ -1,10 +1,13 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { BeamLink } from "@/components/holo/link";
-import styles from "@/components/site/career/career.module.css";
-import { ExperienceDetail } from "@/components/site/career/experience-detail";
-import { experienceItem } from "@/components/site/career/items";
-import pageStyles from "@/components/site/page.module.css";
+import { ButtonLink } from "@/components/n1/kit/button";
+import { Kicker } from "@/components/n1/kit/kicker";
+import { ExperienceDetail } from "@/components/n1/pages/career/detail";
+import { experienceItem } from "@/components/n1/pages/career/items";
+import styles from "@/components/n1/pages/career/career.module.css";
+import { Trail } from "@/components/n1/pages/cover";
+import { lostMetadata } from "@/components/n1/pages/lost";
+import pageStyles from "@/components/n1/pages/page.module.css";
 import { getDictionary, hasLocale, locales } from "@/i18n/config";
 import { neighbours } from "@/lib/site/career";
 import { pageHref } from "@/lib/site/pages";
@@ -18,7 +21,8 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps<"/[lang]/career/[slug]">): Promise<Metadata> {
   const { lang, slug } = await params;
   const entry = timelineBySlug(slug);
-  if (!entry || !hasLocale(lang)) return {};
+  if (!hasLocale(lang)) return {};
+  if (!entry) return lostMetadata(lang);
   const dict = await getDictionary(lang);
   return pageMetadata(lang, `/career/${slug}`, {
     title: dict.site.meta.experience.replace("{company}", entry.company),
@@ -28,51 +32,59 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/career/[sl
 
 /**
  * An experience on its own page: what its window says, under the path back to
- * the career, with the newer and the older one at the end. Where a shared
- * address of a window lands.
+ * the career, with the newer and the older one at the end. Where the window's
+ * address leads when it is opened directly, shared or loaded again.
  */
 export default async function ExperiencePage({ params }: PageProps<"/[lang]/career/[slug]">) {
   const { lang, slug } = await params;
-  if (!hasLocale(lang)) notFound();
   const entry = timelineBySlug(slug);
-  if (!entry) notFound();
+  if (!hasLocale(lang) || !entry) notFound();
 
   const dict = await getDictionary(lang);
-  const t = dict.site.career;
+  const words = dict.site.n1.pages;
+  const t = words.career;
   const item = experienceItem(lang, dict, entry);
-  const { newer, older } = neighbours(timeline, slug);
-  const career = pageHref(lang, "career");
+  const items = timeline.map((other) => experienceItem(lang, dict, other));
+  const { newer, older } = neighbours(items, slug);
 
   return (
-    <article className={styles.page} aria-labelledby="experience-title">
-      <nav aria-label={t.trail} className={pageStyles.trail}>
-        <ol>
-          <li>
-            <BeamLink href={career}>{dict.site.pages.career}</BeamLink>
-          </li>
-          <li aria-current="page">{item.company}</li>
-        </ol>
-      </nav>
-      <h1 id="experience-title" className={styles.pageTitle} tabIndex={-1}>
-        {item.company}
-      </h1>
-      <ExperienceDetail item={item} labels={{ ...dict.career.chrome, stack: t.stack }} level={2} />
-      {(newer || older) && (
-        <p className={styles.around}>
-          {newer ? (
-            <BeamLink href={`${career}/${newer.slug}`}>
-              ← {t.window.newer}: {newer.company}
-            </BeamLink>
-          ) : (
-            <span />
-          )}
-          {older && (
-            <BeamLink href={`${career}/${older.slug}`}>
-              {t.window.older}: {older.company} →
-            </BeamLink>
-          )}
-        </p>
-      )}
+    <article aria-labelledby="experience-title">
+      <header className={pageStyles.cover}>
+        <div className="frame">
+          <Trail
+            label={words.trail}
+            steps={[{ label: dict.site.pages.career, href: pageHref(lang, "career") }, { label: item.company }]}
+          />
+          <Kicker>{item.current ? `${item.period} · ${t.current}` : item.period}</Kicker>
+          <h1 id="experience-title" tabIndex={-1} className={pageStyles.title}>
+            {item.company}
+          </h1>
+          <p className={styles.roleLine}>{item.role}</p>
+          {item.detail && <p className={`lead ${pageStyles.lead}`}>{item.detail.tagline}</p>}
+        </div>
+      </header>
+
+      <div className={`${pageStyles.paper} ${pageStyles.band}`} data-surface="paper">
+        <div className={`frame ${styles.pageCase}`}>
+          <ExperienceDetail item={item} labels={t.detail} />
+          <nav aria-label={t.pager} className={styles.pager}>
+            {newer ? (
+              <ButtonLink href={newer.href} icon="left" iconBefore>
+                <span className="sr-only">{t.window.newer}: </span>
+                {newer.company}
+              </ButtonLink>
+            ) : (
+              <span />
+            )}
+            {older && (
+              <ButtonLink href={older.href} icon="right">
+                <span className="sr-only">{t.window.older}: </span>
+                {older.company}
+              </ButtonLink>
+            )}
+          </nav>
+        </div>
+      </div>
     </article>
   );
 }

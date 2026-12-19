@@ -7,9 +7,9 @@ const strip = (url: string) => url.replace(/^https?:\/\//i, "");
 const { generateImageMetadata, Image } = siteCard(({ dict }) => ({
   path: "/links",
   label: dict.site.pages.links,
-  status: dict.links.available,
-  title: dict.links.name,
-  subtitle: dict.links.role,
+  status: dict.site.n1.pages.links.available,
+  title: site.name,
+  subtitle: dict.site.n1.pages.links.role,
   lines: [site.email, `${strip(site.social.linkedin)} · ${strip(site.social.github)}`],
 }));
 

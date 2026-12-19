@@ -2472,10 +2472,272 @@
         "retry": "Try again"
       },
       "pages": {
-        "back": "Back"
+        "back": "Back",
+        "trail": "Path",
+        "newTab": "opens in a new tab",
+        "now": "present",
+        "projects": {
+          "kicker": "Portfolio · {count} projects",
+          "title": "Projects.",
+          "lead": "Products I built or led: AI platforms, mobile apps, backends and the odd open-source tool. Filter by kind, search by technology, and open any of them to see what it is, my role and what I delivered.",
+          "numbers": "Projects by status",
+          "total": "projects in the portfolio",
+          "highlights": {
+            "kicker": "On the grid",
+            "label": "Highlights",
+            "roledescription": "carousel",
+            "slide": "highlight",
+            "position": "{current} of {total}",
+            "chosen": "{name}, highlight {current} of {total}",
+            "choose": "Choose a highlight",
+            "pause": "Pause highlights",
+            "play": "Resume highlights",
+            "view": "View project"
+          },
+          "filters": "Categories",
+          "all": "All",
+          "own": "Personal",
+          "search": "Search by name or technology",
+          "submit": "Search",
+          "results": {
+            "all": {
+              "one": "1 project",
+              "many": "{count} projects"
+            },
+            "some": "{count} of {total} projects"
+          },
+          "none": "Nothing here matches “{query}”.",
+          "empty": "Nothing in this category yet.",
+          "clear": "Clear filters"
+        },
+        "project": {
+          "kicker": "{category} · {year}",
+          "actions": {
+            "label": "What to do with this project",
+            "open": "Open {host}",
+            "openSite": "Open the site",
+            "code": "See the code",
+            "demo": "Request a demo",
+            "copy": "Copy link",
+            "copied": "Link copied."
+          },
+          "sections": {
+            "gallery": "Gallery",
+            "questions": "Quick questions"
+          },
+          "facts": {
+            "title": "Fact sheet",
+            "status": "Status",
+            "year": "Year",
+            "category": "Category",
+            "code": "Code",
+            "stack": "Built with"
+          },
+          "links": {
+            "title": "Links",
+            "site": "Site",
+            "code": "Code",
+            "none": "No public links."
+          },
+          "privateNote": "The source code is private. I am happy to walk a recruiter or a hiring panel through it, live, on a call.",
+          "contact": {
+            "title": "Want something like it?",
+            "text": "Tell me about the product, the team or the role. I read every message and reply within a couple of working days.",
+            "link": "Talk to me"
+          },
+          "questions": {
+            "live": {
+              "question": "Is it live?",
+              "at": "Yes, at {host}.",
+              "yes": "Yes, it is live.",
+              "internal": "Not to the public: it is used internally.",
+              "nda": "It is under an NDA, so it cannot be shown in public.",
+              "archived": "No. The project has been wound down."
+            },
+            "role": {
+              "question": "What was your role?"
+            },
+            "code": {
+              "question": "Is the code open?",
+              "at": "Yes, on {host}.",
+              "yes": "Yes.",
+              "unpublished": "It is not published."
+            },
+            "stack": {
+              "question": "What is it built with?"
+            }
+          },
+          "gallery": {
+            "image": "Image {n}",
+            "alt": "{name}, image {n}",
+            "enlarge": "Enlarge {image}",
+            "position": "{current} of {total}",
+            "previous": "Previous image",
+            "next": "Next image",
+            "close": "Close"
+          },
+          "similar": "Similar projects",
+          "next": "Next project"
+        },
+        "career": {
+          "kicker": "Experience · {from} to present",
+          "title": "Career.",
+          "lead": "Six years of building software, role by role: who I worked for, what I owned and what came out of it. Choose one to read the whole case.",
+          "numbers": "The career in numbers",
+          "mentor": {
+            "value": "4",
+            "label": "developers I mentor today"
+          },
+          "timelineTitle": "Year by year",
+          "timeline": "Timeline, {from} to {to}",
+          "list": "Every role, newest first",
+          "listTitle": "Role by role.",
+          "current": "current role",
+          "pager": "Other roles",
+          "window": {
+            "close": "Close",
+            "newer": "Newer role",
+            "older": "Older role",
+            "newest": "No newer role",
+            "oldest": "No older role"
+          },
+          "figures": {
+            "imobitech": {
+              "value": "2,419 → 18.8 ms",
+              "label": "on the inbox's \"awaiting reply\" count (synthetic base of 200k conversations)"
+            },
+            "freelance": {
+              "value": "11,744",
+              "label": "drugs structured from ANVISA, along with 6,780 leaflets"
+            },
+            "nectar": {
+              "value": "~60%",
+              "label": "lower cost per service than Twilio, in a pilot with 4 clients"
+            }
+          },
+          "detail": {
+            "context": "Context",
+            "responsibilities": "What I owned",
+            "achievements": "Highlights",
+            "outcome": "Outcome",
+            "stack": "Stack"
+          }
+        },
+        "summary": {
+          "kicker": "Summary in 1 minute",
+          "title": "Summary in 1 minute",
+          "lead": "For whoever screens résumés: what I do, what I am looking for and where I have been, on one page.",
+          "facts": "At a glance",
+          "labels": {
+            "role": "Role",
+            "seniority": "Seniority",
+            "now": "Today",
+            "seeking": "Looking for",
+            "format": "Format",
+            "place": "Location and time zone",
+            "languages": "Languages",
+            "stack": "Stack",
+            "ai": "AI"
+          },
+          "values": {
+            "role": "Senior Full Stack Engineer / Tech Lead",
+            "roleLang": "en",
+            "seniority": "Senior and technical lead, {years} years",
+            "now": "Tech Lead at Imobitech, with my own consultancy alongside",
+            "seeking": "Senior backend, full stack, Tech Lead and AI/LLM roles",
+            "unavailable": "Not looking for a new role right now",
+            "format": "Remote from anywhere, or relocating to Canada, Ireland, Germany, Spain or the Netherlands",
+            "place": "Goiânia, Brazil · UTC−3",
+            "languages": "Portuguese (native) · English, every day at work",
+            "stack": [
+              "Go",
+              "TypeScript",
+              "Node.js",
+              "NestJS",
+              "React",
+              "Next.js",
+              "Flutter",
+              "PostgreSQL",
+              "Kafka",
+              "Docker"
+            ],
+            "ai": "RAG, WhatsApp agents and extraction pipelines with evaluation; I build with AI coding agents (Claude Code, Codex)"
+          },
+          "deliveries": {
+            "title": "Five deliveries",
+            "items": [
+              "Rewrote Imobitech's CRM backend in Go in under two months, without breaking the front end in production.",
+              "Replaced Twilio with an in-house VoIP at about 60% lower cost per service (Nectar CRM).",
+              "Shipped an AI dermatology SaaS as the only engineer (Dermagenix).",
+              "Structured 11,744 drugs and 6,780 leaflets from ANVISA, with daily ingestion (Bula Digital).",
+              "Mentor four developers and set the architecture standards of my current team."
+            ]
+          },
+          "experiences": "Latest roles",
+          "allExperiences": "Full career",
+          "cases": "Success cases",
+          "contacts": "Contacts",
+          "actions": {
+            "label": "Take the summary",
+            "copy": "Copy as text",
+            "copied": "Summary copied as plain text.",
+            "cv": "Download CV",
+            "email": "Email me",
+            "print": "Print"
+          }
+        },
+        "notes": {
+          "kicker": "Field notes · {count}",
+          "title": "Notes.",
+          "lead": "Short essays from the work: building products, AI in production, architecture choices and getting software into people's hands. A new one when there is something worth writing down.",
+          "count": {
+            "one": "1 note",
+            "many": "{count} notes"
+          },
+          "minutes": "{count} min read",
+          "topics": "Topics",
+          "language": {
+            "en": "In English",
+            "pt-BR": "In Portuguese"
+          },
+          "back": "Every note",
+          "empty": "No notes yet. Check back soon."
+        },
+        "links": {
+          "kicker": "Links · Goiânia, Brazil",
+          "role": "Senior Full Stack Engineer / Tech Lead",
+          "roleLang": "en",
+          "bio": "I lead a team of four developers at Imobitech and build Go and TypeScript backends, web and mobile apps, and LLM features: RAG, WhatsApp agents, extraction pipelines. Open to senior roles, remote or with relocation.",
+          "available": "Open to new opportunities",
+          "label": "Channels",
+          "channels": {
+            "email": "Email me",
+            "linkedin": "LinkedIn",
+            "github": "GitHub",
+            "whatsapp": "WhatsApp",
+            "cv": "Download CV",
+            "instagram": "Instagram"
+          },
+          "cvHint": "PDF · updated 2026"
+        }
       },
       "notFound": {
-        "title": "Off the track."
+        "title": "Off the track.",
+        "kicker": "Error 404",
+        "meta": "Page not found",
+        "home": "Back to the start",
+        "project": {
+          "text": "This address is not a project. It may have changed, or the project left the portfolio. Every one of them is on the list.",
+          "list": "See all projects"
+        },
+        "experience": {
+          "text": "This address is not a role of mine. Every one of them is in the career, newest first.",
+          "list": "See the career"
+        },
+        "note": {
+          "text": "This address is not a note. It may have changed, or the note was taken down. Every one of them is on the list.",
+          "list": "See every note"
+        }
       }
     },
     "channels": {

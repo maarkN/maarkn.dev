@@ -4,11 +4,14 @@ import { useState } from "react";
 import type { Dictionary, Locale } from "@/i18n/config";
 import { langAttr } from "@/lib/project-resolve";
 import { projectView, type ProjectSeed, type ProjectViewRow } from "@/lib/project-view";
-import { ProjectMeta } from "@/components/site/projects/detail";
-import { ProjectCard } from "@/components/site/projects/project-card";
-import { ProjectIcon } from "@/components/site/projects/project-icon";
-import styles from "@/components/site/projects/projects.module.css";
+import { projectArt } from "@/components/n1/pages/projects/art";
+import { ProjectMeta } from "@/components/n1/pages/projects/meta";
+import { ProjectCard } from "@/components/n1/pages/projects/project-card";
+import { ProjectIcon } from "@/components/n1/pages/projects/project-icon";
+import preview from "@/components/n1/pages/projects/preview.module.css";
+import styles from "@/components/n1/pages/projects/projects.module.css";
 import { Button } from "@/components/ui/button";
+import "@/app/n1.css";
 
 /** What the preview needs of the site's dictionary, in one language. */
 export type PreviewLabels = Pick<Dictionary["projects"], "categories" | "statuses"> & {
@@ -74,9 +77,10 @@ export function previewRow(data: FormData, images: ProjectViewRow["images"]): Pr
 
 /**
  * The project as the site shows it, from what is in the form, by the site's
- * own components and the same reading (`projectView`): the card of the list,
- * the top of its page and what it delivered. `inert`: a preview is looked at,
- * never clicked or tabbed into.
+ * own components and the same reading (`projectView`): N1's card of the list,
+ * the top of its page and what it delivered, inside an `.n1-root.n1-island`
+ * (T16: the one piece of N1 in the backoffice). `inert`: a preview is looked
+ * at, never clicked or tabbed into.
  */
 export function ProjectPreview({
   row,
@@ -123,47 +127,66 @@ export function ProjectPreview({
       <div inert lang={lang} className="space-y-6" data-preview-lang={lang}>
         <div className="space-y-2">
           <h3 className="text-sm text-muted-foreground">{words.card}</h3>
-          <ProjectCard project={project} locale={lang} labels={site} heading="h3" />
+          <div className={`n1-root n1-island ${preview.island}`}>
+            <div className={preview.dark}>
+              <ProjectCard project={project} locale={lang} labels={site} heading="h3" />
+            </div>
+          </div>
         </div>
 
         <div className="space-y-3">
           <h3 className="text-sm text-muted-foreground">{words.top}</h3>
-          <div className={styles.head}>
-            <ProjectIcon project={project} size="lg" />
-            <div className={styles.title}>
-              <p className="font-title text-2xl font-[560]" data-preview-name="">
-                {project.name}
-              </p>
-              {tagline && (
-                <p className={styles.tagline} lang={langAttr(tagline, lang)}>
-                  {tagline.value}
-                </p>
-              )}
-              <ProjectMeta project={project} labels={site} />
+          <div className={`n1-root n1-island ${preview.island}`}>
+            <div className={preview.dark}>
+              <div className={styles.top}>
+                <ProjectIcon project={project} art={projectArt(project.slug)} size="lg" />
+                <div>
+                  <p className={preview.name} data-preview-name="">
+                    {project.name}
+                  </p>
+                  {tagline && (
+                    <p className={preview.tagline} lang={langAttr(tagline, lang)}>
+                      {tagline.value}
+                    </p>
+                  )}
+                  <ProjectMeta
+                    project={project}
+                    labels={{ categories: site.categories, statuses: site.statuses, code: site.detail.code }}
+                  />
+                </div>
+              </div>
             </div>
+            {(description || role || features) && (
+              <div className={preview.paper} data-surface="paper">
+                {description && (
+                  <div>
+                    <p className={preview.label}>{site.detail.sections.what}</p>
+                    <p className={styles.prose} lang={langAttr(description, lang)}>
+                      {description.value}
+                    </p>
+                  </div>
+                )}
+                {role && (
+                  <div>
+                    <p className={preview.label}>{site.detail.sections.role}</p>
+                    <p className={styles.prose} lang={langAttr(role, lang)}>
+                      {role.value}
+                    </p>
+                  </div>
+                )}
+                {features && (
+                  <div data-preview-delivered="">
+                    <p className={preview.label}>{site.detail.sections.delivered}</p>
+                    <ul lang={langAttr(features, lang)} className={styles.delivered}>
+                      {features.value.map((feature) => (
+                        <li key={feature}>{feature}</li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+              </div>
+            )}
           </div>
-          {description && (
-            <div className={styles.section}>
-              <p className="font-medium">{site.detail.sections.what}</p>
-              <p lang={langAttr(description, lang)}>{description.value}</p>
-            </div>
-          )}
-          {role && (
-            <div className={styles.section}>
-              <p className="font-medium">{site.detail.sections.role}</p>
-              <p lang={langAttr(role, lang)}>{role.value}</p>
-            </div>
-          )}
-          {features && (
-            <div className={styles.section} data-preview-delivered="">
-              <p className="font-medium">{site.detail.sections.delivered}</p>
-              <ul lang={langAttr(features, lang)} className={styles.delivered}>
-                {features.value.map((feature) => (
-                  <li key={feature}>{feature}</li>
-                ))}
-              </ul>
-            </div>
-          )}
         </div>
       </div>
     </section>

@@ -362,16 +362,18 @@
    appears, under 300 ms. The top and the Rádio button have names of their own
    and do not move; what has no name (the foot, the ground) changes at once,
    without the browser's cross-fade. No `@view-transition`: a change of
-   language, a document load, is immediate. */
-::view-transition {
+   language, a document load, is immediate. The root's rules hold only on an
+   N1 page: the backoffice imports this sheet for its preview (T16), and keeps
+   its own fade of the root (site.css). */
+:root:has(.n1-root:not(.n1-island))::view-transition {
   pointer-events: none;
 }
-::view-transition-group(root),
-::view-transition-old(root),
-::view-transition-new(root) {
+:root:has(.n1-root:not(.n1-island))::view-transition-group(root),
+:root:has(.n1-root:not(.n1-island))::view-transition-old(root),
+:root:has(.n1-root:not(.n1-island))::view-transition-new(root) {
   animation: none;
 }
-::view-transition-old(root) {
+:root:has(.n1-root:not(.n1-island))::view-transition-old(root) {
   display: none;
 }
 ::view-transition-group(.n1-page),
@@ -483,5 +485,13 @@
     --text-3: #121212;
     --accent: #121212;
     background: transparent;
+    color-scheme: light;
+  }
+  /* Black on white also when the print dialog keeps the backgrounds: the
+     document under the page is white on paper, not the site's ground. */
+  :root:has(.n1-root:not(.n1-island)),
+  :root:has(.n1-root:not(.n1-island)) body {
+    background: #fff;
+    color-scheme: light;
   }
 }

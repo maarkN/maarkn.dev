@@ -5,7 +5,7 @@ import { timelineBySlug } from "@/lib/timeline";
 const { generateImageMetadata, Image } = siteCard(({ slug, dict }) => {
   const entry = timelineBySlug(slug);
   const label = dict.site.pages.career;
-  if (!entry) return { path: "/career", label, title: dict.site.career.title, subtitle: dict.site.career.lead };
+  if (!entry) return { path: "/career", label, title: dict.site.n1.pages.career.title, subtitle: dict.site.n1.pages.career.lead };
 
   const role = (dict.about.timeline as Record<string, { role: string }>)[entry.key]?.role ?? entry.company;
   const detail = (dict.career as { details: Record<string, { tagline: string } | undefined> }).details[entry.slug];
@@ -15,7 +15,7 @@ const { generateImageMetadata, Image } = siteCard(({ slug, dict }) => {
     title: `${role} — ${entry.company}`,
     subtitle: detail?.tagline,
     lines: [entry.period, entry.tech.join(" · ")],
-    status: entry.current ? dict.site.home.experience.now : undefined,
+    status: entry.current ? dict.site.n1.pages.career.current : undefined,
   };
 });
 
