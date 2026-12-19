@@ -670,7 +670,7 @@ async function searchActs(page, t) {
   t.equal(await page.evaluate(`document.activeElement.id`), "contact", "uma seção: o foco vai a ela");
   t.ok(await page.inView("#contact", null), "e ela está à vista");
 
-  /* A assistente abre ao lado, na mesma página; sem chave, só se confere a pergunta. */
+  /* O Rádio abre na mesma página; sem chave, só se confere a pergunta. */
   await page.call("Fetch.enable", { patterns: [{ urlPattern: "*/api/chat*" }] });
   const asked = [];
   const off = page.on("Fetch.requestPaused", ({ requestId, request }) => {
@@ -679,7 +679,7 @@ async function searchActs(page, t) {
   });
   await openSearch(page, "quanto custa um app? (urgente)");
   await page.press("Enter");
-  await page.waitFor(`!!document.querySelector("dialog[open] form textarea")`, "a assistente", 8000);
+  await page.waitFor(`!!document.querySelector("dialog[open] form input[enterkeyhint=send]")`, "o Rádio", 8000);
   await page.waitFor(`document.querySelector("dialog[open]")?.textContent.includes("quanto custa um app? (urgente)")`, "a pergunta no painel", 8000);
   await sleep(300);
   t.equal(await page.evaluate(address), "/pt-BR#contact", "a página continua onde estava");
