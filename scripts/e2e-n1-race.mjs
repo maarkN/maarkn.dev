@@ -3,7 +3,8 @@
  * 4): a largada na carga e no botão, a cena fixada que não recebe o ponteiro
  * (T10), o toque sobre o carro, o velocímetro de largura fixa, o túnel de
  * vento pelo teclado, o desempenho, o movimento reduzido, a página sem
- * JavaScript, o celular, as larguras do meio e o deslocamento de layout.
+ * JavaScript, os scripts que não chegam, o carro nítido de perto, as linhas
+ * de ar paradas, o celular, as larguras do meio e o deslocamento de layout.
  *
  * Cada caso escolhe a própria viewport. Roda contra `pnpm start` (ou o dev):
  *   node scripts/e2e-site.mjs --only n1:corrida
@@ -67,11 +68,28 @@ async function launchOnLoad(page, t) {
 /** Nenhuma animação de Web Animations no carro: a largada não rodou. */
 const CAR_RUNS = `${$("[data-race=car]")}.getAnimations().filter((a) => !a.animationName).length`;
 
+/** A cada quadro, desde antes dos scripts: o velocímetro, a opacidade da arte e o ângulo da pista. */
+const SAMPLE_SCENE = `(() => {
+  window.__scene = [];
+  const tick = () => {
+    const art = document.querySelector("[data-race=art]");
+    const lane = document.querySelector("[data-race=lane]");
+    const speed = document.querySelector("[data-race=speed]");
+    if (art && lane && speed) {
+      const angle = (lane.style.transform.match(/rotate\\(([-\\d.]+)deg\\)/) || [, "css"])[1];
+      window.__scene.push([speed.textContent, Number(getComputedStyle(art).opacity).toFixed(2), angle, Math.round(scrollY)].join("|"));
+    }
+    if (window.__scene.length < 400) requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+})();`;
+
 async function noLaunchScrolled(page, t) {
   await size(page, DESKTOP);
-  /* A âncora rola suave (`scroll-behavior: smooth`): o velocímetro lê essa
-     rolagem como qualquer outra. Largada é outra coisa, e não acontece. */
-  await site(page, "/pt-BR#engineering");
+  /* A âncora rola suave (`scroll-behavior: smooth`). A cena espera essa
+     rolagem parar, escondida, e aparece já no quadro da seção: o velocímetro
+     não a lê como a de um visitante, e nada das cenas do caminho aparece. */
+  await site(page, "/pt-BR#engineering", { before: SAMPLE_SCENE });
   await page.waitFor(`${RACE}.dataset.launch`, "a cena decidir a largada", 8000);
   t.equal(await page.evaluate(`${RACE}.dataset.launch`), "parked", "aberta por uma âncora, não há largada");
   t.equal(await page.evaluate(CAR_RUNS), 0, "o carro não sai de baixo da pista");
@@ -79,6 +97,13 @@ async function noLaunchScrolled(page, t) {
   t.equal(await page.evaluate(DIAL), "080", "o velocímetro assenta em 080");
   const angle = await page.evaluate(`${$("[data-race=lane]")}.style.transform`);
   t.ok(!/rotate\(32deg\)/.test(angle), "e a cena está no quadro da posição, não no da grelha", angle);
+  const frames = (await page.evaluate("window.__scene")).map((f) => f.split("|"));
+  const last = frames.at(-1);
+  t.ok(Number(last[3]) > 600, "a página rolou até a engenharia", last[3]);
+  t.equal([...new Set(frames.map((f) => f[0]))], ["080"], "o velocímetro não lê a rolagem da âncora");
+  const shown = frames.filter((f) => Number(f[1]) > 0.01);
+  const wrong = shown.filter((f) => f[2] !== last[2] || Math.abs(Number(f[3]) - Number(last[3])) > 2);
+  t.equal(wrong.length, 0, "a arte só aparece parada, no quadro da seção", wrong.slice(0, 4).map((f) => f.join("|")).join(", "));
 
   /* Recarregada no meio da página, o navegador devolve a posição antes da hidratação. */
   await page.evaluate(`history.replaceState(null, "", "/pt-BR"); scrollTo({ top: 1800, behavior: "instant" })`);
@@ -227,12 +252,14 @@ async function benchmark(page, t) {
   t.equal(await page.evaluate(`${CHIPS}.map((b) => b.getAttribute("aria-pressed"))`), ["true", "false", "false"], "a primeira operação vem escolhida");
   t.equal(await page.evaluate(RESULT), ["2.419 ms", "18,8 ms"], '"2.419 ms → 18,8 ms" em português');
   await page.click("#performance [role=group] button:nth-child(3)");
+  const entering = await page.evaluate(`${$("#performance [aria-live=polite]")}.getAnimations().map((a) => a.effect.getKeyframes().map((k) => k.opacity + " " + k.transform).join(" → "))`);
+  t.equal(entering, ["0.1 translateY(10px) → 1 none"], "o resultado entra de novo, subindo, junto com a barra");
   await sleep(1100);
   t.equal(await page.evaluate(`${CHIPS}.map((b) => b.getAttribute("aria-pressed"))`), ["false", "false", "true"], "a escolhida fica pressionada");
   t.equal(await page.evaluate(RESULT), ["3.416 ms", "0,2 ms"], 'e o resultado passa a "3.416 ms → 0,2 ms"');
   t.ok((await page.evaluate(`${$("#performance [aria-live=polite]")}.textContent`)).includes("Tempo de espera"), "dito com o nome da operação");
   const bar = await page.evaluate(`(() => {
-    const after = ${$("#performance [data-js] span[aria-hidden] > span:last-child")};
+    const after = ${$("#performance [aria-live=polite] + span[aria-hidden] > span:last-child")};
     const fill = after.querySelector("i").getBoundingClientRect().width;
     const least = parseFloat(getComputedStyle(after, "::before").width);
     return Math.max(fill, least);
@@ -273,6 +300,18 @@ async function reduced(page, t) {
   }
   t.equal([...new Set(await page.evaluate("window.__dial"))], ["080"], "o velocímetro fica em 080");
   t.equal(await page.evaluate(`getComputedStyle(${$("#engineering input[type=range]")}).visibility`), "visible", "o túnel continua mostrando a velocidade");
+  t.ok((await page.evaluate(`${$("[data-race=art]")}.getBoundingClientRect().bottom`)) <= 0, "parada, a arte não se fixa: sai com a abertura");
+
+  await size(page, PHONE);
+  await site(page, "/pt-BR", { motion: "reduce" });
+  await page.evaluate(`scrollTo({ top: ${$("#engineering")}.offsetTop, behavior: "instant" })`);
+  await sleep(300);
+  const phone = await page.evaluate(`(() => {
+    const control = ${$("#engineering input[type=range]")}.getBoundingClientRect();
+    const car = ${$("[data-race=art] img")}.getBoundingClientRect();
+    return { control: Math.round(control.bottom), car: Math.round(car.top), carBottom: Math.round(car.bottom) };
+  })()`);
+  t.ok(phone.carBottom <= 0 || phone.car >= phone.control, "em 390 px, o túnel e o controle não ficam sobre o carro", JSON.stringify(phone));
   t.equal(page.errors, [], "nenhum erro no console");
 }
 
@@ -302,6 +341,73 @@ async function withoutScript(page, t) {
   t.equal(seen.list, 3, "as três operações, cada uma com o antes e o depois");
   t.equal([seen.wind, seen.bench, seen.replay], [false, false, false], "o túnel, as escolhas e o botão não aparecem");
   t.ok(seen.projects && seen.cv, "as duas ações são links");
+}
+
+/* ── os scripts que não chegam ──────────────────────────────────────────── */
+
+async function lateScripts(page, t) {
+  await size(page, DESKTOP);
+  /* JavaScript ligado, mas os pedaços da página nunca chegam (um erro de rede). */
+  await page.call("Network.enable");
+  await page.call("Network.setBlockedURLs", { urls: ["*/_next/static/chunks/*.js"] });
+  await page.open("/pt-BR#performance");
+  await sleep(1200);
+  const before = await page.evaluate(`[getComputedStyle(${$("[data-race=car]")}).opacity, getComputedStyle(${$("[data-race=art]")}).opacity]`);
+  t.equal(before, ["0", "0"], "no começo, o carro e a arte esperam pelos scripts");
+  t.ok(await page.evaluate(`${$("#performance [aria-live=polite]")}.checkVisibility({ visibilityProperty: true })`), "o primeiro resultado já se lê, só as escolhas esperam");
+  await sleep(5600);
+  const after = await page.evaluate(`(() => {
+    const shows = (el) => !!el && el.checkVisibility({ visibilityProperty: true }) && el.getBoundingClientRect().height > 0;
+    return {
+      car: getComputedStyle(${$("[data-race=car]")}).opacity,
+      art: getComputedStyle(${$("[data-race=art]")}).opacity,
+      list: [...document.querySelectorAll("#performance dl > div")].filter(shows).length,
+      bench: shows(${$("#performance [aria-live=polite]")}),
+    };
+  })()`);
+  t.equal([after.car, after.art], ["1", "1"], "depois de 5 s sem scripts, o carro aparece parado, e a arte com ele");
+  t.equal(after.list, 3, "e as três operações aparecem no lugar das escolhas");
+  t.equal(after.bench, false, "sem o resultado duplicado");
+  await page.call("Network.setBlockedURLs", { urls: [] });
+}
+
+/* ── o carro nítido de perto ────────────────────────────────────────────── */
+
+async function sharpCar(page, t) {
+  await size(page, DESKTOP);
+  await site(page, "/en");
+  await page.waitFor(`${RACE}.dataset.launch`, "a cena decidir a largada", 8000);
+  const first = await page.evaluate(`${$("[data-race=art] img")}.currentSrc`);
+  t.ok(/top-640/.test(first), "a primeira pintura usa o carro leve", first);
+  await sleep(2500);
+  await page.scroll({ to: 1800 });
+  await page.waitFor(`/top-960/.test(${$("[data-race=art] img")}.currentSrc)`, "o carro nítido entrar", 8000).catch(() => {});
+  t.ok(/top-960/.test(await page.evaluate(`${$("[data-race=art] img")}.currentSrc`)), "de perto, na engenharia, o carro nítido");
+  const order = await page.evaluate(`(() => {
+    const entries = performance.getEntriesByType("resource");
+    const light = entries.find((e) => /top-640/.test(e.name));
+    const sharp = entries.find((e) => /top-960/.test(e.name));
+    return light && sharp ? Math.round(sharp.startTime - light.responseEnd) : null;
+  })()`);
+  t.ok(order !== null && order >= 0, "pedido só depois de o leve chegar", `${order} ms depois`);
+  t.equal(page.errors, [], "nenhum erro no console");
+}
+
+/* ── as linhas de ar paradas ────────────────────────────────────────────── */
+
+async function stillAirflow(page, t) {
+  await size(page, DESKTOP);
+  await site(page, "/pt-BR");
+  await page.scroll({ to: 900 });
+  await sleep(400);
+  const state = () => page.evaluate(`[${$("[data-race=flow]")}.hasAttribute("data-still"), [...new Set(${$("[data-race=flow] path")}.getAnimations().map((a) => a.playState))].join()]`);
+  t.equal(await state(), [false, "running"], "na engenharia as linhas de ar correm");
+  await sleep(6600);
+  t.equal(await state(), [true, "paused"], "com o visitante parado por 6 s, elas param (não repintam à toa)");
+  await page.call("Input.dispatchMouseEvent", { type: "mouseMoved", x: 400, y: 400 });
+  await sleep(100);
+  t.equal(await state(), [false, "running"], "e voltam com o ponteiro");
+  t.equal(page.errors, [], "nenhum erro no console");
 }
 
 /* ── o celular e as larguras do meio ────────────────────────────────────── */
@@ -346,7 +452,9 @@ async function widths(page, t) {
       const seen = await page.evaluate(`(() => {
         const box = (s) => document.querySelector(s).getBoundingClientRect();
         const foot = box("[data-race=foot]");
+        const visible = [...document.querySelectorAll("[data-race=foot] > *")].filter((el) => el.checkVisibility() && el.getBoundingClientRect().width > 0).map((el) => el.getBoundingClientRect());
         return {
+          footGap: Math.min(...visible.slice(1).map((r, i) => r.left - visible[i].right)),
           wide: document.scrollingElement.scrollWidth - innerWidth,
           h1: box("h1").bottom <= innerHeight,
           leadOverActions: box("[data-race=lead]").bottom - box("[data-race=actions]").top,
@@ -358,6 +466,7 @@ async function widths(page, t) {
       t.ok(seen.h1, `${at}: o nome inteiro na primeira tela`);
       t.ok(seen.leadOverActions <= 0, `${at}: a frase de apoio não encosta nas ações`, `${seen.leadOverActions} px`);
       t.ok(seen.actionsOverFoot <= 0, `${at}: as ações não encostam no pé`, `${seen.actionsOverFoot} px`);
+      t.ok(seen.footGap >= 8, `${at}: no pé, "Resumo" (ou a dica) e o velocímetro não se tocam (10 px no protótipo em 320)`, `${seen.footGap} px`);
     }
   }
   t.equal(page.errors, [], "nenhum erro no console");
@@ -392,6 +501,9 @@ export function n1RaceCases() {
     { name: "n1:corrida:desempenho", run: benchmark },
     { name: "n1:corrida:movimento reduzido", run: reduced },
     { name: "n1:corrida:sem JavaScript", run: withoutScript },
+    { name: "n1:corrida:scripts que não chegam", run: lateScripts },
+    { name: "n1:corrida:carro nítido", run: sharpCar },
+    { name: "n1:corrida:linhas de ar paradas", run: stillAirflow },
     { name: "n1:corrida:celular", run: phone },
     { name: "n1:corrida:larguras", run: widths },
     { name: "n1:corrida:sem deslocamento", run: noShift },
