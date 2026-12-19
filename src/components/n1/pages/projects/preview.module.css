@@ -1,0 +1,44 @@
+/* ════════════════════════════════════════════════
+   The backoffice's preview of a project (T16): N1's card and top, inside an
+   `.n1-root.n1-island` that leaves the backoffice around it as it is. The
+   island has no ground of its own, so these give it the site's: the dark one
+   under the card and the top, the paper under the text.
+
+   The backoffice never downloads N1's faces (src/app/n1-fonts.ts): here the
+   titles and the text fall back to the faces next/font measured them against,
+   so the lines wrap as on the site.
+   ════════════════════════════════════════════════ */
+.island {
+  --font-anton: Impact;
+  --font-space: Arial;
+  border-radius: 18px;
+  overflow: hidden;
+}
+.dark {
+  padding: 22px;
+  background: var(--deep);
+  color: var(--text);
+}
+.paper {
+  display: grid;
+  gap: 26px;
+  padding: 24px 22px;
+  background: var(--paper);
+  color: var(--text);
+}
+.name {
+  font: 400 clamp(36px, 3.6vw, 56px) / 1.03 var(--face-display);
+  text-transform: uppercase;
+  letter-spacing: -0.02em;
+}
+.tagline {
+  margin-top: 10px;
+  color: var(--text-2);
+  font-size: 16px;
+  line-height: 1.5;
+}
+.label {
+  margin: 0 0 10px;
+  font: 620 22px / 1.16 var(--face-text);
+  letter-spacing: -0.045em;
+}
