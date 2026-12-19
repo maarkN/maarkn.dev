@@ -78,7 +78,7 @@
 /* ── the words ──────────────────────────────────────────────────────────── */
 
 .bio :global(.body) {
-  max-width: 39ch;
+  max-width: calc(39 * var(--ch-450));
 }
 .title {
   font-size: clamp(68px, min(7.4vw, 13vh), 150px);

@@ -71,8 +71,8 @@ Valores do desktop; até 760 px, `--size-h2` e `--size-h2-column` passam a `clam
 | `--gutter` | `clamp(28px, 6.1vw, 170px)` | Margem lateral do `.frame` |
 | `--head` | `clamp(72px, 9vh, 96px)` | Altura do topo e margem de rolagem |
 | `--max` | `1920px` | Largura máxima do `.frame` |
-| `--face-display` | `var(--font-anton), Impact, "Arial Narrow", sans-serif` | Títulos, em caixa-alta |
-| `--face-text` | `var(--font-space), Arial, sans-serif` | Texto, botões, formulários |
+| `--face-display` | `var(--font-anton), "Anton Fallback", "Anton Narrow Fallback", "Anton Arial Fallback", sans-serif` | Títulos, em caixa-alta |
+| `--face-text` | `var(--font-space), "Space Grotesk Fallback", "Space Grotesk Arial Fallback", sans-serif` | Texto, botões, formulários |
 | `--face-mono` | `var(--font-caskaydia), "Cascadia Code Fallback", "SFMono-Regular", Menlo, Consolas, monospace` | Kicker, rótulos, código |
 | `--size-h1` | `clamp(110px, min(13.5vw, 18.4svh), 240px)` | O nome na Abertura |
 | `--size-h2` | `clamp(65px, min(7.8vw, 13vh), 152px)` | Título de seção |
@@ -85,6 +85,10 @@ Valores do desktop; até 760 px, `--size-h2` e `--size-h2-column` passam a `clam
 | `--size-action` | `clamp(15px, 1.05vw, 18px)` | Botões e links de ação |
 | `--size-nav` | `clamp(14px, 1.02vw, 17px)` | Topo e controles |
 | `--size-brand` | `clamp(19px, 1.46vw, 25px)` | O nome ao lado da marca |
+| `--ch-440` | `0.64234em` | Medida de texto no peso 440: o `ch` da Space Grotesk, em em (`calc(60 * var(--ch-440))`) |
+| `--ch-450` | `0.6427em` | Medida de texto no peso 450 (corpo e linha de apoio) |
+| `--ch-500` | `0.6445em` | Medida de texto no peso 500 |
+| `--ch-550` | `0.645375em` | Medida de texto no peso 550 |
 | `--radius-pill` | `100px` | Botão |
 | `--radius-chip` | `40px` | Chip |
 | `--radius-panel` | `22px` | Janela |
@@ -119,7 +123,7 @@ Janelas ficam na camada superior do navegador, acima de tudo isso; o aviso apare
 | Texto | Space Grotesk variável, 300 a 700 | Corpo, botões, formulários, itens do topo |
 | Rótulos | Cascadia Code | Kicker, datas, rótulos de dado, código e as rotas do Talk+ |
 
-`src/app/n1-fonts.ts` (`next/font/local`): Anton e Space Grotesk em woff2 latino, com `display: optional` e substituta de métrica ajustada, pré-carregadas porque as duas estão na primeira tela; nada se desloca, e quem perde a primeira pintura vê a fonte na carga seguinte. A Cascadia Code não é pré-carregada no site (`src/app/document-fonts.ts`): só desenha rótulos pequenos e não disputa a banda do carro da largada (D28). A Versão CLI e o backoffice pré-carregam a deles (`src/app/fonts.ts`), o mesmo arquivo declarado de novo; para o navegador são dois, e ir do site à Versão CLI o baixa outra vez. Nenhuma página do site baixa as fontes do backoffice (Hubot Sans, Mona Sans) nem a DaddyTimeMono da Versão CLI. As imagens de compartilhamento usam Anton e as instâncias 500 e 650 da Space Grotesk (`*.og.ttf`). Nenhuma das duas tem ✓, e o Anton não tem ↗: o texto nessas fontes não usa esses símbolos.
+`src/app/n1-fonts.ts` (`next/font/local`): Anton e Space Grotesk em woff2 latino, com `display: optional`, pré-carregadas porque as duas estão na primeira tela; nada se desloca, e quem perde a primeira pintura vê a fonte na carga seguinte. Até lá, o texto fica nas substitutas de `n1.css`, fontes do sistema com a largura e a caixa da fonte da web (`size-adjust` e os `*-override`): as linhas quebram onde quebram com Anton e Space Grotesk, e nada se corta. A do Anton é condensada: Impact (Windows, macOS), depois Arial Narrow e suas gêmeas (Liberation Sans Narrow, Nimbus Sans Narrow), Roboto Condensed ou Helvetica Neue Condensed, e por último Arial ou Roboto reduzidas à largura do Anton. A da Space Grotesk é Verdana (ou DejaVu Sans) até o peso 579, que quebra os parágrafos quase palavra por palavra como ela, e Arial Bold de 580 em diante; sem Verdana nem DejaVu (Android, ChromeOS), Arial ou Roboto. A substituta do next/font (Arial na escala das minúsculas) saía 28% mais larga que o Anton e cortava o nome da Abertura; o nome também quebra em duas linhas, em vez de passar da borda, se uma fonte mais larga que todas essas o desenhar. Pela mesma razão, a medida de um texto é em em, `calc(44 * var(--ch-450))`, e não em `ch`: o `ch` é o "0" da fonte que desenha o texto, e o das substitutas é de 6% a 14% mais estreito que o da Space Grotesk. A Cascadia Code não é pré-carregada no site (`src/app/document-fonts.ts`): só desenha rótulos pequenos e não disputa a banda do carro da largada (D28). A Versão CLI e o backoffice pré-carregam a deles (`src/app/fonts.ts`), o mesmo arquivo declarado de novo; para o navegador são dois, e ir do site à Versão CLI o baixa outra vez. Nenhuma página do site baixa as fontes do backoffice (Hubot Sans, Mona Sans) nem a DaddyTimeMono da Versão CLI. As imagens de compartilhamento usam Anton e as instâncias 500 e 650 da Space Grotesk (`*.og.ttf`). Nenhuma das duas tem ✓, e o Anton não tem ↗: o texto nessas fontes não usa esses símbolos.
 
 ### Acessibilidade
 

@@ -175,7 +175,7 @@
   top: calc(var(--head) + 40px);
 }
 .layoutTitle :global(.lead) {
-  max-width: 34ch;
+  max-width: calc(34 * var(--ch-450));
 }
 .list {
   position: relative;
@@ -255,7 +255,7 @@
   color: var(--text-2);
 }
 .summary {
-  max-width: 60ch;
+  max-width: calc(60 * var(--ch-440));
   margin-top: 14px;
   font-weight: 440;
   color: var(--text-2);
@@ -291,7 +291,7 @@
 
 /* ── the case: on its page and in its window ────────────────────────────── */
 .tagline {
-  max-width: 60ch;
+  max-width: calc(60 * var(--ch-500));
   margin-bottom: 26px;
   color: var(--text-2);
   font-size: clamp(16px, 1.3vw, 21px);
@@ -315,7 +315,7 @@
   color: var(--accent);
 }
 .figureLabel {
-  max-width: 34ch;
+  max-width: calc(34 * var(--ch-550));
   color: var(--text-2);
   font-weight: 550;
   line-height: 1.35;
@@ -354,7 +354,7 @@
   background: var(--accent-2);
 }
 .text {
-  max-width: 64ch;
+  max-width: calc(64 * var(--ch-500));
   color: var(--text-2);
   font-size: clamp(16px, 1.16vw, 20px);
   line-height: 1.6;

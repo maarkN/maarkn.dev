@@ -90,7 +90,7 @@
 /* ── the text and the list ───────────────────────────────────────────────── */
 
 .copy > p {
-  max-width: 32ch;
+  max-width: calc(32 * var(--ch-450));
   margin-top: 18px;
   font-size: clamp(16px, 1.21vw, 20px);
 }
@@ -408,7 +408,7 @@ button.listItem:hover > svg[data-icon] {
     font-size: var(--size-h2);
   }
   .copy > p {
-    max-width: 40ch;
+    max-width: calc(40 * var(--ch-450));
   }
   .stage,
   .case {

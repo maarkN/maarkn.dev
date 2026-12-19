@@ -50,7 +50,7 @@
   font-size: clamp(68px, min(7.4vw, 13vh), 150px);
 }
 .body {
-  max-width: 32ch;
+  max-width: calc(32 * var(--ch-450));
   color: #edefed;
 }
 

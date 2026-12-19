@@ -5,12 +5,12 @@
    under the card and the top, the paper under the text.
 
    The backoffice never downloads N1's faces (src/app/n1-fonts.ts): here the
-   titles and the text fall back to the faces next/font measured them against,
-   so the lines wrap as on the site.
+   titles and the text are in their metric-matched fallbacks (n1.css), so the
+   lines wrap as on the site.
    ════════════════════════════════════════════════ */
 .island {
-  --font-anton: Impact;
-  --font-space: Arial;
+  --font-anton: "Anton Fallback";
+  --font-space: "Space Grotesk Fallback";
   border-radius: 18px;
   overflow: hidden;
 }

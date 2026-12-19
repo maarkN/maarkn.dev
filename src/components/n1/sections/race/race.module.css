@@ -365,9 +365,13 @@
   outline: 3px solid var(--focus);
   outline-offset: 8px;
 }
+/* Each line hides its word below it until the entrance raises it, so it clips
+   on y only: a face wider than Anton (one of the fallbacks of n1.css, or one
+   none of them reaches) never has the end of the name cut. */
 .nameLine {
   display: block;
-  overflow: clip;
+  overflow-x: visible;
+  overflow-y: clip;
   padding: 0.025em 0.05em 0.03em 0;
   margin-bottom: -0.055em;
 }
@@ -397,7 +401,7 @@
   padding-inline: 0.1em;
 }
 .lead {
-  max-width: min(43ch, 38vw);
+  max-width: min(43 * var(--ch-450), 38vw);
 }
 .actions {
   display: flex;
@@ -540,7 +544,7 @@
   font-size: var(--size-h2-column);
 }
 .column :global(.body) {
-  max-width: 42ch;
+  max-width: calc(42 * var(--ch-450));
 }
 .wind {
   width: min(100%, 360px);
@@ -820,9 +824,12 @@
   .place {
     font-size: 10px;
   }
+  /* One line, sized for Anton; a wider face puts the surname on a second
+     line instead of past the screen's edge. */
   .name {
     display: flex;
-    gap: 0.16em;
+    flex-wrap: wrap;
+    gap: 0 0.16em;
     margin: 17px 0 16px;
     font-size: min(17.2vw, 13.8svh);
     letter-spacing: -0.02em;
@@ -836,7 +843,7 @@
     font-size: clamp(17px, 4.65vw, 25px);
   }
   .lead {
-    max-width: 43ch;
+    max-width: calc(43 * var(--ch-450));
     margin-top: 10px;
     font-size: clamp(15px, 3.94vw, 19px);
     line-height: 1.43;

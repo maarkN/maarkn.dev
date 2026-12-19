@@ -1,7 +1,8 @@
 /**
  * Casos do N1 em scripts/e2e-site.mjs (change n1-redesign): o orçamento de
  * JavaScript da home, o som baixado só no clique, a home parada sem quadro do
- * motor nem recálculo de layout, as fontes de cada página, o botão do Rádio
+ * motor nem recálculo de layout, as fontes de cada página e as substitutas
+ * quando elas não chegam (o nome da Abertura inteiro), o botão do Rádio
  * (parado com movimento reduzido e sem deslocar a página ao rolar), a
  * impressão antes da rolagem, a passagem entre páginas, a rolagem (de uma vez
  * na carga, suave nos links) e o kit no celular (rótulos, o menos da Stack, a
@@ -172,7 +173,130 @@ async function fonts(page, t) {
     t.equal(fetched.filter((file) => /cascadia/i.test(file)).length, 1, `${path}: a Cascadia Code baixada uma vez, pelos rótulos`);
   }
 
+  // As medidas de texto (`--ch-*`, n1.css) são o `ch` da Space Grotesk em em:
+  // com ela na página, iguais ao `ch` de cada peso.
+  const measures = await page.evaluate(`(() => {
+    const root = document.querySelector(".n1-root:not(.n1-island)");
+    return [440, 450, 500, 550].map((weight) => {
+      const probe = document.createElement("div");
+      probe.style.cssText = "position:absolute;visibility:hidden;font-family:var(--face-text);font-size:1000px;font-weight:" + weight;
+      root.append(probe);
+      probe.style.width = "100ch";
+      const ch = parseFloat(getComputedStyle(probe).width);
+      probe.style.width = "calc(100 * var(--ch-" + weight + "))";
+      const token = parseFloat(getComputedStyle(probe).width);
+      probe.remove();
+      return [weight, ch, token];
+    });
+  })()`);
+  for (const [weight, ch, token] of measures) {
+    t.ok(Math.abs(token / ch - 1) < 0.0002, `--ch-${weight} é o ch da Space Grotesk ${weight}`, `${token} px para ${ch} px`);
+  }
+
   t.equal(page.errors, [], "nenhum erro no console");
+}
+
+/* ── sem as fontes: as substitutas ──────────────────────────────────────── */
+
+/** Os nomes que as substitutas do Anton pedem ao sistema (`local()` em n1.css). */
+const ANTON_LOCAL = (() => {
+  const css = readFileSync(new URL("../src/app/n1.css", import.meta.url), "utf8");
+  const faces = [...css.matchAll(/@font-face\s*\{([^}]*)\}/g)].map(([, body]) => body);
+  return faces
+    .filter((body) => /font-family:\s*"Anton[^"]*Fallback"/.test(body))
+    .flatMap((body) => [...body.matchAll(/local\("([^"]+)"\)/g)].map(([, name]) => name));
+})();
+
+/** Soma dos deslocamentos de layout desde antes de qualquer script da página. */
+const COUNT_SHIFTS = `window.__n1Shift = 0;
+new PerformanceObserver((list) => {
+  for (const entry of list.getEntries()) if (!entry.hadRecentInput) window.__n1Shift += entry.value;
+}).observe({ type: "layout-shift", buffered: true });`;
+
+/** O nome da Abertura: caixa, linhas e o que passa dela ou da tela. */
+const NAME = `(() => {
+  const h1 = document.getElementById("start-title");
+  const box = h1.getBoundingClientRect();
+  const range = document.createRange();
+  const tops = new Set();
+  let left = Infinity, right = -Infinity;
+  const walker = document.createTreeWalker(h1, NodeFilter.SHOW_TEXT);
+  for (let text = walker.nextNode(); text; text = walker.nextNode()) {
+    if (!text.textContent.trim()) continue;
+    range.selectNodeContents(text);
+    for (const r of range.getClientRects()) {
+      if (r.width < 1) continue;
+      tops.add(Math.round(r.top));
+      left = Math.min(left, r.left);
+      right = Math.max(right, r.right);
+    }
+  }
+  return {
+    scroll: h1.scrollWidth, client: h1.clientWidth,
+    lines: [...h1.children].map((line) => [line.scrollWidth, line.clientWidth]),
+    box: [Math.round(box.left), Math.round(box.right)], text: [Math.round(left), Math.round(right)],
+    view: document.documentElement.clientWidth, rows: tops.size,
+  };
+})()`;
+
+const SIZES = [[320, 640, 1], [1440, 900, 2]];
+
+/** As faces do sistema que desenham o nome da Abertura. */
+async function nameFaces(page) {
+  await page.call("DOM.enable", {});
+  await page.call("CSS.enable", {});
+  const { root } = await page.call("DOM.getDocument", { depth: 0 });
+  const { nodeId } = await page.call("DOM.querySelector", { nodeId: root.nodeId, selector: "#start-title b" });
+  const { fonts } = await page.call("CSS.getPlatformFontsForNode", { nodeId });
+  return fonts;
+}
+
+async function fallbackFaces(page, t) {
+  // Primeiro com as fontes: a largura do nome no Anton.
+  const anton = {};
+  for (const [width, height] of SIZES) {
+    await page.density(1, { width, height });
+    for (const path of ["/en", "/pt-BR"]) {
+      await site(page, path);
+      await page.waitFor(`document.fonts.status === "loaded"`, "as fontes", 5000);
+      const fonts = await nameFaces(page);
+      t.ok(fonts.length > 0 && fonts.every((f) => f.familyName === "Anton"), `${path} em ${width}: com as fontes, o nome no Anton`, fonts.map((f) => f.familyName).join(", "));
+      const name = await page.evaluate(NAME);
+      anton[`${path} ${width}`] = name.text[1] - name.text[0];
+    }
+  }
+  // Depois sem elas, o que o Chrome faz quando a fonte não chega a tempo da
+  // primeira pintura (`display: optional`): a página inteira na substituta.
+  await page.call("Network.setBlockedURLs", { urls: ["*Anton*", "*SpaceGrotesk*"] });
+  for (const [width, height, rows] of SIZES) {
+    await page.density(1, { width, height });
+    for (const path of ["/en", "/pt-BR"]) {
+      const at = `${path} em ${width}`;
+      await site(page, path, { before: COUNT_SHIFTS });
+      await page.waitFor(`document.fonts.status === "loaded"`, "as fontes", 5000);
+      await sleep(600);
+      const web = await page.evaluate(
+        `[...document.fonts].filter((f) => f.family === "anton" || f.family === "space").map((f) => f.status)`,
+      );
+      t.ok(web.length === 2 && web.every((status) => status === "error"), `${at}: o Anton e a Space Grotesk não chegam`, web.join(", "));
+      const fonts = await nameFaces(page);
+      t.ok(
+        fonts.length > 0 && fonts.every((f) => ANTON_LOCAL.includes(f.familyName) || ANTON_LOCAL.includes(f.postScriptName)),
+        `${at}: o nome é desenhado por uma substituta do Anton`,
+        fonts.map((f) => `${f.familyName} (${f.postScriptName})`).join(", "),
+      );
+      const name = await page.evaluate(NAME);
+      const detail = JSON.stringify(name);
+      t.ok(name.scroll <= name.client && name.lines.every(([scroll, client]) => scroll <= client + 1), `${at}: nada do nome passa da caixa`, detail);
+      t.ok(name.box[0] >= 0 && name.box[1] <= name.view, `${at}: a caixa do nome está dentro da tela`, detail);
+      t.ok(name.text[0] >= name.box[0] - 1 && name.text[1] <= name.box[1] + 1, `${at}: e as letras dentro da caixa`, detail);
+      t.equal(name.rows, rows, `${at}: o nome em ${rows === 1 ? "uma linha" : "duas linhas"}, como com o Anton`);
+      const wide = (name.text[1] - name.text[0]) / anton[`${path} ${width}`];
+      t.ok(Math.abs(wide - 1) < 0.03, `${at}: e da largura que tem no Anton`, `${(wide * 100).toFixed(1)}% dela`);
+      t.equal(await page.evaluate("window.__n1Shift"), 0, `${at}: nada se desloca (CLS 0)`);
+    }
+  }
+  t.equal(page.errors.filter((error) => !/\.woff2|ERR_BLOCKED_BY_CLIENT/.test(error)), [], "nenhum erro no console além das fontes bloqueadas");
 }
 
 /* ── o botão do Rádio ───────────────────────────────────────────────────── */
@@ -389,6 +513,7 @@ export function n1Cases() {
     { name: "n1:som no clique", run: soundOnClick },
     { name: "n1:home parada", run: still },
     { name: "n1:fontes", run: fonts },
+    { name: "n1:fontes substitutas", run: fallbackFaces },
     { name: "n1:rádio parado com movimento reduzido", run: radioStill },
     { name: "n1:rádio sem deslocar a página", run: radioWithoutShift },
     { name: "n1:impressão antes da rolagem", run: print },

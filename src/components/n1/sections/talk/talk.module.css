@@ -35,7 +35,7 @@
   font-size: clamp(96px, 10vw, 180px);
 }
 .body {
-  max-width: 38ch;
+  max-width: calc(38 * var(--ch-450));
 }
 .saving {
   display: flex;
@@ -50,13 +50,13 @@
   color: var(--ice);
 }
 .saving span {
-  max-width: 20ch;
+  max-width: calc(20 * var(--ch-500));
   font-size: clamp(15px, 1.16vw, 19px);
   line-height: 1.4;
   color: var(--text-2);
 }
 .pilot {
-  max-width: 46ch;
+  max-width: calc(46 * var(--ch-450));
   margin: 0;
 }
 .links {
@@ -121,7 +121,7 @@
   background: currentColor;
 }
 .notice {
-  max-width: 53ch;
+  max-width: calc(53 * var(--ch-450));
 }
 .filters {
   margin: 24px 0 20px;
@@ -293,14 +293,14 @@
   font-size: 15px;
 }
 .text {
-  max-width: 65ch;
+  max-width: calc(65 * var(--ch-450));
   margin: 6px 0 12px;
   font-weight: 450;
   line-height: 1.5;
   color: var(--text-2);
 }
 .detail {
-  max-width: 65ch;
+  max-width: calc(65 * var(--ch-500));
   font-size: 13px;
   line-height: 1.55;
   color: var(--text-3);
@@ -520,7 +520,7 @@
     font-size: 82px;
   }
   .body {
-    max-width: 42ch;
+    max-width: calc(42 * var(--ch-450));
   }
   .saving {
     flex-direction: row;

@@ -32,7 +32,7 @@
   color: var(--accent-2);
 }
 .numbers span {
-  max-width: 14ch;
+  max-width: calc(14 * var(--ch-550));
   font-size: clamp(15px, 1.22vw, 24px);
   font-weight: 550;
   line-height: 1.25;
@@ -267,7 +267,7 @@
   letter-spacing: -0.025em;
 }
 .track .row > :last-child {
-  max-width: 60ch;
+  max-width: calc(60 * var(--ch-500));
   padding: 0 0 32px;
 }
 .summary {
@@ -339,7 +339,7 @@
     font-size: 56px;
   }
   .numbers span {
-    max-width: 19ch;
+    max-width: calc(19 * var(--ch-550));
     font-size: 15px;
   }
   .layout {

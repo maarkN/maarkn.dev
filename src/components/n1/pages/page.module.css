@@ -92,7 +92,7 @@
   outline: none;
 }
 .lead {
-  max-width: 56ch;
+  max-width: calc(56 * var(--ch-450));
   margin-top: clamp(18px, 2.1vw, 32px);
 }
 .actions {
@@ -147,7 +147,7 @@
   letter-spacing: -0.025em;
 }
 .numbers dt {
-  max-width: 14ch;
+  max-width: calc(14 * var(--ch-550));
   font-size: clamp(15px, 1.22vw, 23px);
   letter-spacing: -0.03em;
   line-height: 1.25;
@@ -183,7 +183,7 @@
   min-height: min(100svh, 980px);
 }
 .lost .lead {
-  max-width: 48ch;
+  max-width: calc(48 * var(--ch-450));
 }
 
 @media print {

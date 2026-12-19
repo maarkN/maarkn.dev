@@ -1,0 +1,195 @@
+import { readdirSync, readFileSync } from "node:fs";
+import { brotliDecompressSync } from "node:zlib";
+import { describe, expect, it, vi } from "vitest";
+import { readN1Dark } from "@/lib/n1/tokens";
+
+/* next/font is a compiler transform: here it only records what each face asks for. */
+const requested = vi.hoisted(() => [] as Record<string, unknown>[]);
+vi.mock("next/font/local", () => ({
+  default: (options: Record<string, unknown>) => {
+    requested.push(options);
+    return { variable: `face-${requested.length}`, className: "", style: {} };
+  },
+}));
+
+await import("./n1-fonts");
+
+/* ── the files ──────────────────────────────────────────────────────────── */
+
+/** The table tags a WOFF2 directory names by index (WOFF2 spec, 5.1). */
+const KNOWN_TAGS =
+  "cmap head hhea hmtx maxp name OS/2 post cvt_ fpgm glyf loca prep CFF_ VORG EBDT EBLC gasp hdmx kern LTSH PCLT VDMX vhea vmtx BASE GDEF GPOS GSUB EBSC JSTF MATH CBDT CBLC COLR CPAL SVG_ sbix acnt avar bdat bloc bsln cvar fdsc feat fmtx fvar gvar hsty just lcar mort morx opbd prop trak Zapf Silf Glat Gloc Feat Sill"
+    .split(" ")
+    .map((tag) => tag.replace("_", " "));
+
+/** The tables of a WOFF2 file, by tag; `head` and `hhea` are never transformed. */
+function woff2Tables(path: string): Map<string, Buffer> {
+  const file = readFileSync(path);
+  expect(file.toString("latin1", 0, 4)).toBe("wOF2");
+  const count = file.readUInt16BE(12);
+  const compressed = file.readUInt32BE(20);
+  let at = 48;
+  const base128 = () => {
+    let value = 0;
+    for (let i = 0; i < 5; i++) {
+      const byte = file[at++];
+      value = value * 128 + (byte & 0x7f);
+      if (!(byte & 0x80)) return value;
+    }
+    throw new Error(`${path}: bad UIntBase128`);
+  };
+  const entries: { tag: string; length: number }[] = [];
+  for (let i = 0; i < count; i++) {
+    const flags = file[at++];
+    let tag = KNOWN_TAGS[flags & 0x3f];
+    if ((flags & 0x3f) === 63) {
+      tag = file.toString("latin1", at, at + 4);
+      at += 4;
+    }
+    const length = base128();
+    const transformed = tag === "glyf" || tag === "loca" ? flags >> 6 === 0 : flags >> 6 !== 0;
+    entries.push({ tag, length: transformed ? base128() : length });
+  }
+  const data = brotliDecompressSync(file.subarray(at, at + compressed));
+  const tables = new Map<string, Buffer>();
+  let offset = 0;
+  for (const { tag, length } of entries) {
+    tables.set(tag, data.subarray(offset, offset + length));
+    offset += length;
+  }
+  return tables;
+}
+
+/** The line box a face asks for, in em: what the browser reads from `hhea`. */
+function lineBox(path: string) {
+  const tables = woff2Tables(path);
+  const head = tables.get("head")!;
+  expect(head.readUInt32BE(12), `${path}: head's magic number`).toBe(0x5f0f3cf5);
+  const em = head.readUInt16BE(18);
+  const hhea = tables.get("hhea")!;
+  return { ascent: hhea.readInt16BE(4) / em, descent: -hhea.readInt16BE(6) / em, gap: hhea.readInt16BE(8) / em };
+}
+
+const ANTON = lineBox("src/app/fonts/Anton-latin.woff2");
+const SPACE = lineBox("src/app/fonts/SpaceGrotesk-latin.woff2");
+
+/* ── n1.css ─────────────────────────────────────────────────────────────── */
+
+type Face = Record<string, string>;
+
+const FACES: Face[] = [
+  ...readFileSync("src/app/n1.css", "utf8")
+    .replace(/\/\*[\s\S]*?\*\//g, "")
+    .matchAll(/@font-face\s*\{([^}]*)\}/g),
+].map(([, body]) =>
+  Object.fromEntries(
+    body
+      .split(";")
+      .map((declaration) => declaration.trim())
+      .filter(Boolean)
+      .map((declaration) => {
+        const colon = declaration.indexOf(":");
+        return [declaration.slice(0, colon).trim(), declaration.slice(colon + 1).trim().replace(/\s+/g, " ")];
+      }),
+  ),
+);
+
+const percent = (value: string) => {
+  expect(value).toMatch(/^\d+(\.\d+)?%$/);
+  return parseFloat(value) / 100;
+};
+
+/** The families of a token, in order, without quotes. */
+const stack = (token: string) =>
+  readN1Dark()
+    [token].split(",")
+    .map((family) => family.trim().replace(/^"|"$/g, ""));
+
+const facesOf = (family: string) => FACES.filter((face) => face["font-family"] === `"${family}"`);
+
+/** Size-adjust scales the overrides too: what is left is the web face's box. */
+function expectBox(face: Face, box: { ascent: number; descent: number }) {
+  const scale = percent(face["size-adjust"]);
+  const label = `${face["font-family"]} ${face["font-weight"] ?? ""}`;
+  expect(percent(face["ascent-override"]) * scale, `${label}: ascent`).toBeCloseTo(box.ascent, 3);
+  expect(percent(face["descent-override"]) * scale, `${label}: descent`).toBeCloseTo(box.descent, 3);
+  expect(face["line-gap-override"], `${label}: line gap`).toBe("0%");
+}
+
+describe("the faces of N1", () => {
+  it("ask next/font for no fallback: the metric-matched ones of n1.css come right after them", () => {
+    // next/font's would come first in the variable and always win (Arial is everywhere).
+    expect(requested).toHaveLength(2);
+    for (const options of requested) {
+      expect(options.display).toBe("optional");
+      expect(options.adjustFontFallback).toBe(false);
+      expect(options.preload).not.toBe(false);
+    }
+  });
+
+  it("are each followed by fallbacks that download nothing, then a generic family", () => {
+    for (const [token, variable] of [
+      ["--face-display", "var(--font-anton)"],
+      ["--face-text", "var(--font-space)"],
+    ]) {
+      const families = stack(token);
+      expect(families[0], token).toBe(variable);
+      expect(families.at(-1), token).toBe("sans-serif");
+      const fallbacks = families.slice(1, -1);
+      expect(fallbacks.length, token).toBeGreaterThan(0);
+      for (const family of fallbacks) {
+        expect(facesOf(family), family).not.toHaveLength(0);
+        for (const face of facesOf(family)) expect(face.src, family).toMatch(/^local\("[^"]+"\)(, local\("[^"]+"\))*$/);
+      }
+    }
+  });
+
+  it("have Anton's box in every fallback of the display face, at its one weight", () => {
+    const families = stack("--face-display").slice(1, -1);
+    expect(families).toEqual(["Anton Fallback", "Anton Narrow Fallback", "Anton Arial Fallback"]);
+    for (const family of families) {
+      const [face, ...more] = facesOf(family);
+      expect(more, family).toHaveLength(0);
+      // No weight: the one face answers every weight, as Anton's single one does.
+      expect(face["font-weight"], family).toBeUndefined();
+      expectBox(face, ANTON);
+    }
+  });
+
+  it("have Space Grotesk's box in every fallback of the text face, one face per range from 300 to 700", () => {
+    const families = stack("--face-text").slice(1, -1);
+    expect(families).toEqual(["Space Grotesk Fallback", "Space Grotesk Arial Fallback"]);
+    for (const family of families) {
+      // A real face for each weight the site sets, never a synthesised bold.
+      const faces = facesOf(family);
+      const ranges = faces.map((face) => face["font-weight"].split(" ").map(Number)).sort(([a], [b]) => a - b);
+      expect(ranges[0][0], family).toBe(300);
+      expect(ranges.at(-1)![1], family).toBe(700);
+      for (let i = 1; i < ranges.length; i++) expect(ranges[i][0], `${family}: no gap, no overlap`).toBe(ranges[i - 1][1] + 1);
+      for (const face of faces) expectBox(face, SPACE);
+    }
+  });
+
+  it("measure text in em, not in `ch`, which follows the fallback's narrower \"0\"", () => {
+    const sheets = [
+      "src/app/n1.css",
+      ...readdirSync("src/components/n1", { recursive: true, encoding: "utf8" })
+        .filter((file) => file.endsWith(".css"))
+        .map((file) => `src/components/n1/${file}`),
+    ];
+    const tokens = readN1Dark();
+    for (const sheet of sheets) {
+      const css = readFileSync(sheet, "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+      // A digit cell (`width: 1ch`) follows the digits of whatever face draws them, as it should.
+      const measures = [...css.matchAll(/[\w-]+:[^;{}]*\b\d+(\.\d+)?ch\b[^;{}]*/g)].map(([declaration]) => declaration.trim());
+      expect(measures.filter((declaration) => declaration !== "width: 1ch"), sheet).toEqual([]);
+      for (const [, weight] of css.matchAll(/var\(--ch-(\d+)\)/g)) expect(tokens[`--ch-${weight}`], `${sheet}: --ch-${weight}`).toMatch(/^0\.64\d+em$/);
+    }
+  });
+
+  it("read the files the site serves", () => {
+    // Anton: 2409 / 674 units of 2048; Space Grotesk: 984 / 292 of 1000.
+    expect(ANTON).toEqual({ ascent: 2409 / 2048, descent: 674 / 2048, gap: 0 });
+    expect(SPACE).toEqual({ ascent: 0.984, descent: 0.292, gap: 0 });
+  });
+});

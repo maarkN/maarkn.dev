@@ -257,7 +257,7 @@
 }
 .body {
   color: var(--text);
-  max-width: 42ch;
+  max-width: calc(42 * var(--ch-450));
 }
 .languages,
 .replica {

@@ -448,7 +448,7 @@
 }
 .slideTagline {
   margin: 16px 0 26px;
-  max-width: 38ch;
+  max-width: calc(38 * var(--ch-500));
   color: var(--text-2);
   font-size: clamp(16px, 1.24vw, 19px);
   line-height: 1.5;
@@ -612,7 +612,7 @@
   margin-bottom: 18px;
 }
 .prose {
-  max-width: 64ch;
+  max-width: calc(64 * var(--ch-440));
   color: var(--text-2);
   font-size: clamp(16px, 1.16vw, 20px);
   line-height: 1.6;
@@ -623,7 +623,7 @@
 .delivered {
   display: grid;
   gap: 12px;
-  max-width: 64ch;
+  max-width: calc(64 * var(--ch-500));
   margin: 0;
   padding: 0;
   list-style: none;
