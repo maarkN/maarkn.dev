@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { readFileSync, readdirSync } from "node:fs";
-import { act, useState, type ReactNode } from "react";
+import { act, StrictMode, useState, type ReactNode } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ICON_PATHS } from "@/lib/n1/icons";
@@ -345,6 +345,59 @@ describe("Dialog", () => {
     openIt();
     act(() => root.render(<div />));
     expect(html.hasAttribute("data-n1-modal")).toBe(false);
+  });
+
+  /* A window downloaded after the click mounts open; React's development mode
+     then unmounts and mounts it again, and it must still hold the page and close. */
+  it("mounted open under StrictMode, holds the page still and closes with its button and with Esc", () => {
+    function Mounted() {
+      const [open, setOpen] = useState(true);
+      opened = open;
+      return (
+        <Dialog open={open} onClose={() => setOpen(false)} title="Mensagem" closeLabel="Fechar">
+          <input id="first" />
+        </Dialog>
+      );
+    }
+    render(
+      <StrictMode>
+        <Mounted />
+      </StrictMode>,
+    );
+    const dialog = $<HTMLDialogElement>("dialog");
+    expect(dialog.open).toBe(true);
+    expect(html.hasAttribute("data-n1-modal")).toBe(true);
+    click($("[aria-label=Fechar]"));
+    expect(opened).toBe(false);
+    expect(dialog.open).toBe(false);
+    expect(html.hasAttribute("data-n1-modal")).toBe(false);
+
+    act(() => root.unmount());
+    root = createRoot(container);
+    render(
+      <StrictMode>
+        <Mounted />
+      </StrictMode>,
+    );
+    act(() => {
+      $("dialog").dispatchEvent(new Event("cancel", { cancelable: true }));
+    });
+    expect(opened).toBe(false);
+    expect($<HTMLDialogElement>("dialog").open).toBe(false);
+    expect(html.hasAttribute("data-n1-modal")).toBe(false);
+  });
+
+  /* Chrome gives a panel that scrolls (taller than the screen) the focus before what is inside it. */
+  it("gives the focus to its close button when the browser gives it to the panel that scrolls", () => {
+    HTMLDialogElement.prototype.showModal = function () {
+      this.open = true;
+      const panel = this.firstElementChild as HTMLElement;
+      panel.tabIndex = -1;
+      panel.focus();
+    };
+    render(<Case />);
+    openIt();
+    expect(document.activeElement).toBe($("[aria-label=Fechar]"));
   });
 });
 
