@@ -31,13 +31,15 @@ describe.each(Object.entries(WORDS))("How I work and the stack on the server (%s
     const steps = [...method.matchAll(/<button[^>]*aria-pressed="(true|false)"[^>]*>(.*?)<\/button>/g)];
     expect(steps.map((step) => text(step[2]))).toEqual(t.method.scenes.map((scene, i) => `0${i + 1}${scene.name}`));
     expect(steps.map((step) => step[1])).toEqual(["true", "false", "false", "false"]);
+    // The number is hidden from assistive technology: each step is named by its scene alone.
+    for (const step of steps) expect(step[2]).toMatch(/^<small aria-hidden="true">0\d<\/small>/);
     expect(method).toContain(`aria-label="${t.method.previous}"`);
     expect(method).toContain(`aria-label="${t.method.next}"`);
     expect(method).toMatch(/role="group" aria-label="[^"]+"[^>]*>/);
   });
 
   it("starts at rest: the first scene, nothing announced, the replica on standby", () => {
-    expect(method).toMatch(/data-scene="0" data-mode="flight"/);
+    expect(method).toMatch(/data-shot="0" data-mode="flight"/);
     expect(method).toMatch(/<p[^>]*aria-live="polite"[^>]*><\/p>/);
     expect(method).not.toMatch(/style="[^"]*transform/);
     const status = method.match(/<p role="status"[^>]*>(.*?)<\/p>/)![1];

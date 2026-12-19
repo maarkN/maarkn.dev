@@ -1531,7 +1531,7 @@
           {
             "name": "Agents",
             "title": "Who’s in control?",
-            "body": "I write the spec and acceptance criteria. The agent harness limits what it can access, and reusable skills spell out how to test and review a change. I review the code and decide what ships."
+            "body": "I write the spec and acceptance criteria. The agent harness limits what the agent can access, and reusable skills spell out how to test and review a change. I review the code and decide what ships."
           },
           {
             "name": "Leadership",

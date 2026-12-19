@@ -180,7 +180,7 @@
   border: 1px solid var(--ice);
   border-radius: 50%;
 }
-.sight:is([data-scene="2"], [data-scene="3"]) .instrument {
+.sight:is([data-shot="2"], [data-shot="3"]) .instrument {
   visibility: hidden;
 }
 
@@ -191,7 +191,7 @@
     opacity 0.5s var(--ease),
     transform 0.6s var(--ease);
 }
-.sight[data-mode="rest"]:not([data-scene="0"]) .cockpit {
+.sight[data-mode="rest"]:not([data-shot="0"]) .cockpit {
   opacity: 0;
 }
 .sight[data-mode="rest"] :is(.iris, .sun, .horizon) {
@@ -203,13 +203,13 @@
 .sight[data-mode="rest"] .horizon {
   transform: none;
 }
-.sight[data-mode="rest"][data-scene="1"] .iris {
+.sight[data-mode="rest"][data-shot="1"] .iris {
   opacity: 1;
 }
-.sight[data-mode="rest"][data-scene="1"] .sun {
+.sight[data-mode="rest"][data-shot="1"] .sun {
   opacity: 0.75;
 }
-.sight[data-mode="rest"][data-scene="1"] .horizon {
+.sight[data-mode="rest"][data-shot="1"] .horizon {
   opacity: 0.8;
 }
 .sight[data-mode="rest"] .still {
@@ -217,8 +217,8 @@
     opacity 0.64s var(--ease),
     scale 1s var(--ease);
 }
-.sight[data-mode="rest"][data-scene="2"] [data-still="2"],
-.sight[data-mode="rest"][data-scene="3"] [data-still="3"] {
+.sight[data-mode="rest"][data-shot="2"] [data-still="2"],
+.sight[data-mode="rest"][data-shot="3"] [data-still="3"] {
   opacity: 1;
   scale: 1;
 }
@@ -255,7 +255,7 @@
   font-size: clamp(58px, min(6.7vw, 11vh), 124px);
 }
 .body {
-  color: #e7e8eb;
+  color: var(--text);
   max-width: 42ch;
 }
 .languages,
@@ -277,13 +277,13 @@
   color: var(--ice);
 }
 .replica span:last-child {
-  color: #ced1d6;
+  color: var(--text-2);
 }
 .replica[data-failing] span:first-child {
-  color: #ff9770;
+  color: var(--accent);
 }
 .replica [data-icon] {
-  color: #ced1d6;
+  color: var(--text-2);
 }
 .failover:not([data-ready]) .outage {
   visibility: hidden;
@@ -332,7 +332,7 @@
   border-top: 2px solid #ffffff52;
   border-radius: 0;
   background: none;
-  color: #d5d6d7;
+  color: var(--text-2);
   font-size: clamp(15px, 1.25vw, 20px);
   font-weight: 600;
   line-height: 1.5;
@@ -437,6 +437,10 @@
     margin: 18px 0 12px;
     font-size: 13px;
   }
+  /* A finger's target, as every control of the section on a phone. */
+  .failover .outage {
+    min-height: 44px;
+  }
   .nav {
     right: var(--pad);
     bottom: max(23px, env(safe-area-inset-bottom));
@@ -461,6 +465,23 @@
 @media (max-width: 390px) {
   .body {
     font-size: 15px;
+  }
+}
+/* A short phone (320 × 568, 375 × 667): the frame fits the screen, so the
+   pin never puts the kicker and the title under the top. Less room over the
+   words and under them (the steps need 84 px), a smaller title. */
+@media (max-width: 760px) and (max-height: 700px) {
+  .flightFrame {
+    min-height: 100svh;
+    padding-top: calc(var(--head) + 22px);
+    padding-bottom: 100px;
+  }
+  .title {
+    font-size: clamp(36px, min(12.8vw, 7.2vh), 80px);
+  }
+  .languages,
+  .replica {
+    margin: 14px 0 8px;
   }
 }
 
@@ -659,7 +680,7 @@
 }
 .toolText {
   margin-top: 12px;
-  color: #d0d2d4;
+  color: var(--text-2);
   font-size: 16px;
   font-weight: 450;
   line-height: 1.6;

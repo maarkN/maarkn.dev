@@ -206,10 +206,13 @@ export function Flight({
 
   return (
     <>
+      {/* The scene shown is `data-shot`: `data-scene` is the motion engine's
+          mark of a section whose CSS loops pause away from the screen, and
+          here it would hold the sun and the lights still for good. */}
       <div
         ref={sight}
         className={styles.sight}
-        data-scene={index}
+        data-shot={index}
         data-mode={rest ? "rest" : "flight"}
         aria-hidden="true"
       >
@@ -253,7 +256,8 @@ export function Flight({
         <div role="group" aria-label={labels.scenes} className={styles.steps}>
           {scenes.map((scene, i) => (
             <Chip key={scene.name} className={styles.step} pressed={i === index} onClick={() => choose(i)}>
-              <small>{String(i + 1).padStart(2, "0")}</small>
+              {/* The number is the order the group already gives: the name is the scene's alone. */}
+              <small aria-hidden="true">{String(i + 1).padStart(2, "0")}</small>
               {scene.name}
             </Chip>
           ))}
