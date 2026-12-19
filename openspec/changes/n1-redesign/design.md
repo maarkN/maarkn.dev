@@ -284,3 +284,25 @@ O elemento de LCP é texto do HTML em todas.
 - Depois da revisão, contra `next start`, em 1440×900 e em 390×844, 8 casos e 38 asserções sem falha em cada largura: `n1:orçamento` com 19,5 kB gzip em 5 arquivos; `n1:home parada` com 0 layouts em 5 s (a volta rápida no compositor); `n1:fontes` com só Anton, Space Grotesk e Cascadia Code pré-carregadas e nenhuma requisição a Hubot Sans, Mona Sans ou DaddyTimeMono em `/pt-BR`, `/en/projects`, `/en/career` e `/pt-BR/summary`; `n1:rádio parado com movimento reduzido` (pelo sistema e pelo rodapé); `n1:rádio sem deslocar a página` (CLS 0 passando de 48 px e voltando, duas vezes); `n1:impressão antes da rolagem`; `n1:passagem entre páginas` (nenhuma animação da raiz). `identidade:` e `cli:` em 1440×900 sem falha, com os casos apontados para o rodapé e a barra do N1.
 - Topo medido em toda largura de 1031 a 1500 px, em PT e EN: nenhuma sobreposição, tudo numa linha, folga mínima de 12 px (em 1031 px).
 - Âncoras: `/pt-BR#about`, `/en#projects`, `/en#contact`, `/pt-BR#experience` (trajetória), `/en#cases` (projetos) e `/en#solve` (como trabalho) chegam à seção; `/en#tech` chega ao stack sem JavaScript; `/en#nowhere` abre no topo; sem JavaScript, a home mostra as dez cascas em ordem.
+
+### Páginas internas no visual N1 (grupo 10)
+
+- Gates no worktree do grupo: `pnpm lint` sem erro (3 avisos que já existiam, fora do grupo), `pnpm test` com 183 arquivos e 3.026 testes, `pnpm build` sem `DATABASE_URL` e `openspec validate --all --strict` com 41 itens. Contra `next start`: `n1-páginas:` com 8 casos e 95 asserções sem falha em 1440×900 e em 390×844; `n1:` com 8 casos e 38 asserções; `indexação:` com 2 casos e 361 asserções.
+- F11, a folha do holograma: as páginas internas não importam mais `src/components/holo/`, mas isso não bastou. Com a junção padrão de CSS do Turbopack, um módulo que o backoffice e o site importam (o `kit.module.css` pelo cartão da prévia de T16, os logos de tecnologia) levava a folha do backoffice, `holo.module.css` incluído, a toda página do site: 186 kB de CSS que bloqueia a pintura (38 kB gzip, 4 arquivos), na home também. Com `experimental.cssChunking: "graph"` (next.config.ts), nenhuma página do site baixa o holograma, e o backoffice continua com ele:
+
+| Rota | Junção padrão | `graph` |
+|---|---|---|
+| home | 186,4 kB, 38,0 kB gzip, 4 arquivos, com holo | 116,5 kB, 25,4 kB gzip, 6 arquivos |
+| projetos e projeto | 186,4 kB, com holo | 136,5 kB, 31,1 kB gzip, 8 arquivos |
+| carreira | 186,4 kB, com holo | 123,0 kB, 27,5 kB gzip, 7 arquivos |
+| resumo | 186,4 kB, com holo | 127,0 kB, 28,8 kB gzip, 8 arquivos |
+| nota | 186,4 kB, com holo | 121,3 kB, 27,2 kB gzip, 7 arquivos |
+| links | 186,4 kB, com holo | 119,0 kB, 26,4 kB gzip, 7 arquivos |
+
+  Antes do N1, a home baixava 117 kB em 4 arquivos. Os estilos computados de onze páginas (home em PT e EN, projetos, projeto, carreira, experiência, resumo, notas, nota, links, não encontrado), em 1440 px, são os mesmos nos dois modos. `n1-páginas:sem holograma` confere a home e as dez páginas, pré-busca incluída.
+- A janela da carreira escreve o endereço por fora do roteador (`History.prototype.pushState` e `replaceState`, e `popstate` capturado antes do Next): o `pushState` do Next sincroniza o roteador numa transição, e a `ViewTransition` `n1-page` do chrome passava a página a cada abertura, seta e fechamento. A carreira não usa mais `route-window.ts`. O link de idioma do topo não acompanha o endereço da janela: leva à carreira no outro idioma.
+- A janela da carreira fica fora da faixa de papel: um `<dialog>` dentro de `[data-surface="paper"]` herda os tokens do papel, e a `Dialog` do kit não os redefine.
+- A `Dialog` do kit montada já aberta não fecha no `next dev`: o StrictMode desmonta e remonta, e a trava fica falsa. A janela da carreira abre um quadro depois de montar; no build não acontece.
+- Prévia do editor (T16): importa `n1.css` no backoffice, e as regras globais de `::view-transition-*` dele valem ali também (na página de edição de projeto, a troca de tema do backoffice perde o esmaecimento da raiz). As fontes da prévia são as reservas (Impact e Arial), porque o backoffice não carrega as do N1. Não foi vista no backoffice: o worktree não tem banco nem sessão.
+- Para o grupo 11 apagar: `src/components/site/{projects,career,summary,notes,channels}`, `src/components/site/page.module.css` e `not-found.tsx`, que só a home antiga e os testes ainda importam; as chaves `site.career`, `site.summary`, `site.notes`, `site.channels`, `site.home.experience.figures`, `projects.list`, `projects.page` e `projects.detail` (menos o código e as seções que o banco semeia), `projects.privateNote`, `links.*` (menos `links.links.cv.label`) e `blog.title`, `blog.sub` e `blog.empty`. `src/lib/tech/logos.test.ts` ainda lê `site.summary.values.stack`: muda de fonte antes.
+- No `next dev`, os não encontrados de segmento avisam de uma tag `<script>` renderizada pelo React: vem do script de tema do layout raiz e acontece com qualquer `not-found.tsx` de segmento.
