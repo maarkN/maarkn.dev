@@ -1497,17 +1497,38 @@
       },
       "start": {
         "place": "Goiânia, Brazil",
+        "zone": "BRT",
         "name": "Marco Filho",
         "role": "Senior Full Stack Engineer / Tech Lead",
-        "lead": "I lead a team of four developers at Imobitech and build web and mobile products from architecture to production."
+        "lead": "I lead a team of four developers at Imobitech and build web and mobile products from architecture to production.",
+        "projects": "Explore projects",
+        "cv": "Download CV",
+        "scroll": "Scroll to explore",
+        "unit": "km/h",
+        "replay": "Replay launch"
       },
       "engineering": {
         "kicker": "Engineering · AI and product",
-        "title": "What I check when I use AI."
+        "title": "What I check when I use AI.",
+        "body": "I use AI to map the code and draft tests. I spend the time I save looking for ways a change could hurt a customer. Can a duplicate request cause two charges? Can one account read another’s data?",
+        "wind": "Wind tunnel",
+        "unit": "km/h",
+        "tag": "01 / AERO"
       },
       "performance": {
         "kicker": "Performance · Imobitech",
-        "title": "A faster inbox."
+        "title": "A faster inbox.",
+        "body": "The CRM was taking over two seconds just to count conversations waiting for a reply. I rewrote that query and measured all three inbox operations on the same test dataset.",
+        "operations": {
+          "label": "Inbox operation",
+          "awaiting": "Awaiting reply",
+          "unread": "Unread",
+          "wait": "Wait time"
+        },
+        "before": "before",
+        "after": "after",
+        "unit": "ms",
+        "note": "Benchmark with 200,000 simulated conversations and 2.44 million messages."
       },
       "projects": {
         "kicker": "Selected work · Web & mobile",

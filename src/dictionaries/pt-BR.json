@@ -1496,17 +1496,38 @@
       },
       "start": {
         "place": "Goiânia, Brasil",
+        "zone": "BRT",
         "name": "Marco Filho",
         "role": "Senior Full Stack Engineer / Tech Lead",
-        "lead": "Lidero um time de quatro devs na Imobitech e construo produtos web e mobile, da arquitetura à produção."
+        "lead": "Lidero um time de quatro devs na Imobitech e construo produtos web e mobile, da arquitetura à produção.",
+        "projects": "Ver projetos",
+        "cv": "Baixar currículo",
+        "scroll": "Role para explorar",
+        "unit": "km/h",
+        "replay": "Repetir largada"
       },
       "engineering": {
         "kicker": "Engenharia · IA e produto",
-        "title": "O que reviso ao usar IA."
+        "title": "O que reviso ao usar IA.",
+        "body": "Uso IA para mapear o código e esboçar testes. Com o tempo que ganho, investigo riscos para o cliente. Um pedido duplicado pode gerar duas cobranças? Uma conta consegue ver os dados de outra?",
+        "wind": "Túnel de vento",
+        "unit": "km/h",
+        "tag": "01 / AERO"
       },
       "performance": {
         "kicker": "Desempenho · Imobitech",
-        "title": "Um CRM mais rápido."
+        "title": "Um CRM mais rápido.",
+        "body": "O CRM levava mais de dois segundos só para contar as conversas sem resposta. Reescrevi a consulta e medi três operações da caixa de entrada na mesma base de teste.",
+        "operations": {
+          "label": "Operação da caixa de entrada",
+          "awaiting": "Sem resposta",
+          "unread": "Não lidas",
+          "wait": "Tempo de espera"
+        },
+        "before": "antes",
+        "after": "depois",
+        "unit": "ms",
+        "note": "Teste com 200 mil conversas simuladas e 2,44 milhões de mensagens."
       },
       "projects": {
         "kicker": "Trabalhos selecionados · Web e mobile",
