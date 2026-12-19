@@ -4,7 +4,6 @@ import ptBR from "@/dictionaries/pt-BR.json";
 import {
   ariaCurrent,
   currentPage,
-  LEGACY_SECTIONS,
   NAV_SECTIONS,
   OLD_ANCHORS,
   pageHref,
@@ -67,7 +66,9 @@ describe("the home of N1", () => {
   });
 
   it("keeps every old anchor of the home leading to a section that exists", () => {
-    const kept = LEGACY_SECTIONS.filter((section) => !(SECTIONS as readonly string[]).includes(section));
+    // The eight sections of the home before N1, in their order.
+    const before = ["about", "experience", "cases", "solve", "process", "tech", "projects", "contact"];
+    const kept = before.filter((section) => !(SECTIONS as readonly string[]).includes(section));
     expect(Object.keys(OLD_ANCHORS).sort()).toEqual([...kept].sort());
     for (const section of Object.values(OLD_ANCHORS)) expect(SECTIONS).toContain(section);
     expect(sectionHref("en", "career")).toBe("/en#career");

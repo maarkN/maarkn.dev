@@ -5,8 +5,7 @@ import { arriveAgain } from "@/components/site/arrival";
 import { pageHref, sectionHref, type PageKey, type SectionKey } from "@/lib/site/pages";
 
 /**
- * Links of N1's chrome, the same rules as src/components/site/links.tsx
- * without its frames: a link still answers when the visitor is already there
+ * Links of N1's chrome: a link still answers when the visitor is already there
  * (`arriveAgain`), and the home puts itself back where it was, so the router
  * does not take it to the top first.
  */

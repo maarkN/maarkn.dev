@@ -65,8 +65,6 @@ export function SearchWindow({ open, onClose, locale, labels }: SearchWindowProp
     }
     const { target } = option.item;
     switch (target.type) {
-      case "theme":
-        return;
       case "language": {
         const next = otherLocale(locale);
         rememberLocale(next);

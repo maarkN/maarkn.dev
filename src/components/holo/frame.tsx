@@ -1,19 +1,16 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { buildFrame, insetPolygon, toClipPath, toPath, type FrameKind } from "@/lib/frame/frame";
+import { buildFrame, toClipPath, toPath, type FrameKind } from "@/lib/frame/frame";
 import { attachPointerLight } from "./pointer";
 import { observeSize } from "./size-observer";
 import styles from "./holo.module.css";
 
-/** How far inside the outline a projected image is cut. */
-const IMAGE_INSET = 11;
-
 /**
  * The frame of a hologram: fill, pointer light, pulse and lines, all decorative.
  * Rendered first inside the element it frames, which is positioned and carries
- * `styles.holo`. A panel also gets `--holo-clip` and `--holo-clip-image`, for
- * the surfaces inside it that follow the same cut.
+ * `styles.holo`. A panel also gets `--holo-clip`, for the surfaces inside it
+ * that follow the same cut (the plate of a window).
  *
  * Drawn straight into the DOM, not through state: a page has dozens of these
  * and a resize must not become dozens of React renders. Until the first draw
@@ -22,13 +19,10 @@ const IMAGE_INSET = 11;
 export function HoloFrame({
   seed,
   kind = "control",
-  echo = false,
 }: {
   /** The piece's own text: the same text always gets the same cut. */
   seed: string;
   kind?: FrameKind;
-  /** A second outline behind the piece, for what tilts under the pointer. */
-  echo?: boolean;
 }) {
   const ref = useRef<HTMLSpanElement>(null);
 
@@ -60,14 +54,11 @@ export function HoloFrame({
       // On the host only where something else needs it: a custom property there
       // restyles everything inside.
       if (kind !== "panel") return;
-      const inset = Math.min(IMAGE_INSET, width / 8, height / 8);
       host.style.setProperty("--holo-clip", clip);
-      host.style.setProperty("--holo-clip-image", toClipPath(insetPolygon(frame.outline, inset)));
     });
     return () => {
       stop();
       host.style.removeProperty("--holo-clip");
-      host.style.removeProperty("--holo-clip-image");
     };
   }, [seed, kind]);
 
@@ -77,11 +68,6 @@ export function HoloFrame({
         <span className={styles.light} />
         <span className={styles.pulse} data-holo-pulse="" />
       </span>
-      {echo && (
-        <svg className={styles.echo} focusable="false">
-          <path data-line="outline" />
-        </svg>
-      )}
       <svg className={styles.lines} focusable="false">
         <path className={styles.ring} data-line="outline" />
         <path className={styles.halo} data-line="outer inner" />

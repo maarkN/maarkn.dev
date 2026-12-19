@@ -1,10 +1,10 @@
 import { MARK } from "@/lib/brand";
 import { SITE_THEME_SWATCH, type SiteTheme } from "@/lib/site-theme";
-import styles from "./site.module.css";
+import styles from "./icons.module.css";
 
 /**
  * The mark, N1, in its own orange. Decorative; the name is text beside it. The
- * top of the backoffice draws it in every theme, and so does the old site's.
+ * top of the backoffice draws it in every theme.
  */
 export function Mark() {
   return (

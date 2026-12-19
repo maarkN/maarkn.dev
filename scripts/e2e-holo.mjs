@@ -333,18 +333,11 @@ async function reducedMotion(page, t) {
       `(() => {
         const card = ${$("#cards article")};
         const fill = card.querySelector("svg").parentElement.firstElementChild;
-        return [...fill.children, card.querySelector(":scope > span"), card.querySelector("svg")].map((el) => getComputedStyle(el).display);
+        return [...fill.children].map((el) => getComputedStyle(el).display);
       })()`,
     ),
-    ["none", "none", "none", "none"],
-    "sem luz, pulso, cone nem camada de trás",
-  );
-  await page.hover("#telas article");
-  await sleep(120);
-  t.equal(
-    await page.evaluate(`document.getAnimations().filter((a) => a.playState === "running").length`),
-    0,
-    "a tela projetada não anima",
+    ["none", "none"],
+    "sem luz nem pulso",
   );
   await page.evaluate(`window.__vt = 0; const s = document.startViewTransition;
     document.startViewTransition = function (...a) { window.__vt++; return s.apply(this, a) }; 0`);
@@ -367,17 +360,6 @@ async function cards(page, t) {
     `["--holo-rx", "--holo-ry"].map((p) => parseFloat(${$("#cards article")}.style.getPropertyValue(p)))`,
   );
   t.ok(lean.every((deg) => Math.abs(deg) <= 5 && deg !== 0), "até 5 graus", JSON.stringify(lean));
-  t.equal(
-    await page.evaluate(
-      `[".cone", ".echo"].map((name) => getComputedStyle(${$("#cards article")}.querySelector(name === ".cone" ? ":scope > span" : "svg")).opacity)`,
-    ),
-    ["1", "1"],
-    "cone de luz embaixo e camada de trás separada",
-  );
-  t.ok(
-    (await page.evaluate(`getComputedStyle(${$("#cards article h3")}.parentElement).transform`)).startsWith("matrix3d"),
-    "e o conteúdo sai do plano da moldura",
-  );
   await page.mouse("mousePressed", { x: x + 80, y: y - 40 });
   await page.waitFor(`${tilt} === "matrix(0.99, 0, 0, 0.99, 0, 0)"`, "o card recuar 1%", 2000);
   await page.hover({ x: 2, y: 2 });
@@ -390,31 +372,6 @@ async function cards(page, t) {
     "",
     "e nada fica escrito no card",
   );
-
-  const image = `(() => { const r = ${$("#telas article svg[role=img]")}.getBoundingClientRect(); return [r.width, r.height] })()`;
-  const moving = `${$("#telas article")}.getAnimations({ subtree: true }).filter((a) => a.playState === "running" && a.effect.getTiming().iterations === Infinity).length`;
-  t.equal(await page.evaluate(moving), 0, "tela projetada em repouso: nada se move");
-  const before = await page.evaluate(
-    `(() => { const s = getComputedStyle(${$("#telas article svg[role=img]")}); return [s.transform, s.width, s.height, s.scale] })()`,
-  );
-  await page.hover("#telas article");
-  await sleep(1200);
-  t.equal(await page.evaluate(moving), 2, "com o ponteiro: a luz e a borda interna, sem parar");
-  t.equal(
-    await page.evaluate(
-      `(() => { const s = getComputedStyle(${$("#telas article svg[role=img]")}); return [s.transform, s.width, s.height, s.scale] })()`,
-    ),
-    before,
-    "a imagem mantém o tamanho",
-  );
-  await page.hover({ x: 2, y: 2 });
-  await sleep(200);
-  t.equal(await page.evaluate(moving), 0, "o ponteiro sai: a luz some e a borda para");
-  t.ok((await page.evaluate(image))[0] > 100, "há imagem");
-
-  await page.evaluate(`${$("#telas article a")}.focus({ focusVisible: true })`);
-  await sleep(60);
-  t.equal(await page.evaluate(moving), 2, "com o foco também");
 
   await page.hover({ x: 2, y: 2 });
   await page.click("#cards article:nth-of-type(2)");
@@ -519,10 +476,6 @@ async function keyboard(page, t) {
   t.equal(await tab(), ["Agenda", "Três compromissos nesta semana."], "e depois dela vem a primeira");
   await page.press("Tab");
   t.ok(await active('[role="tabpanel"]'), "Tab sai da lista para o painel");
-
-  await page.evaluate(`${$('[data-shot="switch"]')}.focus()`);
-  await page.press(" ");
-  t.equal(await page.evaluate(`${$('[data-shot="switch"]')}.getAttribute("aria-checked")`), "false", "espaço desliga a chave");
 
   /* Percurso inteiro: todo foco é visível e a ordem é a da tela. */
   await page.evaluate(`document.querySelector("main a[href]").focus()`);
@@ -990,13 +943,13 @@ async function contrast(page, t) {
     await measure(`${theme}, página`, "main", 90);
 
     const card = "#cards article:nth-of-type(3)";
-    const link = `${card} p a`;
+    const link = `${card} h3 a`;
     const button = `${card} button`;
     await page.evaluate(`${$(card)}.scrollIntoView({ block: "center", behavior: "instant" })`);
     await page.hover(link);
     await sleep(900);
     t.ok((await page.evaluate(`Number(getComputedStyle(${$(card)}.querySelector("[data-holo-pulse]").previousElementSibling).opacity)`)) === 1, `${theme}, card: a luz está acesa`);
-    await measure(`${theme}, card com a luz no link`, card, 4);
+    await measure(`${theme}, card com a luz`, card, 4);
     await page.evaluate(`${$(link)}.focus({ focusVisible: true })`);
     await sleep(120);
     await measure(`${theme}, card com o link em foco`, card, 4);
@@ -1016,7 +969,7 @@ async function contrast(page, t) {
     await page.hover({ x: 2, y: 2 });
     await sleep(300);
     await measure(`${theme}, janela`, "dialog[open]", 9);
-    await page.evaluate(`${$("dialog[open] p a")}.focus({ focusVisible: true })`);
+    await page.evaluate(`${$("dialog[open] a[href]")}.focus({ focusVisible: true })`);
     await sleep(120);
     await measure(`${theme}, janela com o link em foco`, "dialog[open]", 9);
   }
@@ -1114,17 +1067,13 @@ async function shots(page, t, folder, width) {
     await force("#botoes button:nth-of-type(4)", "focus", "focus-visible");
     await force("#botoes button:nth-of-type(6)", "active");
     await force('[data-shot="link"]', "hover");
-    await force('[data-shot="beam"]', "hover");
-    await force('[data-shot="tag"]', "hover");
-    await force("#tags a:nth-of-type(2)", "focus", "focus-visible");
     await force("#cards article:nth-of-type(1)", "hover");
     await force("#cards article:nth-of-type(2) button", "focus", "focus-visible");
-    await force("#telas article:nth-of-type(1)", "hover");
     await page.evaluate(`(() => { const c = ${$("#cards article")}; c.style.setProperty("--holo-rx", "3.5deg"); c.style.setProperty("--holo-ry", "-4deg") })()`);
     await sleep(700);
     const box = await page.evaluate(`(() => {
       const top = ${$("#botoes")}.getBoundingClientRect().top + scrollY - 30;
-      const bottom = ${$("#telas")}.getBoundingClientRect().bottom + scrollY + 30;
+      const bottom = ${$("#cards")}.getBoundingClientRect().bottom + scrollY + 30;
       return { y: top, height: bottom - top };
     })()`);
     write(
@@ -1140,7 +1089,7 @@ export function holoCases({ shots: folder, width }) {
     { name: "holo:estados", run: states },
     { name: "holo:ponteiro", run: pointer },
     { name: "holo:movimento reduzido", run: reducedMotion },
-    { name: "holo:cards e telas", run: cards },
+    { name: "holo:cards", run: cards },
     { name: "holo:teclado", run: keyboard },
     { name: "holo:janela e campo", run: pageWindow },
     { name: "holo:temas", run: themes },

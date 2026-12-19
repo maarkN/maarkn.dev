@@ -1,17 +1,17 @@
 "use client";
 
-import { useState, type CSSProperties } from "react";
+import { useState, type CSSProperties, type ReactNode } from "react";
 import Link from "next/link";
+import clsx from "clsx";
 import { ArrowRight, Mail, Plus, Search } from "lucide-react";
 import { HoloButton, HoloIconButton } from "@/components/holo/button";
-import { HoloCard, HoloScreen } from "@/components/holo/card";
 import { HoloDialog } from "@/components/holo/dialog";
 import { HoloField } from "@/components/holo/field";
-import { BeamLink, HoloLink } from "@/components/holo/link";
+import { HoloFrame } from "@/components/holo/frame";
+import holo from "@/components/holo/holo.module.css";
+import { HoloLink } from "@/components/holo/link";
 import { HoloNotice } from "@/components/holo/notice";
-import { HoloSwitch } from "@/components/holo/switch";
 import { HoloTabs } from "@/components/holo/tabs";
-import { HoloTag } from "@/components/holo/tag";
 import { HoloWindow } from "@/components/holo/window";
 import { setSiteTheme, useSiteTheme } from "@/components/site-theme";
 import { SITE_THEMES } from "@/lib/site-theme";
@@ -22,31 +22,48 @@ const TOKENS = [
   "on-beam", "ok", "warn", "bad", "plate", "on-plate", "c1", "c2",
 ];
 
-/** A made-up screen: no third-party image ever enters the repository. */
-function Screen() {
+/**
+ * A card of the backoffice's board (src/components/admin/kanban/kanban-card.tsx):
+ * one target stretched over it, which a link or a button may be, and controls
+ * inside that stay above it.
+ */
+function BoardCard({
+  title,
+  href,
+  onClick,
+  children,
+}: {
+  title: string;
+  href?: string;
+  onClick?: () => void;
+  children?: ReactNode;
+}) {
   return (
-    <svg viewBox="0 0 640 360" role="img" aria-label="Tela de exemplo: uma agenda com três horários">
-      <rect width="640" height="360" fill="#0d1117" />
-      <rect x="56" y="64" width="180" height="20" fill="#e8eef4" />
-      <rect x="56" y="104" width="250" height="10" fill="#7d8ea1" />
-      <rect x="56" y="124" width="214" height="10" fill="#7d8ea1" />
-      {[0, 1, 2].map((i) => (
-        <g key={i} transform={`translate(380 ${64 + i * 76})`}>
-          <rect width="204" height="60" fill="#1d2733" />
-          <rect x="16" y="16" width="46" height="10" fill="#ffcfa8" />
-          <rect x="16" y="34" width="120" height="8" fill="#7d8ea1" />
-        </g>
-      ))}
-      <rect x="56" y="248" width="132" height="40" fill="#8ed6f0" />
-    </svg>
+    <article className={clsx(holo.holo, holo.panel, holo.card)} data-holo="card">
+      <div className={holo.tilt}>
+        <HoloFrame kind="panel" seed={title} />
+        <div className={styles.cardBody}>
+          <h3>
+            {href ? (
+              <Link href={href} className={holo.stretched}>
+                {title}
+              </Link>
+            ) : (
+              <button type="button" onClick={onClick} className={holo.stretched}>
+                {title}
+              </button>
+            )}
+          </h3>
+          {children}
+        </div>
+      </div>
+    </article>
   );
 }
 
 export function Reference({ lang }: { lang: string }) {
   const theme = useSiteTheme();
   const [pressed, setPressed] = useState(true);
-  const [on, setOn] = useState(true);
-  const [off, setOff] = useState(false);
   const [open, setOpen] = useState(false);
   const [long, setLong] = useState(false);
   const [notices, setNotices] = useState(["ok", "warn", "bad", "info"] as const as readonly ("ok" | "warn" | "bad" | "info")[]);
@@ -57,8 +74,7 @@ export function Reference({ lang }: { lang: string }) {
     <main className={styles.page} lang="pt-BR">
       <h1>Holograma</h1>
       <p className={styles.lead}>
-        Referência interna dos primitivos. Só o que é interativo tem moldura; um link dentro de
-        texto corrido usa o <BeamLink href="#feixe">feixe</BeamLink>.
+        Referência interna dos primitivos do backoffice. Só o que é interativo tem moldura.
       </p>
       <div className={styles.row} style={{ marginTop: 28 }} role="group" aria-label="Tema">
         {SITE_THEMES.map((name) => (
@@ -142,50 +158,23 @@ export function Reference({ lang }: { lang: string }) {
           <HoloLink href="#links" variant="primary" aria-current="page" data-shot="current-primary">Projeto atual</HoloLink>
           <HoloLink href="#links" disabled>Em breve</HoloLink>
         </div>
-        <p id="feixe">
-          Texto corrido com um <BeamLink href="#feixe" data-shot="beam">link no meio da frase</BeamLink>, que
-          engrossa quando o ponteiro chega.
-        </p>
-      </section>
-
-      <section id="tags" aria-labelledby="t-tags">
-        <h2 id="t-tags">Tag</h2>
-        <div className={styles.row}>
-          <HoloTag href="#tags" place="section" data-shot="tag">Casos de sucesso</HoloTag>
-          <HoloTag href="#tags">Sobre mim</HoloTag>
-          <HoloTag href="#tags" current>Experiências</HoloTag>
-        </div>
       </section>
 
       <section id="cards" aria-labelledby="t-cards">
         <h2 id="t-cards">Card</h2>
         <div className={styles.grid}>
-          <HoloCard title="Dermagenix" href="#cards">
-            <p>Da gravação da consulta à prescrição, em várias clínicas.</p>
-          </HoloCard>
-          <HoloCard title="Abrir a janela" onClick={() => setOpen(true)}>
+          <BoardCard title="Dermagenix" href="#cards">
+            <p>Entrevista técnica na quinta.</p>
+          </BoardCard>
+          <BoardCard title="Abrir a janela" onClick={() => setOpen(true)}>
             <p>Um card que faz algo em vez de levar a outra tela.</p>
-          </HoloCard>
-          <HoloCard title="SenseVox" href="#cards">
-            <p>
-              Telefonia própria no lugar de <BeamLink href="#cards">uma ferramenta de terceiros</BeamLink>.
-            </p>
+          </BoardCard>
+          <BoardCard title="SenseVox" href="#cards">
+            <p>Proposta enviada, aguardando resposta.</p>
             <div className={styles.row} style={{ marginTop: 14 }}>
               <HoloButton size="sm" onClick={() => setPressed(!pressed)}>Copiar link</HoloButton>
             </div>
-          </HoloCard>
-        </div>
-      </section>
-
-      <section id="telas" aria-labelledby="t-telas">
-        <h2 id="t-telas">Tela projetada</h2>
-        <div className={styles.grid}>
-          <HoloScreen title="DoctorX" href="#telas" media={<Screen />}>
-            <p>Beta fechado.</p>
-          </HoloScreen>
-          <HoloScreen title="Bula Digital" href="#telas" media={<Screen />}>
-            <p>No ar.</p>
-          </HoloScreen>
+          </BoardCard>
         </div>
       </section>
 
@@ -197,8 +186,7 @@ export function Reference({ lang }: { lang: string }) {
         </div>
         <HoloDialog open={open} onClose={() => setOpen(false)} title="Nectar CRM" closeLabel="Fechar">
           <p>
-            Assumi um produto de <BeamLink href="#janela">VoIP próprio</BeamLink> que estava travado e o coloquei em
-            produção.
+            Assumi um produto de VoIP próprio que estava travado e o coloquei em produção.
           </p>
           <div style={{ marginTop: 20 }}>
             <HoloField label="E-mail" name="window-email" hint="Só para responder você." defaultValue="sem-arroba" error="Falta o @ no endereço." />
@@ -234,15 +222,6 @@ export function Reference({ lang }: { lang: string }) {
         </div>
       </section>
 
-      <section id="chaves" aria-labelledby="t-chaves">
-        <h2 id="t-chaves">Chave</h2>
-        <div className={styles.row}>
-          <HoloSwitch label="Aberto a vagas" checked={on} onCheckedChange={setOn} data-shot="switch" />
-          <HoloSwitch label="Som" checked={off} onCheckedChange={setOff} />
-          <HoloSwitch label="Desligada" checked disabled onCheckedChange={() => {}} />
-        </div>
-      </section>
-
       <section id="abas" aria-labelledby="t-abas">
         <h2 id="t-abas">Abas</h2>
         <HoloTabs
@@ -266,7 +245,7 @@ export function Reference({ lang }: { lang: string }) {
               dismissLabel="Dispensar"
               onDismiss={() => setNotices(notices.filter((other) => other !== tone))}
             >
-              <p>Conteúdo do aviso, com <BeamLink href="#avisos">um link</BeamLink> no texto.</p>
+              <p>Conteúdo do aviso, em texto corrido.</p>
             </HoloNotice>
           ))}
         </div>

@@ -11,7 +11,7 @@
 
 export type Point = readonly [x: number, y: number];
 
-/** `control`: buttons, links, tags, fields. `panel`: cards, windows, screens. */
+/** `control`: buttons, links, tabs, fields. `panel`: cards, windows. */
 export type FrameKind = "control" | "panel";
 
 export type FrameInput = { width: number; height: number; seed: string; kind?: FrameKind };

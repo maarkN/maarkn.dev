@@ -1,0 +1,22 @@
+/* N1 is 76×32: 38px wide, the shape as tall as the capitals beside it, and
+   inside the 44px square of a button that only has the mark. */
+.mark {
+  flex: none;
+  width: auto;
+  height: 16px;
+  aspect-ratio: 76 / 32;
+  fill: #ff5919;
+}
+
+.swatch {
+  width: 16px;
+  height: 16px;
+  /* One cut corner, like everything else. */
+  clip-path: polygon(4px 0, 100% 0, 100% calc(100% - 4px), calc(100% - 4px) 100%, 0 100%, 0 5px);
+}
+
+@media (max-width: 559.98px) {
+  .mark {
+    height: 14px;
+  }
+}
