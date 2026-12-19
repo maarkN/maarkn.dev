@@ -131,7 +131,7 @@ export function RaceStage({ className, children }: { className?: string; childre
         const inspect = !frame.reduced && styles.detailing && frame.vw >= INSPECT_MIN;
         put("inspection", inspection, "transform", inspect ? (INSPECTIONS[chosen] ?? "none") : "none");
 
-        const next = dialFrame(speed, frame.y, frame.now, frame.reduced, frame.vh);
+        const next = dialFrame(speed, frame.y, frame.now, frame.reduced);
         speed = next.speed;
         put("trails", trails, "opacity", Number(next.trails.toFixed(3)));
         if (next.dial !== dial) {

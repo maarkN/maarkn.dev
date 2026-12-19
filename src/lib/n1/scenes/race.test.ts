@@ -176,13 +176,6 @@ describe("the dial", () => {
     expect(frame.moving).toBe(false);
   });
 
-  it("takes a jump of more than a screen (an anchor) for a teleport, not for speed", () => {
-    const jumped = dialFrame(restingSpeed(0, 0), 1800, 16, false, 900);
-    expect(jumped.dial).toBe("080");
-    expect(jumped.moving).toBe(false);
-    expect(dialFrame(restingSpeed(0, 0), 400, 16, false, 900).moving).toBe(true);
-  });
-
   it("always shows three digits", () => {
     expect(restDial().dial).toBe("080");
     for (let t = 16; t < 2000; t += 16) {

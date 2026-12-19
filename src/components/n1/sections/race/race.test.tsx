@@ -18,6 +18,12 @@ import { Race } from "./race";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
+const sound = vi.hoisted(() => ({ launch: vi.fn() }));
+vi.mock("@/components/n1/sound/sound", async (original) => ({
+  ...(await original<typeof import("@/components/n1/sound/sound")>()),
+  launchSound: sound.launch,
+}));
+
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: vi.fn() }),
   usePathname: () => "/en",
@@ -225,6 +231,46 @@ describe("the race, hydrated", () => {
     }
     // Nothing asks for another frame once the still frame is painted.
     expect(frames).toHaveLength(0);
+  });
+
+  it("launches at the top once the car is decoded, and again on the replay, with the sound", async () => {
+    const runs: Keyframe[][] = [];
+    const animate = vi.fn(function (this: Element, keyframes: Keyframe[]) {
+      runs.push(keyframes);
+      return { cancel() {} } as unknown as Animation;
+    });
+    Element.prototype.animate = animate as unknown as Element["animate"];
+    try {
+      await hydrate("en");
+      await act(async () => {
+        await Promise.resolve();
+      });
+      expect(race()!.getAttribute("data-launch")).toBe("go");
+      expect(runs[0]![0]).toMatchObject({ transform: "translateY(103%)" });
+      expect(sound.launch).not.toHaveBeenCalled(); // the load is silent
+      const replay = document.querySelector<HTMLButtonElement>('button[aria-label="Replay launch"]')!;
+      act(() => replay.click());
+      expect(runs.filter((r) => r[0]!.transform === "translateY(103%)")).toHaveLength(2);
+      expect(sound.launch).toHaveBeenCalledTimes(1);
+    } finally {
+      delete (Element.prototype as { animate?: unknown }).animate;
+    }
+  });
+
+  it("parks the car when the home opens at an anchor", async () => {
+    Element.prototype.animate = vi.fn(() => ({ cancel() {} }) as unknown as Animation) as unknown as Element["animate"];
+    window.history.replaceState(null, "", "#engineering");
+    try {
+      await hydrate("en");
+      await act(async () => {
+        await Promise.resolve();
+      });
+      expect(race()!.getAttribute("data-launch")).toBe("parked");
+      expect(Element.prototype.animate).not.toHaveBeenCalled();
+    } finally {
+      window.history.replaceState(null, "", "#");
+      delete (Element.prototype as { animate?: unknown }).animate;
+    }
   });
 
   it("follows the scroll: 0° and 1.21 past the opening, −14° and 1.49 at engineering", async () => {

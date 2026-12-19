@@ -118,14 +118,10 @@ export const restDial = (): Pick<SpeedFrame, "dial" | "lit" | "trails" | "moving
   moving: false,
 });
 
-/**
- * One frame of the dial; with reduced motion it rests at 080 whatever the
- * scroll does. A jump of more than `jump` px in one frame (an anchor, the
- * position restored on load) is a teleport, not speed: the dial ignores it.
- */
-export function dialFrame(previous: Speed, y: number, now: number, reduced: boolean, jump = Infinity): SpeedFrame {
+/** One frame of the dial; with reduced motion it rests at 080 whatever the scroll does. */
+export function dialFrame(previous: Speed, y: number, now: number, reduced: boolean): SpeedFrame {
   if (reduced) return { ...restDial(), speed: { ...previous, velocity: 0, current: IDLE_KMH, y, at: now } };
-  return speedFrame(Math.abs(y - previous.y) > jump ? { ...previous, y } : previous, y, now);
+  return speedFrame(previous, y, now);
 }
 
 /* ── the wind tunnel ───────────────────────────────────────────────────── */

@@ -64,15 +64,32 @@ async function launchOnLoad(page, t) {
   t.equal(page.errors, [], "nenhum erro no console");
 }
 
+/** Nenhuma animação de Web Animations no carro: a largada não rodou. */
+const CAR_RUNS = `${$("[data-race=car]")}.getAnimations().filter((a) => !a.animationName).length`;
+
 async function noLaunchScrolled(page, t) {
   await size(page, DESKTOP);
-  await site(page, "/pt-BR#engineering", { before: SAMPLE_DIAL });
+  /* A âncora rola suave (`scroll-behavior: smooth`): o velocímetro lê essa
+     rolagem como qualquer outra. Largada é outra coisa, e não acontece. */
+  await site(page, "/pt-BR#engineering");
   await page.waitFor(`${RACE}.dataset.launch`, "a cena decidir a largada", 8000);
   t.equal(await page.evaluate(`${RACE}.dataset.launch`), "parked", "aberta por uma âncora, não há largada");
-  await sleep(1200);
-  t.equal([...new Set(await page.evaluate("window.__dial"))], ["080"], "o velocímetro fica em 080");
+  t.equal(await page.evaluate(CAR_RUNS), 0, "o carro não sai de baixo da pista");
+  await sleep(2500);
+  t.equal(await page.evaluate(DIAL), "080", "o velocímetro assenta em 080");
   const angle = await page.evaluate(`${$("[data-race=lane]")}.style.transform`);
   t.ok(!/rotate\(32deg\)/.test(angle), "e a cena está no quadro da posição, não no da grelha", angle);
+
+  /* Recarregada no meio da página, o navegador devolve a posição antes da hidratação. */
+  await page.evaluate(`history.replaceState(null, "", "/pt-BR"); scrollTo({ top: 1800, behavior: "instant" })`);
+  await sleep(300);
+  await page.beforeLoad(SAMPLE_DIAL);
+  await page.reload();
+  await page.waitFor(`${RACE}.dataset.launch`, "a cena decidir a largada", 8000);
+  t.equal(await page.evaluate(`${RACE}.dataset.launch`), "parked", "recarregada no meio da página, também não");
+  t.equal(await page.evaluate(CAR_RUNS), 0, "o carro fica parado");
+  await sleep(1200);
+  t.equal([...new Set(await page.evaluate("window.__dial"))], ["080"], "e o velocímetro não se move");
   t.equal(page.errors, [], "nenhum erro no console");
 }
 
