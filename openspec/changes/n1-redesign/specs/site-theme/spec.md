@@ -94,6 +94,17 @@ Todo texto MUST atingir 4.5:1 sobre a superfície em que aparece, ou 3:1 a parti
 - **WHEN** o texto da abertura passa sobre a cena do carro, em qualquer ponto da rolagem, em 1440 px ou em 390 px
 - **THEN** ele mantém o contraste mínimo
 
+### Requirement: Tipografia legível
+O site SHALL usar fontes proporcionais para títulos e textos, e monoespaçada só para rótulos e dados. As fontes MUST cobrir os acentos do português e MUST NOT mover o conteúdo ao carregar. O texto nas fontes de títulos e de texto do site MAY esperar por elas até o fim do bloqueio do navegador (decisão D29 desta change).
+
+#### Scenario: Rede lenta
+- **WHEN** as fontes de títulos e de texto demoram a chegar
+- **THEN** o texto nelas espera até o fim do bloqueio do navegador, aparece depois numa fonte substituta com a largura e a altura de linha delas, sem nada cortado, e nada se desloca quando elas chegam
+
+#### Scenario: Fonte que não chega
+- **WHEN** o arquivo de uma dessas fontes falha
+- **THEN** o texto aparece na hora na fonte substituta, sem nada cortado e sem deslocar nada
+
 ## REMOVED Requirements
 
 ### Requirement: Três temas

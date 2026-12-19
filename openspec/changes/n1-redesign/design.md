@@ -745,3 +745,62 @@ Um Postgres local (`pgvector/pgvector:pg17`) com `pnpm db:seed`, `pnpm db:seed:d
 
 **Para Marco.**
 - No celular, o aviso de "não carregou" passa sobre o botão do Rádio enquanto sobe (cerca de 0,3 s). Um toque no botão nesse tempo cai no aviso, que tem o botão de recarregar. Depois disso, o aviso fica acima do botão.
+
+### Fontes que esperam e CSS em linha (D29, 2026-12-19)
+
+Medido contra `next start` (build sem `DATABASE_URL`, 127.0.0.1, HTTP/1.1), no e2e e num harness CDP, sem Lighthouse. "Antes" é 729bd7a.
+
+**O que mudou.**
+- `n1-fonts.ts`: Anton e Space Grotesk passam a `display: block`. Continuam pré-carregadas, com `adjustFontFallback: false` e as substitutas de métrica ajustada de `n1.css`. A Cascadia Code (`document-fonts.ts`, `fonts.ts`) e as fontes do backoffice (`site-fonts.ts`) não mudam.
+- `next.config.ts`: `experimental.inlineCss: true`. Vale para o app inteiro (site, Versão CLI e backoffice) e só no build de produção; o `next dev` continua com as folhas. Numa carga, o HTML não traz `<link rel="stylesheet">`: o React junta o CSS da página num só `<style data-precedence="next">` no `<head>`. Numa navegação pelo roteador, o CSS da página nova chega em folhas, como antes.
+- `prefetchInlining: { maxSize: 4096 }`, pelo segundo achado abaixo.
+- A célula de cada dígito do velocímetro passa de `width: 1ch` para `0.4941em` (o "0" do Anton, 1012 de 2048 unidades), e `n1-fonts.test.ts` deixa de aceitar `ch` em qualquer CSS do N1.
+- O comentário da CSP em `next.config.ts`: a política report-only, com `style-src 'self'`, passa a acusar também os `<style>` em linha. Para impô-la, falta o nonce, que o Next já põe nesses elementos. A CSP imposta continua sem `style-src`, e `security-headers.test.ts` confere.
+- O delta da spec `site-theme` traz "Tipografia legível" com o texto que espera a fonte até o fim do bloqueio do navegador, e os cenários de rede lenta e de arquivo que falha.
+
+**Achados no caminho.**
+- **Um `ch` segura a fonte.** Com `display: block`, o nome da abertura ficava invisível até o Anton chegar, mesmo com 8 s de atraso. O texto em Space Grotesk aparecia na substituta perto dos 3 s. Cortando o HTML pela metade, numa página servida por `Fetch.fulfillRequest`, a causa foi a célula do velocímetro (`width: 1ch`): no Chrome, uma face cujo `ch` alguma regra lê fica no período de bloqueio até o arquivo chegar. Numa página mínima, `width: 1ch` nunca deixa a substituta aparecer, e `0.5em` a mostra aos 3,1 s. Com a célula em `em`, o nome aparece na substituta do Anton entre 3,1 e 3,4 s. Uma build de controle com `1ch` reprova `n1:fontes atrasadas` nos 4 casos de 4 s.
+- **Pré-cargas da carreira com 404.** Com o CSS em linha, os dados de pré-carga de cada segmento levam o texto do CSS dele. O segmento `[slug]` de uma experiência tem o `not-found`, com a capa das páginas internas e as palavras do 404 nos dois idiomas: cerca de 2,06 kB em gzip, e só o slug muda de uma experiência para outra. `roost` e `sevencred` ficam abaixo dos 2.048 bytes até os quais o Next dobra um segmento no filho, e as outras ficam acima. O Next decide página por página, mas o roteador usa para todas as experiências a decisão que aprendeu de uma: a carreira pedia arquivos que não existem. Rolando a lista inteira, foram 2 respostas 404 por carga, com erro no console, nos dois idiomas, em 390 e 1440 px, em 8 de 8 sondas.
+  - `prefetchInlining: false` acaba com os 404, mas traz de volta o mal que `career-anchor:` pegava no Next 16.2.4. A rota que a primeira carga aprende guarda o endereço com o `#nectar-crm`, e o link de volta à carreira o escreve de novo. Com a dobra ligada, essa rota vem marcada como de dicas vencidas (`InliningHintsStale`) e é trocada na primeira pré-carga; sem a dobra, ela fica. No e2e completo, os 8 casos `career-anchor:link` falharam assim, e os 8 `career-anchor:voltar` passaram.
+  - Com `maxSize: 4096`, todo `[slug]` dobra na página: as 20 experiências têm os mesmos arquivos de segmento e as mesmas dicas no `_tree`. Os outros segmentos-pai do site têm menos de 0,5 kB (os layouts das seções) ou mais de 5,9 kB (`[lang]` e `(site)`), longe do limite. `n1:css em linha` rola a carreira inteira e confere que toda pré-carga responde 200. Com a dobra padrão, o caso reprova (`roost` e `sevencred`, 2 de 2 execuções).
+- **A Cascadia Code.** Sem pré-carga, ela é pedida na primeira composição da página. Com as folhas, isso acontecia perto dos 2,1 a 2,3 s; com o CSS em linha, perto dos 0,89 s, enquanto o carro ainda baixa. No harness com a limitação do devtools, o carro termina aos 1,69 s nos dois casos: as 8 folhas deixaram de disputar a banda com ele. O D28 continua (a Cascadia sem pré-carga), e o AGENTS.md e `fundamentos.md` registram essa sobreposição.
+
+**Medido.**
+- No harness CDP com a limitação do devtools (562,5 ms de latência, cerca de 184 kB/s, CPU 4×, 412×823 a DPR 1,75), em `/en`, o FCP ia de 2,2 a 2,4 s e agora fica perto de 1,0 s. O LCP continua sendo o carro (`top-500.avif`): ia de 2,31 a 2,42 s e agora fica entre 1,75 e 1,76 s. A carga não faz nenhuma requisição de CSS. Anton termina perto de 1,49 s e Space Grotesk perto de 1,65 s, antes do carro.
+- HTML em gzip, depois: home com 109 kB em inglês e 111 kB em português (antes, cerca de 55 kB, mais 31,4 kB em 8 folhas); lista de projetos 61,6 kB; um projeto 54,7 kB; carreira 56,8 kB; uma experiência 44,1 kB; resumo 47,3 kB; links 39,7 kB; Versão CLI 27,6 kB; entrada do backoffice 45,6 kB. Sem compressão, a home tem 661 kB, com um `<style>` de 122.816 caracteres, e o mesmo CSS vai de novo na carga útil do RSC.
+- Pré-carga de `nectar-crm`: o `_full` vai de 8,8 para 24,0 kB em gzip, o segmento `(site)` de 5,4 para 12,1 kB e o da página de 4,1 para 7,2 kB, este já com o `[slug]` dobrado. O `[lang]`, que antes dobrava em `(site)`, tem cerca de 6 kB e vem uma vez por idioma.
+- `n1:fontes atrasadas`, com as duas fontes seguradas por `Fetch`:
+
+| Atraso | Largura | Anton chega | CLS | O nome antes do Anton |
+|---|---|---|---|---|
+| 1,5 s | 390 | 1,59 e 1,55 s | 0,0000 | invisível |
+| 1,5 s | 1440 | 1,56 e 1,58 s | 0,0000 | invisível |
+| 4 s | 390 | 4,04 e 4,10 s | 0,0001 | no Impact, dos 3,3 s |
+| 4 s | 1440 | 4,06 e 4,06 s | 0,0005 | no Impact, dos 3,1 s |
+
+  Os dois valores por linha são de `/en` e de `/pt-BR`; o caso tira uma amostra a cada 120 a 170 ms. O nome nunca sai cortado. O deslocamento é o do topo: quando a Space Grotesk toma o lugar da Verdana, o item "Experience" e as barras do som andam 3 px para a esquerda (0,0005 em 1440 com 4 s de atraso; com 1,5 s, 0,000007, que a tabela arredonda para zero). Em 390, a medida acusa o "/" da linha do cargo, sem mudança de caixa visível (0,0001). O nome não se move.
+
+**O que o visitante vê com as fontes atrasadas.** Quadros em 390 e 1440 px, com 1,5 e 4 s de atraso e com a limitação do devtools sem atraso extra. A coreografia não mudou.
+- Na primeira pintura (perto de 0,2 a 0,3 s sem limitação) aparecem o carro, a marca do topo, o rótulo de local (na Cascadia), as formas dos botões e os traços do velocímetro. Todo texto em Anton e Space Grotesk fica invisível: o nome, o cargo, o texto de apoio, os rótulos dos botões, os itens do topo e o "maarkn.dev".
+- A entrada do nome (`name-in`, dos 0,2 aos 1,2 s) e a do texto (`enter-text`, dos 0,45 aos 1,2 s) acontecem inteiras com o texto invisível. Com 1,5 s de atraso, o texto aparece de uma vez, já no lugar final, perto dos 1,6 s, e ninguém vê a entrada.
+- Com 4 s de atraso, o texto aparece nas substitutas quando o bloqueio acaba (3,1 a 3,3 s), já no lugar final. O Anton e a Space Grotesk o trocam aos 4,05 s sem mover o nome.
+- Com a limitação do devtools, a primeira pintura vem aos 1,02 s. O nome aparece perto dos 1,54 s, já quase parado (a entrada vai dos 1,0 aos 1,9 s, e a curva dela termina devagar), e o cargo e o texto de apoio perto dos 1,8 s. O carro, que é o LCP, chega aos 1,76 s.
+- Os quadros ficaram fora do repositório.
+
+**Testes.**
+- `src/app/n1-fonts.test.ts`: `display: "block"` nas duas faces, `inlineCss` ligado e `prefetchInlining` com `maxSize: 4096`; nenhum `ch` em CSS do N1. `src/lib/security-headers.test.ts`: a CSP imposta sem `style-src`.
+- `n1:fontes atrasadas` (novo): `node scripts/e2e-site.mjs --only "n1:fontes atrasadas"`, contra `next start`. Escolhe os próprios tamanhos (390×844 e 1440×900) e leva cerca de 30 s.
+- `n1:css em linha` (novo): numa carga, oito páginas do site, a Versão CLI e a entrada do backoffice, sem folha no HTML e sem nada que segure a pintura, com o CSS em `<style>` e os tokens do N1 valendo. Pelo roteador (home, lista de projetos, um projeto e home de novo) e pela troca de idioma, os estilos calculados batem com os da carga. Também cobre as pré-cargas da carreira. Contra 729bd7a, reprova: 8 folhas que seguram a pintura na home, nenhum `<style>`.
+- `n1:fontes` compara a célula do velocímetro com o `ch` do Anton. `n1-páginas:sem holograma` lê o CSS em linha além das folhas baixadas e confere que o CSS lido é o do N1.
+- `n1:fontes substitutas` continua passando, com 37 asserções.
+
+**Gates.**
+- `pnpm lint` (os mesmos 3 avisos), `pnpm test` (3.206 testes), `env -u DATABASE_URL pnpm build` e `openspec validate --all --strict` (41 itens) passam.
+- e2e contra `next start`, o comando completo sem `--admin`, na primeira passada: em 1440×900, 215 casos e 2.987 asserções; em 390×844, 216 casos e 2.983 asserções; nenhuma falha.
+- `--holo`, com um build `HOLO_REFERENCE=1` numa worktree à parte: 15 casos e 214 asserções, nenhuma falha.
+
+**Para Marco.**
+- Com as fontes atrasadas, a entrada do nome e do texto de apoio roda com o texto invisível. Quem tem rede lenta vê o texto aparecer de uma vez, no lugar final, sem a entrada. A coreografia ficou como estava.
+- O `inlineCss` dobra o HTML da home (de cerca de 55 para 109 kB em gzip), e o CSS deixa de ficar no cache entre páginas: vai em toda carga de documento, duas vezes. Uma navegação pelo roteador não paga isso. A medida em produção, com HTTP/2 e o CDN, diz quanto isso pesa lá.
+- `prefetchInlining: { maxSize: 4096 }` é uma configuração além do D29. Ela contorna o roteador do Next, que usa a decisão de uma experiência para todas, e o `#hash` que a rota da primeira carga guarda quando a dobra está desligada. Quando o Next corrigir os dois, o padrão volta a servir.
+- Para impor `style-src`, falta o nonce na CSP, agora também por causa do CSS em linha.
