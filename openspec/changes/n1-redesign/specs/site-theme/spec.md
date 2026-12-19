@@ -95,7 +95,7 @@ Todo texto MUST atingir 4.5:1 sobre a superfície em que aparece, ou 3:1 a parti
 - **THEN** ele mantém o contraste mínimo
 
 ### Requirement: Tipografia legível
-O site SHALL usar fontes proporcionais para títulos e textos, e monoespaçada só para rótulos e dados. As fontes MUST cobrir os acentos do português e MUST NOT mover o conteúdo ao carregar. O texto nas fontes de títulos e de texto do site MAY esperar por elas até o fim do bloqueio do navegador (decisão D29 desta change).
+O site SHALL usar fontes proporcionais para títulos e textos, e monoespaçada só para rótulos e dados. As fontes MUST cobrir os acentos do português e MUST NOT mover o conteúdo ao carregar. O texto nas fontes de títulos e de texto do site MAY esperar por elas até o fim do bloqueio do navegador.
 
 #### Scenario: Rede lenta
 - **WHEN** as fontes de títulos e de texto demoram a chegar

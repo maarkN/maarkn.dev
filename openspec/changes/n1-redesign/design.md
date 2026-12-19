@@ -201,7 +201,7 @@ O site N1 é construído ao lado do antigo, em `src/components/n1/**`, `src/lib/
 
 ## Riscos / Trade-offs
 
-- **[O carro da largada vira o elemento LCP]** Numa imagem de 1024×1536 girada e ampliada, o carro pode pintar uma área maior que o nome. A spec `site-seo-performance` aceita como elemento LCP o texto da abertura ou a imagem da cena, desde que venha do HTML do servidor e no tamanho da tela. → AVIF na largura certa (640 px no celular), `width` e `height` declarados, preload com `fetchpriority="high"` só dele, pedido antes de toda imagem abaixo da primeira tela, e o nome em Anton com `display: optional`; medir com `scripts/lighthouse.mjs` (mediana de três, modo `devtools`) desde o grupo 4. Se o LCP passar do limite com o carro, a escolha entre atrasar a entrada dele e reduzir a arte volta a Marco no QA, com os números.
+- **[O carro da largada vira o elemento LCP]** Numa imagem de 1024×1536 girada e ampliada, o carro pode pintar uma área maior que o nome. A spec `site-seo-performance` aceita como elemento LCP o texto da abertura ou a imagem da cena, desde que venha do HTML do servidor e no tamanho da tela. → AVIF na largura certa (640 px no celular), `width` e `height` declarados, preload com `fetchpriority="high"` só dele, pedido antes de toda imagem abaixo da primeira tela, e o nome em Anton com `display: optional` (o D29 trocou por `display: block`, com o CSS em linha no HTML); medir com `scripts/lighthouse.mjs` (mediana de três, modo `devtools`) desde o grupo 4. Se o LCP passar do limite com o carro, a escolha entre atrasar a entrada dele e reduzir a arte volta a Marco no QA, com os números.
 - **[`sticky` desligado por um `overflow`]** Um `overflow: hidden` em qualquer ancestral desliga a fixação sem erro. → T10 e o caso do e2e que confere ancestrais e posição.
 - **[Movimento reduzido com duas fontes]** Sistema e botão do rodapé. → Uma só fonte, `data-motion` (T2), o teste que reprova `prefers-reduced-motion` nos CSS de seção e um caso do e2e que liga o botão e confere que nenhuma animação roda, nenhuma seção fica fixa no voo e o último quadro é legível.
 - **[Hidratação de hora e sorteio]** Valores que mudam entre servidor e cliente geram aviso de hidratação. → T11; o e2e já reprova erro no console em todo caso.
@@ -754,7 +754,7 @@ Medido contra `next start` (build sem `DATABASE_URL`, 127.0.0.1, HTTP/1.1), no e
 
 **O que mudou.**
 - `n1-fonts.ts`: Anton e Space Grotesk passam a `display: block`. Continuam pré-carregadas, com `adjustFontFallback: false` e as substitutas de métrica ajustada de `n1.css`. A Cascadia Code (`document-fonts.ts`, `fonts.ts`) e as fontes do backoffice (`site-fonts.ts`) não mudam.
-- `next.config.ts`: `experimental.inlineCss: true`. Vale para o app inteiro (site, Versão CLI e backoffice) e só no build de produção; o `next dev` continua com as folhas. Numa carga, o HTML não traz `<link rel="stylesheet">`: o React junta o CSS da página num só `<style data-precedence="next">` no `<head>`. Numa navegação pelo roteador, o CSS da página nova chega em folhas, como antes.
+- `next.config.ts`: `experimental.inlineCss: true`. Vale para o app inteiro (site, Versão CLI e backoffice) e só no build de produção; o `next dev` continua com as folhas. Numa carga, o HTML não traz `<link rel="stylesheet">`: o React junta o CSS da página num só `<style data-precedence="next">` no `<head>`. Numa navegação pelo roteador, o CSS que falta à página nova chega quase sempre em `<style>`, pela carga útil do RSC, e em algumas rotas em folhas (de `/en` para `/en/projects`, 3 folhas; ver a revisão abaixo).
 - `prefetchInlining: { maxSize: 4096 }`, pelo segundo achado abaixo.
 - A célula de cada dígito do velocímetro passa de `width: 1ch` para `0.4941em` (o "0" do Anton, 1012 de 2048 unidades), e `n1-fonts.test.ts` deixa de aceitar `ch` em qualquer CSS do N1.
 - O comentário da CSP em `next.config.ts`: a política report-only, com `style-src 'self'`, passa a acusar também os `<style>` em linha. Para impô-la, falta o nonce, que o Next já põe nesses elementos. A CSP imposta continua sem `style-src`, e `security-headers.test.ts` confere.
@@ -843,6 +843,19 @@ Tamanho da primeira carga, corpo das respostas com o gzip do `next start`, sem c
 | `/en/terminal` | 14,7 + 6,6 kB em 3 | 27,6 kB | 55,1 → 105,3 kB |
 | `/admin/login` | 6,8 + 21,0 kB em 3 | 48,6 kB | 17,5 → 232,4 kB |
 
+Na revisão, os 404 e as telas do backoffice com sessão. Os valores de antes, e os do backoffice, são da revisão, com o corpo inteiro comprimido em gzip; os 404 de depois foram medidos de novo assim em 4ba7408 (o gzip do `next start`, que manda o corpo em pedaços, dá 26,5, 34,7 e 24,0 kB):
+
+| Página | Antes: HTML (gzip) | Depois: HTML (gzip) |
+|---|---|---|
+| `/en/nope` | 8,2 kB | 21,9 kB (87,2 kB sem compressão) |
+| `/en/projects/nope` | 8,3 kB | 26,9 kB (114,1 kB) |
+| `/en/career/nope` | 8,2 kB | 24,0 kB (99,7 kB) |
+| `/admin` | 32,4 kB | 74,3 kB |
+| `/admin/applications` | 48,3 kB | 89,4 kB |
+| editor de um projeto | 26,3 kB | 87,8 kB |
+| `/admin/settings` | 19,6 kB | 60,6 kB |
+
+- Um 404 é a casca de erro do Next, com o corpo vazio (ver "404 em `main`"): o CSS dele vai só na carga útil do RSC, e o HTML cresce cerca de três vezes. As telas do backoffice não foram medidas de novo aqui, porque pedem banco e sessão.
 - A entrada do backoffice responde 200 sem banco. Na home, o `<style>` tem 123.293 caracteres (27,2 kB em gzip, sozinho), e o HTML cresce 55 kB em gzip: o mesmo CSS vai de novo, como texto, na carga útil do RSC (de 251.677 para 375.022 caracteres). Somando HTML e folhas, a primeira carga da home vai de 86,1 para 109,1 kB, e a de um projeto de 45,5 para 65,7 kB.
 - Navegação pelo roteador de `/en` para `/en/projects` (1440×900, um clique em "Projects" na abertura): a requisição `_rsc` da página tem 24,4 kB na rede e 83.879 bytes sem compressão, igual antes e depois. Ela não leva o CSS. O CSS da lista chega em folhas: 2 antes (7,0 kB) e 3 depois (10,4 kB), porque a folha que a home trouxe em linha não está no cache. Já na lista, a pré-carga da home vai de 35,4 para 66,1 kB na rede (de 214 para 336 kB sem compressão): os segmentos levam o texto do CSS.
 - **A carreira se desloca quando a Space Grotesk chega.** Em `/en/career`, o devtools mede CLS 0,122 nas 5 execuções, e a nota cai de 98 para 96. A primeira pintura vem aos 0,87 s, antes das fontes, com o layout na substituta (Verdana). A 412 px, "Download CV" e "1-min summary" não cabem numa linha na Verdana, e o segundo botão desce. Quando a Space Grotesk chega (1,65 s), ele sobe, e a faixa de papel dos números sobe 65 px. A 390 px (DPR 3), é o texto de apoio, com uma linha a mais na Verdana: tudo abaixo dele sobe 24 px, CLS 0,023 no harness abaixo (`/pt-BR/career`, 0,005). Antes, com `display: optional`, a página ficava na fonte da primeira pintura e não se movia.
@@ -855,5 +868,60 @@ Tamanho da primeira carga, corpo das respostas com o gzip do `next start`, sem c
 - O `inlineCss` dobra o HTML da home (de cerca de 55 para 109 kB em gzip), e o CSS deixa de ficar no cache entre páginas: vai em toda carga de documento, duas vezes. Uma navegação pelo roteador não paga isso. A medida em produção, com HTTP/2 e o CDN, diz quanto isso pesa lá.
 - `prefetchInlining: { maxSize: 4096 }` é uma configuração além do D29. Ela contorna o roteador do Next, que usa a decisão de uma experiência para todas, e o `#hash` que a rota da primeira carga guarda quando a dobra está desligada. Quando o Next corrigir os dois, o padrão volta a servir.
 - Para impor `style-src`, falta o nonce na CSP, agora também por causa do CSS em linha.
-- A carreira em inglês se desloca a 390 e 412 px quando a Space Grotesk chega (CLS 0,122 no Lighthouse), e a spec `site-theme` não aceita isso. Os botões da capa e o texto de apoio precisam quebrar igual nas duas fontes.
+- A carreira em inglês se desloca a 390 e 412 px quando a Space Grotesk chega (CLS 0,122 no Lighthouse), e a spec `site-theme` não aceita isso. Os botões da capa e o texto de apoio precisam quebrar igual nas duas fontes. Na revisão abaixo, os botões e os números foram corrigidos; o texto de apoio ficou em aberto (tarefa 2.11).
 - No HTTP/2 local, o D29 piora o LCP no devtools: home de 2,54 para 2,77 s, lista de 1,68 para 2,27 s. O FCP cai para perto de 1,0 s. Produção serve HTTP/2 pelo Cloudflare, e só a medida lá diz quanto isso vale.
+
+**Revisão do D29 (2026-12-19).** Cada achado da revisão foi conferido contra o código e um build de produção (build sem `DATABASE_URL`, `next start` em 127.0.0.1, HTTP/1.1). "Antes" é ed0b58b. O D29 fica como está: `display: block` nas duas faces e `inlineCss` ligado.
+
+1. **As páginas internas se deslocam quando as fontes chegam.** Confirmado. Num harness CDP com os dois arquivos segurados por 1,5 s, em 12 páginas, nos dois idiomas e a 320, 360, 375, 390, 412 e 430 px, ed0b58b passa de 0,001 em onze cargas. Por onde o deslocamento começa:
+   - os botões da capa: `/en/career` a 412 px (0,1212);
+   - os números: `/en/career` a 320 px (0,0044) e `/pt-BR/career` a 360 px (0,0077);
+   - os fatos do resumo: `/pt-BR/summary` a 430 px (0,0034);
+   - o texto de apoio da capa: `/en/career` a 390 px (0,0234), `/pt-BR/career` a 320 px (0,0161), a 390 (0,0050), a 412 (0,0010) e a 430 (0,0170), `/pt-BR/projects` a 375 px (0,0149) e `/en/summary` a 430 px (0,0170).
+
+   A home, os links, o blog e os dois projetos medidos ficam perto de 0. Três causas, duas corrigidas:
+   - **Os botões da capa.** Numa linha, o segundo botão cabe ou não conforme a largura dos rótulos, que não é a mesma na Space Grotesk e na Arial Bold. A 412 px, "Download CV" e "1-min summary" cabem na Space Grotesk e não na substituta, e a faixa de papel subia 66 px quando a fonte chegava. Até 480 px, os botões agora ficam um abaixo do outro (`.actions`, `page.module.css`), na carreira, no resumo, num projeto e no não encontrado.
+   - **Os números.** A caixa de um número seguia a face: o "+" do Impact tem 1.032 unidades, e o do Anton 728. O rótulo ao lado mudava de lugar e de número de linhas. A caixa agora tem a largura do número no Anton (`antonWidth`, `src/lib/n1/figures.ts`, com as larguras dos caracteres, que `n1-fonts.test.ts` lê do arquivo da fonte). Com as fontes carregadas, as caixas medem o mesmo que o texto no Anton, com diferença de até 0,03 px, de 320 a 1920 px: nada muda na aparência.
+   - **O texto de apoio da capa.** Na Verdana, ele pode quebrar em uma linha a mais ou a menos que na Space Grotesk, e o que vem abaixo anda uma linha quando a fonte chega. Varrendo de 320 a 440 px, de 1 em 1 px, cada página tem de 0 a 19 das 121 larguras com outro número de linhas, para os dois lados. Alguns exemplos: `/en/career` de 384 a 399 px, `/pt-BR/career` de 320 a 328 e de 429 a 438, `/en/summary` de 424 a 438 e `/pt-BR/projects` de 326 a 331 e de 374 a 375. Os links não têm nenhuma. `text-wrap: pretty` e `wrap` dão o mesmo. Isso não se corrige com o D29 como está, e fica para Marco (abaixo). A tarefa 2.11 está aberta.
+
+   Depois da correção, `/en/career` a 412 e a 320 px dão 0, `/pt-BR/career` a 360 px dá 0, a 390 dá 0,0006 e a 412 dá 0,0005, e `/pt-BR/summary` a 430 px dá 0,0004. Ficam as cinco cargas em que o texto de apoio muda de altura: `/en/career` a 390 px (0,0231), `/pt-BR/career` a 320 e a 430 (0,0161 e 0,0166), `/pt-BR/projects` a 375 (0,0149) e `/en/summary` a 430 (0,0165).
+
+   Acima do celular, os botões continuam numa linha. Em 588 conferências (19 projetos nos dois idiomas, o resumo e a carreira, em 14 larguras de 600 a 1920 px), duas ainda quebram diferente nas duas fontes: `/pt-BR/projects/cloudscraper-js` a 834 px e `/en/projects/remote-harness` a 600 px. Numa varredura de 2 em 2 px aparecem faixas estreitas (de 482 a 484, 564, de 646 a 648, 698, de 750 a 774, de 786 a 788, 836, 900 e de 1346 a 1352 px) em que alguma página ainda quebra diferente. Essas faixas não foram corrigidas.
+
+   O caso novo `n1:fontes atrasadas nas páginas` segura os dois arquivos por 1,5 s na carreira, numa experiência, na lista de projetos, num projeto, no resumo e nos links, de 320 a 430 px, nos dois idiomas: 72 cargas, cerca de 3 min. Numa carga em que o texto de apoio mantém a altura, o CLS fica em até 0,001. Numa carga em que ela muda, todo deslocamento precisa ser vertical e do tamanho dessa mudança, com 1 px de folga; o rótulo cita a tarefa 2.11. Na passada final, 5 das 72 cargas tiveram o texto de apoio mudando de altura.
+2. **A documentação dizia que a troca não move nada.** `AGENTS.md`, `fundamentos.md`, `n1.css` e `n1-fonts.ts` agora dizem o que fica no lugar: nada se corta, o nome da abertura não se move, e as linhas quase sempre quebram como na fonte. Dizem também o que ainda anda, e o que um layout não pode decidir pela largura de um texto.
+3. **`n1:fontes atrasadas`.**
+   - O limite do CLS passou de 0,02 para 0,001.
+   - O texto de apoio da abertura, na Space Grotesk, passou a ser amostrado junto com o nome: as faces que o desenham e a tinta clara.
+   - Com 4 s de atraso, o nome e o texto de apoio precisam aparecer numa substituta até 3,7 s. Uma face presa até o arquivo chegar, como o `ch` prendia o Anton, reprova.
+   - O comentário do cabeçalho diz cerca de 35 s.
+
+   Medido: CLS 0,0000 com 1,5 s de atraso, 0,0001 a 390 px com 4 s e 0,0005 a 1440 px com 4 s, este pelo topo (abaixo). Com 4 s, as substitutas aparecem entre 2,93 e 3,05 s. A tinta do texto de apoio é 0% antes da fonte e de 6,1 a 9,0% depois.
+4. **A navegação pelo roteador não traz o CSS em folhas.** Confirmado. Num harness a 1440 px, contra este build:
+   - de `/en` para `/en/projects`, 3 requisições de CSS e 2 folhas novas no documento; uma delas já estava em linha na home, e a requisição dela é desperdiçada;
+   - da lista para um projeto, do projeto para `/en` e de `/en` para `/en/career`, nada novo;
+   - da carreira para o resumo, um `<style>` novo, de 4.079 caracteres, pela carga útil do RSC.
+
+   `next.config.ts`, `AGENTS.md` e a parte "O que mudou" acima agora dizem isso. O caso `n1:css em linha` guarda os arquivos de CSS de cada página na carga dela. Depois de cada passo pelo roteador (lista, projeto, home e resumo, este pelo rodapé), todos precisam estar no documento: em `<style>` ou numa folha carregada, sem nenhuma falha. Antes, ele contava só as folhas e passava sem nenhuma para olhar.
+5. **A medida em produção.** A tarefa 12.6 continua feita, com uma nota. A medida em produção, depois do deploy e em HTTP/2, é a tarefa 12.10, em aberto.
+6. **A célula do velocímetro.** A conferência comparava a célula com uma sonda de `1ch`, iguais por construção também com `width: 1ch`. `n1:fontes` agora lê também as regras que escrevem a largura dela (CSSOM) e exige que nenhuma esteja em `ch`.
+7. **Pequenos.**
+   - O risco do LCP, em "Riscos", diz que o D29 trocou `display: optional` por `block`.
+   - `AGENTS.md` e `fundamentos.md` diziam que o carro chega quando chegava com as folhas. Pelo Lighthouse acima, ele chega cerca de 0,6 s antes.
+   - O texto do requisito "Tipografia legível" não cita mais a decisão desta change.
+   - Os tamanhos dos 404 estão na tabela acima.
+8. **`admin:foco`.** `listed()` esperava não haver nenhum `role="status"` no `main`. O aviso de rascunho aberto no editor de um projeto tem esse papel e não sai. Agora ela espera só o "carregando" das listas (`data-list-state="loading"`, `table-pager.tsx`).
+9. **As fontes do backoffice.** A Hubot Sans e a Mona Sans continuam com `display: optional`. Com o CSS em linha, a primeira pintura do backoffice vem antes, e uma face que não chegou até ela fica na substituta até a próxima carga. Pela revisão, isso acontece numa primeira visita em 4G rápido. Não foi medido de novo aqui. É um custo do D29 no backoffice, e fica com Marco (abaixo).
+10. **O HTML do backoffice.** Está na tabela de tamanhos acima, com os valores da revisão.
+
+**O LCP da home.** Nada do que mudou na revisão chega à home. A capa, os números e os botões são das páginas internas: `cover.tsx` e `page.module.css` não entram na rota da home, e `figures.ts` roda no servidor. O HTML de `/en` continua com 109,1 kB em gzip. Fora isso, a revisão mudou só testes e textos.
+
+**Para Marco, da revisão.**
+- **O texto de apoio das páginas internas.** No celular, ele ainda se desloca em algumas larguras quando a Space Grotesk chega, com CLS de até 0,023 por carga. A spec não aceita isso (tarefa 2.11). Caminhos:
+  - aceitar, e escrever na spec que um parágrafo pode andar uma linha quando a fonte chega;
+  - no script de boot, esconder o `main` de uma página interna até as fontes chegarem ou o bloqueio acabar, como o texto já espera;
+  - voltar a Space Grotesk a `optional` só nas páginas internas, o que desfaz parte do D29;
+  - pôr as faces no CSS em linha: os dois arquivos têm 41 kB, cerca de 55 kB em base64, e o CSS em linha vai duas vezes no HTML (no `<style>` e na carga útil do RSC);
+  - uma capa que reserve as linhas do texto de apoio.
+- **As fontes do backoffice** (item 9). Elas podem ficar na substituta durante toda uma primeira visita. Com `block`, como no site, o texto esperaria por elas, mas 2 a 4% dos textos dos dicionários quebram em outro número de linhas na substituta no celular (`site-fonts.ts`), e esses textos se moveriam quando a fonte chegasse.
+- **A requisição de CSS desperdiçada** de `/en` para `/en/projects` vem do roteador do Next: ele pede uma folha que a home já trouxe em linha.
