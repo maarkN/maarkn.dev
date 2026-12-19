@@ -377,7 +377,7 @@ Contra `next start` do build sem `DATABASE_URL`: `n1:corrida:*` com 16 casos e 1
   - Textos (D13): o detalhe de `/v1/connectors` diz o que Marco fez (o Asterisk em Docker, com o Kamailio na frente como proxy SIP, NAT, TLS e fail2ban, para testar a escala horizontal), não uma topologia de produção. O de `/v1/balance/recharge` separa a biblioteca do Asaas, escrita e testada por ele, do webhook de pagamento que recarrega o saldo.
   - `n1-talk:` tem 9 casos e 51 asserções sem falha. Os casos novos são `âncoras abaixo 1440`, `âncoras abaixo 390` e `sem JavaScript`, e `dobra e sinal` confere a saída do sinal. `n1:` tem 8 casos sem falha, com `n1:orçamento` abaixo de 60 kB. Capturas `fix-*` em `scratchpad/n1/shots/talk/`.
 
-### Voo (#method (grupo 7)
+### Voo e stack (grupo 7)
 
 Como trabalho e a Stack. Medido contra `next start` (build sem `DATABASE_URL`), comparado com o protótipo v5 em 1440×900 e 390×844, e conferido em 320, 768, 1031 e 1920 px.
 
@@ -477,3 +477,13 @@ Como trabalho e a Stack. Medido contra `next start` (build sem `DATABASE_URL`), 
 - Carreira: o rótulo do número da Imobitech dizia "consulta mais pesada da caixa de entrada" e agora diz o que o estudo mediu, a contagem "aguardando resposta" numa base sintética de 200 mil conversas; o mesmo texto errado continua em `site.home.experience.figures`, da home antiga, que o grupo 11 apaga. Os rótulos dos números começam em minúscula depois do número, e o título da página tem entrelinha 1,1, para o "Ç" não encostar na linha de baixo. Na linha do tempo, a barra com foco ou ponteiro cresce até caber o nome (para a esquerda nas barras da segunda metade), o nome fica preso ao começo da parte visível ao rolar (`position: sticky`, com `overflow: clip` na barra) e as bordas da faixa esmaecem com a rolagem. O nome acessível da barra é "empresa, função, período", sem espaço sobrando. A aba leva o título da experiência enquanto a janela está aberta e volta ao fechar.
 - A aba dos não encontrados (projeto, experiência, nota) diz `site.n1.notFound.meta`, por `lostMetadata` (`components/n1/pages/lost.ts`); antes ficava o título da home. O papel em inglês tem `lang="en"` no resumo e nos links em português (`roleLang`).
 - Não mudou: o deslocamento de 9 px do destaque escolhido é o do protótipo (`padding-left: 9px` no botão marcado), feito com `translate`, sem deslocar o layout. O aviso de `<script>` no `next dev` vem do layout raiz, que este grupo não muda. O `fill` de `@/lib/admin/text` nos componentes do site já era assim antes do N1, e mudar de lugar mexe em cerca de 40 arquivos do backoffice: fica para o grupo 11.
+
+### Integração dos grupos 4 a 10 (2026-12-19)
+
+Os sete ramos entraram em `feat/f1-redesign` na ordem dos grupos, um merge cada. Dicionários unidos por subárvore de `site.n1` (cada ramo só mexeu nas suas), `tasks.md`, estes resultados, `page.tsx` (as props de idioma de cada seção), `scripts/e2e-site.mjs` e o AGENTS.md com tudo de cada lado; as duas correções da janela do kit (grupos 8 e 9) convivem.
+
+- **Contrato telefone → Talk+.** O telefone dentro de `[data-phone-stage]` agora é `data-phone`, e o sinal do Talk+ lê esse nome em vez do primeiro filho do palco. O caso `n1-talk:dobra e sinal` abre um app de verdade na garagem e confere, em 1440×900, que as três linhas saem 4 px abaixo das ferramentas.
+- **Largada aberta numa âncora.** Com todas as seções, a home é longa a ponto de o Chrome pintar quadros antes de terminar de ler o HTML, e `:target` só vale depois disso: em `/pt-BR#engineering`, a arte da grelha aparecia um ou dois quadros no topo antes de se esconder (`n1:corrida:sem largada rolada` falhou 4 vezes em 6). O script de boot marca o `<html>` com `data-n1-anchored` antes da primeira pintura (`src/lib/n1/anchored.ts`, a mesma regra da cena), o CSS da corrida lê a marca junto com `:target`, e a corrida a tira quando decide a largada. Depois: 5 em 5.
+- **e2e no Mac com mouse.** O Chrome sem tela desenha barras de rolagem clássicas: em 390 px a página tem 375. `n1-talk:celular` e `n1-rádio:celular` passaram a medir contra a largura visível.
+- Contra `next start` (build sem `DATABASE_URL`), em 1440×900: `--only n1` 60 casos e 456 asserções, `garagem:` 9 e 76, `voo:` 8 e 69, `stack:` 3 e 19, sem falha. A home percorrida em 1440×900 e 390×844: seções em sequência, sem sobreposição nem rolagem lateral, nenhum erro no console.
+- Para o QA: no console, avisos de pré-carga não usada (CSS das páginas internas em 1440 px; `top-640.avif`, o carro da largada, em 390 px); no celular, o rodapé fica sobre a foto do hangar.

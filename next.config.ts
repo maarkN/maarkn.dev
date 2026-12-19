@@ -31,7 +31,8 @@ const CSP_ENFORCED = [
  *
  *  1. `script-src 'self'` — `src/app/[lang]/layout.tsx` renders the boot
  *     script (`themeBootScript`: the CLI version's palette, the site's reduced
- *     motion and the browser's bar) as one inline `<script>`, so the first
+ *     motion, the browser's bar and the mark of a load at a section) as one
+ *     inline `<script>`, so the first
  *     paint is already right; the backoffice's layout does the same with its
  *     theme.
  *     Enforcing this needs a per-request nonce, which in Next means adding a
