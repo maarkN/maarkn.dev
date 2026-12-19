@@ -6,6 +6,7 @@ import type { ContactState } from "@/app/_actions/contact";
 import en from "@/dictionaries/en.json";
 import ptBR from "@/dictionaries/pt-BR.json";
 import { MAIL_SENT_AT_KEY } from "@/lib/contact-cooldown";
+import { companySchema, messageSchema, nameSchema } from "@/lib/contact-schema";
 import { PLAYLIST_KEY } from "@/lib/n1/playlist";
 import { site } from "@/lib/site";
 import { CareerExplorer, type ExplorerGroup } from "./career-explorer";
@@ -181,10 +182,23 @@ describe("the message window", () => {
     expect(Number(sessionStorage.getItem(MAIL_SENT_AT_KEY))).toBeGreaterThan(0);
 
     click([...$$("dialog button")].find((button) => text(button) === words.sent.again)!);
+    // The panel that had the focus is gone: the empty form's first field takes it.
+    expect(document.activeElement).toBe(field("name"));
     fill();
     await submit($("dialog form"));
     expect(send).toHaveBeenCalledTimes(1);
     expect(text($("dialog [aria-live]"))).toMatch(/^Wait (59|60)s/);
+  });
+
+  it("says which fields are required and how long each may be, as the server takes them", () => {
+    open();
+    expect(["name", "email", "company", "message"].map((name) => field(name).required)).toEqual([true, true, false, true]);
+    expect(["name", "email", "company", "message"].map((name) => field(name).maxLength)).toEqual([80, 254, 120, 4000]);
+    expect(nameSchema.safeParse("a".repeat(80)).success).toBe(true);
+    expect(nameSchema.safeParse("a".repeat(81)).success).toBe(false);
+    expect(companySchema.safeParse("a".repeat(121)).success).toBe(false);
+    expect(messageSchema.safeParse("a".repeat(4000)).success).toBe(true);
+    expect(messageSchema.safeParse("a".repeat(4001)).success).toBe(false);
   });
 
   it("keeps the text when the message does not go out, with the address and a retry", async () => {
@@ -225,6 +239,9 @@ describe("the Playlist", () => {
     expect($$("dialog ul a").map((link) => link.getAttribute("href"))).toEqual([
       "https://open.spotify.com/search/A%C3%A7%C3%A3o%20%C3%81nimo%20Band",
     ]);
+    // It opens apart, and says so, as every other link that does.
+    expect($<HTMLAnchorElement>("dialog ul a").target).toBe("_blank");
+    expect(text($("dialog ul a .sr-only"))).toBe("(Buscar no Spotify, abre em nova aba)");
     expect(JSON.parse(localStorage.getItem(PLAYLIST_KEY)!)).toEqual([{ title: "Ação", artist: "Ánimo Band" }]);
 
     type(input("title"), "acao");

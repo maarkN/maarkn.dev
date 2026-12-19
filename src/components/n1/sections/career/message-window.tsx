@@ -15,6 +15,14 @@ type Values = Record<FieldName, string>;
 
 const EMPTY: Values = { name: "", email: "", company: "", message: "" };
 
+/**
+ * The longest each field may be, as `contactSchema` takes it (the email has no
+ * limit there: 254 is the longest address mail carries). `required` and these
+ * only describe the fields; the form has `noValidate`, so the server's answer
+ * still says what is wrong.
+ */
+const LIMITS = { name: 80, email: 254, company: 120, message: 4000 } as const;
+
 type Status = { kind: "idle" } | { kind: "sending" } | { kind: "sent" } | { kind: "failed" } | { kind: "wait"; seconds: number };
 
 export type MessageWindowProps = {
@@ -44,6 +52,8 @@ export function MessageWindow({ open, onClose, email, labels, closeLabel, send =
   const trap = useRef<HTMLInputElement>(null);
   const firstError = useRef<FieldName | null>(null);
   const result = useRef<HTMLDivElement>(null);
+  // "Escrever outra" takes away the panel that held the focus: the name gets it.
+  const writeAgain = useRef(false);
 
   useEffect(() => {
     const field = firstError.current;
@@ -55,6 +65,10 @@ export function MessageWindow({ open, onClose, email, labels, closeLabel, send =
   // The result takes the focus, so it is read and the keyboard is where it can act.
   useEffect(() => {
     if (status.kind === "sent" || status.kind === "failed") result.current?.focus();
+    if (status.kind === "idle" && writeAgain.current) {
+      writeAgain.current = false;
+      form.current?.querySelector<HTMLElement>('[name="name"]')?.focus();
+    }
   }, [status.kind]);
 
   const change = (field: FieldName, value: string) => {
@@ -118,7 +132,14 @@ export function MessageWindow({ open, onClose, email, labels, closeLabel, send =
         <div ref={result} className={styles.sent} tabIndex={-1} role="status">
           <p className={styles.resultTitle}>{labels.sent.title}</p>
           <p className="fine">{labels.sent.body}</p>
-          <Button compact className={styles.again} onClick={() => setStatus({ kind: "idle" })}>
+          <Button
+            compact
+            className={styles.again}
+            onClick={() => {
+              writeAgain.current = true;
+              setStatus({ kind: "idle" });
+            }}
+          >
             {labels.sent.again}
           </Button>
         </div>
@@ -138,6 +159,8 @@ export function MessageWindow({ open, onClose, email, labels, closeLabel, send =
             label={labels.name}
             name="name"
             autoComplete="name"
+            required
+            maxLength={LIMITS.name}
             value={values.name}
             error={errors.name}
             onChange={(event) => change("name", event.target.value)}
@@ -148,6 +171,8 @@ export function MessageWindow({ open, onClose, email, labels, closeLabel, send =
             type="email"
             autoComplete="email"
             inputMode="email"
+            required
+            maxLength={LIMITS.email}
             value={values.email}
             error={errors.email}
             onChange={(event) => change("email", event.target.value)}
@@ -156,6 +181,7 @@ export function MessageWindow({ open, onClose, email, labels, closeLabel, send =
             label={labels.company}
             name="company"
             autoComplete="organization"
+            maxLength={LIMITS.company}
             value={values.company}
             error={errors.company}
             onChange={(event) => change("company", event.target.value)}
@@ -165,6 +191,8 @@ export function MessageWindow({ open, onClose, email, labels, closeLabel, send =
             label={labels.message}
             name="message"
             rows={4}
+            required
+            maxLength={LIMITS.message}
             value={values.message}
             error={errors.message}
             onChange={(event) => change("message", event.target.value)}

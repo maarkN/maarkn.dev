@@ -1,5 +1,8 @@
 import { isOwn } from "@/lib/site/projects";
 import type { TimelineEntry } from "@/lib/timeline";
+import { CAREER_GROUPS, type CareerGroup } from "./career-groups";
+
+export { CAREER_GROUPS, SHOWN, twoDigits, type CareerGroup } from "./career-groups";
 
 /**
  * What Trajetória lists (change n1-redesign, D12 and D19), pure: the three
@@ -13,12 +16,6 @@ import type { TimelineEntry } from "@/lib/timeline";
  *   an experience of Carreira (`EMPLOYER_PROJECTS`). A project created in the
  *   backoffice lands here, or in Autorais when it has a public repository.
  */
-
-export const CAREER_GROUPS = ["career", "consulting", "own"] as const;
-export type CareerGroup = (typeof CAREER_GROUPS)[number];
-
-/** How many items a group shows before "see all". */
-export const SHOWN = 3;
 
 /**
  * The projects built as an employee, by the experience they belong to. They
@@ -67,9 +64,6 @@ export function careerLists<E extends Pick<TimelineEntry, "key">, P extends Proj
 export function careerCounts(lists: CareerLists<unknown, unknown>): { group: CareerGroup; count: number }[] {
   return CAREER_GROUPS.map((group) => ({ group, count: lists[group].length })).filter(({ count }) => count > 0);
 }
-
-/** The count over a filter, as the prototype writes it: two digits. */
-export const twoDigits = (count: number) => String(count).padStart(2, "0");
 
 /** "Maarkn Dev Solutions · Consulting" is "Maarkn Dev Solutions": the role says the rest. */
 export const companyName = (company: string) => company.split(" · ")[0]!.trim();

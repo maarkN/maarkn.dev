@@ -6,7 +6,7 @@ import { Button } from "@/components/n1/kit/button";
 import { ChipGroup } from "@/components/n1/kit/chip";
 import { motionReduced } from "@/components/n1/kit/motion-preference";
 import { measure, useScene } from "@/components/n1/motion";
-import { SHOWN, twoDigits, type CareerGroup } from "@/lib/n1/career";
+import { SHOWN, twoDigits, type CareerGroup } from "@/lib/n1/career-groups";
 import { journey } from "@/lib/n1/motion/career";
 import styles from "./career.module.css";
 
@@ -23,8 +23,9 @@ export type ExplorerGroup = {
 /**
  * The moving part of Trajetória. Every group is in the HTML; this shows the
  * one chosen (`data-current`) and, until "see all", its first three rows
- * (career.module.css). A change of filter is said in a live region; "show
- * less" brings the start of Trajetória back to the screen. The orange line
+ * (career.module.css). A change of filter is said in a live region, and the
+ * group it brings rises into place; "show less" brings the start of
+ * Trajetória back to the screen. The orange line
  * fills as the list is read (a scene of the motion engine, `transform` only),
  * and is full with reduced motion and in the server's HTML.
  *
@@ -47,6 +48,8 @@ export function CareerExplorer({
   const hydrated = useHydrated();
   const [active, setActive] = useState<CareerGroup>(groups[0]?.group ?? "career");
   const [all, setAll] = useState(false);
+  // A filter was used: from then on the group it shows rises into place (career.module.css).
+  const [changed, setChanged] = useState(false);
   const [said, setSaid] = useState("");
   const track = useRef<HTMLDivElement>(null);
   const line = useRef<HTMLSpanElement>(null);
@@ -65,6 +68,7 @@ export function CareerExplorer({
     if (!chosen) return;
     setActive(group);
     setAll(false);
+    setChanged(true);
     setSaid(labels.shown.replace("{group}", chosen.label).replace("{count}", String(chosen.count)));
   };
 
@@ -104,7 +108,13 @@ export function CareerExplorer({
         {cv}
       </div>
       <div className={styles.body}>
-        <div ref={track} id={listId} className={styles.track} data-all={all ? "" : undefined}>
+        <div
+          ref={track}
+          id={listId}
+          className={styles.track}
+          data-all={all ? "" : undefined}
+          data-changed={changed ? "" : undefined}
+        >
           <span ref={line} className={styles.line} aria-hidden="true" />
           {groups.map((group) => (
             <div

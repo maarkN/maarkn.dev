@@ -108,6 +108,12 @@ describe("the numbers and the Resumo, with their sources (D13)", () => {
     }
   });
 
+  it("titles each experience of Carreira in both languages, and only experiences of the timeline", () => {
+    const keys = timeline.map((entry) => entry.key);
+    expect(Object.keys(ptBR.site.n1.career.roles)).toEqual(keys);
+    expect(Object.keys(en.site.n1.career.roles)).toEqual(keys);
+  });
+
   it("shows a company without the note after its name", () => {
     expect(companyName("Maarkn Dev Solutions · Consulting")).toBe("Maarkn Dev Solutions");
     expect(companyName("Imobitech")).toBe("Imobitech");

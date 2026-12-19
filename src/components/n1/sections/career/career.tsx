@@ -118,6 +118,13 @@ export async function Career({ t, locale }: { t: N1Words; locale: Locale }) {
   const words = t.career;
   const lists = careerLists(timeline, projects);
   const big = dict.bigNumbers.items;
+  /*
+   * The title of each experience as a sentence of the page's language, from
+   * the career material (`role` of each experience); `about.timeline` keeps
+   * the title as the CV and LinkedIn write it, and is what an experience
+   * without one here says.
+   */
+  const roles: Partial<Record<string, string>> = words.roles;
   const numbers = [
     { value: big.years.value, label: words.numbers.years },
     { value: big.projects.value, label: words.numbers.products },
@@ -130,7 +137,7 @@ export async function Career({ t, locale }: { t: N1Words; locale: Locale }) {
       key: entry.slug,
       when: formatPeriod(entry.period, locale, words.now),
       name: companyName(entry.company),
-      role: dict.about.timeline[entry.key].role,
+      role: roles[entry.key] ?? dict.about.timeline[entry.key].role,
       summary: dict.about.timeline[entry.key].summary,
       tech: entry.tech,
       href: `${pageHref(locale, "career")}/${entry.slug}`,

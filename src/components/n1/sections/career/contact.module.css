@@ -61,6 +61,7 @@
   margin: 18px 0 28px;
 }
 .email a {
+  position: relative;
   font-size: clamp(21px, 1.75vw, 30px);
   letter-spacing: -0.035em;
   overflow-wrap: anywhere;
@@ -69,15 +70,21 @@
     color var(--dur-color),
     border-color var(--dur-color);
 }
+/* The address is 33 px tall on a phone: its touch target reaches 44 px
+   around it, without moving the line under it (spec site-home, "Celular"). */
+.email a::before {
+  content: "";
+  position: absolute;
+  inset: -7px 0;
+}
 @media (hover: hover) {
   .email a:hover {
     color: var(--orange);
     border-color: currentColor;
   }
 }
+/* The kit's 44 px, a touch target on a phone; the prototype's is 42. */
 .email .copyEmail {
-  width: 42px;
-  height: 42px;
   border-color: transparent;
 }
 

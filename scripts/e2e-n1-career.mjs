@@ -3,7 +3,8 @@
  * Trajetória (#career), o piloto (#about), o hangar (#contact) e a janela
  * Resumo. Os filtros e a lista pelo teclado, o movimento reduzido (linha
  * cheia, título parado, foto aberta sem capacete, hangar sem escala), as
- * janelas (foco preso e devolvido, um link fecha) e a página sem JavaScript
+ * janelas (foco preso e devolvido, um link fecha), os alvos de toque de
+ * 44 px em 390 (seções e janelas) e a página sem JavaScript
  * (todo grupo com seu nome, o e-mail à vista, nenhum controle que não
  * responderia).
  */
@@ -121,6 +122,79 @@ async function windows(page, t) {
   t.equal(page.errors, [], "nenhum erro no console");
 }
 
+/* ── alvos de toque em 390 ──────────────────────────────────────────────── */
+
+/**
+ * Os controles visíveis dentro de `scope`, cada um com o alvo que o dedo
+ * acerta: a caixa do elemento somada à do seu `::before` absoluto, quando ele
+ * a estende (os filtros, o link de cada linha, o e-mail). Devolve os menores
+ * que 44 px e os que invadem outro.
+ */
+const targets = (scope) => `(() => {
+  const boxes = [];
+  for (const el of document.querySelectorAll(${JSON.stringify(scope)})) {
+    if (!el.checkVisibility({ visibilityProperty: true }) || !el.getBoundingClientRect().width) continue;
+    if (el.closest(".sr-only, [aria-hidden=true]")) continue;
+    const r = el.getBoundingClientRect();
+    const before = getComputedStyle(el, "::before");
+    const grown = before.content !== "none" && before.position === "absolute";
+    const top = grown ? Math.min(0, parseFloat(before.top) || 0) : 0, left = grown ? Math.min(0, parseFloat(before.left) || 0) : 0;
+    const w = Math.max(r.width, grown ? parseFloat(before.width) || 0 : 0), h = Math.max(r.height, grown ? parseFloat(before.height) || 0 : 0);
+    const name = (el.getAttribute("aria-label") || el.getAttribute("name") || el.textContent).replace(/\\s+/g, " ").trim().slice(0, 40);
+    boxes.push({ name, x: r.left + left, y: r.top + top, w, h });
+  }
+  const meeting = [];
+  boxes.forEach((a, i) => boxes.slice(i + 1).forEach((b) => {
+    const dx = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x), dy = Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y);
+    if (dx > 1 && dy > 1) meeting.push(a.name + " / " + b.name);
+  }));
+  return {
+    count: boxes.length,
+    small: boxes.filter((b) => b.w < 44 || b.h < 44).map((b) => b.name + " " + Math.round(b.w) + "x" + Math.round(b.h)),
+    meeting,
+  };
+})()`;
+
+async function touchTargets(page, t) {
+  await page.call("Emulation.setTouchEmulationEnabled", { enabled: true });
+  await page.call("Emulation.setEmitTouchEventsForMouse", { enabled: false });
+  await page.density(1, { width: 390, height: 844, mobile: true });
+  await site(page, "/pt-BR");
+  t.equal(await page.evaluate("innerWidth"), 390, "a tela tem 390 px");
+  t.ok(await page.evaluate(`matchMedia("(pointer: coarse)").matches`), "a emulação é de toque");
+
+  const CONTROLS = ":is(a[href], button, summary, input, textarea)";
+  for (const id of ["career", "about", "contact"]) {
+    await reach(page, id);
+    const { count, small, meeting } = await page.evaluate(targets(`#${id} ${CONTROLS}`));
+    t.ok(count > 0, `#${id}: há controles`, String(count));
+    t.equal(small, [], `#${id}: todo alvo tem 44 px`);
+    t.equal(meeting, [], `#${id}: nenhum alvo invade outro`);
+  }
+
+  /* As janelas das seções: a mensagem e a Playlist. */
+  const write = `[...document.querySelectorAll("#contact button")].find((b) => b.textContent.includes(${JSON.stringify(pt.contact.write)}))`;
+  await page.evaluate(`${write}.click()`);
+  await page.waitFor(`!!${OPEN}?.querySelector("form")`, "a mensagem abrir", 8000);
+  await sleep(400);
+  let measured = await page.evaluate(targets(`dialog[open] ${CONTROLS}`));
+  t.equal(measured.small, [], "na mensagem, todo alvo tem 44 px");
+  t.equal(measured.meeting, [], "e nenhum invade outro");
+  await page.press("Escape");
+  await page.waitFor(`!${OPEN}`, "a mensagem fechar", 3000);
+
+  await reach(page, "about", 200);
+  const playlist = `[...document.querySelectorAll("#about button")].find((b) => b.textContent.includes("Playlist"))`;
+  await page.evaluate(`${playlist}.click()`);
+  await page.waitFor(`!!${OPEN}?.querySelector("form")`, "a Playlist abrir", 8000);
+  await sleep(400);
+  measured = await page.evaluate(targets(`dialog[open] ${CONTROLS}`));
+  t.equal(measured.small, [], "na Playlist, todo alvo tem 44 px");
+  t.equal(measured.meeting, [], "e nenhum invade outro");
+  await page.press("Escape");
+  t.equal(page.errors, [], "nenhum erro no console");
+}
+
 /* ── sem JavaScript ─────────────────────────────────────────────────────── */
 
 async function withoutScript(page, t) {
@@ -154,6 +228,7 @@ export function n1CareerCases() {
     { name: "n1-career:filtros pelo teclado", run: filters },
     { name: "n1-career:movimento reduzido", run: reduced },
     { name: "n1-career:janelas", run: windows },
+    { name: "n1-career:alvos de toque em 390", run: touchTargets },
     { name: "n1-career:sem JavaScript", run: withoutScript },
   ];
 }

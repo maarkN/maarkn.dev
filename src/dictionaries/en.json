@@ -1548,7 +1548,18 @@
         "allProjects": "Show all projects ({count})",
         "less": "Show less",
         "experience": "See the experience",
-        "project": "See the project"
+        "project": "See the project",
+        "roles": {
+          "imobitech": "Tech lead",
+          "freelance": "Independent consultant and AI solutions architect",
+          "nectar": "Senior developer",
+          "sevencred": "Full stack software engineer",
+          "collectprime": "Volunteer maintainer",
+          "ecto": "Senior full stack developer",
+          "vendorhub": "Frontend specialist",
+          "ecto1": "Full stack developer",
+          "collectgram1": "Frontend developer"
+        }
       },
       "about": {
         "kicker": "About me",
@@ -1579,7 +1590,7 @@
           "added": "Added to this browser’s list.",
           "note": "Suggestions stay in this browser only.",
           "list": "Suggestions",
-          "spotify": "Search on Spotify"
+          "spotify": "Search on Spotify, opens in a new tab"
         }
       },
       "contact": {
