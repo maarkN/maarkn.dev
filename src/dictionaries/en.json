@@ -1515,7 +1515,419 @@
       },
       "talk": {
         "kicker": "Nectar CRM · 2024",
-        "title": "Talk+"
+        "title": "Talk*+*",
+        "body": "I took over Nectar CRM’s in-house VoIP, now Talk+, when every new extension still meant restarting Asterisk. On NestJS and Asterisk Realtime, I put it in production in place of Twilio and led the AI call transcription.",
+        "saving": {
+          "value": "≈60%",
+          "label": "lower cost per service compared with Twilio."
+        },
+        "pilot": "In production with a closed pilot of 4 clients.",
+        "product": {
+          "label": "Visit the product",
+          "href": "https://nectarcrm.com.br/produto/telefonia-voip-no-crm"
+        },
+        "project": "View the project",
+        "newTab": "opens in a new tab",
+        "doc": {
+          "label": "Illustrative documentation of the Talk+ API",
+          "name": "Talk+ API",
+          "version": "1.0",
+          "mode": "Local demo",
+          "notice": "Illustrative endpoints based on the features I delivered, with made-up data. This is not the official API contract.",
+          "filters": "Endpoint groups",
+          "all": "All",
+          "parameters": "Parameters",
+          "inPath": "path",
+          "required": "required",
+          "example": "example",
+          "request": "Request body",
+          "contentType": "application/json",
+          "inside": "Under the hood",
+          "run": "Run example",
+          "clear": "Clear result",
+          "mock": "Mock response",
+          "copy": "Copy JSON",
+          "copied": "JSON copied.",
+          "copyBlocked": "Your browser blocked copying. The JSON is selected: copy it with Ctrl+C or ⌘C.",
+          "status": {
+            "101": "Switching Protocols",
+            "200": "OK",
+            "201": "Created",
+            "202": "Accepted"
+          },
+          "groups": {
+            "extensions": {
+              "label": "Extensions",
+              "routes": {
+                "create-extension": {
+                  "method": "post",
+                  "path": "/v1/extensions",
+                  "title": "Create an extension",
+                  "text": "Every new extension used to mean restarting the phone system. Now the customer creates one and can use it right away.",
+                  "detail": "The NestJS API writes the extension to the PJSIP tables in PostgreSQL, and Asterisk Realtime picks it up without a restart.",
+                  "request": {
+                    "number": "2001",
+                    "displayName": "Comercial 1",
+                    "codecs": ["opus", "ulaw"]
+                  },
+                  "response": {
+                    "code": 201,
+                    "body": {
+                      "id": "ext_9f2a",
+                      "number": "2001",
+                      "status": "registered",
+                      "restartRequired": false
+                    }
+                  }
+                },
+                "register-number": {
+                  "method": "post",
+                  "path": "/v1/numbers",
+                  "title": "Register a number",
+                  "text": "The customer registers a number and chooses where its incoming calls go.",
+                  "detail": "Registering a number is one of the pay-as-you-go services, charged to the account balance.",
+                  "request": {
+                    "did": "+55 62 3000-0000",
+                    "routeTo": "ivr_main"
+                  },
+                  "response": {
+                    "code": 201,
+                    "body": {
+                      "id": "did_31c",
+                      "did": "+55 62 3000-0000",
+                      "routeTo": "ivr_main",
+                      "billing": "per_service"
+                    }
+                  }
+                },
+                "connect-carrier": {
+                  "method": "post",
+                  "path": "/v1/connectors",
+                  "title": "Connect the SIP carrier",
+                  "text": "The platform links the phone system to the SIP carrier that calls come in and go out through.",
+                  "detail": "Asterisk runs in Docker, with Kamailio, NAT, TLS and fail2ban.",
+                  "request": {
+                    "provider": "operadora-x",
+                    "host": "sip.exemplo.com",
+                    "auth": "••••"
+                  },
+                  "response": {
+                    "code": 201,
+                    "body": {
+                      "id": "con_7d1",
+                      "status": "online"
+                    }
+                  }
+                },
+                "create-ivr": {
+                  "method": "post",
+                  "path": "/v1/ivr",
+                  "title": "Set up a voice menu",
+                  "text": "The company sets the options callers hear and where each one leads.",
+                  "detail": "Asterisk runs the IVR (interactive voice response) flow over AGI.",
+                  "request": {
+                    "greeting": "audio_boas_vindas",
+                    "options": {
+                      "1": "ext_2001",
+                      "2": "queue_suporte"
+                    }
+                  },
+                  "response": {
+                    "code": 201,
+                    "body": {
+                      "id": "ivr_main",
+                      "options": 2
+                    }
+                  }
+                }
+              }
+            },
+            "calls": {
+              "label": "Calls",
+              "routes": {
+                "list-calls": {
+                  "method": "get",
+                  "path": "/v1/calls",
+                  "title": "List calls",
+                  "text": "Managers see the source, destination, duration and cost of each team’s calls.",
+                  "detail": "The history combines Asterisk’s CDR and CEL records, filtered by account and sub-account.",
+                  "response": {
+                    "code": 200,
+                    "body": {
+                      "data": [
+                        {
+                          "id": "call_88",
+                          "direction": "out",
+                          "to": "+55 62 9••••-4062",
+                          "duration": 312,
+                          "cost": "R$ 0,41"
+                        }
+                      ],
+                      "total": 1
+                    }
+                  }
+                },
+                "call-events": {
+                  "method": "ws",
+                  "path": "/v1/events",
+                  "title": "Follow calls live",
+                  "text": "The CRM shows the rep when the phone rings, when someone picks up and when the call ends.",
+                  "detail": "Events come from Asterisk over ARI and AMI, with automatic reconnection, and go through Bull queues so the API never blocks.",
+                  "response": {
+                    "code": 101,
+                    "body": [
+                      {
+                        "event": "ringing",
+                        "call": "call_89"
+                      },
+                      {
+                        "event": "answered",
+                        "call": "call_89"
+                      },
+                      {
+                        "event": "hangup",
+                        "call": "call_89",
+                        "duration": 95
+                      }
+                    ]
+                  }
+                },
+                "call-recording": {
+                  "method": "get",
+                  "path": "/v1/calls/{id}/recording",
+                  "title": "Fetch a recording",
+                  "text": "Only authorized users get a temporary link to the audio.",
+                  "detail": "A FastAGI script uploads the recordings to object storage.",
+                  "params": {
+                    "id": {
+                      "text": "Call ID",
+                      "example": "call_88"
+                    }
+                  },
+                  "response": {
+                    "code": 200,
+                    "body": {
+                      "url": "https://storage.exemplo/rec/call_88.ogg?expires=600",
+                      "expiresIn": 600
+                    }
+                  }
+                },
+                "call-quality": {
+                  "method": "get",
+                  "path": "/v1/calls/{id}/quality",
+                  "title": "Check call quality",
+                  "text": "When the voice breaks up, the team investigates the connection with the call’s own data.",
+                  "detail": "This route stands for the quality dashboard in Homer 7 and Grafana, with MOS, jitter and packet loss.",
+                  "params": {
+                    "id": {
+                      "text": "Call ID",
+                      "example": "call_88"
+                    }
+                  },
+                  "response": {
+                    "code": 200,
+                    "body": {
+                      "mos": 4.1,
+                      "jitterMs": 8,
+                      "packetLoss": "0.3%"
+                    }
+                  }
+                }
+              }
+            },
+            "ai": {
+              "label": "AI",
+              "routes": {
+                "transcribe-call": {
+                  "method": "post",
+                  "path": "/v1/calls/{id}/transcription",
+                  "title": "Transcribe a call",
+                  "text": "The team keeps working while the system turns the recording into text.",
+                  "detail": "Seven RabbitMQ queues run the pipeline, with three retries and a correlation ID. Silero VAD cuts the silence before Whisper, so only speech is paid for.",
+                  "params": {
+                    "id": {
+                      "text": "Call ID",
+                      "example": "call_88"
+                    }
+                  },
+                  "response": {
+                    "code": 202,
+                    "body": {
+                      "status": "queued",
+                      "correlationId": "c0ffee-8b1d",
+                      "next": "GET /v1/calls/call_88/transcript"
+                    }
+                  }
+                },
+                "call-transcript": {
+                  "method": "get",
+                  "path": "/v1/calls/{id}/transcript",
+                  "title": "Read the transcript",
+                  "text": "The call becomes text, split between what the rep said and what the customer said.",
+                  "detail": "There is no speaker separation from the audio: the model works out who the rep is from the business context, such as the job title, the company and the sector.",
+                  "params": {
+                    "id": {
+                      "text": "Call ID",
+                      "example": "call_88"
+                    }
+                  },
+                  "response": {
+                    "code": 200,
+                    "body": {
+                      "segments": [
+                        {
+                          "speaker": "vendedor",
+                          "text": "Bom dia! Vi que vocês testaram o plano mensal."
+                        },
+                        {
+                          "speaker": "cliente",
+                          "text": "Isso. Agora queremos o anual, com 12 ramais."
+                        }
+                      ]
+                    }
+                  }
+                },
+                "call-analysis": {
+                  "method": "get",
+                  "path": "/v1/calls/{id}/analysis",
+                  "title": "Summarize next steps",
+                  "text": "The rep gets a summary of the call, the customer’s sentiment and the next steps.",
+                  "detail": "A language model analyses the transcript and flags likely transcription errors. GPT-3.5 or GPT-4o is picked by token count, to keep costs down.",
+                  "params": {
+                    "id": {
+                      "text": "Call ID",
+                      "example": "call_88"
+                    }
+                  },
+                  "response": {
+                    "code": 200,
+                    "body": {
+                      "summary": "Cliente quer testar o plano anual com 12 ramais.",
+                      "sentiment": "positivo",
+                      "nextSteps": ["Enviar proposta até sexta", "Agendar demo com o financeiro"],
+                      "model": "gpt-4o"
+                    }
+                  }
+                }
+              }
+            },
+            "billing": {
+              "label": "Billing",
+              "routes": {
+                "list-prices": {
+                  "method": "get",
+                  "path": "/v1/pricing",
+                  "title": "List prices",
+                  "text": "Customers see what they pay per number, call minute, recording and transcription.",
+                  "detail": "Billing is pay as you go, and the table splits inbound and outbound calls to show what each service costs.",
+                  "response": {
+                    "code": 200,
+                    "body": {
+                      "services": ["did", "inbound_min", "outbound_min", "recording", "transcription"],
+                      "model": "pay_as_you_go"
+                    }
+                  }
+                },
+                "account-balance": {
+                  "method": "get",
+                  "path": "/v1/balance",
+                  "title": "Check the balance",
+                  "text": "The statement shows the balance and what the last call cost, AI analysis included.",
+                  "detail": "Charges run after the call ends, in queues that try again when something fails.",
+                  "response": {
+                    "code": 200,
+                    "body": {
+                      "balance": "R$ 182,40",
+                      "lastCall": {
+                        "telephony": "R$ 0,41",
+                        "ai": "R$ 0,07"
+                      }
+                    }
+                  }
+                },
+                "add-credit": {
+                  "method": "post",
+                  "path": "/v1/balance/recharge",
+                  "title": "Add credit",
+                  "text": "Customers top up from the CRM, and the balance changes as soon as Asaas confirms the payment.",
+                  "detail": "I wrote and tested a library for the Asaas API, which receives the confirmations by webhook.",
+                  "request": {
+                    "amount": 100
+                  },
+                  "response": {
+                    "code": 201,
+                    "body": {
+                      "charge": "pay_5521",
+                      "status": "pending",
+                      "onConfirm": "POST /v1/webhooks/asaas"
+                    }
+                  }
+                }
+              }
+            },
+            "platform": {
+              "label": "Platform",
+              "routes": {
+                "create-sub-account": {
+                  "method": "post",
+                  "path": "/v1/accounts/{id}/sub-accounts",
+                  "title": "Separate teams",
+                  "text": "Each team sees only its own records, even inside the same company.",
+                  "detail": "Accounts and sub-accounts isolate the data, each with its own API keys, and permissions use CASL.",
+                  "params": {
+                    "id": {
+                      "text": "Account ID",
+                      "example": "acc_main"
+                    }
+                  },
+                  "request": {
+                    "name": "Equipe Sul"
+                  },
+                  "response": {
+                    "code": 201,
+                    "body": {
+                      "id": "acc_sul",
+                      "parent": "acc_main",
+                      "roles": ["admin", "agent"]
+                    }
+                  }
+                },
+                "export-report": {
+                  "method": "get",
+                  "path": "/v1/reports/calls",
+                  "title": "Export call reports",
+                  "text": "Managers choose between a spreadsheet to analyse the calls and a PDF report with charts.",
+                  "detail": "The export uses XLSX, Chart.js and PDFKit.",
+                  "response": {
+                    "code": 200,
+                    "body": {
+                      "file": "chamadas-dez.pdf",
+                      "pages": 4
+                    }
+                  }
+                },
+                "create-webhook": {
+                  "method": "post",
+                  "path": "/v1/webhooks",
+                  "title": "Notify other systems",
+                  "text": "When a call ends, the CRM can tell the customer’s system to start the follow-up.",
+                  "detail": "Each account registers the destination URL and the events it wants to receive by webhook.",
+                  "request": {
+                    "url": "https://cliente.exemplo/hook",
+                    "events": ["call.ended"]
+                  },
+                  "response": {
+                    "code": 201,
+                    "body": {
+                      "id": "wh_12",
+                      "active": true
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
       },
       "method": {
         "kicker": "How I work",
