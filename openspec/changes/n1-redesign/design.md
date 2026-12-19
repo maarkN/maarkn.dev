@@ -620,3 +620,55 @@ Cada achado do QA foi conferido antes de mexer: no código, no protótipo, no ma
 - Textos que dependem de fato ou de escolha: "rewrote" ou "led" para a migração em Go (o material diz que ele a reescreveu sozinho como Tech Lead; as duas são verdade); problema e trabalho dos casos continuam obrigatórios no backoffice sem aparecer no site; o `roleSummary` cortado nos dois pontos e os nomes descritivos em inglês nas listas em PT são texto do banco (ADR 0003); a consultoria só tem anos.
 - O sprite dos logos (33 kB gzip) baixa em toda carga da home, depois do LCP.
 - No console, a carreira pré-carrega a folha do resumo e não a usa a tempo (pré-busca do Next); as mensagens de CSP de estilo em linha são de nível informativo.
+
+### LCP da home (D23/D28, 2026-12-19)
+
+Medido contra `next start` (build sem `DATABASE_URL`, 127.0.0.1, HTTP/1.1) com a máquina quieta. Lighthouse 12.8.2 por `scripts/lighthouse.mjs`, celular, mediana de 3. "Antes" é a66779f, o fim do QA. Cada causa candidata foi conferida antes de mexer: na cascata dos relatórios (`--save-assets`) e num harness CDP com o mesmo limite do devtools (562,5 ms de latência, cerca de 184 kB/s, CPU 4×, 412×823 a DPR 1,75), que lê a fonte que o navegador usou de fato em `#start-title` e no texto de apoio.
+
+**O que mudou.**
+- **CSS do site sem as utilidades do backoffice.** Com todo o `src/` varrido, o Tailwind escrevia no CSS de toda página de `[lang]` as utilidades que só o backoffice usa. As páginas de `[lang]` agora importam `src/app/lang-globals.css`: o mesmo `globals.css`, com `@source not` para `src/app/admin`, `src/components/ui` e `src/components/admin`. O backoffice continua importando `globals.css`. O CSS que bloqueia a pintura, em gzip: home de 9 folhas e 41,1 kB para 8 folhas e 31,4 kB; lista de projetos de 30,2 para 20,5 kB; carreira de 26,6 para 16,9 kB; links de 25,1 para 15,4 kB; Versão CLI de 16,3 para 6,6 kB. A cascata, comparada regra a regra com a de antes em cada rota de `[lang]`, mantém a mesma ordem. Saíram só 697 utilidades e três `@keyframes` (`pulse`, `enter`, `exit`), que apenas elas usavam. Das variáveis de tema, ficaram as 6 que o site lê, com os mesmos valores. No backoffice, as mesmas 1.190 regras na mesma ordem. `scripts/check-admin-utilities.ts` (no `pnpm lint`) agora reprova um import desses três diretórios fora do backoffice. Um componente deles montado no site perderia as próprias utilidades.
+- **O carro em 500 e 760 px.** `top` ganhou larguras fixas: 500, 640, 760 e 960 (`scripts/n1-images.ts`). No celular, o carro parado tem cerca de 245 px de largura.
+  - O Lighthouse (412 px, DPR 1,75) e um celular a DPR 2 pintam o `top-500` (32,2 kB) no lugar do `top-640` (44,9 kB).
+  - A DPR 3, pintam o `top-760` (58,0 kB) no lugar do `top-960` (82,8 kB).
+  - Em 1440 px, nada muda: `top-640` a DPR 1 e `top-960` a DPR 2.
+  - O custo: no celular, o carro nítido da aproximação (`CAR_SIZES.near`) passa a ser outro arquivo. Ele baixa quando a página fica ociosa, depois do LCP, e não baixa com economia de dados. São 32 kB a mais por visita a DPR 2 (500 e depois 640, antes só 640) e 58 kB a mais a DPR 3 (760 e depois 960, antes só 960).
+
+| Página | simulate antes → depois (nota · LCP · FCP) | devtools antes → depois (nota · LCP · FCP) |
+|---|---|---|
+| `/en` | 84 · 4,32 · 1,97 → 85 · 4,20 · 1,82 | 93 · 2,52 · 2,38 → 95 · 2,31 · 2,19 |
+| `/pt-BR` | 84 · 4,31 · 1,96 → 85 · 4,16 · 1,81 | 93 · 2,49 · 2,33 → 95 · 2,33 · 2,21 |
+| `/en/projects` | 90 · 3,48 · 1,66 → 90 · 3,47 · 1,66 | 95 · 2,26 · 2,26 → 97 · 2,06 · 2,06 |
+| `/en/projects/remote-harness` | 90 · 3,48 · 1,66 → 91 · 3,41 · 1,66 | 96 · 2,22 · 2,22 → 97 · 2,08 · 2,08 |
+| `/en/career` | 92 · 3,25 · 1,66 → 92 · 3,26 · 1,67 | 98 · 1,99 · 1,99 → 98 · 2,01 · 2,01 |
+
+  CLS 0 em todas as execuções. O elemento LCP da home continua sendo o carro, do HTML do servidor, na pose de saída (D28): `top-640.avif` antes e `top-500.avif` depois. Nas outras páginas, é o título ou o texto de apoio.
+  - Fases do LCP na execução mediana de `/en` (devtools), antes e depois: TTFB 564 e 564 ms; espera para pedir 56 e 32 ms; download 1.821 e 1.640 ms; espera para pintar 82 e 72 ms.
+  - Bytes antes do LCP, em transferência: HTML 55,3 e 55,4 kB; folhas 51,0 e 39,9 kB; carro 45,9 e 33,2 kB; Anton e Space Grotesk 44,1 kB nos dois.
+  - Capturas em 390×844 (DPR 2 e 3), 412×823 e 1440×900 (DPR 1 e 2), com e sem scripts: a 1440 px sem scripts, idênticas (SSIM 1,0). Depois da largada, SSIM de 0,994 a 0,9999. A diferença está só no carro do celular, que é outro arquivo da mesma arte. O quadro do meio da largada (SSIM a partir de 0,86) depende do instante da captura: antes ou depois da hidratação, com ou sem os controles que só aparecem com ela.
+- **A meta local da home (nota ≥ 95 e LCP ≤ 2,0 s no devtools) fica pela metade.** A nota chega a 95 nos dois idiomas, e o LCP fica em 2,31 e 2,33 s. Os achados que seguram o resto:
+  - **Fontes contra folhas.** Anton e Space Grotesk são pré-carregadas com `display: optional` (T5). Medido no harness, o navegador só as usa se terminarem antes da última folha que bloqueia a pintura. Anton chegando 10 a 38 ms depois dela já ficou de fora, e a página inteira se desenhou em Arial ("MARCO FILH" cortado no título). Hoje as fontes terminam perto de 1,42 e 1,51 s e as folhas perto de 2,04 s: o harness viu as duas fontes em 8 de 8 cargas (a66779f, 6 de 6). Toda mudança que adiantou as folhas trocou a fonte da página, e é isso que impede o LCP de cair.
+  - **O script de boot segura o parser.** `<script id="theme-boot">` é inline no começo do `<body>`, e um script inline espera as folhas carregadas antes dele. O traço mostrou o parser parado na linha 20 dos 613 ms até a chegada do CSS, e o FCP vem 160 a 200 ms depois da última folha. O React escreve as folhas antes de qualquer script do `<head>`, então o script não tem como vir antes delas. Levá-lo para o `<head>` sozinho não mudou nada (95 · 2,32 s).
+  - **HTTP/1.1 com 6 conexões.** As fontes, primeiras no `<head>`, ficam com as primeiras conexões. As folhas (prioridade mais alta) passam o carro na fila, e com 8 folhas o carro só ganha conexão na segunda rodada: é pedido aos 596 ms e termina aos 2.236 ms, dividindo a banda. Fontes, folhas e carro (cerca de 109 kB) começam a chegar perto de 1,19 s e, com essa banda, não terminam antes de cerca de 1,77 s. Com o atraso do parser, o LCP fica perto de 1,95 s mesmo com a ordem perfeita, mantendo as fontes.
+  - **Fora do caminho crítico.** O HTML termina aos 0,86 s, antes de os dados das outras requisições começarem a chegar, então menos HTML não adianta o LCP. O sprite dos logos (79,7 kB) e a Cascadia (41,6 kB, sem pré-carga) chegam depois do LCP. A espera para pintar o carro já é de 60 a 110 ms.
+- **Tentado e desfeito.** Mesma medida, `/en`, devtools:
+
+| Tentativa | Folhas | nota · LCP | Por que saiu |
+|---|---|---|---|
+| `cssChunking: { type: "graph", requestCost }` de 40.000 a 120.000 | 6 a 4 | até 97 · 2,11 s | o pedaço com as seções da home (16,9 kB gzip) passa a vir em toda página interna (links de 15,4 para 28,7 kB), e as folhas terminam mais perto das fontes |
+| `requestCost` de 1.000.000 | menos | não medido | o CSS do backoffice (entrada, estrutura, holograma) entra nas folhas do site, e o chrome passa para depois de `n1.css` na cascata |
+| Folhas da home juntas em 2 ou 3 (servidor de experimento) | 2 e 3 | 97 · 1,87 s e 98 · 1,79 s | as folhas terminam antes das fontes: a página toda em Arial |
+| `experimental.inlineCss` | 0 | 99 · 1,73 s | idem: a página toda em Arial |
+| `inlineCss` e as fontes com `display: block` | 0 | 99 · 1,75 s | muda o T5 (o texto espera a fonte), e o CLS sobe para 0,003 |
+| `blocking="render"` na pré-carga das fontes | 8 | não medido | sem efeito: o Chrome desta máquina pinta sem esperar a fonte |
+| Script de boot no `<head>` | 8 | 95 · 2,32 s | sozinho, não muda nada |
+
+- O build tem 42 avisos de AVIF, 2 a mais que os 40 do T4: são os dois arquivos novos do carro.
+- e2e contra `next start`, o comando completo sem `--admin`: em 1440×900, 212 casos e 2.835 asserções; em 390×844, 213 casos e 2.831 asserções; nenhuma falha. Gates: `pnpm lint` (os mesmos 3 avisos), `pnpm test` (3.199 testes), `env -u DATABASE_URL pnpm build` e `openspec validate --all --strict` (41 itens) passam.
+- **404 em `main`.** Uma worktree de `main` (7f68af0), com build sem `DATABASE_URL` e `next start`, mostra o mesmo de hoje: `/en/projects/nope`, `/pt-BR/projects/nope` e `/en/career/nope` respondem 404 com a casca de erro do Next (`<html id="__next_error__">`, sem `lang`). `/en/nope` responde o 404 padrão do Next, porque lá ainda não existe o `(site)/[...missing]`. A casca de erro vem de antes do N1.
+
+**Para Marco (D23).** O LCP de 2,0 s na home local só vem com uma mudança no que já foi decidido. As opções:
+- mudar o T5: fontes com `display: block` ou embutidas no CSS, e o CSS em linha. A medida deu 99 · 1,75 s, mas o texto espera a fonte e o CLS vai a 0,003;
+- o que o D23 propõe: atrasar a entrada do carro ou reduzir a arte;
+- aceitar 2,3 s locais e medir em produção, onde o HTTP/2 usa uma conexão só e não tem a fila de 6 conexões que segura o carro aqui. Aqui, o carro de 500 px já é a arte reduzida.
+
+Também fica com ele aceitar o segundo download do carro no celular (32 ou 58 kB, ocioso) em troca do primeiro mais leve.
