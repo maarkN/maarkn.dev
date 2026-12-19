@@ -686,6 +686,8 @@ Medido contra `next start` (build sem `DATABASE_URL`, 127.0.0.1, HTTP/1.1) com a
 
 Também fica com ele aceitar o segundo download do carro no celular (32 ou 58 kB, ocioso) em troca do primeiro mais leve.
 
+Em 2026-12-19, Marco escolheu a primeira opção (D29). Os números estão em "Fontes que esperam e CSS em linha (D29, 2026-12-19)", na parte "Medido com o Lighthouse".
+
 ### Fontes substitutas (2026-12-19)
 
 Quando Anton e Space Grotesk não terminam antes da primeira pintura, o `display: optional` (T5, que não muda) desenha a página inteira na substituta. Foi assim nas 3 execuções em HTTP/2 do Lighthouse. A substituta era a do `next/font` (`adjustFontFallback: "Arial"`): Arial com `size-adjust` de 91,94%, calculado sobre texto em minúsculas. O Anton é todo em maiúsculas condensadas, e o nome saía 30% mais largo que no Anton, cortado em "MARCO FILH" a 320 e 390 px.
@@ -799,8 +801,59 @@ Medido contra `next start` (build sem `DATABASE_URL`, 127.0.0.1, HTTP/1.1), no e
 - e2e contra `next start`, o comando completo sem `--admin`, na primeira passada: em 1440×900, 215 casos e 2.987 asserções; em 390×844, 216 casos e 2.983 asserções; nenhuma falha.
 - `--holo`, com um build `HOLO_REFERENCE=1` numa worktree à parte: 15 casos e 214 asserções, nenhuma falha.
 
+**Medido com o Lighthouse (2026-12-19).** Duas worktrees: "antes" em 729bd7a (sem o D29, já com as substitutas) e "depois" em 978db2f. Em cada uma, `pnpm install --frozen-lockfile`, build sem `DATABASE_URL` e `next start` em 127.0.0.1, os dois servidores no ar ao mesmo tempo. Lighthouse 12.8.2 por `scripts/lighthouse.mjs`, perfil de celular, os dois modos, mediana de 5, com antes e depois alternados a cada página. O HTTP/2 passa pelo proxy `http2` do Node da rodada anterior, na frente de cada `next start` (só devtools, mediana de 5). A carga da máquina (média de 1 minuto) foi lida antes de cada lote: ficou entre 2,1 e 3,7 no começo deles. Quatro lotes esperaram a carga cair abaixo de 4 (90, 60, 30 e 30 s, de 5,4, 4,7, 4,2 e 4,2, deixados pelo lote anterior); durante os lotes, ela chegou a 5,4. Os relatórios JSON ficaram fora do repositório.
+
+HTTP/1.1, o modo da spec (nota · LCP · FCP em segundos; CLS no devtools):
+
+| Página | devtools antes → depois | CLS antes → depois | simulate antes → depois | Elemento LCP |
+|---|---|---|---|---|
+| `/en` | 94 · 2,37 · 2,26 → 99 · 1,72 · 1,03 | 0 → 0 | 85 · 4,18 · 1,81 → 86 · 4,18 · 1,51 | o carro (`top-500.avif`), do HTML |
+| `/pt-BR` | 95 · 2,31 · 2,20 → 99 · 1,75 · 1,03 | 0 → 0 | 85 · 4,16 · 1,81 → 86 · 4,18 · 1,51 | o carro, do HTML |
+| `/en/projects` | 97 · 2,07 · 2,07 → 100 · 1,68 · 0,91 | 0 → 0 | 90 · 3,48 · 1,66 → 91 · 3,47 · 1,36 | o texto de apoio |
+| `/en/projects/remote-harness` | 97 · 2,09 · 2,09 → 100 · 1,44 · 0,88 | 0 → 0 | 91 · 3,40 · 1,66 → 92 · 3,32 · 1,21 | o título |
+| `/en/career` | 98 · 2,01 · 2,01 → 96 · 1,74 · 0,87 | 0 → 0,122 | 92 · 3,25 · 1,66 → 94 · 3,10 · 1,21 | o texto de apoio |
+
+- No simulate, CLS 0 em toda página, antes e depois. A nota da home no devtools, depois, é 99 nas 5 execuções; antes, 94/94/94/95/94 em `/en`. TBT da home: 89 → 81 ms em `/en`, 89 → 92 ms em `/pt-BR`.
+- Fases do LCP na execução mediana (devtools), antes e depois. `/en`: TTFB 564 e 564 ms; espera para pedir 70 e 32 ms; download 1.649 e 1.067 ms; espera para pintar 81 e 62 ms. `/pt-BR`: 564 e 565; 49 e 54; 1.635 e 1.079; 66 e 57 ms. O carro baixa 0,6 s mais rápido porque as 8 folhas (31,9 kB) deixam de dividir a banda com ele. O HTML termina aos 1,15 s em vez de 0,86 s.
+- **A fonte do título e do texto de apoio**, pelas requisições do relatório e por um harness CDP com a mesma limitação (`CSS.getPlatformFontsForNode` depois da carga e Element Timing em `#start-title` e no texto de apoio, 3 cargas em cada caso):
+  - Antes: Anton termina entre 1,42 e 1,49 s e Space Grotesk entre 1,51 e 1,64 s, antes do FCP (2,19 a 2,44 s). O título se desenha no Anton e o texto de apoio na Space Grotesk desde a primeira pintura, em 3 de 3.
+  - Depois: o FCP vem entre 1,02 e 1,04 s, sem texto nessas fontes. Anton termina entre 1,44 e 1,53 s e Space Grotesk entre 1,62 e 1,67 s. O título aparece aos 1,51 s, no Anton, e o texto de apoio aos 1,70 s, na Space Grotesk, em 3 de 3: as substitutas só dão o layout, invisível. A Cascadia termina entre 1,93 e 1,96 s (antes, entre 3,59 e 3,80 s).
+
+HTTP/2, devtools, mediana de 5 (nota · LCP · FCP):
+
+| Página | Antes → depois | Elemento LCP |
+|---|---|---|
+| `/en` | 95 · 2,54 · 2,03 → 96 · 2,77 · 1,05 | o carro, do HTML |
+| `/pt-BR` | 95 · 2,56 · 2,03 → 96 · 2,75 · 1,02 | o carro, do HTML |
+| `/en/projects` | 99 · 1,68 · 1,68 → 99 · 2,27 · 0,91 | o texto de apoio |
+
+- CLS 0 em todas. No HTTP/2, o LCP piora. Na home, o download do carro vai de 1.917 para 2.131 ms (TTFB 565 e 567 ms; espera para pedir 40 e 64 ms; espera para pintar 23 e 10 ms): o HTML, com o dobro do tamanho, divide a banda emulada com o carro e os scripts até 1,15 s. Na lista, o LCP é o texto de apoio, que agora espera a Space Grotesk (2,15 a 2,26 s). Antes, ele se desenhava na Verdana no FCP (1,68 s) e ficava nela.
+- Antes, no HTTP/2, a home inteira ficava nas substitutas: Anton terminava aos 2,06 s, depois do FCP (2,03 s), e o harness viu o título no Impact e o texto de apoio na Verdana em 3 de 3. Depois, o título aparece entre 1,73 e 1,76 s, no Anton, e o texto de apoio aos 2,55 s, na Space Grotesk.
+
+Tamanho da primeira carga, corpo das respostas com o gzip do `next start`, sem cabeçalhos:
+
+| Página | Antes: HTML + folhas (gzip) | Depois: HTML (gzip) | HTML sem compressão |
+|---|---|---|---|
+| `/en` | 54,2 + 31,9 kB em 8 folhas | 109,1 kB | 414,6 → 660,9 kB |
+| `/pt-BR` | 56,0 + 31,9 kB em 8 | 111,0 kB | 417,8 → 664,1 kB |
+| `/en/projects` | 42,1 + 20,9 kB em 7 | 81,9 kB | 192,7 → 351,1 kB |
+| `/en/projects/remote-harness` | 24,6 + 20,9 kB em 7 | 65,7 kB | 90,5 → 252,3 kB |
+| `/en/career` | 25,3 + 17,3 kB em 6 | 55,6 kB | 126,0 → 256,6 kB |
+| `/en/summary` | 14,5 + 18,6 kB em 7 | 47,3 kB | 68,9 → 207,7 kB |
+| `/en/terminal` | 14,7 + 6,6 kB em 3 | 27,6 kB | 55,1 → 105,3 kB |
+| `/admin/login` | 6,8 + 21,0 kB em 3 | 48,6 kB | 17,5 → 232,4 kB |
+
+- A entrada do backoffice responde 200 sem banco. Na home, o `<style>` tem 123.293 caracteres (27,2 kB em gzip, sozinho), e o HTML cresce 55 kB em gzip: o mesmo CSS vai de novo, como texto, na carga útil do RSC (de 251.677 para 375.022 caracteres). Somando HTML e folhas, a primeira carga da home vai de 86,1 para 109,1 kB, e a de um projeto de 45,5 para 65,7 kB.
+- Navegação pelo roteador de `/en` para `/en/projects` (1440×900, um clique em "Projects" na abertura): a requisição `_rsc` da página tem 24,4 kB na rede e 83.879 bytes sem compressão, igual antes e depois. Ela não leva o CSS. O CSS da lista chega em folhas: 2 antes (7,0 kB) e 3 depois (10,4 kB), porque a folha que a home trouxe em linha não está no cache. Já na lista, a pré-carga da home vai de 35,4 para 66,1 kB na rede (de 214 para 336 kB sem compressão): os segmentos levam o texto do CSS.
+- **A carreira se desloca quando a Space Grotesk chega.** Em `/en/career`, o devtools mede CLS 0,122 nas 5 execuções, e a nota cai de 98 para 96. A primeira pintura vem aos 0,87 s, antes das fontes, com o layout na substituta (Verdana). A 412 px, "Download CV" e "1-min summary" não cabem numa linha na Verdana, e o segundo botão desce. Quando a Space Grotesk chega (1,65 s), ele sobe, e a faixa de papel dos números sobe 65 px. A 390 px (DPR 3), é o texto de apoio, com uma linha a mais na Verdana: tudo abaixo dele sobe 24 px, CLS 0,023 no harness abaixo (`/pt-BR/career`, 0,005). Antes, com `display: optional`, a página ficava na fonte da primeira pintura e não se movia.
+  - Num harness CDP com a mesma limitação, a 412 px (DPR 1,75) e a 1440 px, só a carreira em inglês a 412 px passa de 0,001 (0,1221). `/pt-BR/career` dá 0,0008. A home nos dois idiomas, a lista, um projeto, uma experiência, o resumo, os links e o blog dão de 0 a 0,0001, e a carreira a 1440 px 0,0002.
+  - A spec `site-theme` ("Tipografia legível") pede que nada se desloque quando as fontes chegam. `n1:fontes atrasadas` cobre só a home. Não foi corrigido nesta medida.
+- **"Medição local da home".** No HTTP/1.1, o modo da spec, `/en` dá 99 · 1,72 s e `/pt-BR` 99 · 1,75 s no devtools, com CLS 0 nos dois modos e o carro, do HTML do servidor, como elemento LCP em toda execução: a home cumpre o limite local. No HTTP/2, a nota passa (96) e o LCP não (2,77 e 2,75 s).
+
 **Para Marco.**
 - Com as fontes atrasadas, a entrada do nome e do texto de apoio roda com o texto invisível. Quem tem rede lenta vê o texto aparecer de uma vez, no lugar final, sem a entrada. A coreografia ficou como estava.
 - O `inlineCss` dobra o HTML da home (de cerca de 55 para 109 kB em gzip), e o CSS deixa de ficar no cache entre páginas: vai em toda carga de documento, duas vezes. Uma navegação pelo roteador não paga isso. A medida em produção, com HTTP/2 e o CDN, diz quanto isso pesa lá.
 - `prefetchInlining: { maxSize: 4096 }` é uma configuração além do D29. Ela contorna o roteador do Next, que usa a decisão de uma experiência para todas, e o `#hash` que a rota da primeira carga guarda quando a dobra está desligada. Quando o Next corrigir os dois, o padrão volta a servir.
 - Para impor `style-src`, falta o nonce na CSP, agora também por causa do CSS em linha.
+- A carreira em inglês se desloca a 390 e 412 px quando a Space Grotesk chega (CLS 0,122 no Lighthouse), e a spec `site-theme` não aceita isso. Os botões da capa e o texto de apoio precisam quebrar igual nas duas fontes.
+- No HTTP/2 local, o D29 piora o LCP no devtools: home de 2,54 para 2,77 s, lista de 1,68 para 2,27 s. O FCP cai para perto de 1,0 s. Produção serve HTTP/2 pelo Cloudflare, e só a medida lá diz quanto isso vale.
