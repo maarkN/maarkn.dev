@@ -18,12 +18,18 @@ import localFont from "next/font/local";
  * The wait has an end: past the browser's block period (about 3 s in
  * Chrome), and at once when a file fails, the text is drawn in the
  * metric-matched fallbacks of n1.css ("Anton Fallback" and its kin, "Space
- * Grotesk Fallback"), and the face takes their place when it arrives. They
- * have its width and its line box, so the lines break where they will with
- * it and the swap moves nothing (`n1:fontes atrasadas`, `n1:fontes
- * substitutas`). `adjustFontFallback: false` because next/font can only scale
- * Arial, measured on lowercase: for Anton, always in capitals, its Arial came
- * out 28% wider than the face and cut the name of the opening.
+ * Grotesk Fallback"), and the face takes their place when it arrives. The
+ * page is laid out in them from the first paint, while that text is still
+ * invisible. They have the face's width and its line box: nothing is cut,
+ * the name of the opening keeps its place (`n1:fontes atrasadas`,
+ * `n1:fontes substitutas`), and the lines nearly always break where they
+ * will with the face. A paragraph that takes a line more or less in the
+ * fallback moves what is below it when the face arrives (`n1:fontes
+ * atrasadas nas páginas`).
+ *
+ * `adjustFontFallback: false` because next/font can only scale Arial,
+ * measured on lowercase: for Anton, always in capitals, its Arial came out
+ * 28% wider than the face and cut the name of the opening.
  *
  * Latin subsets of the prototype's files; how they were made and the OFL 1.1
  * are in ./fonts/Anton-LICENSE.md and ./fonts/SpaceGrotesk-LICENSE.md.

@@ -268,8 +268,9 @@ const nextConfig: NextConfig = {
     // and only a production build does it (`next dev` keeps the links). The
     // cost: the CSS is sent again with every HTML, never cached apart, and on
     // a first load it goes twice, in the `<style>` elements and in the RSC
-    // payload. A client navigation fetches the CSS of the page it reaches as
-    // stylesheets, as before. `node scripts/e2e-site.mjs --only "n1:css em
+    // payload. A client navigation brings the CSS the next page lacks, in
+    // `<style>` elements from the RSC payload (prefetched or not) or, for some
+    // routes, as stylesheets. `node scripts/e2e-site.mjs --only "n1:css em
     // linha"` checks it.
     inlineCss: true,
     // With the CSS inlined, a segment's prefetch data carries the text of its

@@ -217,8 +217,11 @@
    loads, up to the browser's block period (about 3 s in Chrome); past it, and
    at once when a file fails, the text draws in these, and the face takes
    their place when it arrives. Each one has the width of the web face and
-   its box: the lines break where they break with Anton and Space Grotesk,
-   the line boxes are as tall, nothing is cut, and the swap moves nothing.
+   its box: the line boxes are as tall, nothing is cut, the name of the
+   opening keeps its place, and the lines nearly always break where they
+   break with Anton and Space Grotesk. A paragraph can still take a line more
+   or less (the total width matches, each word's does not), and what is below
+   it moves a line when the face arrives (`n1:fontes atrasadas nas páginas`).
 
    `size-adjust` is the width of the text the pages set in the face (both
    dictionaries, every page, weighted by font size; Anton in capitals, as it
