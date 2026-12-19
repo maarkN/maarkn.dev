@@ -1,0 +1,82 @@
+# Movimento
+
+Como o site se move: as cenas guiadas pela rolagem, a revelação, os ciclos, a troca de página e o som, e como o visitante reduz o movimento. A decisão de não usar WebGL nem biblioteca é o [ADR 0006](../adr/0006-home-cinematografica-sem-webgl.md), que substitui o 0001; o comportamento que se cobra é a spec `site-motion`.
+
+![A Abertura, com o carro da largada](./screens/n1-home-abertura.webp)
+
+## Regras
+
+- **Só `transform` e `opacity`.** Uma animação nunca muda o tamanho ou o lugar de nada no fluxo da página: o deslocamento de layout somado pelas animações é zero. Um quadro do motor escreve só `transform`, `opacity` e propriedades customizadas.
+- **Quadro só quando algo pede.** A rolagem, uma mudança de tamanho da tela, a volta à aba, o ponteiro sobre uma cena que o lê ou uma ação do visitante. Com a página parada, nada roda; com a aba oculta, nada é desenhado.
+- **A posição decide o quadro.** A mesma posição da rolagem mostra o mesmo quadro, descendo ou subindo; chegar por âncora, recarga ou pelo voltar do navegador mostra o quadro daquela posição. A exceção é o velocímetro, que mostra a velocidade da rolagem.
+- **O servidor entrega o último quadro legível.** Sem JavaScript, na impressão e com movimento reduzido, nada fica escondido, inclinado ou dobrado; o motor só aplica o estado da rolagem depois de montar.
+- **Cena não atrapalha.** O que só ambienta (imagens das cenas, pista, linhas de ar, sinal) é `aria-hidden`, não recebe o ponteiro e não fica entre o visitante e um controle.
+- **Fixar é `position: sticky`.** O que fica parado na tela enquanto a rolagem passa (a arte da corrida, a introdução do Talk+, o voo, o telefone entre 761 e 1030 px) usa `sticky`, que para em silêncio se um ancestral tiver `overflow: hidden` ou `auto`. O que precisa cortar usa `overflow: clip` (seções) e `overflow-x: clip` (`.n1-root`), e nem o layout nem `<main id="content">` ganham `overflow`.
+
+## Motor
+
+Próprio, sem dependência, portado do protótipo e corrigido. Duas metades:
+
+- **`src/lib/n1/motion/` e `src/lib/n1/scenes/`, puros.** `clamp`, `lerp`, `ease` (smoothstep) e uma função por cena, que recebe medidas (rolagem, altura da tela, caixas das seções, tempo) e devolve o que pintar. Testados sem DOM.
+- **`src/components/n1/motion/`, o agendador** (a API está no topo de `scene.ts`). Uma cena registra `read` e `write` (`registerScene`, ou `useScene` num componente). `requestScene` pede um `requestAnimationFrame`, no máximo um pendente; nele, toda cena perto da tela lê, e depois toda cena escreve. Um `write` que devolve `true` pede o quadro seguinte (um mostrador que ainda assenta); com movimento reduzido esse pedido é cortado, e a cena pinta o quadro parado uma vez.
+- **Perto da tela.** Uma cena com elemento só entra no quadro com `data-near`, que um `IntersectionObserver` com meia tela de margem põe e tira. Longe da tela, os ciclos CSS dentro de um `[data-scene]` ficam pausados (`n1.css`).
+- **Medidas em cache.** `measure(elemento)` devolve a caixa como a tela a vê, de um cache em coordenadas do documento, relido só quando um `ResizeObserver` diz que um tamanho mudou. Nenhum `getBoundingClientRect` por quadro.
+- **Tempo do quadro.** Suavizações calibradas a 60 Hz andam pelo intervalo entre quadros (`1 - (1 - k)^(dt / 16,67)`), e assentam no mesmo tempo a 60, 120 ou 30 Hz.
+- Os ouvintes de rolagem, tamanho, visibilidade e do atributo `data-motion` só existem enquanto há cena registrada.
+
+## Cenas
+
+| Seção | Cena | O que se move | Com movimento reduzido |
+|---|---|---|---|
+| Topo | `motion/masthead.ts` | O fundo fica sólido depois de 48 px (`html[data-n1-scrolled]`); a linha de leitura, laranja, mostra quanto da página foi lido; o item da seção em leitura fica atual quando o topo dela passa de 46% da tela | Igual, sem transição |
+| Abertura, Engenharia, Desempenho | `scenes/race.ts`, `motion/hero.ts`, `motion/speed.ts` | O carro visto de cima, numa arte fixada que atravessa as três seções. A **largada** (carro e pista entram) acontece na carga com a página a menos de 80 px do topo e em "Repetir largada"; aberta já rolada ou por âncora, a arte espera a rolagem parar e aparece no quadro da posição. A câmera se aproxima com a rolagem; a câmera de inspeção (a partir de 761 px) percorre o carro; as linhas de ar seguem o túnel de vento (40 a 360 km/h) e param depois de 6 s sem entrada do visitante; o velocímetro mostra 80 km/h em repouso, a velocidade da rolagem por cima e no máximo 327 | O quadro de repouso (o ângulo da grelha), sem largada, sem inspeção e sem linhas de ar; a arte deixa de fixar e sai com a Abertura |
+| Projetos | `phone/motion.ts` | A partir de 1031 px, o papel entra numa diagonal que o texto acompanha; o telefone entra deitado, fica reto enquanto é lido e gira ao sair; sob o ponteiro, inclina um pouco | Nem diagonal, nem inclinação |
+| Talk+ | `talk.ts` | A introdução fica fixada com 741 px de altura ou mais; a documentação se desdobra (de lado, inclinada e menor, até reta); a partir de 1031 px, um sinal de três linhas sai do telefone de Projetos, com pacotes que correm por keyframes de `transform` | Documentação reta, sem sinal |
+| Como trabalho | `scenes/flight.ts` | O **voo**, fixado: a câmera mergulha no cockpit do carro, e a cabine do avião se abre do centro, numa íris que escala, com o sol subindo e o horizonte nivelando. A rolagem leva da primeira cena à segunda; as outras duas vêm pelos passos e pelas setas. A primeira escolha do visitante para a coreografia até a recarga | Não fixa; uma cena por vez, pelos passos e pelas setas |
+| Stack | `scenes/stack.ts` | O carro atravessa a cena com a rolagem; um feixe percorre o carro até o lugar da área aberta; o túnel de vento, em canvas, desenha no máximo 30 quadros por segundo na tela e nenhum fora dela | Um quadro parado |
+| Trajetória | `motion/career.ts` | A linha do lado da lista fica laranja até o fim dela passar de 65% da tela | Linha cheia |
+| Sobre mim | `motion/career.ts` | O capacete sobe, gira e esmaece, e a foto se abre em círculo (escala da janela e contraescala da foto) | A foto inteira, sem capacete |
+| Contato | `motion/career.ts` | O hangar se aproxima | Parado |
+| Resumo (no topo) | `motion/lap.ts` | O ponto laranja da volta rápida, em keyframes de `transform` que `lapKeyframes()` escreve a partir do mesmo traçado do SVG; nunca `offset-distance`, que o navegador anima na thread principal | Parado |
+
+O que é ciclo fixo (luz traseira, linhas de ar, pacotes do sinal, sol e luzes da cabine, barras do som, pulso do botão do Rádio) é keyframe CSS, pausado longe da tela e desligado com movimento reduzido.
+
+### Uma cena nova
+
+1. A matemática vai numa função pura, testada, em `src/lib/n1/scenes/` ou `src/lib/n1/motion/`.
+2. O componente registra a cena com o elemento da seção (`useScene`), lê caixas por `measure` e escreve só `transform`, `opacity` ou propriedades customizadas.
+3. O HTML do servidor é o último quadro legível, e o quadro com movimento reduzido é o mesmo ou o de repouso.
+4. A arte é `aria-hidden` e `pointer-events: none`; um ciclo CSS fica dentro do `[data-scene]` da seção, para pausar longe da tela.
+5. Nenhum CSS de seção lê `prefers-reduced-motion`: só `html[data-motion="reduce"]`.
+
+## Revelação
+
+Um bloco que aparece ao entrar na tela declara `data-enter=""`: o HTML do servidor é o quadro final. Só no cliente, e só para o que está fora da tela, `observeReveal` troca para `ready` (escondido, 10 px abaixo) e, ao entrar, para `seen`, uma vez por elemento (`--dur-enter`, `--dur-enter-fade`). Receber o foco revela na hora. Na impressão, tudo aparece, também o que ainda esperava a rolagem. Com movimento reduzido nada é escondido. `RevealRoot`, no chrome, observa os `[data-enter=""]` de `#content` a cada página.
+
+## Movimento reduzido
+
+- **Uma fonte:** `data-motion="reduce"` no `<html>`, posto pelo script de boot antes da primeira pintura, a partir de `localStorage["maarkn-motion"]` (`reduce` ou `full`) ou, sem escolha salva, do sistema. A escolha salva vence o sistema nos dois sentidos; sem ela, a página acompanha uma mudança do sistema sem recarregar. Com o armazenamento bloqueado, a escolha da visita vale até a recarga (`data-motion-choice`).
+- **O botão** "Reduzir movimento" / "Ativar animações" fica no rodapé e chama `setMotionPreference`. O JavaScript pergunta `useReducedMotion` ou `motionReduced()`, nunca a media query.
+- **O que muda:** nenhuma largada, nenhuma cena acompanha a rolagem, nenhum ciclo roda, os blocos já estão no lugar, as rolagens por link são imediatas, as cenas que só fixavam para animar deixam de fixar e o conteúdo delas fica no fluxo. Nenhum texto, número ou imagem some.
+- Sem JavaScript, o motor não roda: cada cena mostra o quadro do servidor, nada espera a rolagem para aparecer e o voo não fixa (`@media (scripting: none)`).
+
+## Troca de página
+
+A página passa num `<ViewTransition>` do React (`chrome/page-transition.tsx`), só depois da hidratação e nunca na troca de idioma, que recarrega o documento. A que sai esmaece e a que entra sobe alguns pixels enquanto aparece, em menos de 300 ms, com o sentido de ida e volta (`n1-forward`, `n1-back`). O topo e as duas formas do botão do Rádio têm nome próprio e não se movem; o que não tem nome (o rodapé, o fundo) troca de uma vez. Sem suporte no navegador e com movimento reduzido, a troca é imediata. Um clique durante a transição não espera por ela. Abrir uma experiência sobre a carreira muda o endereço sem trocar de página, e não anima.
+
+## Som
+
+Desligado em toda carga, nada guardado. O motor, sintetizado por Web Audio e sem arquivos, chega por `import()` no primeiro clique no botão de som, numa trilha da Playlist ou em "Repetir largada" com o som ligado; o `AudioContext` nasce dentro do clique. Duas trilhas (Eletrônica e Rock clássico) e o efeito da largada. Continua tocando entre páginas, porque o chrome não remonta, e para com a aba oculta e na troca de idioma. Com movimento reduzido, as barras do botão ficam paradas e o texto diz o estado.
+
+## Números
+
+| O quê | Limite | Onde se confere |
+|---|---|---|
+| JavaScript próprio da home, por gzip, com o motor e as seções | Menos de 60 kB; busca, Rádio, som, Resumo e demonstrações só chegam quando abertos | `node scripts/e2e-site.mjs --only n1:orçamento` |
+| Home parada por 5 s depois da carga | Nenhum `requestAnimationFrame` pedido e nenhum layout | `n1:home parada` |
+| Deslocamento de layout das animações | Zero, na carga, na largada e na rolagem | `n1:corrida:sem deslocamento`, `n1:rádio sem deslocar a página` |
+| Rolagem da home com a CPU 4× mais lenta, em 390 px | Nenhuma tarefa longa (mais de 50 ms) vinda do movimento | Trace de desempenho, no QA |
+| Túnel de vento da Stack | No máximo 30 quadros por segundo na tela; nenhum fora dela, com a aba oculta ou com movimento reduzido | `stack:túnel de vento` |
+| Troca de página | Menos de 300 ms | `n1:passagem entre páginas` |
+
+As medidas de cada grupo, com os números de cada momento, estão nos resultados da change `n1-redesign`.

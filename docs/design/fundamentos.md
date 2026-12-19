@@ -1,21 +1,31 @@
 # Fundamentos
 
-O site público tem um visual só, o **N1** (seção abaixo). As seções seguintes, do princípio à acessibilidade, descrevem o holograma e os três temas, que ficam no backoffice (e no site antigo, até a troca de `n1-redesign` terminar).
+O site público tem um visual só, o **N1**: fundo escuro, seções de papel e o laranja da marca, numa corrida de Fórmula 1 e num voo. Não há seletor de tema no site. O **holograma** e os **três temas** são do backoffice (seções do fim deste arquivo), e a Versão CLI tem as duas paletas e as duas fontes dela ([commands.md](./commands.md)). Uma escolha não muda a outra.
+
+O que cada controle do N1 é está em [kit.md](./kit.md); como o site se move, em [movimento.md](./movimento.md).
 
 ## N1 (site público)
 
-Fundo escuro, seções de papel e o laranja da marca. Os tokens vivem em `src/app/n1.css`, sob `.n1-root`; fora dele não existem. O `:root` só recebe, enquanto uma página N1 está montada, o fundo do documento, a margem de rolagem (`--head`) e a calha da barra de rolagem. Um pedaço N1 que não pinta o documento em volta (o topo, o rodapé, a prévia do backoffice) leva também `.n1-island`.
+Os tokens vivem em `src/app/n1.css`, sob `.n1-root`; fora dele não existem. O `:root` só recebe, enquanto uma página N1 está montada, o fundo do documento, a margem de rolagem (`--head`) e a calha da barra de rolagem. Um pedaço N1 que não pinta o documento em volta (o topo, o rodapé, a prévia do backoffice) leva também `.n1-island`.
 
-- **Superfícies.** O escuro é o padrão. Uma seção de papel declara `data-surface="paper"`, e os tokens que dependem da superfície (texto, linha, borda, acento, preenchimento e foco) mudam ali; um componente lê o mesmo nome nas duas.
-- **Laranja sobre papel.** `--orange` dá 2,7:1 sobre o papel: ali o texto laranja é `--accent` (`#b23b09`, 5,2:1) e o ícone laranja é `--accent-2` (`#c3440a`, 4,4:1, só para ícone e borda).
-- **Foco.** Contorno de 3 px, a 5 px do elemento, em `--focus`: `#3bcdb3` no escuro e `#0b7a6a` no papel, onde o do protótipo dava 1,7:1. Atinge 3:1 nas duas superfícies, no topo rolado e nas janelas.
-- **Movimento reduzido.** Um atributo só, `data-motion="reduce"` no `<html>`, que o script de boot (`src/lib/theme-boot.ts`) põe antes da primeira pintura: a escolha guardada em `localStorage["maarkn-motion"]` (`reduce` ou `full`) vence o sistema nos dois sentidos; sem escolha, vale o sistema, e a página acompanha uma mudança dele. Com o atributo, `n1.css` desliga toda animação e toda transição do N1, e o que entra com a rolagem já está no lugar. Nenhum outro CSS do N1 lê `prefers-reduced-motion`.
-- **Entrada pela rolagem.** `data-enter` no HTML, vazio: sem JavaScript, nada espera. O motor de movimento põe `ready` antes de o elemento chegar à tela e `seen` quando ele chega, uma vez por elemento.
-- **Fontes.** Anton (títulos, em caixa-alta) e Space Grotesk variável, 300 a 700 (texto), em woff2 latino com `display: optional` e substituta de métrica ajustada (`src/app/n1-fonts.ts`); a monoespaçada é a Cascadia Code, sem pré-carga no site (`src/app/document-fonts.ts`): só desenha rótulos pequenos e não disputa a banda do carro da largada (D28). A Versão CLI e o backoffice pré-carregam a deles (`src/app/fonts.ts`). As imagens de compartilhamento usam Anton e as instâncias 500 e 650 da Space Grotesk.
-- **Marca.** O N1 (`MARK`, `src/lib/brand.ts`) em `#ff5919`, que não é o `--orange`. Nos ícones, sobre a placa `#090a0b`.
-- **Imagens.** Em `src/assets/n1/`, AVIF e WebP por largura, com o tamanho de cada uma em `src/lib/n1/images.ts` (`scripts/n1-images.ts`).
+### Princípios
 
-`src/lib/n1/tokens.test.ts` compara as tabelas abaixo com `n1.css`, e `scripts/check-contrast.ts` mede os pares (`src/lib/n1/contrast.ts`). Um token novo entra nas duas.
+- **A cena ambienta; o texto informa.** Carro, pista, cockpit, cabine, capacete e hangar são decoração: não recebem o ponteiro, não são lidos por leitor de tela e nunca carregam um fato que o texto não diga.
+- **O servidor entrega o quadro final.** Toda seção é legível sem JavaScript, na impressão e com movimento reduzido; o movimento só acrescenta.
+- **Só `transform` e `opacity` se movem.** Nada muda de tamanho ou de lugar no fluxo da página por causa de uma animação ([movimento.md](./movimento.md)).
+- **O que responde a um clique vem do kit** ([kit.md](./kit.md)): pílula, círculo, chip, link sublinhado, linha que abre. O que não responde não parece controle.
+- **Texto visível vem dos dicionários**, nos dois idiomas, menos o texto dos projetos (o banco) e o das demonstrações do telefone (no código, no idioma do produto).
+
+### Superfícies e cores
+
+- **Superfícies.** O escuro é o padrão. Uma seção de papel declara `data-surface="paper"` (na home, Projetos e Trajetória; nas páginas internas, as faixas claras abaixo da capa), e os tokens que dependem da superfície (texto, linha, borda, acento, preenchimento e foco) mudam ali; um componente lê o mesmo nome nas duas.
+- **Laranja sobre papel.** `--orange` dá 2,7:1 sobre o papel: ali o texto laranja é `--accent` (`#b23b09`, 5,2:1) e o ícone laranja é `--accent-2` (`#c3440a`, 4,4:1, só para ícone e borda). Nunca `--orange` em texto sobre o papel.
+- **Foco.** Contorno de 3 px, a 5 px do elemento, em `--focus`: `#3bcdb3` no escuro e `#0b7a6a` no papel, onde o do protótipo dava 1,7:1. Atinge 3:1 nas duas superfícies, no topo rolado e nas janelas. Vale também quando a ilha é o próprio controle (o link de pular, o botão do Rádio).
+- **Movimento reduzido.** Um atributo só, `data-motion="reduce"` no `<html>`, que o script de boot (`src/lib/theme-boot.ts`) põe antes da primeira pintura: a escolha guardada em `localStorage["maarkn-motion"]` (`reduce` ou `full`) vence o sistema nos dois sentidos; sem escolha, vale o sistema, e a página acompanha uma mudança dele. Com o atributo, `n1.css` desliga toda animação e toda transição do N1, e o que entra com a rolagem já está no lugar. Nenhum outro CSS do N1 lê `prefers-reduced-motion` ([movimento.md](./movimento.md)).
+- **Marca.** O N1 (`MARK`, `src/lib/brand.ts`) em `#ff5919`, que não é o `--orange`. Nos ícones, sobre a placa `#090a0b`. As cores que o TypeScript pinta (a barra do navegador, as imagens de compartilhamento) são `N1_COLORS` (`src/lib/n1/colors.ts`), comparadas com `n1.css`.
+- **Imagens.** Em `src/assets/n1/`, AVIF e WebP por largura, com o tamanho de cada uma em `src/lib/n1/images.ts` (`scripts/n1-images.ts`), e entram por `<N1Image>` ([kit.md](./kit.md)).
+
+`src/lib/n1/tokens.test.ts` compara as tabelas abaixo com `n1.css`, e `scripts/check-contrast.ts` mede os pares (`src/lib/n1/contrast.ts`). Um token novo entra nas duas; um par novo de texto e superfície, em `contrast.ts`.
 
 ### Cores
 
@@ -101,17 +111,31 @@ Valores do desktop; até 760 px, `--size-h2` e `--size-h2-column` passam a `clam
 
 Janelas ficam na camada superior do navegador, acima de tudo isso; o aviso aparece dentro da janela aberta, por cima dela.
 
-## Princípio
+### Tipografia
 
-**Só o que é interativo é holograma; conteúdo é sólido.** Moldura, feixe e varredura aparecem em botão, link, card clicável e tag. Texto, número e rótulo nunca ganham moldura. É assim que uma pessoa leiga aprende onde clicar.
+| Papel | Família | Onde |
+|---|---|---|
+| Títulos | Anton, em caixa-alta | O nome na Abertura, títulos de seção, de página e de janela, números grandes |
+| Texto | Space Grotesk variável, 300 a 700 | Corpo, botões, formulários, itens do topo |
+| Rótulos | Cascadia Code | Kicker, datas, rótulos de dado, código e as rotas do Talk+ |
 
-Consequência prática: um elemento com moldura que não responde ao clique é defeito, e um elemento clicável sem tratamento de holograma também. Link dentro de texto corrido usa o **feixe** (sublinhado que engrossa no hover), não a moldura.
+`src/app/n1-fonts.ts` (`next/font/local`): Anton e Space Grotesk em woff2 latino, com `display: optional` e substituta de métrica ajustada, pré-carregadas porque as duas estão na primeira tela; nada se desloca, e quem perde a primeira pintura vê a fonte na carga seguinte. A Cascadia Code não é pré-carregada no site (`src/app/document-fonts.ts`): só desenha rótulos pequenos e não disputa a banda do carro da largada (D28). A Versão CLI e o backoffice pré-carregam a deles (`src/app/fonts.ts`), o mesmo arquivo declarado de novo; para o navegador são dois, e ir do site à Versão CLI o baixa outra vez. Nenhuma página do site baixa as fontes do backoffice (Hubot Sans, Mona Sans) nem a DaddyTimeMono da Versão CLI. As imagens de compartilhamento usam Anton e as instâncias 500 e 650 da Space Grotesk (`*.og.ttf`). Nenhuma das duas tem ✓, e o Anton não tem ↗: o texto nessas fontes não usa esses símbolos.
+
+### Acessibilidade
+
+WCAG 2.1 AA. Um `h1` por página, foco sempre visível, ordem de tabulação igual à visual. No celular, alvos de toque de 44 px nos controles das seções (fora do telefone das demonstrações) e das janelas; no topo, nenhum abaixo de 24 × 24 px. Janela prende o foco, fecha com `Esc` e devolve o foco. Cena, ícone e imagem de ambiente são `aria-hidden`. Texto a 4,5:1 contra a superfície em que aparece, borda de controle e ícone a 3:1, no escuro, no papel, no topo rolado e nas janelas.
+
+## Holograma (backoffice)
+
+**No backoffice, só o que é interativo é holograma; conteúdo é sólido.** Moldura, feixe e varredura aparecem em botão, link, campo, item de menu, cartão do quadro e janela. Texto, número e rótulo nunca ganham moldura. É assim que se aprende onde clicar. A geometria da moldura está em [moldura.md](./moldura.md).
+
+Consequência prática: um elemento com moldura que não responde ao clique é defeito, e um elemento clicável sem tratamento de holograma também. Os primitivos são os de `src/components/holo/`, vestidos nos de `src/components/ui/` (`src/app/admin/AGENTS.md`, A6). `/[lang]/holo`, só em desenvolvimento, mostra cada um em cada estado.
 
 ## Temas
 
-Três temas valem para site e backoffice. A Versão CLI mantém as paletas `soft` e `classic` e as duas fontes dela; as preferências são guardadas em separado e uma não altera a outra.
+Os três temas são do backoffice; o site não os lê e não os muda. A Versão CLI mantém as paletas `soft` e `classic` e as duas fontes dela; as preferências são guardadas em separado e uma não altera a outra.
 
-Primeira visita: segue a preferência do sistema (claro ou escuro). O tema é aplicado antes da primeira pintura, sem piscar.
+Primeira visita ao backoffice: segue a preferência do sistema (claro ou escuro). O tema é aplicado antes da primeira pintura, sem piscar, pelo script de boot do backoffice (`siteThemeBootScript`), e se troca no menu da conta. Um tema escolhido no site antigo, antes do N1, continua guardado e vale no backoffice.
 
 | Token | `dusk` (escuro suave) | `light` (claro suave) | `dracula` | Uso |
 |---|---|---|---|---|
@@ -133,29 +157,28 @@ Primeira visita: segue a preferência do sistema (claro ou escuro). O tema é ap
 | `--on-plate` | `#e8eef4` | `#f3f5fa` | `#f8f8f2` | Texto da dica |
 | `--c1` / `--c2` | `#3f9fc8` / `#c97a3f` | `#6238d6` / `#b83a72` | `#9d6ff0` / `#e0589f` | Séries de gráfico |
 
-`--c1` e `--c2` são validadas para daltonismo, luminosidade e contraste contra `--bg-2`. Trocar uma exige validar o par de novo.
+Os valores estão em `src/app/site.css`, que só o backoffice importa. `--c1` e `--c2` são validadas para daltonismo, luminosidade e contraste contra `--bg-2`. Trocar uma exige validar o par de novo.
 
-Contraste mínimo: 4.5:1 para texto sobre a superfície em que ele aparece, 3:1 para borda de controle e para texto a partir de 18 px em negrito. Sobre `--bg-3`, `--ink-3`, `--beam`, `--beam-2` e `--bad` ficam abaixo de 4.5:1 em ao menos um tema: ali servem só para texto a partir de 18 px em negrito, ícone e borda. Dentro de card e janela, texto é `--ink` ou `--ink-2`: sobre o preenchimento com luz, nenhuma outra cor atinge 4.5:1 nos três temas. Ali o link é `--ink` com o sublinhado em `--beam`, e a mensagem de erro é `--ink` com o ícone em `--bad`. Um card fica sobre `--bg` ou `--bg-2`. Sobre `--plate` só se escreve em `--on-plate`: no claro a placa é escura, e `--ink` dá 1,09:1. `scripts/check-contrast.ts` mede os pares.
+Contraste mínimo: 4.5:1 para texto sobre a superfície em que ele aparece, 3:1 para borda de controle e para texto a partir de 18 px em negrito. Sobre `--bg-3`, `--ink-3`, `--beam`, `--beam-2` e `--bad` ficam abaixo de 4.5:1 em ao menos um tema: ali servem só para texto a partir de 18 px em negrito, ícone e borda. Dentro de janela, texto é `--ink` ou `--ink-2`: sobre o preenchimento com luz, nenhuma outra cor atinge 4.5:1 nos três temas. Ali o link é `--ink` com o sublinhado em `--beam`, e a mensagem de erro é `--ink` com o ícone em `--bad`. Sobre `--plate` só se escreve em `--on-plate`: no claro a placa é escura, e `--ink` dá 1,09:1. `scripts/check-contrast.ts` mede os pares.
 
-## Tipografia
+## Tipografia do backoffice
 
 | Papel | Família | Onde |
 |---|---|---|
 | Títulos | Hubot Sans, largura 104 a 112%, peso 560 | `h1` a `h3` |
 | Texto | Mona Sans | Corpo, botões, formulários |
 | Números grandes | Mona Sans, peso 640 | Métricas: o zero da Hubot Sans é cortado |
-| Rótulos | Cascadia Code | Tags, trilho, datas, dados tabulares |
+| Rótulos | Cascadia Code | Datas, atalhos, dados tabulares |
 
-Só o subconjunto latino (cobre pt-BR). Hubot Sans e Mona Sans usam `font-display: optional`: a que perde a primeira pintura espera a próxima carga, e nada se desloca. Rótulo em caixa-alta espaçada não é usado.
+Só o subconjunto latino (cobre pt-BR). Hubot Sans e Mona Sans usam `font-display: optional`: a que perde a primeira pintura espera a próxima carga, e nada se desloca. Rótulo em caixa-alta espaçada não é usado. As faces são declaradas em `src/app/site-fonts.ts`, que o layout do backoffice importa logo depois de `admin.css`, para não serem pré-carregadas no site.
 
-## Movimento
+## Movimento do backoffice
 
 - Curvas: entrada `cubic-bezier(.2,.8,.2,1)`, ida e volta `cubic-bezier(.65,0,.35,1)`.
-- Entrada por rolagem acontece uma vez por elemento.
-- Troca de rota e de tema usam View Transitions; sem suporte, a troca é seca.
+- A troca de tema usa View Transitions; sem suporte, a troca é seca.
 - Todo retorno de interação é visível em até 100 ms: hover acende, clique pulsa a partir do ponto tocado, foco troca a cor do traço para `--beam-3`.
-- Com movimento reduzido nada anima, e o último quadro precisa ser legível.
+- Com movimento reduzido (`prefers-reduced-motion`) nada anima, e o último quadro precisa ser legível.
 
-## Acessibilidade
+## Acessibilidade do backoffice
 
-WCAG 2.1 AA. Alvos de toque de 44 px no celular, foco sempre visível, um `h1` por página, ordem de tabulação igual à visual. Diálogo prende o foco, fecha com `Esc` e devolve o foco. Decoração (HUD, projeção, estilhaços, glifos) é `aria-hidden`.
+WCAG 2.1 AA. Alvos de toque de 44 px no celular, foco sempre visível, um `h1` por página, ordem de tabulação igual à visual. Diálogo prende o foco, fecha com `Esc` e devolve o foco. Decoração (HUD, glifos) é `aria-hidden`.

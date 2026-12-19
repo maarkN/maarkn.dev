@@ -2,11 +2,11 @@
 
 > Site pessoal de **Marco Filho**, engenheiro fullstack sênior e Tech Lead, trabalhando do Brasil com times na Europa, nos EUA e na América Latina.
 
-`maarkn.dev` é o cartão de visita digital de [@maarkn](https://github.com/maarkn). A home diz quem eu sou em oito seções, da abertura ao formulário de contato, sobre uma projeção que muda de forma conforme a leitura; projetos, carreira, um resumo de um minuto para quem tria currículos, notas e links têm página própria. Tudo em português e inglês e em três temas. O mesmo conteúdo também responde como terminal, a Versão CLI, e por trás há um backoffice privado que acompanha candidaturas, a semana de entrevistas e o portfólio, também por um servidor MCP com que agentes conversam.
+`maarkn.dev` é o cartão de visita digital de [@maarkn](https://github.com/maarkn). A home diz quem eu sou em dez seções, de um carro de Fórmula 1 no grid de largada a um hangar no contato, com cenas que se movem com a rolagem; projetos, carreira, um resumo de um minuto para quem tria currículos, notas e links têm página própria. O site tem um visual só, o **N1**, em português e inglês, e uma assistente no rádio. O mesmo conteúdo também responde como terminal, a Versão CLI, e por trás há um backoffice privado que acompanha candidaturas, a semana de entrevistas e o portfólio, também por um servidor MCP com que agentes conversam.
 
 [Read this in English · Leia em inglês →](./README.md)
 
-![A home no tema escuro suave](./docs/media/readme/home-dusk.webp)
+![A home: a abertura, com o carro no grid](./docs/design/screens/n1-home-abertura.webp)
 
 ---
 
@@ -16,38 +16,41 @@ Uma aplicação [Next.js 16](https://nextjs.org) em TypeScript, estilizada com t
 
 ### O site
 
-Toda página tem o mesmo topo (marca, páginas, busca, idioma, tema, a Versão CLI e "Falar comigo"), o mesmo rodapé e, em telas estreitas, um menu na base. Só o que responde ao clique é desenhado como holograma (moldura, feixe, varredura); texto é sólido. A busca (`⌘K` / `Ctrl+K`) acha seções, páginas, projetos, experiências e tecnologias sem ligar para acento nem maiúscula, troca tema e idioma e manda à assistente a frase que não casa com nada. A assistente abre por um botão flutuante, com perguntas sugeridas, e responde a partir da base de conhecimento.
+Toda página tem o mesmo topo (a marca, o Resumo, as seções da home, busca, som, idioma e "Contato"), o mesmo rodapé (a hora em Goiânia, o botão de movimento, as páginas e a Versão CLI) e o botão do Rádio; no celular, as seções vão para um menu. O visual é o N1: fundo escuro, seções de papel e o laranja da marca, com Anton nos títulos, Space Grotesk no texto e Cascadia Code nos rótulos. A busca (`⌘K` / `Ctrl+K`) acha seções, páginas, projetos, experiências e tecnologias sem ligar para acento nem maiúscula, e manda ao Rádio a frase que não casa com nada.
 
 | Rota | O que é |
 |---|---|
-| `/[lang]` | A home: abertura, sobre mim, experiências, casos de sucesso, o que resolvo, o processo, tecnologias, projetos pessoais e contato. Um trilho à esquerda recolhe a tag de cada seção lida |
-| `/[lang]/projects` · `/projects/[slug]` | Todos os projetos públicos, por categoria e com busca por nome ou tecnologia (as duas no endereço); o detalhe tem resumo, o que é, função, entregas, perguntas rápidas, a ficha técnica e a galeria |
+| `/[lang]` | A home, em dez seções: abertura, engenharia, desempenho, projetos (três apps para testar num telefone), Talk+ (uma referência ilustrativa da API), como trabalho, stack, trajetória, sobre mim e contato |
+| `/[lang]/projects` · `/projects/[slug]` | Todos os projetos públicos, com destaques, por categoria e com busca por nome ou tecnologia (as duas no endereço); o detalhe tem resumo, o que é, função, entregas, perguntas rápidas, a ficha técnica, a galeria e projetos parecidos |
 | `/[lang]/career` · `/career/[slug]` | Cada experiência numa linha do tempo e numa lista ancorada pelo slug; uma abre em janela com endereço próprio, que aberto direto é a página dela |
 | `/[lang]/summary` | O resumo em 1 minuto: cargo, o que procuro, fatos, entregas e o CV. Copia como texto simples e imprime numa folha A4 |
 | `/[lang]/blog` · `/blog/[slug]` | Notas do Ghost CMS (ISR, 5 min), com as notas guardadas no repositório quando ele não responde |
 | `/[lang]/links` | E-mail, LinkedIn, GitHub, WhatsApp, CV, Instagram e disponibilidade, sem foto |
 | `/[lang]/terminal` | A Versão CLI |
-| `/[lang]/chat` | A home com a assistente aberta (redirecionamento temporário, como todos os do redesenho) |
+| `/[lang]/chat` | A home com o Rádio aberto (redirecionamento temporário, como todos os do redesenho) |
 
-Os endereços de antes do redesenho continuam chegando: `/[lang]?cmd=…` abre a Versão CLI com o mesmo comando, e `/#about`, `/#projects` e `/#contact` abrem a home na seção.
+Os endereços de antes do redesenho continuam chegando: `/[lang]?cmd=…` abre a Versão CLI com o mesmo comando, `/#about`, `/#projects` e `/#contact` abrem a home na seção, e as âncoras das seções antigas caem nas que as substituíram.
 
 | | |
 |---|---|
-| ![Projetos](./docs/media/readme/projects-dusk.webp) | ![Um projeto, no tema claro suave](./docs/media/readme/project-light.webp) |
-| ![A carreira, no Dracula](./docs/media/readme/career-dracula.webp) | ![O resumo em 1 minuto](./docs/media/readme/summary-dusk.webp) |
-| ![Os casos de sucesso, com a projeção e o trilho](./docs/media/readme/home-cases-dusk.webp) | ![A home no celular](./docs/media/readme/home-390.webp) |
+| ![Projetos: os três apps num telefone](./docs/design/screens/n1-home-projetos.webp) | ![Como trabalho: o voo a partir do cockpit](./docs/design/screens/n1-home-como-trabalho.webp) |
+| ![A página de projetos](./docs/design/screens/n1-projetos-lista.webp) | ![Um projeto](./docs/design/screens/n1-projeto-detalhe.webp) |
+| ![A carreira, ano a ano](./docs/design/screens/n1-carreira-linha-do-tempo.webp) | ![O resumo em 1 minuto](./docs/design/screens/n1-resumo.webp) |
+| ![O Rádio, no canal do engenheiro de corrida](./docs/design/screens/n1-radio.webp) | ![A home no celular](./docs/design/screens/n1-celular-abertura.webp) |
 
-**A projeção** por trás da home é WebGL puro, sem dependência ([ADR 0001](./docs/adr/0001-projecao-em-webgl-puro.md)): um programa, no máximo 6.800 pontos (3.200 no celular), uma forma por seção. Ela só começa a carregar depois que o texto da página foi pintado e o navegador está ocioso, para de desenhar com a aba oculta, sobrevive a uma perda do contexto gráfico e cai em imagens fixas sem WebGL, com movimento reduzido ou com economia de dados. Nada dela recebe o ponteiro nem entra na árvore de acessibilidade.
+**O Rádio** é a assistente do site: uma janela com dois canais, a torre de Goiânia e o engenheiro de corrida, que mudam a voz das respostas e nunca os fatos. Oito temas oferecem uma pergunta; toda pergunta vai à mesma assistente RAG do `ask` da Versão CLI, em streaming, e sem chave de modelo o Rádio responde com o texto preparado de cada tema. O nome do visitante fica na memória da página.
+
+**O movimento** é um motor próprio, sem biblioteca e sem WebGL ([ADR 0006](./docs/adr/0006-home-cinematografica-sem-webgl.md)): funções puras transformam a rolagem num quadro, um agendador lê e escreve uma vez por quadro só quando algo pede, e um quadro escreve só `transform` e `opacity`. O HTML do servidor é o quadro final de cada cena, então a home se lê sem JavaScript, na impressão e com movimento reduzido, que o sistema ou o botão do rodapé ligam (o botão vence). As demonstrações do telefone (Remote Harness, Dermagenix, DoctorX) só carregam quando os projetos se aproximam da tela, no idioma de cada produto e com dados fictícios. O todo está em [`docs/design/movimento.md`](./docs/design/movimento.md).
 
 ### Temas
 
-Três temas valem para o site e o backoffice; a Versão CLI mantém as duas paletas e as duas fontes dela, e uma escolha não altera a outra.
+O site tem um visual só. O backoffice mantém os três temas do holograma, e a Versão CLI mantém as duas paletas e as duas fontes dela; nenhuma escolha altera outra.
 
 | `dusk` (escuro suave) | `light` (claro suave) | `dracula` |
 |---|---|---|
-| ![dusk](./docs/media/readme/home-dusk.webp) | ![light](./docs/media/readme/home-light.webp) | ![dracula](./docs/media/readme/home-dracula.webp) |
+| ![dusk](./docs/media/admin/overview-dusk.webp) | ![light](./docs/media/admin/overview-light.webp) | ![dracula](./docs/media/admin/overview-dracula.webp) |
 
-A primeira visita segue o sistema (claro ou escuro); a escolha fica guardada no navegador. O tema entra antes da primeira pintura, pelo único script inline de boot (`src/lib/theme-boot.ts`), e a barra do navegador ganha a cor da página do tema. Toda cor é um token de `src/app/site.css`, listado em [`docs/design/fundamentos.md`](./docs/design/fundamentos.md), e o `pnpm lint` mede cada par de texto e fundo nos três temas (`scripts/check-contrast.ts`).
+As cores do site são os tokens N1 de `src/app/n1.css`, e as do backoffice os três temas de `src/app/site.css`, listados em [`docs/design/fundamentos.md`](./docs/design/fundamentos.md); o `pnpm lint` mede cada par de texto e fundo, no escuro e no papel, e nos três temas (`scripts/check-contrast.ts`). Um script inline de boot por superfície aplica a escolha antes da primeira pintura, e a barra do navegador ganha a cor da página.
 
 ### A Versão CLI (`/[lang]/terminal`)
 
@@ -68,13 +71,13 @@ A Versão CLI é indexável, com endereço canônico próprio, e fica fora do si
 
 ### Backoffice
 
-`/admin` (sem prefixo de idioma) é um backoffice protegido por NextAuth, de 20 rotas, nos três temas do site e nos dois idiomas: uma visão geral da busca por vaga (o que precisa de mim hoje, taxa de resposta, envios e respostas por semana, até onde as candidaturas chegaram), as candidaturas em lista e em quadro, o dossiê de uma candidatura (vaga, empresa, entrevistas, o documento enviado, o motivo de encerramento), a semana de entrevistas do Google Agenda, vagas, contatos, o editor de projeto com prévia ao vivo nos dois idiomas e a revisão dos rascunhos que os agentes propõem, um gerador de CV / carta que usa a base de conhecimento, chaves de API do MCP e o log de auditoria delas, o log de conversas da assistente e configurações. O login fica em `/admin/login`.
+`/admin` (sem prefixo de idioma) é um backoffice protegido por NextAuth, de 20 rotas, em três temas e nos dois idiomas: uma visão geral da busca por vaga (o que precisa de mim hoje, taxa de resposta, envios e respostas por semana, até onde as candidaturas chegaram), as candidaturas em lista e em quadro, o dossiê de uma candidatura (vaga, empresa, entrevistas, o documento enviado, o motivo de encerramento), a semana de entrevistas do Google Agenda, vagas, contatos, o editor de projeto com prévia ao vivo nos dois idiomas e a revisão dos rascunhos que os agentes propõem, um gerador de CV / carta que usa a base de conhecimento, chaves de API do MCP e o log de auditoria delas, o log de conversas da assistente e configurações. O login fica em `/admin/login`.
 
 | | |
 |---|---|
 | ![A visão geral](./docs/media/admin/overview-dusk.webp) | ![O quadro, no Dracula](./docs/media/admin/r09-board-dracula.webp) |
 
-Uma estrutura envolve todas as telas: menu em quatro grupos que recolhe para ícones, busca (`⌘K` / `Ctrl+K`) por telas, candidaturas e ações, um botão "Criar" e o menu da conta com tema e idioma; no celular, uma barra no pé da tela. O tema é o escolhido no site. O idioma começa pelo do site e tem cookie próprio, sem prefixo no endereço; as datas o acompanham, num fuso configurável (São Paulo por padrão). Toda cor vem dos tokens do tema ativo (`src/app/admin/admin.css`).
+Uma estrutura envolve todas as telas: menu em quatro grupos que recolhe para ícones, busca (`⌘K` / `Ctrl+K`) por telas, candidaturas e ações, um botão "Criar" e o menu da conta com tema e idioma; no celular, uma barra no pé da tela. O tema se escolhe no menu da conta, e a primeira visita segue o sistema. O idioma começa pelo do site e tem cookie próprio, sem prefixo no endereço; as datas o acompanham, num fuso configurável (São Paulo por padrão). Toda cor vem dos tokens do tema ativo (`src/app/admin/admin.css`).
 
 A acessibilidade também é AA na parte privada, e medida em vez de suposta: `scripts/a11y-admin-axe.mjs` leva o Chrome headless por todas as rotas e pelas camadas que só existem depois de um clique (axe-core por padrão, `--keyboard` para o percurso do foco, `--motion` para movimento reduzido, `--width 390`, `--theme`, `--lang`), e `node scripts/e2e-site.mjs --admin` confere a estrutura. O `pnpm lint` falha quando um utilitário do shadcn vaza para o site público (`scripts/check-admin-utilities.ts`) ou uma cor que não é do tema entra no backoffice (`scripts/check-admin-colors.ts`).
 
@@ -92,11 +95,11 @@ O plugin lê o endereço e a chave do ambiente: `MAARKN_MCP_URL` (`https://<dom�
 ### SEO e desempenho
 
 - **Identidade**: a aba, a tela de início e o app instalado mostram a marca do topo (`src/lib/brand.ts`); `scripts/favicons.tsx` escreve todos os ícones a partir dela, e um teste falha quando um deles se afasta. O manifest abre em `/`, onde o idioma é escolhido, e tem um ícone recortável. O título da home traz o nome e o cargo no idioma da rota.
-- **Imagens de compartilhamento**: cada página tem a sua, na identidade do site (a marca, a moldura do holograma e o tema escuro suave) e com as palavras da página no idioma do endereço; a da Versão CLI é o terminal rodando `whoami`. Cada página declara título, descrição e endereço próprios para as prévias.
+- **Imagens de compartilhamento**: cada página tem a sua, no N1 (a página escura, a marca, o nome da página e o título em caixa-alta, em Anton) e com as palavras da página no idioma do endereço; a da Versão CLI é o terminal rodando `whoami`. Cada página declara título, descrição e endereço próprios para as prévias.
 
-  ![A imagem da home, em português](./docs/media/readme/share-card-pt-BR.png)
+  ![A imagem da home, em português](./docs/media/readme/n1-share-card-pt-BR.webp)
 - **Indexação**: sitemap com home, projetos, carreira, resumo, notas e links nos dois idiomas (sem `/chat` e sem a Versão CLI), `hreflang` e endereço canônico em toda rota pública, JSON-LD de pessoa e site no idioma da rota, um único `h1` por página.
-- **Orçamento**: o JavaScript próprio da home fica abaixo de 60 kB comprimidos com a projeção no ar, que carrega depois do texto; a busca carrega ao abrir pela primeira vez, a assistente ao abrir, o renderizador de markdown no primeiro `ask`. Só as fontes da primeira tela são pré-carregadas, e cada superfície baixa só as suas.
+- **Orçamento**: o JavaScript próprio da home fica abaixo de 60 kB comprimidos com o motor de movimento e todas as seções; a busca, o Rádio, o som, a janela do Resumo e cada demonstração do telefone carregam ao abrir, o renderizador de markdown no primeiro `ask`. A home parada não pede nenhum quadro. Só as fontes da primeira tela são pré-carregadas, e cada superfície baixa só as suas.
 
 ---
 
@@ -140,9 +143,9 @@ A especificação completa de cada comando (argumentos, saída, erros) está em 
 |---|---|
 | Framework | Next.js 16 (App Router, Turbopack, `output: standalone`) sobre React 19 |
 | Linguagem | TypeScript 5 |
-| Estilo | Custom properties CSS (três temas do site, duas paletas da Versão CLI) + CSS Modules; Tailwind CSS v4 e primitivos shadcn só no backoffice |
-| Fontes | `next/font/local`, todas hospedadas aqui (OFL): Hubot Sans, Mona Sans e Cascadia Code no site; Cascadia Code e DaddyTimeMono na Versão CLI |
-| Movimento | CSS e View Transitions; a projeção em WebGL puro, sem biblioteca |
+| Estilo | Custom properties CSS (os tokens N1 do site, os três temas do backoffice, duas paletas da Versão CLI) + CSS Modules; Tailwind CSS v4 e primitivos shadcn só no backoffice |
+| Fontes | `next/font/local`, todas hospedadas aqui (OFL): Anton, Space Grotesk e Cascadia Code no site; Hubot Sans, Mona Sans e Cascadia Code no backoffice; Cascadia Code e DaddyTimeMono na Versão CLI |
+| Movimento | CSS, View Transitions e um motor de cenas próprio (rolagem, `transform` e `opacity`), sem biblioteca e sem WebGL; Web Audio no som |
 | i18n | Padrão de dicionários do Next.js (`getDictionary`), roteamento de idioma em `src/proxy.ts` |
 | Dados | Postgres + pgvector via Prisma 6 (projetos, candidaturas, entrevistas, trechos de conhecimento, log de conversas) |
 | Autenticação | NextAuth (Auth.js v5) com Credentials |
@@ -178,13 +181,13 @@ pnpm test:e2e
 
 ### Verificações de ponta a ponta
 
-`scripts/e2e-site.mjs` leva o Chrome headless pelo site como o `pnpm start` o serve: abre cada página, rola com a roda do mouse de verdade, usa o teclado, emula movimento reduzido, sistema claro e armazenamento bloqueado, e relata cada asserção. O que ele precisa cobrir está listado, numerado, em [`docs/design/verificacoes.md`](./docs/design/verificacoes.md); os casos ficam ao lado, um arquivo por área (`e2e-chrome.mjs`, `e2e-home.mjs`, `e2e-projection.mjs`, `e2e-projects.mjs`, `e2e-pages.mjs`, `e2e-tech.mjs`, `e2e-theme.mjs`, `e2e-seo.mjs`…).
+`scripts/e2e-site.mjs` leva o Chrome headless pelo site como o `pnpm start` o serve: abre cada página, rola com a roda do mouse de verdade, usa o teclado, emula movimento reduzido, sistema claro e armazenamento bloqueado, e relata cada asserção. O que ele precisa cobrir está listado, numerado, em [`docs/design/verificacoes.md`](./docs/design/verificacoes.md); os casos ficam ao lado, um arquivo por área (`e2e-n1.mjs` e `e2e-n1-*.mjs` para a home, o Rádio e as páginas internas, `e2e-chrome.mjs`, `e2e-projects.mjs`, `e2e-pages.mjs`, `e2e-tech.mjs`, `e2e-seo.mjs`…).
 
-- `--width 390 --height 844` para a tela estreita, `--only <nome>` para parte dos casos (`home:`, `projeção:`, `indexação:`…), `--verbose` para listar o que passou, `--json` para o resultado cru.
+- `--width 390 --height 844` para a tela estreita, `--only <nome>` para parte dos casos (`n1:`, `garagem:`, `n1-rádio:`, `indexação:`…), `--verbose` para listar o que passou, `--json` para o resultado cru.
 - `--admin` roda os casos do backoffice (precisa do Postgres, de `ADMIN_EMAIL` e de `ADMIN_PASSWORD`); `--projects-db` acrescenta a galeria, com as fixtures de `scripts/e2e-projects-fixtures.mjs`.
-- `--holo` roda os casos da referência do holograma (`/[lang]/holo`), página interna que a produção não tem: faça o build com `HOLO_REFERENCE=1 pnpm build`, ou use `pnpm dev`.
+- `--holo` roda os casos da referência do holograma (`/[lang]/holo`), página interna que a produção não tem, como a referência do N1 (`/[lang]/n1`): faça o build com `HOLO_REFERENCE=1 pnpm build`, ou use `pnpm dev`.
 - `E2E_BASE` aponta para outro endereço, `CHROME_PATH` para outro Chrome (o padrão é o caminho do macOS), `CDP_PORT` para outra porta de depuração.
-- Contra a produção, só os casos que leem: `--only indexação:`, `--only identidade:`, `--only endereços:`. O caso do contato nunca manda mensagem (o envio vai com a armadilha dos robôs preenchida), mas o da assistente faz perguntas de verdade.
+- Contra a produção, só os casos que leem: `--only indexação:`, `--only identidade:`, `--only endereços:`. O caso do contato nunca manda mensagem (o envio vai com a armadilha dos robôs preenchida), e os casos do Rádio respondem eles mesmos a `/api/chat`.
 - Sai 0 quando tudo passou, 1 quando uma asserção falhou e 2 quando nada pôde ser medido.
 
 `scripts/lighthouse.mjs` roda o Lighthouse no perfil de celular, a mediana de três execuções, na home, nos projetos, num projeto e na carreira, e confere a home contra `site-seo-performance`: contra `localhost` nos dois modos de throttling (o simulado registra a nota sem limite, porque ali infla o LCP), contra qualquer outro endereço no modo padrão, com todos os limites. Os mesmos `E2E_BASE`, `CHROME_PATH` e `CDP_PORT`; `--out <pasta>` guarda os relatórios.
@@ -209,7 +212,7 @@ Ele precisa de navegador com GPU, então não faz parte das verificações de pu
 | `GOOGLE_CALENDAR_*` | Opcionais. A semana de entrevistas do backoffice ([`DEPLOY.md` §10](./DEPLOY.md#10-google-calendar-optional)). |
 | `MCP_*` | Opcionais. Limites e origens permitidas de `/api/mcp` (`.env.example`). |
 | `UPLOAD_DIR` | Opcional. Onde os uploads do backoffice são gravados; a imagem Docker usa `/data/uploads`. |
-| `HOLO_REFERENCE` | Só no build, nunca em produção: `1` inclui a referência interna do holograma (`/[lang]/holo`). |
+| `HOLO_REFERENCE` | Só no build, nunca em produção: `1` inclui as referências internas do holograma (`/[lang]/holo`) e do N1 (`/[lang]/n1`). |
 
 Copie `.env.example` para `.env.local` e preencha só o que precisar. O `.env.local` é ignorado pelo git; o `.env.example` documenta tudo o que o app lê em execução.
 
@@ -246,17 +249,17 @@ O código é seu para reutilizar (MIT); o que é sobre mim, não. Para fazer o s
 | O quê | Onde |
 |---|---|
 | **Nome, domínio e links** | `src/lib/site.ts` (nome, apelido, domínio, e-mail, redes, o endereço do CV) e `src/lib/seo.ts` (`SITE_URL`, `SITE_NAME`, `AUTHOR`, palavras-chave e `sameAs`) |
-| **Marca** | `MARK` em `src/lib/brand.ts` é a marca do topo, das imagens de compartilhamento e dos ícones; depois de mudá-la, rode `pnpm exec tsx scripts/favicons.tsx` para escrever `public/favicon/` e `src/app/favicon.ico` (o `pnpm test` falha até lá) |
+| **Marca** | `MARK` em `src/lib/brand.ts` é a marca do topo, das imagens de compartilhamento e dos ícones; depois de mudá-la, rode `pnpm exec tsx scripts/favicons.tsx` para escrever `public/favicon/` e `src/app/favicon.ico` (o `pnpm test` falha até lá). As cores que o TypeScript pinta (a barra do navegador, as imagens) são `N1_COLORS`, em `src/lib/n1/colors.ts` |
 | **Textos** | `src/dictionaries/en.json` e `pt-BR.json`: todo texto visível do site, da Versão CLI e do backoffice, o título e a descrição de cada página (`site.meta`) e os termos extras da busca. O `pnpm lint` falha quando os dois se desencontram |
 | **Projetos** | A semente em `src/lib/projects.ts` e nos dicionários; com banco, `/admin/projects` (o `pnpm db:seed` os cria) |
 | **Carreira e ferramentas** | `src/lib/timeline.ts` e `src/lib/toolkit.ts`, com o texto nos dicionários |
 | **CV** | `public/cv/`, e `cvPath` em `src/lib/site.ts` |
 | **Assistente** | `knowledge/` (não versionada) e o prompt em `src/lib/chat-system-prompt.ts`; depois, `pnpm db:ingest` |
-| **Temas** | Os tokens em `src/app/site.css`, espelhados em [`docs/design/fundamentos.md`](./docs/design/fundamentos.md); o `pnpm lint` mede o contraste de cada par |
+| **Visual e temas** | Os tokens N1 do site em `src/app/n1.css` e os três temas do backoffice em `src/app/site.css`, os dois espelhados em [`docs/design/fundamentos.md`](./docs/design/fundamentos.md) (um teste compara as tabelas do N1 com a folha de estilo); o `pnpm lint` mede o contraste de cada par. As imagens das cenas ficam em `src/assets/n1/`, escritas por `scripts/n1-images.ts` |
 | **Domínio e deploy** | `APP_DOMAIN` e o resto do [`DEPLOY.md` §2](./DEPLOY.md#2-production-env), o segredo `DEPLOY_APP_DIR` e um runner seu ([§8](./DEPLOY.md#8-ci-cd-github-actions)) |
 | **Variáveis** | O `.env.example` lista tudo o que o app lê; a tabela acima diz quais são opcionais |
 
-**O que não pode ser reutilizado:** o conteúdo pessoal (o texto sobre mim nos dicionários e em `src/lib/`, o CV, a base de conhecimento, as capturas em `docs/`), o nome e a marca "maarkn" / "maarkn.dev", e qualquer coisa que apresente o seu site como sendo o meu. As fontes (OFL 1.1) e os logos de tecnologia (CC0 1.0, marcas dos donos) seguem as licenças deles, ao lado dos arquivos. O `deploy.yml` roda num runner próprio que só o dono do repositório registra: um fork não tem nenhum até registrar o seu.
+**O que não pode ser reutilizado:** o conteúdo pessoal (o texto sobre mim nos dicionários e em `src/lib/`, o CV, a base de conhecimento, a fotografia e as capturas em `docs/`), o nome e a marca "maarkn" / "maarkn.dev", e qualquer coisa que apresente o seu site como sendo o meu. As fontes (OFL 1.1) e os logos de tecnologia (CC0 1.0, marcas dos donos) seguem as licenças deles, ao lado dos arquivos. O `deploy.yml` roda num runner próprio que só o dono do repositório registra: um fork não tem nenhum até registrar o seu.
 
 ---
 
@@ -265,7 +268,8 @@ O código é seu para reutilizar (MIT); o que é sobre mim, não. Para fazer o s
 ```
 src/
 ├── app/
-│   ├── site.css · site-fonts.ts    # os três temas do site, Hubot Sans + Mona Sans
+│   ├── n1.css · n1-fonts.ts        # os tokens N1 do site, Anton + Space Grotesk
+│   ├── site.css · site-fonts.ts    # os três temas do backoffice, Hubot Sans + Mona Sans
 │   ├── globals.css · fonts.ts      # as paletas (soft/classic) e as fontes da Versão CLI
 │   ├── fonts/                      # todas as fontes, hospedadas aqui, com a licença de cada
 │   ├── manifest.ts · robots.ts · sitemap.ts · favicon.ico
@@ -273,31 +277,34 @@ src/
 │   ├── api/                        # chat (assistente em streaming), mcp, auth, uploads, retorno do Google Agenda
 │   ├── admin/                      # o backoffice (sem [lang]): 20 rotas, veja o AGENTS.md dele
 │   └── [lang]/
-│       ├── layout.tsx              # html, fontes, script de boot do tema, metadata, JSON-LD
+│       ├── layout.tsx              # html, fontes, o script de boot, metadata, JSON-LD
 │       ├── opengraph-image.tsx     # a imagem de compartilhamento da home (cada página tem a sua)
-│       ├── (site)/                 # topo, rodapé e menu de toda página; page.tsx é a home
+│       ├── (site)/                 # o chrome de toda página; page.tsx é a home
 │       │   └── projects/ · career/ · summary/ · blog/ · links/
 │       ├── (terminal)/terminal/    # a Versão CLI
-│       ├── (dev)/holo/             # referência interna do holograma (*.dev.tsx, nunca em produção)
+│       ├── (dev)/holo/ · (dev)/n1/ # referências internas (*.dev.tsx, nunca em produção)
 │       ├── search.json/route.ts    # índice da busca do site
 │       └── chat/route.ts           # → /[lang]?ask
+├── assets/n1/                      # as imagens das cenas, AVIF e WebP por largura
 ├── components/
-│   ├── holo/                       # os primitivos do holograma: botão, link, card, janela, campo, abas…
-│   ├── site/                       # o site: topo, busca, trilho, rodapé, passagem entre páginas, home, páginas, assistente
+│   ├── n1/                         # o site: kit, chrome, movimento, seções da home, telefone e demonstrações, Rádio, som, páginas internas
+│   ├── site/                       # a passagem entre páginas e a chegada a uma seção, que o chrome usa
+│   ├── holo/                       # os primitivos do holograma, do backoffice
 │   ├── tech/                       # logos de tecnologia (um sprite)
 │   ├── terminal/                   # o shell da Versão CLI, veja src/lib/terminal/AGENTS.md
 │   ├── admin/ · ui/                # o backoffice e os primitivos shadcn dele (só lá)
 │   └── site-theme.tsx · theme-provider.tsx
 ├── lib/
 │   ├── brand.ts · seo.ts · og.tsx · og-route.ts   # identidade, metadata, imagens de compartilhamento
-│   ├── frame/ · projection/        # a geometria do holograma, a projeção em WebGL
+│   ├── n1/                         # a lógica pura do site: movimento, cenas, telefone, Rádio, tokens, imagens
+│   ├── frame/                      # a geometria do holograma
 │   ├── site/ · terminal/ · admin/  # a lógica pura de cada superfície
 │   ├── mcp/ · google-calendar/     # as tools do MCP, a agenda
 │   └── projects-repo.ts · timeline.ts · toolkit.ts · site.ts · ghost.ts · rag.ts · …
 ├── dictionaries/en.json · pt-BR.json
 ├── i18n/config.ts
 └── proxy.ts                        # roteamento de idioma e os endereços antigos com `?cmd=`
-docs/                               # ADRs, o design do redesenho, as imagens deste README
+docs/                               # ADRs, o design do site e do backoffice, as imagens deste README
 openspec/                           # specs e changes (spec-driven)
 plugins/maarkn-dev/                 # o plugin do Claude Code sobre o servidor MCP
 prisma/ · scripts/ · knowledge/
@@ -309,16 +316,16 @@ prisma/ · scripts/ · knowledge/
 
 - Mudança de comportamento passa pelo [OpenSpec](./openspec): proposta, specs, design e tarefas, validados com `openspec validate --all --strict`. As palavras do domínio estão no [`GLOSSARY.md`](./GLOSSARY.md) e as decisões em [`docs/adr/`](./docs/adr).
 - Commits seguem [Conventional Commits](https://www.conventionalcommits.org).
-- Todo texto visível vem dos dicionários, nos dois idiomas; nomes de comandos e arquivos da Versão CLI ficam em inglês nos dois.
+- Todo texto visível vem dos dicionários, nos dois idiomas; nomes de comandos e arquivos da Versão CLI ficam em inglês nos dois. As demonstrações do telefone são a exceção: o texto delas fica no código, no idioma do produto, com dados fictícios.
 - Nada de `innerHTML`: cada linha do terminal é um nó React, e tudo o que o visitante digita aparece literalmente.
-- Animações respeitam `prefers-reduced-motion` em todas as superfícies.
+- Animações respeitam o movimento reduzido em todas as superfícies: no site, por `data-motion` no `<html>` (o sistema, ou o botão do rodapé, que vence); no backoffice e na Versão CLI, por `prefers-reduced-motion`.
 - O vocabulário de tokens do shadcn é só do backoffice, e o backoffice só usa as cores do tema; o `pnpm lint` falha caso contrário.
 
 ---
 
 ## Licença
 
-O código-fonte é distribuído sob a [Licença MIT](./LICENSE). O texto pessoal, o CV, a base de conhecimento, as capturas e o nome e a marca "maarkn" são © Marco Filho; por favor, não reutilize sem permissão (o [`LICENSE`](./LICENSE) lista cada um). Fontes: Cascadia Code, DaddyTimeMono, Hubot Sans e Mona Sans (OFL 1.1), licenças ao lado dos arquivos em `src/app/fonts/`. Logos de tecnologia: do [LogoForge](https://github.com/terravidhal/logoforge), desenhados pelo [Simple Icons](https://github.com/simple-icons/simple-icons) e pelo [gilbarbara/logos](https://github.com/gilbarbara/logos) (CC0 1.0); a origem e a licença de cada arquivo estão em `src/components/tech/logos/sources.json`. As marcas pertencem aos donos e só nomeiam a tecnologia; nenhum endosso está implícito.
+O código-fonte é distribuído sob a [Licença MIT](./LICENSE). O texto pessoal, o CV, a base de conhecimento, as capturas e o nome e a marca "maarkn" são © Marco Filho; por favor, não reutilize sem permissão (o [`LICENSE`](./LICENSE) lista cada um). Fontes: Anton, Cascadia Code, DaddyTimeMono, Hubot Sans, Mona Sans e Space Grotesk (OFL 1.1), licenças ao lado dos arquivos em `src/app/fonts/`. Logos de tecnologia: do [LogoForge](https://github.com/terravidhal/logoforge), desenhados pelo [Simple Icons](https://github.com/simple-icons/simple-icons) e pelo [gilbarbara/logos](https://github.com/gilbarbara/logos) (CC0 1.0); a origem e a licença de cada arquivo estão em `src/components/tech/logos/sources.json`. As marcas pertencem aos donos e só nomeiam a tecnologia; nenhum endosso está implícito.
 
 ---
 
