@@ -28,7 +28,7 @@ A primeira mensagem de toda conversa SHALL ser a saudação da persona, em portu
 
 #### Scenario: Torre à tarde
 - **WHEN** a Torre abre a conversa às 15h, em português
-- **THEN** a saudação é "Boa tarde, aqui é a torre de Goiânia. Vou guiar seu voo pelo trabalho do Marco. Como posso te chamar?"
+- **THEN** a saudação é "Boa tarde, aqui é da central de comandos de Goiânia, Brasil. Vou conduzir seu voo até o destino desejado. Pode me confirmar seu nome?"
 
 #### Scenario: Cumprimento pela hora
 - **WHEN** o relógio do visitante marca 9h, 15h ou 20h
@@ -40,7 +40,7 @@ A primeira mensagem de toda conversa SHALL ser a saudação da persona, em portu
 
 #### Scenario: Visitante diz o nome
 - **WHEN** o visitante responde "Me chamo Ana"
-- **THEN** o Rádio responde "Prazer, Ana. Quer um resumo da carreira do Marco ou prefere conhecer um projeto?", nenhuma requisição sai do navegador, e as respostas seguintes chamam a visitante de Ana
+- **THEN** o Rádio responde, na Torre, "Certo, Ana, estou aqui para te auxiliar. Há alguma informação que deseja saber?" e, no Engenheiro, "Prazer, Ana. Quer um resumo da carreira do Marco ou prefere conhecer um projeto?", nenhuma requisição sai do navegador, e as respostas seguintes chamam a visitante de Ana
 
 #### Scenario: Pergunta no lugar do nome
 - **WHEN** o visitante responde à saudação com uma pergunta
