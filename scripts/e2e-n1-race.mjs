@@ -1,6 +1,7 @@
 /**
  * Casos da corrida do N1 em scripts/e2e-site.mjs (change n1-redesign, grupo
- * 4): a largada na carga e no botão, a cena fixada que não recebe o ponteiro
+ * 4): a largada na carga e no botão, o carro pintado pelo HTML do servidor na
+ * pose de saída (D28), a cena fixada que não recebe o ponteiro
  * (T10), o toque sobre o carro, o velocímetro de largura fixa, o túnel de
  * vento pelo teclado, o desempenho, o movimento reduzido, a página sem
  * JavaScript, os scripts que não chegam, o carro nítido de perto, as linhas
@@ -83,6 +84,114 @@ const SAMPLE_SCENE = `(() => {
   };
   requestAnimationFrame(tick);
 })();`;
+
+/**
+ * A cada quadro, desde antes dos scripts: a posição do carro (em % da altura,
+ * a largada vai de 103 a 0), a opacidade dele e se a imagem já chegou; e os
+ * candidatos a maior pintura (LCP).
+ */
+const SAMPLE_CAR = `(() => {
+  window.__car = [];
+  window.__lcp = [];
+  new PerformanceObserver((list) => {
+    for (const e of list.getEntries()) {
+      window.__lcp.push({
+        time: Math.round(e.startTime),
+        size: e.size,
+        car: !!e.element?.closest?.("[data-race=car]"),
+        scene: !!e.element?.closest?.("[data-race=car], [data-race=art]"),
+        url: e.url || "",
+      });
+    }
+  }).observe({ type: "largest-contentful-paint", buffered: true });
+  const tick = () => {
+    const car = document.querySelector("[data-race=car]");
+    const img = car && car.querySelector("img");
+    if (car && img && car.offsetHeight > 0) {
+      const style = getComputedStyle(car);
+      const y = new DOMMatrix(style.transform === "none" ? undefined : style.transform).m42;
+      window.__car.push([Math.round((y / car.offsetHeight) * 1000) / 10, style.opacity, img.complete && img.naturalWidth > 0 ? 1 : 0].join("|"));
+    }
+    if (window.__car.length < 900) requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+})();`;
+
+/** A área do carro dentro da tela e a do nome, em px². */
+const AREAS = `(() => {
+  const seen = (el) => {
+    const r = el.getBoundingClientRect();
+    return Math.max(0, Math.min(innerWidth, r.right) - Math.max(0, r.left)) * Math.max(0, Math.min(innerHeight, r.bottom) - Math.max(0, r.top));
+  };
+  return { car: Math.round(seen(${$("[data-race=car] img")})), name: Math.round(seen(document.querySelector("h1"))) };
+})()`;
+
+/**
+ * D28: o HTML do servidor já pinta o carro na pose de saída da largada, dentro
+ * da tela, sem esperar os scripts; a largada sai dessa pose e anima só
+ * `transform`. Com os scripts bloqueados, o carro aparece quando a imagem
+ * chega e, 5 s depois, larga sozinho. O maior elemento pintado (o LCP) é uma
+ * imagem da cena, pintada quando chega: no celular o carro, maior que o nome;
+ * em 1440 px a pista, atrás dele.
+ */
+async function carOnFirstPaint(page, t) {
+  await page.beforeLoad(SAMPLE_CAR);
+  for (const viewport of [DESKTOP, PHONE]) {
+    await size(page, viewport);
+    await page.call("Network.enable");
+    await page.call("Network.setBlockedURLs", { urls: ["*/_next/static/chunks/*.js"] });
+    await page.open("/en");
+    await page.waitFor(`${$("[data-race=car] img")}.complete`, "a imagem do carro chegar", 8000);
+    await sleep(700);
+    const at = `${viewport.width} px`;
+    const frames = (await page.evaluate("window.__car")).map((f) => f.split("|"));
+    const drawn = frames.filter((f) => f[2] === "1");
+    t.ok(drawn.length > 0, `${at}: a imagem do carro chega antes dos scripts`);
+    t.equal(
+      [...new Set(drawn.map((f) => `${Math.round(Number(f[0]))}|${f[1]}`))],
+      ["103|1"],
+      `${at}: pintado na pose de saída, sem esperar por opacidade`,
+    );
+    const lcp = await page.evaluate("window.__lcp");
+    const last = lcp.at(-1);
+    if (viewport === PHONE) {
+      const areas = await page.evaluate(AREAS);
+      t.ok(areas.car > areas.name, `${at}: a parte do carro na tela é maior que o nome`, JSON.stringify(areas));
+      t.ok(!!last?.car, `${at}: o maior elemento pintado é o carro`, JSON.stringify(lcp));
+    } else {
+      t.ok(!!last?.scene, `${at}: o maior elemento pintado é uma imagem da cena`, JSON.stringify(lcp));
+    }
+    const arrived = await page.evaluate(
+      `Math.round(performance.getEntriesByName(${JSON.stringify(last?.url ?? "")})[0]?.responseEnd ?? 0)`,
+    );
+    t.ok(!!last && arrived > 0 && last.time - arrived < 250, `${at}: pintado quando a imagem chega, não depois`, `LCP ${last?.time} ms, imagem ${arrived} ms`);
+    t.equal(await page.evaluate(`${RACE}.hasAttribute("data-ready")`), false, `${at}: e nenhum script da página rodou`);
+    await sleep(5000 + 1700);
+    const parked = await page.evaluate(`(() => {
+      const car = ${$("[data-race=car]")}, ground = ${$("[data-race=ground]")};
+      const still = getComputedStyle(ground).translate.split(" ").every((value) => parseFloat(value) === 0);
+      return [Math.round(new DOMMatrix(getComputedStyle(car).transform === "none" ? undefined : getComputedStyle(car).transform).m42), still];
+    })()`);
+    t.equal(parked, [0, true], `${at}: sem scripts por 5 s, o carro larga sozinho e para na pista`, JSON.stringify(parked));
+    await page.call("Network.setBlockedURLs", { urls: [] });
+  }
+  t.equal(page.errors, [], "nenhum erro no console");
+}
+
+/** A largada da carga sai da pose em que o servidor pintou o carro: nenhum salto. */
+async function launchFromFirstPaint(page, t) {
+  await size(page, DESKTOP);
+  await site(page, "/en", { before: SAMPLE_CAR });
+  await page.waitFor(`${RACE}.dataset.launch`, "a cena decidir a largada", 8000);
+  await sleep(1700);
+  t.equal(await page.evaluate(`${RACE}.dataset.launch`), "go", "no topo, o carro larga");
+  const poses = (await page.evaluate("window.__car")).map((f) => f.split("|")).filter((f) => f[2] === "1").map((f) => Number(f[0]));
+  t.equal(Math.round(poses[0]), 103, "o primeiro quadro com a imagem é a pose de saída", poses.slice(0, 6).join(", "));
+  t.equal(Math.round(poses.at(-1)), 0, "e a largada termina na pista");
+  const jump = Math.max(0, ...poses.slice(1).map((y, i) => Math.abs(y - poses[i])));
+  t.ok(jump < 60, "sem salto entre a pose do servidor e a largada", `maior passo ${jump}%`);
+  t.equal(page.errors, [], "nenhum erro no console");
+}
 
 async function noLaunchScrolled(page, t) {
   await size(page, DESKTOP);
@@ -352,20 +461,22 @@ async function lateScripts(page, t) {
   await page.call("Network.setBlockedURLs", { urls: ["*/_next/static/chunks/*.js"] });
   await page.open("/pt-BR#performance");
   await sleep(1200);
-  const before = await page.evaluate(`[getComputedStyle(${$("[data-race=car]")}).opacity, getComputedStyle(${$("[data-race=art]")}).opacity]`);
-  t.equal(before, ["0", "0"], "no começo, o carro e a arte esperam pelos scripts");
+  const before = await page.evaluate(`getComputedStyle(${$("[data-race=art]")}).opacity`);
+  t.equal(before, "0", "no começo, aberta numa âncora, a arte espera pelos scripts");
   t.ok(await page.evaluate(`${$("#performance [aria-live=polite]")}.checkVisibility({ visibilityProperty: true })`), "o primeiro resultado já se lê, só as escolhas esperam");
   await sleep(5600);
   const after = await page.evaluate(`(() => {
     const shows = (el) => !!el && el.checkVisibility({ visibilityProperty: true }) && el.getBoundingClientRect().height > 0;
     return {
       car: getComputedStyle(${$("[data-race=car]")}).opacity,
+      pose: Math.round(new DOMMatrix(getComputedStyle(${$("[data-race=car]")}).transform === "none" ? undefined : getComputedStyle(${$("[data-race=car]")}).transform).m42),
       art: getComputedStyle(${$("[data-race=art]")}).opacity,
       list: [...document.querySelectorAll("#performance dl > div")].filter(shows).length,
       bench: shows(${$("#performance [aria-live=polite]")}),
     };
   })()`);
-  t.equal([after.car, after.art], ["1", "1"], "depois de 5 s sem scripts, o carro aparece parado, e a arte com ele");
+  t.equal([after.car, after.art], ["1", "1"], "depois de 5 s sem scripts, a arte aparece, com o carro");
+  t.equal(after.pose, 0, "e o carro na pista, não na pose de saída");
   t.equal(after.list, 3, "e as três operações aparecem no lugar das escolhas");
   t.equal(after.bench, false, "sem o resultado duplicado");
   await page.call("Network.setBlockedURLs", { urls: [] });
@@ -492,6 +603,8 @@ async function noShift(page, t) {
 export function n1RaceCases() {
   return [
     { name: "n1:corrida:largada na carga", run: launchOnLoad },
+    { name: "n1:corrida:carro na primeira pintura", run: carOnFirstPaint },
+    { name: "n1:corrida:largada da pose do servidor", run: launchFromFirstPaint },
     { name: "n1:corrida:sem largada rolada", run: noLaunchScrolled },
     { name: "n1:corrida:repetir largada", run: replay },
     { name: "n1:corrida:cena fixada", run: sticky },

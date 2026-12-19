@@ -28,9 +28,10 @@ import { onReplay, raceState, resetRace, subscribeRace } from "./race-state";
  * - Every frame reads the boxes of the opening, the engineering lap and the
  *   projects (cached by `measure`) and writes only `transform` and `opacity`,
  *   and only what changed. Nothing runs while the page stands still.
- * - The launch: on load, once the car's image is decoded, only at the top of
- *   the page (under 80 px, no anchor); otherwise the car is parked where the
- *   scroll puts it. Opened at an anchor, the art waits hidden (race.module.css)
+ * - The launch: the server's HTML already paints the car at its start, below
+ *   the track (race.module.css, D28); on load, once the image is decoded and
+ *   only at the top of the page (under 80 px, no anchor), it leaves from there;
+ *   otherwise the car is parked where the scroll puts it. Opened at an anchor, the art waits hidden (race.module.css)
  *   until the browser's smooth scroll to it stops, and the dial ignores that
  *   scroll: the scene appears at the frame of the section, never playing the
  *   ones on the way. Scripts that arrive after the CSS already showed the car
@@ -103,6 +104,9 @@ function offsetWithin(element: HTMLElement, root: HTMLElement): number {
 const token = (element: Element, name: string, fallback: string) =>
   getComputedStyle(element).getPropertyValue(name).trim() || fallback;
 
+/** The CSS's own launch began: the scripts came after the 5 s it waits (race.module.css, `--race-late`). */
+const lateLaunch = (race: Element) => Number(token(race, "--race-late", "0")) > 0;
+
 export function RaceStage({ className, children }: { className?: string; children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
   const stop = useRef<() => void>(() => {});
@@ -129,9 +133,9 @@ export function RaceStage({ className, children }: { className?: string; childre
     const start = document.getElementById("start");
     const engineering = document.getElementById("engineering");
     if (!art || !lane || !ground || !carPosition || !inspection || !car || !flow || !start || !engineering) return;
-    /* The CSS shows the car by itself when the scripts take 5 s (they failed, or the network
-       is that slow): read before `data-ready` ends it, so a car already showing stays. */
-    const late = !motionReduced() && Number(getComputedStyle(car).opacity || 0) > 0;
+    /* The CSS launches the car by itself when the scripts take 5 s (they failed, or the
+       network is that slow): read before `data-ready` ends it, so a car already on its way stays. */
+    const late = !motionReduced() && lateLaunch(root);
     root.setAttribute("data-ready", "");
     const picture = car.querySelector("picture");
     const image = picture?.querySelector("img") ?? car.querySelector("img");
