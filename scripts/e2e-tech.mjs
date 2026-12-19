@@ -7,6 +7,7 @@
  * servido pelo próprio site, de um arquivo com hash e cache imutável.
  */
 import { measureContrast } from "./e2e-holo.mjs";
+import { PLATE_DECORATION } from "./e2e-projects.mjs";
 import { site } from "./e2e-chrome.mjs";
 
 const BASE = process.env.E2E_BASE ?? "http://localhost:5050";
@@ -187,9 +188,7 @@ async function rightName(page, t) {
  */
 async function contrast(page, t) {
   const hideFixed = `(() => {
-    for (const svg of document.querySelectorAll("main [class*=plate] svg.lucide")) {
-      if (svg.closest("[aria-hidden=true]")) svg.classList.remove("lucide");
-    }
+    ${PLATE_DECORATION}
     for (const el of document.querySelectorAll("body *")) {
       if (!el.closest("main") && ["fixed", "sticky"].includes(getComputedStyle(el).position)) el.style.visibility = "hidden";
     }

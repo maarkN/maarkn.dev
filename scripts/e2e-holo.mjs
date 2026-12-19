@@ -849,7 +849,8 @@ const readInks = (scope) => `(() => {
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
   for (let node = walker.nextNode(); node; node = walker.nextNode()) {
     const el = node.parentElement;
-    if (!node.data.trim() || el.closest("svg")) continue;
+    /* \`data-contrast-skip\`: decoração que o caso marcou (o monograma de uma placa). */
+    if (!node.data.trim() || el.closest("svg, [data-contrast-skip]")) continue;
     const range = document.createRange();
     range.selectNodeContents(node);
     add(el, node.data, getComputedStyle(el).color, range.getClientRects(), 4.5);

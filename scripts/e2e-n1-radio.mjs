@@ -256,7 +256,14 @@ async function offline(page, t) {
   await page.call("Network.emulateNetworkConditions", { offline: true, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
   await page.click(FULL);
   await page.waitFor(`document.querySelectorAll("[role=status], [role=alert]").length > 0 && [...document.querySelectorAll("[role=status], [role=alert]")].some((el) => el.textContent.trim())`, "o aviso", 8000);
-  await sleep(300);
+  /* O aviso entra subindo (`.notice`, kit.module.css), um quadro depois de
+     aparecer: no celular, até chegar ao lugar ele passa sobre o botão, e um
+     toque ali é dele. Quem tenta de novo já leu o aviso. */
+  await page.waitFor(
+    `(() => { const note = document.querySelector("[role=status] > p[data-visible]"); return !!note && note.getAnimations().length === 0; })()`,
+    "o aviso no lugar",
+    5000,
+  );
   t.ok(await page.evaluate(CLOSED), "sem rede, o Rádio não abre e o aviso diz por quê");
   await page.call("Network.emulateNetworkConditions", { offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
   await page.click(FULL);

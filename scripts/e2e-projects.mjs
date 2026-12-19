@@ -107,18 +107,28 @@ async function walk(page, t, locale) {
   t.equal(page.errors, [], "nenhum erro no console");
 }
 
-/** Categoria e busca no endereço, sem tirar a página do lugar nem o foco do campo (verificação 16). */
+/**
+ * Categoria e busca no endereço, sem tirar a página do lugar nem o foco do
+ * campo (verificação 16). Quantos são vem da própria página (o número de
+ * "All" e o da categoria), não da semente: um projeto a mais no banco, como o
+ * da fixture de scripts/a11y-fixtures.mjs, não quebra o caso.
+ */
 async function filterAndSearch(page, t) {
   await site(page, "/en/projects");
-  t.equal((await page.evaluate(cards)).length, 19, "a lista tem os 19");
-
   const chip = 'nav[aria-label=Categories] a[href="/en/projects?cat=ai"]';
+  const count = (selector) => `Number(${$(`${selector} [class*=count]`)}?.textContent)`;
+  const total = await page.evaluate(count('nav[aria-label=Categories] a[href="/en/projects"]'));
+  const ai = await page.evaluate(count(chip));
+  t.ok(total >= 19 && ai >= 5, "a semente inteira, ao menos", `${total} no total, ${ai} de IA`);
+  t.equal((await page.evaluate(cards)).length, total, "a lista tem todos");
+
   await page.evaluate(`${$(chip)}.scrollIntoView({ block: "center", behavior: "instant" })`);
   const before = (await page.scrollState(null)).top;
   await page.click(chip);
   await arrive(page, "/en/projects?cat=ai");
   t.equal(await page.evaluate(`${$(chip)}.getAttribute("aria-current")`), "page", "a categoria fica marcada");
-  t.equal(await page.evaluate(text("main p[role=status]")), "5 of 19 projects", "e a contagem diz quantos");
+  t.equal((await page.evaluate(cards)).length, ai, "e mostra os dela");
+  t.equal(await page.evaluate(text("main p[role=status]")), `${ai} of ${total} projects`, "e a contagem diz quantos");
   t.ok(Math.abs((await page.scrollState(null)).top - before) <= 2, "sem sair do lugar");
 
   await page.click('nav[aria-label=Categories] a[href="/en/projects"]');
@@ -138,7 +148,7 @@ async function filterAndSearch(page, t) {
   t.equal(await page.evaluate(text("main [class*=empty] p")), "Nothing here matches “kafka”.", "e a lista diz isso");
   await page.click("main [class*=empty] a");
   await arrive(page, "/en/projects");
-  t.equal((await page.evaluate(cards)).length, 19, "limpar os filtros traz todos");
+  t.equal((await page.evaluate(cards)).length, total, "limpar os filtros traz todos");
   t.equal(await page.evaluate(`${$("form[role=search] input[name=q]")}.value`), "", "e esvazia o campo");
 
   await page.click('nav[aria-label=Categories] a[href="/en/projects?cat=own"]');
@@ -298,17 +308,39 @@ async function gallery(page, t) {
   const screens = await page.evaluate(`document.querySelectorAll("section[aria-labelledby=gallery] h3 a").length`);
   t.ok(screens >= 2, "o projeto tem galeria", `${screens}`);
   const second = "section[aria-labelledby=gallery] li:nth-child(2) h3 a";
+  const thumb = await page.evaluate(`(({ width, height }) => [width, height])(${$("section[aria-labelledby=gallery] li:nth-child(2) img")}.getBoundingClientRect())`);
   await page.click(second);
   await page.waitFor(`!!${$("dialog[open] img")} && ${$("dialog[open] img")}.complete`, "a imagem ampliada", 5000);
   const position = text("dialog[open] figcaption [aria-live]");
   t.equal(await page.evaluate(position), `2 of ${screens}`, "abre na imagem escolhida");
+  /* A janela tem uma caixa só para todas as imagens (16/10, 3/4 no celular),
+     e cada uma vai inteira dentro dela (`contain`, no centro): o que se mede
+     é o retângulo desenhado, não a caixa do <img>. Ampliada: um lado ao menos
+     do tamanho que tinha na galeria, onde a miniatura corta (`cover`). */
   const whole = await page.evaluate(`(() => {
     const img = ${$("dialog[open] img")};
-    const r = img.getBoundingClientRect();
-    return { natural: img.naturalWidth / img.naturalHeight, shown: r.width / r.height, fit: getComputedStyle(img).objectFit,
-      inside: r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth };
+    const box = img.getBoundingClientRect();
+    const style = getComputedStyle(img);
+    const scale = Math.min(box.width / img.naturalWidth, box.height / img.naturalHeight);
+    const [w, h] = [img.naturalWidth * scale, img.naturalHeight * scale];
+    const drawn = { left: box.left + (box.width - w) / 2, top: box.top + (box.height - h) / 2, width: w, height: h };
+    const stage = img.parentElement.getBoundingClientRect();
+    const within = (r, b) => r.left >= b.left - 0.5 && r.top >= b.top - 0.5 && r.left + r.width <= b.right + 0.5 && r.top + r.height <= b.bottom + 0.5;
+    return {
+      fit: style.objectFit, position: style.objectPosition,
+      natural: [img.naturalWidth, img.naturalHeight], drawn: [Math.round(w), Math.round(h)], stage: [Math.round(stage.width), Math.round(stage.height)],
+      inStage: within(drawn, stage), inWindow: within(stage, { left: 0, top: 0, right: innerWidth, bottom: innerHeight }),
+    };
   })()`);
-  t.ok(Math.abs(whole.natural - whole.shown) < 0.02 && whole.inside, "ampliada, sem corte, dentro da tela", JSON.stringify(whole));
+  t.ok(
+    whole.fit === "contain" &&
+      whole.position === "50% 50%" &&
+      whole.inStage &&
+      whole.inWindow &&
+      (whole.drawn[0] >= thumb[0] - 1 || whole.drawn[1] >= thumb[1] - 1),
+    "ampliada, sem corte, dentro da tela",
+    JSON.stringify({ ...whole, thumb: thumb.map(Math.round) }),
+  );
   await page.press("ArrowRight");
   t.equal(await page.evaluate(position), `3 of ${screens}`, "→ vai à seguinte");
   await page.press("ArrowLeft");
@@ -319,7 +351,7 @@ async function gallery(page, t) {
   await page.press("Escape");
   await page.waitFor(`!${$("dialog[open]")}`, "a janela fechar", 3000);
   t.equal(await page.evaluate(`document.activeElement === ${$(second)}`), true, "Esc fecha e devolve o foco");
-  await page.click("main [class*=screen] h2 a");
+  await page.click("main figure[class*=screen] > a");
   await page.waitFor(`!!${$("dialog[open]")}`, "a janela", 3000);
   t.equal(await page.evaluate(position), `1 of ${screens}`, "a tela do topo abre a primeira");
   t.equal(page.errors, [], "nenhum erro no console");
@@ -334,10 +366,23 @@ async function gallery(page, t) {
 }
 
 /**
+ * Os ícones e monogramas das placas são decoração (`aria-hidden`, o nome está
+ * sempre ao lado), desenhados sobre a placa tingida com as cores do projeto,
+ * que o backoffice aceita claras: `measureContrast` não os mede (o ícone sem
+ * `lucide`, o monograma com `data-contrast-skip`). Os ícones dos botões, sim.
+ */
+export const PLATE_DECORATION = `
+  for (const svg of document.querySelectorAll("main [class*=plate] svg.lucide")) {
+    if (svg.closest("[aria-hidden=true]")) svg.classList.remove("lucide");
+  }
+  for (const mark of document.querySelectorAll("main [class*=plate][aria-hidden=true] [class*=monogram]")) {
+    mark.dataset.contrastSkip = "";
+  }`;
+
+/**
  * axe, contraste contra os pixels de trás e nenhuma rolagem horizontal, na
- * lista e em detalhes de cada situação, no visual único do site. Os ícones e
- * monogramas das placas são decoração (`aria-hidden`), desenhados sobre a
- * própria placa: não são medidos contra o papel; os dos botões, sim.
+ * lista e em detalhes de cada situação, no visual único do site. As placas,
+ * decoração, ficam de fora do contraste (`PLATE_DECORATION`).
  */
 async function look(page, t, { width }) {
   for (const path of ["/en/projects", "/pt-BR/projects?q=kafka", "/en/projects/remote-harness", "/pt-BR/projects/voip-platform"]) {
@@ -349,9 +394,7 @@ async function look(page, t, { width }) {
     const [content, box] = await page.evaluate(`[document.documentElement.scrollWidth, document.documentElement.clientWidth]`);
     t.ok(content <= box, `${label}: sem rolagem horizontal em ${width} px`, `${content}px em ${box}`);
     await page.evaluate(`(() => {
-      for (const svg of document.querySelectorAll("main [class*=plate] svg.lucide")) {
-        if (svg.closest("[aria-hidden=true]")) svg.classList.remove("lucide");
-      }
+      ${PLATE_DECORATION}
       for (const el of document.querySelectorAll("body *")) {
         if (!el.closest("main") && ["fixed", "sticky"].includes(getComputedStyle(el).position)) el.style.visibility = "hidden";
       }

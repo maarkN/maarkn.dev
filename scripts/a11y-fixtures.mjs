@@ -2,19 +2,21 @@
 /**
  * As fixtures da varredura de acessibilidade — montar e DESMONTAR.
  *
- * `scripts/a11y-admin-axe.mjs` mede 23 superfícies do admin, e três delas só
+ * `scripts/a11y-admin-axe.mjs` mede as superfícies do admin, e algumas só
  * existem se houver dado: `/admin/projects/<id>/edit`,
- * `/admin/generator/<id>` e a listagem `/admin/api-keys`. O
- * `pnpm db:seed:demo` popula candidaturas, contatos e empresas, mas não
- * cria projeto, geração nem chave — e o login precisa de um usuário cuja
- * senha exista em algum lugar (a do admin de verdade não existe em texto).
+ * `/admin/generator/<id>`, a listagem `/admin/api-keys` e a revisão de um
+ * rascunho de projeto (`/admin/projects/drafts/<slug>`, com a janela de
+ * descartá-lo). O `pnpm db:seed:demo` popula candidaturas, contatos e
+ * empresas, mas não cria projeto, geração, chave nem rascunho — e o login
+ * precisa de um usuário cuja senha exista em algum lugar (a do admin de
+ * verdade não existe em texto).
  *
- * A auditoria da bko-05 criou essas quatro linhas à mão no Postgres de dev.
+ * A auditoria da bko-05 criou essas linhas à mão no Postgres de dev.
  * Estado criado à mão é estado que ninguém consegue repetir nem remover com
  * confiança; por isso ele vira este script, com os dois sentidos:
  *
  *   export A11Y_PW="$(node -e 'console.log(require("crypto").randomBytes(18).toString("base64url"))')"
- *   node scripts/a11y-fixtures.mjs up      # cria/atualiza as quatro linhas
+ *   node scripts/a11y-fixtures.mjs up      # cria/atualiza as cinco linhas
  *   …roda a varredura com ADMIN_EMAIL=a11y-audit@local.test ADMIN_PASSWORD="$A11Y_PW"…
  *   node scripts/a11y-fixtures.mjs down    # remove tudo o que o `up` criou
  *
@@ -26,6 +28,7 @@
  * localhost. O usuário criado é um admin de verdade dentro do banco em que
  * roda — em produção isso seria uma porta dos fundos.
  */
+import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { PrismaClient } from "@prisma/client";
 import bcrypt from "bcryptjs";
@@ -60,8 +63,24 @@ const IDS = {
   project: "a11yproj0000000000000001",
   generation: "a11ygen00000000000000001",
   apiKey: "a11ykey00000000000000001",
+  draft: "a11ydraft000000000000001",
 };
 const EMAIL = "a11y-audit@local.test";
+const SLUG = "a11y-fixture";
+
+/* `canonicalJson` e `draftHash` de src/lib/project-draft-content.ts: o
+   rascunho guarda o hash do que propõe, e é por ele que uma proposta igual
+   não muda nada. */
+function canonicalJson(value) {
+  if (value === null || typeof value !== "object") return JSON.stringify(value ?? null);
+  if (Array.isArray(value)) return `[${value.map(canonicalJson).join(",")}]`;
+  const entries = Object.entries(value)
+    .filter(([, child]) => child !== undefined)
+    .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
+  return `{${entries.map(([key, child]) => `${JSON.stringify(key)}:${canonicalJson(child)}`).join(",")}}`;
+}
+const draftHash = (slug, content) =>
+  createHash("sha256").update(canonicalJson({ v: 1, kind: "draft", slug, content })).digest("hex");
 
 const prisma = new PrismaClient({ datasources: { db: { url } } });
 
@@ -81,7 +100,7 @@ try {
       create: { id: IDS.user, email: EMAIL, name: "Auditoria a11y", passwordHash, role: "admin" },
     });
     const project = {
-      slug: "a11y-fixture",
+      slug: SLUG,
       name: "Projeto de auditoria a11y",
       year: "2026",
       category: "web",
@@ -98,6 +117,27 @@ try {
       where: { id: IDS.project },
       update: project,
       create: { id: IDS.project, ...project },
+    });
+    /* Um rascunho aberto do projeto da fixture: a revisão e a janela de
+       descartá-lo só existem com um. Aberto de novo a cada `up`, mesmo que a
+       varredura de outra vez o tenha descartado; o índice de um rascunho
+       aberto por projeto recusaria um segundo, por isso some qualquer outro. */
+    const content = { text: { "pt-BR": { tagline: "Rascunho usado na varredura de acessibilidade." } } };
+    const draft = {
+      projectId: IDS.project,
+      slug: SLUG,
+      content,
+      contentHash: draftHash(SLUG, content),
+      status: "open",
+      closedAt: null,
+      createdBy: `admin:${EMAIL}`,
+      updatedBy: `admin:${EMAIL}`,
+    };
+    await prisma.projectDraft.deleteMany({ where: { projectId: IDS.project, NOT: { id: IDS.draft } } });
+    await prisma.projectDraft.upsert({
+      where: { id: IDS.draft },
+      update: draft,
+      create: { id: IDS.draft, ...draft },
     });
     const generation = {
       company: "Acme Tecnologia",
@@ -129,13 +169,16 @@ try {
       create: { id: IDS.apiKey, ...apiKey },
     });
     console.log(
-      `fixtures a11y no ar em ${host}: user ${EMAIL}, project ${IDS.project}, ` +
+      `fixtures a11y no ar em ${host}: user ${EMAIL}, project ${IDS.project}, draft ${IDS.draft}, ` +
         `generation ${IDS.generation}, apiKey ${IDS.apiKey} (senha só no ambiente, nunca impressa)`,
     );
   } else {
     const removed = {
       apiKey: (await prisma.apiKey.deleteMany({ where: { id: IDS.apiKey } })).count,
       generation: (await prisma.generation.deleteMany({ where: { id: IDS.generation } })).count,
+      draft: (
+        await prisma.projectDraft.deleteMany({ where: { OR: [{ id: IDS.draft }, { projectId: IDS.project }] } })
+      ).count,
       project: (await prisma.project.deleteMany({ where: { id: IDS.project } })).count,
       user: (await prisma.user.deleteMany({ where: { id: IDS.user } })).count,
       /* Rastro da própria auditoria: cada passagem faz um login, e o
