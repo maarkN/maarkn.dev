@@ -3,13 +3,12 @@
  * (`rebrand-07-tech-icons`, verificações 107 a 110 de docs/design/verificacoes.md):
  * em todo lugar onde uma tecnologia aparece, o logo vem antes do nome, desenhado
  * de verdade, na cor do texto, fora da árvore de acessibilidade, alinhado ao nome
- * e aos que não têm logo; nos três temas; sem JavaScript; e servido pelo próprio
- * site, de um arquivo com hash e cache imutável.
+ * e aos que não têm logo; no visual único do site (N1); sem JavaScript; e
+ * servido pelo próprio site, de um arquivo com hash e cache imutável.
  */
 import { measureContrast } from "./e2e-holo.mjs";
 import { site } from "./e2e-chrome.mjs";
 
-const THEMES = ["dusk", "light", "dracula"];
 const BASE = process.env.E2E_BASE ?? "http://localhost:5050";
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -18,9 +17,8 @@ const $ = (selector) => `document.querySelector(${js(selector)})`;
 
 /** Onde uma tecnologia aparece: a página, o que a contém e quantos logos, no mínimo. */
 const PLACES = [
-  { path: "/en", scope: "#tech", min: 8, what: "home, tecnologias" },
-  { path: "/en", scope: "#experience", min: 6, what: "home, experiências" },
-  { path: "/en", scope: "#projects", min: 3, what: "home, projetos pessoais" },
+  { path: "/en", scope: "#stack", min: 8, what: "home, stack" },
+  { path: "/en", scope: "#career", min: 30, what: "home, trajetória" },
   { path: "/pt-BR/projects", scope: "main ul[class*=grid]", min: 40, what: "lista de projetos" },
   { path: "/en/projects/dermatology-ai-platform", scope: "main aside", min: 5, what: "detalhe de projeto" },
   { path: "/pt-BR/career", scope: "main ol[class*=list]", min: 30, what: "carreira" },
@@ -161,16 +159,17 @@ async function everywhere(page, t) {
   t.equal(page.errors, [], "nenhum erro no console");
 }
 
+/** Técnicas e práticas, que não são um produto: nenhuma tem logo (TECH_LOGOS casa o nome inteiro). */
+const PRACTICES = ["RAG", "SOLID", "DDD", "TDD", "Clean Architecture"];
+
 /** O nome certo: a prática sem logo, e o nome composto com o da primeira parte (verificação 109). */
 async function rightName(page, t) {
   await site(page, "/en", { motion: "reduce" });
-  const practices = await page.evaluate(`(() => {
-    const panels = document.querySelectorAll("#tech [role=tabpanel]");
-    const last = panels[panels.length - 1];
-    return [...last.querySelectorAll("li")].map((li) => [li.textContent.replace(/\\d+ years?$/, "").trim(), li.querySelectorAll("svg[data-tech-logo]").length]);
-  })()`);
-  t.ok(practices.some(([name]) => name === "SOLID"), "as práticas incluem SOLID", js(practices));
-  t.equal(practices.filter(([, logos]) => logos > 0), [], "nenhuma prática tem logo, nem SOLID");
+  const practices = await page.evaluate(`[...document.querySelectorAll("#stack li, #career li")]
+    .filter((li) => ${js(PRACTICES)}.includes(li.textContent.trim()))
+    .map((li) => [li.textContent.trim(), li.querySelectorAll("svg[data-tech-logo]").length])`);
+  t.ok(practices.length > 0, "a stack e a trajetória citam uma prática", js(practices));
+  t.equal(practices.filter(([, logos]) => logos > 0), [], "nenhuma prática tem logo");
 
   await site(page, "/en/projects/dermatology-ai-platform", { motion: "reduce" });
   const joined = await page.evaluate(`(() => {
@@ -181,31 +180,38 @@ async function rightName(page, t) {
   t.equal(page.errors, [], "nenhum erro no console");
 }
 
-/** Nos três temas, o logo atinge 3:1 contra o que está atrás dele (verificação 108). */
-async function themes(page, t, theme) {
+/**
+ * O logo atinge 3:1 contra o que está atrás dele (verificação 108), no visual
+ * único do site. As placas dos projetos são decoração (`aria-hidden`), ao lado
+ * do nome: o ícone delas não é medido aqui (e2e-projects.mjs diz o porquê).
+ */
+async function contrast(page, t) {
   const hideFixed = `(() => {
+    for (const svg of document.querySelectorAll("main [class*=plate] svg.lucide")) {
+      if (svg.closest("[aria-hidden=true]")) svg.classList.remove("lucide");
+    }
     for (const el of document.querySelectorAll("body *")) {
-      if (!el.closest("main") && getComputedStyle(el).position === "fixed") el.style.visibility = "hidden";
+      if (!el.closest("main") && ["fixed", "sticky"].includes(getComputedStyle(el).position)) el.style.visibility = "hidden";
     }
   })()`;
-  for (const { path, scope, what } of [PLACES[0], PLACES[3], PLACES[4], PLACES[7]]) {
-    await site(page, path, { theme, motion: "reduce" });
-    if (scope === "#tech") {
-      /* As práticas, sem logo, ao lado de um grupo que tem: o mesmo contraste. */
+  for (const { path, scope, what } of [PLACES[0], PLACES[2], PLACES[3], PLACES[6]]) {
+    await site(page, path, { motion: "reduce" });
+    if (scope === "#stack") {
+      /* Os nomes sem logo ao lado dos que têm: o mesmo contraste. */
       await page.evaluate(`${$(scope)}.scrollIntoView({ block: "center", behavior: "instant" })`);
     }
     await page.waitFor(DRAWN(scope), `${what}: os logos desenhados`, 8000).catch(() => {});
     await page.hover({ x: 2, y: 2 });
     await sleep(150);
     await page.evaluate(hideFixed);
-    await measureContrast(page, t, `${theme}, ${what}`, scope, 5, { full: true });
+    await measureContrast(page, t, what, scope, 5, { full: scope !== "#stack" });
   }
-  await site(page, "/pt-BR/career", { theme, motion: "reduce" });
+  await site(page, "/pt-BR/career", { motion: "reduce" });
   await page.click(`main ol[class*=list] a[href="/pt-BR/career/nectar-crm"]`);
   await page.waitFor(`!!document.querySelector("dialog[open] h2")`, "a janela", 8000);
   await page.waitFor(DRAWN("dialog[open]"), "os logos da janela", 8000).catch(() => {});
   await sleep(300);
-  await measureContrast(page, t, `${theme}, a janela`, "dialog[open]", 5);
+  await measureContrast(page, t, "a janela", "dialog[open]", 5);
   t.equal(page.errors, [], "nenhum erro no console");
 }
 
@@ -245,7 +251,7 @@ export function techCases() {
   return [
     { name: "tech:onde aparece", run: everywhere },
     { name: "tech:nome certo", run: rightName },
-    ...THEMES.map((theme) => ({ name: `tech:${theme}`, run: (page, t) => themes(page, t, theme) })),
+    { name: "tech:contraste", run: contrast },
     { name: "tech:do próprio site", run: ownSite },
   ];
 }

@@ -1,59 +1,38 @@
 /**
- * Casos dos projetos em scripts/e2e-site.mjs (`rebrand-05-projects`): a lista
- * com os destaques, as categorias e a busca, e o detalhe, com e sem
- * JavaScript, nos três temas. O que depende de largura usa a do comando.
+ * Casos dos projetos em scripts/e2e-site.mjs (páginas do N1, change
+ * n1-redesign): a lista com os destaques, as categorias e a busca, e o
+ * detalhe, com e sem JavaScript, no visual único do site. O que depende de
+ * largura usa a do comando.
  *
  * Sem banco (o padrão) nenhum projeto tem imagem, e a galeria não tem o que
  * abrir: `--projects-db` acrescenta o caso dela, com o site servido por um
  * Postgres em que scripts/e2e-projects-fixtures.mjs deu imagens a um projeto
  * (E2E_GALLERY troca o projeto; o padrão é remote-harness).
  */
-import { axeSource, measureContrast } from "./e2e-holo.mjs";
-import { save } from "./e2e-theme.mjs";
+import { readFileSync } from "node:fs";
+import { axe, covered, site, visible } from "./e2e-chrome.mjs";
+import { measureContrast } from "./e2e-holo.mjs";
 
-const THEMES = ["dusk", "light", "dracula"];
 const BASE = process.env.E2E_BASE ?? "http://localhost:5050";
 const GALLERY = process.env.E2E_GALLERY ?? "remote-harness";
-/** HIGHLIGHT_MS de src/components/site/projects/highlights.tsx. */
+/** HIGHLIGHT_MS de src/components/n1/pages/projects/highlights.tsx. */
 const HIGHLIGHT_MS = 7000;
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const js = JSON.stringify;
 const $ = (selector) => `document.querySelector(${js(selector)})`;
-const visible = (selector) =>
-  `[...document.querySelectorAll(${js(selector)})].some((el) => el.checkVisibility() && el.getBoundingClientRect().width > 0)`;
 const address = `location.pathname + location.search + location.hash`;
 const text = (selector) => `(${$(selector)}?.textContent ?? "").replace(/\\s+/g, " ").trim()`;
 const cards = `[...document.querySelectorAll("main ul[class*=grid] h2")].map((h) => h.textContent.trim())`;
-const shown = text("[aria-roledescription=highlight]:not([hidden]) h2");
-const rotation = "section[aria-roledescription] div[class*=picker] > button";
+const DICT = JSON.parse(readFileSync(new URL("../src/dictionaries/en.json", import.meta.url), "utf8")).site.n1.pages;
+const CAROUSEL = "section[aria-roledescription=carousel]";
+const shown = text(`${CAROUSEL} [role=group]:not([hidden]) h2`);
+const rotation = `${CAROUSEL} [data-rotation]`;
+const picks = `${CAROUSEL} ul button`;
 /** O que um leitor de tela lê sozinho nos destaques: toda região viva que fala. */
-const read = `[...document.querySelectorAll("section[aria-roledescription] :is([aria-live=polite], [aria-live=assertive], [role=status], [role=alert])")].map((el) => el.textContent.trim()).join(" | ")`;
-
-/** Na primeira linha visível de um elemento, o que está por cima dele; `null` quando é ele. */
-const covered = (selector) => `(() => {
-  const el = ${$(selector)};
-  if (!el) return "não existe";
-  const r = el.getBoundingClientRect();
-  if (r.top < 0 || r.top > innerHeight) return "fora da tela: " + Math.round(r.top);
-  const hit = document.elementFromPoint(r.left + 4, r.top + 4);
-  return hit === el || el.contains(hit) ? null : hit?.tagName + " " + hit?.className;
-})()`;
-
-const HYDRATED = `(() => {
-  const el = document.querySelector("button[aria-keyshortcuts]");
-  return !!el && Object.keys(el).some((key) => key.startsWith("__reactProps"));
-})()`;
-
-async function site(page, path, { theme = "dusk", motion, before = "" } = {}) {
-  await page.prefer({ scheme: "dark", motion });
-  await page.beforeLoad(
-    save({}) + `if (!localStorage.getItem("maarkn-site-theme")) localStorage.setItem("maarkn-site-theme", ${js(theme)});` + before,
-  );
-  await page.open(path);
-  await page.waitFor(HYDRATED, "a página responder");
-  await sleep(150);
-}
+const read = `[...document.querySelectorAll("${CAROUSEL} :is([aria-live=polite], [aria-live=assertive], [role=status], [role=alert])")].map((el) => el.textContent.trim()).join(" | ")`;
+/** O aviso ao pé da tela (`NoticeOutlet`), onde copiar diz que copiou. */
+const notice = `document.querySelector("[role=status] > p")`;
 
 /** Uma navegação sem recarregar: o endereço muda e a nova página responde. */
 async function arrive(page, path) {
@@ -72,17 +51,6 @@ async function searchFor(page, query) {
   await page.evaluate(`(() => { const input = ${$("form[role=search] input[name=q]")}; input.focus(); input.select(); })()`);
   await page.type(query);
   await page.press("Enter");
-}
-
-async function axe(page, t, label, { atLeast = 10 } = {}) {
-  await page.evaluate(`${axeSource()}; 0`);
-  const found = await page.evaluate(`axe.run(document, { rules: { "target-size": { enabled: true } } }).then((r) => ({
-    violations: r.violations.map((v) => v.id + ": " + v.nodes.map((n) => n.target.join(" ")).slice(0, 4).join(" | ")),
-    contrast: (r.passes.find((p) => p.id === "color-contrast")?.nodes.length ?? 0)
-      + (r.incomplete.find((p) => p.id === "color-contrast")?.nodes.length ?? 0),
-  }))`);
-  t.equal(found.violations, [], `axe, ${label}: nenhuma violação`);
-  t.ok(found.contrast >= atLeast, `axe, ${label}: olhou o contraste`, `${found.contrast}`);
 }
 
 /* ── a lista e cada detalhe ──────────────────────────────────────────────── */
@@ -117,8 +85,10 @@ async function walk(page, t, locale) {
         empty: [...article.querySelectorAll("p, h2, h3, li, dt, dd, figcaption")].filter((el) => !text(el) && !el.querySelector("img")).length,
         description: document.querySelector('meta[name="description"]')?.content ?? null,
         gallery: article.querySelector("section[aria-labelledby=gallery]")?.querySelectorAll("img").length ?? null,
-        projection: !!article.querySelector("[class*=screen] [class*=projection][aria-hidden=true]"),
-        withoutAlt: article.querySelectorAll("img:not([alt]), img[alt='']").length,
+        showroom: !!article.querySelector("[data-showroom][aria-hidden=true] [class*=plate]"),
+        withoutAlt: article.querySelectorAll("img:not([alt])").length,
+        /* Um ícone com alt vazio só vale ao lado do nome que ele acompanha. */
+        bareIcons: [...article.querySelectorAll("img[alt='']")].filter((img) => !img.closest("[aria-hidden=true]") && !img.closest("article")?.querySelector("h2, h3")?.textContent.trim()).length,
         sameLang: marked.filter((lang) => lang === "${locale}").length,
       };
     })()`);
@@ -129,8 +99,9 @@ async function walk(page, t, locale) {
     t.ok(found.questions >= 3 && found.facts >= 4, `${name}: perguntas rápidas e ficha técnica`);
     t.equal(found.empty, 0, `${name}: nenhum campo vazio`);
     t.equal(found.description, found.lead, `${name}: a metadata traz o resumo`);
-    t.ok(found.gallery === null ? found.projection : found.gallery > 0, `${name}: sem imagens, a projeção e nenhuma galeria`);
+    t.ok(found.gallery === null ? found.showroom : found.gallery > 0, `${name}: sem imagens, o ícone ou o monograma em destaque, e nenhuma galeria`);
     t.equal(found.withoutAlt, 0, `${name}: toda imagem tem texto alternativo`);
+    t.equal(found.bareIcons, 0, `${name}: o ícone sem texto vem com o nome ao lado`);
     t.equal(found.sameLang, 0, `${name}: só marca o idioma do que está em outro`);
   }
   t.equal(page.errors, [], "nenhum erro no console");
@@ -184,7 +155,8 @@ async function withoutScript(page, t) {
   await page.open("/en/projects?cat=ai");
   t.equal((await page.evaluate(cards)).length, 5, "a categoria vem do servidor");
   t.ok(await page.evaluate(visible("[aria-roledescription=highlight]:not([hidden]) a[href]")), "o primeiro destaque, com o link");
-  t.ok(!(await page.evaluate(visible("section[aria-roledescription] ul button"))), "a escolha dos destaques, que não responderia, não aparece");
+  t.ok(!(await page.evaluate(visible(picks))), "a escolha dos destaques não é botão: cada um é o link do projeto");
+  t.ok(await page.evaluate(visible(`${CAROUSEL} ul a[href^="/en/projects/"]`)), "e o link aparece");
   t.ok(!(await page.evaluate(visible(rotation))), "nem a pausa");
 
   await page.evaluate(`(() => { const form = ${$("form[role=search]")}; form.q.value = "dermagenix"; form.submit(); })()`);
@@ -196,10 +168,17 @@ async function withoutScript(page, t) {
   t.ok(await page.evaluate(visible('main a[href="https://remoteharness.app"]')), "e abrir o site é um link");
 }
 
-/** Os destaques passam sozinhos, param na pausa até retomar e são escolhidos pelo teclado. */
+/**
+ * Os destaques passam sozinhos, param na pausa até retomar e são escolhidos
+ * pelo teclado (verificação 92). Eles só passam à vista e sem o ponteiro em
+ * cima: a página rola até eles e o ponteiro fica fora.
+ */
 async function highlights(page, t) {
+  const h = DICT.projects.highlights;
   await site(page, "/en/projects", { motion: "no-preference" });
-  const away = { x: 2, y: (await page.evaluate(`innerHeight`)) - 2 };
+  await page.evaluate(`${$(CAROUSEL)}.scrollIntoView({ block: "center", behavior: "instant" })`);
+  await sleep(300);
+  const away = await page.evaluate(`(() => { const r = ${$(CAROUSEL)}.getBoundingClientRect(); return { x: innerWidth - 4, y: r.bottom < innerHeight - 8 ? innerHeight - 4 : Math.max(4, r.top - 4) }; })()`);
   await page.hover(away);
   const first = await page.evaluate(shown);
   await page.waitFor(`${shown} !== ${js(first)}`, "o destaque seguinte", HIGHLIGHT_MS + 4000).catch(() => {});
@@ -208,7 +187,7 @@ async function highlights(page, t) {
 
   await page.click(rotation);
   await page.hover(away);
-  t.equal(await page.evaluate(text(rotation)), "Resume highlights", "a pausa vira retomar");
+  t.equal(await page.evaluate(text(rotation)), h.play, "a pausa vira retomar");
   const paused = await page.evaluate(shown);
   await sleep(HIGHLIGHT_MS + 1500);
   t.equal(await page.evaluate(shown), paused, "pausados, não passam");
@@ -218,24 +197,27 @@ async function highlights(page, t) {
   await page.waitFor(`${shown} !== ${js(paused)}`, "o destaque seguinte", HIGHLIGHT_MS + 4000).catch(() => {});
   t.ok((await page.evaluate(shown)) !== paused, "retomados, voltam a passar");
 
-  await page.evaluate(`document.querySelectorAll("section[aria-roledescription] ul button")[2].focus()`);
+  await page.evaluate(`document.querySelectorAll(${js(picks)})[2].focus()`);
   await page.press("Enter");
   await sleep(150);
-  t.equal(await page.evaluate(shown), "SenseVox", "Enter escolhe um destaque");
+  const third = await page.evaluate(`document.querySelectorAll(${js(picks)})[2].querySelector("[class*=pickName]").textContent`);
+  t.equal(await page.evaluate(shown), third, "Enter escolhe um destaque");
   t.equal(
-    await page.evaluate(`[...document.querySelectorAll("section[aria-roledescription] ul button")].map((b) => b.getAttribute("aria-pressed"))`),
+    await page.evaluate(`[...document.querySelectorAll(${js(picks)})].map((b) => b.getAttribute("aria-pressed"))`),
     ["false", "false", "true", "false", "false"],
     "e ele fica marcado",
   );
-  t.equal(await page.evaluate(read), "SenseVox, highlight 3 of 5", "e a escolha é lida, com os destaques ligados");
+  t.equal(await page.evaluate(read), `${third}, highlight 3 of 5`, "e a escolha é lida, com os destaques ligados");
   t.equal(page.errors, [], "nenhum erro no console");
 }
 
+/** Com movimento reduzido, os destaques não passam sozinhos e nada anima (verificação 92). */
 async function highlightsStill(page, t) {
   await site(page, "/en/projects", { motion: "reduce" });
+  await page.evaluate(`${$(CAROUSEL)}.scrollIntoView({ block: "center", behavior: "instant" })`);
   await page.hover({ x: 2, y: (await page.evaluate(`innerHeight`)) - 2 });
   const first = await page.evaluate(shown);
-  t.ok(!(await page.evaluate(visible(rotation))), "com movimento reduzido não há o que pausar");
+  t.equal(await page.evaluate(`!!${$(`${CAROUSEL} [data-running]`)}`), false, "com movimento reduzido, a linha do tempo não corre");
   await sleep(HIGHLIGHT_MS + 1500);
   t.equal(await page.evaluate(shown), first, "e os destaques não passam sozinhos");
   t.equal(
@@ -243,17 +225,25 @@ async function highlightsStill(page, t) {
     0,
     "nada anima na lista",
   );
-  await page.click("section[aria-roledescription] ul li:nth-child(4) button");
-  t.equal(await page.evaluate(shown), "Remote Harness", "escolher continua funcionando");
-  t.equal(await page.evaluate(read), "Remote Harness, highlight 4 of 5", "e a escolha é lida uma vez");
+  await page.click(`${CAROUSEL} ul li:nth-child(4) button`);
+  const fourth = await page.evaluate(`${$(`${CAROUSEL} ul li:nth-child(4) [class*=pickName]`)}.textContent`);
+  t.equal(await page.evaluate(shown), fourth, "escolher continua funcionando");
+  t.equal(await page.evaluate(read), `${fourth}, highlight 4 of 5`, "e a escolha é lida uma vez");
 }
 
-/** Da lista ao detalhe (verificação 17): o foco no título, o caminho, copiar o link. */
+/**
+ * Da lista ao detalhe (verificação 17): o foco no título, o caminho, copiar o
+ * link; recusada a área de transferência, o aviso traz o endereço para copiar
+ * à mão.
+ */
 async function detail(page, t) {
+  const words = DICT.project.actions;
   await site(page, "/en/projects", {
     before: `Object.defineProperty(navigator, "clipboard", { configurable: true, value: {
       writeText: async (value) => { if (sessionStorage.getItem("refuse")) throw new Error("denied"); window.__copied = value; },
-    } });`,
+    } });
+    const exec = document.execCommand.bind(document);
+    document.execCommand = (command, ...rest) => (command === "copy" && sessionStorage.getItem("refuse") ? false : exec(command, ...rest));`,
   });
   await page.click('main ul[class*=grid] a[href="/en/projects/remote-harness"]');
   await arrive(page, "/en/projects/remote-harness");
@@ -262,22 +252,20 @@ async function detail(page, t) {
   t.equal(await page.evaluate(`scrollY`), 0, "no topo");
   t.equal(await page.evaluate(covered("main nav")), null, "com o caminho à vista");
 
-  const copy = "main [class*=actions] > button";
+  const copy = "main article [role=group] > button";
   await page.click(copy);
-  await page.waitFor(`!!${$("[role=status] [data-tone=ok]")}`, "a confirmação", 3000).catch(() => {});
+  await page.waitFor(`${notice}?.textContent === ${js(words.copied)}`, "a confirmação", 3000).catch(() => {});
   t.equal(await page.evaluate(`window.__copied`), `${BASE}/en/projects/remote-harness`, "copia o endereço");
-  t.ok(await page.evaluate(visible("[role=status] [data-tone=ok]")), "e confirma");
+  t.equal(await page.evaluate(`${notice}?.textContent`), words.copied, "e confirma");
 
   await page.evaluate(`sessionStorage.setItem("refuse", "1")`);
   await page.click(copy);
-  await page.waitFor(`!!${$("[role=status] [data-tone=warn] input")}`, "o aviso da falha", 3000).catch(() => {});
+  await page.waitFor(`!!${$("[role=status] > p[data-value]")}`, "o aviso com o endereço", 3000).catch(() => {});
   t.equal(
-    await page.evaluate(`[document.activeElement.value, document.activeElement.selectionEnd - document.activeElement.selectionStart > 0]`),
-    [`${BASE}/en/projects/remote-harness`, true],
-    "bloqueada a cópia, o endereço fica selecionado para copiar à mão",
+    await page.evaluate(`(() => { const held = ${$("[role=status] > p[data-value]")}; return held && [held.textContent, held.tabIndex]; })()`),
+    [`${BASE}/en/projects/remote-harness`, 0],
+    "recusada a cópia, o aviso traz o endereço, ao alcance do Tab, para copiar à mão",
   );
-  await page.click(`[role=status] [data-tone=warn] button`);
-  t.ok(!(await page.evaluate(`!!${$("[role=status] [data-tone]")}`)), "e o aviso se dispensa");
 
   await page.click('main nav a[href="/en/projects?cat=mobile"]');
   await arrive(page, "/en/projects?cat=mobile");
@@ -291,12 +279,14 @@ async function detail(page, t) {
  * que a página diz é desenhado no navegador.
  */
 async function missing(page, t) {
-  for (const [locale, title] of [["en", "This project is not here."], ["pt-BR", "Este projeto não está aqui."]]) {
+  for (const locale of ["en", "pt-BR"]) {
+    const lost = JSON.parse(readFileSync(new URL(`../src/dictionaries/${locale}.json`, import.meta.url), "utf8")).site.n1.notFound;
     const path = `/${locale}/projects/no-such-project`;
     t.equal((await fetch(`${BASE}${path}`)).status, 404, `${locale}: responde 404`);
     await page.call("Page.navigate", { url: `${BASE}${path}` });
-    await page.waitFor(`document.querySelector("main h1")?.textContent === ${js(title)}`, "o título", 8000).catch(() => {});
-    t.equal(await page.evaluate(text("main h1")), title, `${locale}: diz que o projeto não está aqui`);
+    await page.waitFor(`document.querySelector("main h1")?.textContent === ${js(lost.title)}`, "o título", 8000).catch(() => {});
+    t.equal(await page.evaluate(text("main h1")), lost.title, `${locale}: diz que saiu da pista`);
+    t.ok((await page.evaluate(`document.querySelector("main").textContent`)).includes(lost.project.text), `${locale}: e que o endereço não é um projeto`);
     t.ok(await page.evaluate(visible(`main a[href="/${locale}/projects"]`)), `${locale}: e oferece a lista`);
     t.equal(await page.evaluate(`document.querySelectorAll("h1").length`), 1, `${locale}: com um único h1`);
   }
@@ -345,24 +335,25 @@ async function gallery(page, t) {
 
 /**
  * axe, contraste contra os pixels de trás e nenhuma rolagem horizontal, na
- * lista e em detalhes de cada situação. A projeção é decoração (`aria-hidden`):
- * os ícones dela não são medidos, os dos botões e das placas, sim.
+ * lista e em detalhes de cada situação, no visual único do site. Os ícones e
+ * monogramas das placas são decoração (`aria-hidden`), desenhados sobre a
+ * própria placa: não são medidos contra o papel; os dos botões, sim.
  */
-async function look(page, t, { theme, width }) {
+async function look(page, t, { width }) {
   for (const path of ["/en/projects", "/pt-BR/projects?q=kafka", "/en/projects/remote-harness", "/pt-BR/projects/voip-platform"]) {
-    const label = `${theme}, ${path}`;
-    await site(page, path, { theme, motion: "reduce" });
+    const label = path;
+    await site(page, path, { motion: "reduce" });
     await page.hover({ x: 2, y: 2 });
     await sleep(200);
     await axe(page, t, label);
     const [content, box] = await page.evaluate(`[document.documentElement.scrollWidth, document.documentElement.clientWidth]`);
     t.ok(content <= box, `${label}: sem rolagem horizontal em ${width} px`, `${content}px em ${box}`);
     await page.evaluate(`(() => {
-      for (const svg of document.querySelectorAll("main [aria-hidden=true] svg.lucide")) {
-        if (svg.closest("[class*=projection]")) svg.classList.remove("lucide");
+      for (const svg of document.querySelectorAll("main [class*=plate] svg.lucide")) {
+        if (svg.closest("[aria-hidden=true]")) svg.classList.remove("lucide");
       }
       for (const el of document.querySelectorAll("body *")) {
-        if (!el.closest("main") && getComputedStyle(el).position === "fixed") el.style.visibility = "hidden";
+        if (!el.closest("main") && ["fixed", "sticky"].includes(getComputedStyle(el).position)) el.style.visibility = "hidden";
       }
     })()`);
     await measureContrast(page, t, label, "main", 10, { full: true });
@@ -379,7 +370,7 @@ export function projectCases({ width, db = false }) {
     { name: "projects:destaques parados", run: highlightsStill },
     { name: "projects:detalhe", run: detail },
     { name: "projects:404", run: missing },
-    ...THEMES.map((theme) => ({ name: `projects:${theme}`, run: (page, t) => look(page, t, { theme, width }) })),
+    { name: "projects:aparência", run: (page, t) => look(page, t, { width }) },
     ...(db ? [{ name: "projects:galeria", run: gallery }] : []),
   ];
 }

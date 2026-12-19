@@ -877,7 +877,7 @@ const readInks = (scope) => `(() => {
 
 /* Também o que cerca um texto sem ficar atrás dele: sublinhado, anel e alça. */
 const HIDE = `
-  * { -webkit-text-fill-color: transparent !important; text-shadow: none !important; caret-color: transparent !important }
+  * { -webkit-text-fill-color: transparent !important; text-shadow: none !important; caret-color: transparent !important; text-decoration-color: transparent !important }
   a:not([data-holo]) { background-image: none !important; outline-color: transparent !important }
   textarea { resize: none !important }
   svg.lucide, svg[data-tech-logo], [role="switch"] [data-holo] > span:last-child { visibility: hidden !important }
