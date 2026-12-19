@@ -95,6 +95,19 @@
   --font: var(--font-daddytime), "DaddyTimeMono", ui-monospace, Menlo, Consolas, monospace;
 }
 
+/* The CLI version's screen reads its own Cascadia Code, the preloaded one that
+   its layout names (src/app/fonts.ts): the face named on <html> is the site's,
+   not preloaded (src/app/document-fonts.ts). `--font` is read again here, where
+   `--font-caskaydia` is the CLI version's. */
+[data-terminal-route] {
+  --font: var(--font-caskaydia), "Cascadia Code Blocks", "Cascadia Code Fallback", ui-monospace, Menlo, Consolas, monospace;
+
+  font-family: var(--font);
+}
+:root[data-font="daddytime"] [data-terminal-route] {
+  --font: var(--font-daddytime), "DaddyTimeMono", ui-monospace, Menlo, Consolas, monospace;
+}
+
 /* Box drawing and block elements of Cascadia Code. Only requested when one of
    these characters is on screen. */
 @font-face {

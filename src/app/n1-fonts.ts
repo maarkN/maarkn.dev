@@ -5,7 +5,8 @@ import localFont from "next/font/local";
  * Apart from fonts.ts and site-fonts.ts on purpose: next/font preloads every
  * face of the module a layout imports, and neither the CLI version nor the
  * backoffice may download these. The mono of N1 is Cascadia Code, which the
- * [lang] layout already preloads (`--font-caskaydia`, fonts.ts).
+ * [lang] layout names without preloading it (`--font-caskaydia`,
+ * document-fonts.ts): it only draws small labels (D28).
  *
  * `display: "optional"`, as the faces of the site before N1: one that misses
  * the first paint waits for the next page load, so nothing moves when it

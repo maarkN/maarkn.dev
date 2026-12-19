@@ -125,6 +125,25 @@ const FONT_FILE = /\.(woff2?|otf|ttf)(\?|$)/;
 const family = (file) => file.split(/[_.-]/)[0];
 
 async function fonts(page, t) {
+  // A Versão CLI, em que a Cascadia Code é a tela inteira, pré-carrega só ela, e
+  // só uma vez: primeiro, numa aba que ainda não abriu o site.
+  const cli = [];
+  const off = page.on("Network.requestWillBeSent", ({ request }) => {
+    if (FONT_FILE.test(request.url)) cli.push(request.url.split("/").pop());
+  });
+  await page.open("/en/terminal");
+  await page.waitFor(`document.fonts.status === "loaded"`, "as fontes", 5000);
+  await sleep(800);
+  off();
+  const cliPreloads = await page.evaluate(
+    `[...document.querySelectorAll('link[rel="preload"][as="font"]')].map((l) => l.href.split("/").pop())`,
+  );
+  t.equal([...new Set(cliPreloads.map(family))], ["CascadiaCode"], "/en/terminal: só a Cascadia Code pré-carregada");
+  t.equal(cli.map(family), ["CascadiaCode"], "/en/terminal: e só ela baixada, uma vez");
+  t.ok(
+    await page.evaluate(`document.fonts.check("14px " + getComputedStyle(document.querySelector("[data-terminal-route] *")).fontFamily.split(",")[0])`),
+    "/en/terminal: a tela usa a Cascadia Code pré-carregada",
+  );
   for (const path of ["/pt-BR", "/en/projects", "/en/career", "/pt-BR/summary"]) {
     const fetched = [];
     const off = page.on("Network.requestWillBeSent", ({ request }) => {
@@ -137,17 +156,20 @@ async function fonts(page, t) {
     const preloaded = await page.evaluate(
       `[...document.querySelectorAll('link[rel="preload"][as="font"]')].map((l) => l.href.split("/").pop())`,
     );
+    // A Cascadia Code só desenha rótulos pequenos: chega depois, sem tomar a banda do carro (D28).
     t.equal(
       [...new Set(preloaded.map(family))].sort(),
-      ["Anton", "CascadiaCode", "SpaceGrotesk"],
-      `${path}: só Anton, Space Grotesk e Cascadia Code pré-carregadas`,
+      ["Anton", "SpaceGrotesk"],
+      `${path}: só Anton e Space Grotesk pré-carregadas`,
     );
     t.equal(
       fetched.filter((file) => /hubot|mona|daddy/i.test(file)),
       [],
       `${path}: nenhuma requisição a Hubot Sans, Mona Sans ou DaddyTimeMono`,
     );
+    t.equal(fetched.filter((file) => /cascadia/i.test(file)).length, 1, `${path}: a Cascadia Code baixada uma vez, pelos rótulos`);
   }
+
   t.equal(page.errors, [], "nenhum erro no console");
 }
 

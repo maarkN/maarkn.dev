@@ -97,7 +97,7 @@
   --focus: #3bcdb3;
 
   /* Faces (src/app/n1-fonts.ts). The mono is Cascadia Code, which the
-     [lang] layout already preloads for the CLI version. */
+     [lang] layout names, not preloaded (src/app/document-fonts.ts). */
   --face-display: var(--font-anton), Impact, "Arial Narrow", sans-serif;
   --face-text: var(--font-space), Arial, sans-serif;
   --face-mono: var(--font-caskaydia), "Cascadia Code Fallback", "SFMono-Regular", Menlo, Consolas, monospace;
