@@ -21,6 +21,10 @@
   },
   "about": {
     "timeline": {
+      "roost": {
+        "role": "Colaborador de Código Aberto",
+        "summary": "Voluntário no Coop, a ferramenta de moderação de código aberto da ROOST: tornei configurável o limite de desfoque no pacote de código aberto da Meta para o qual o Coop está migrando e levei os parâmetros das ações ao histórico dos moderadores. As duas mudanças foram aceitas."
+      },
       "imobitech": {
         "role": "Tech Lead",
         "summary": "Tech Lead numa proptech brasileira. Liderei a reescrita em Go do CRM imobiliário, construí o Backoffice, a documentação e o design system, e hoje escrevo o backend do GO v2, a plataforma fiscal para corretores."
@@ -470,6 +474,23 @@
   },
   "career": {
     "details": {
+      "roost": {
+        "tagline": "Trabalho voluntário numa ferramenta de moderação de código aberto: a correção, no pacote de origem, que destrava a migração dos filtros de proteção de quem revisa, e os parâmetros das ações no histórico dos moderadores.",
+        "context": "A ROOST (Robust Open Online Safety Tools) publica ferramentas de código aberto para segurança online. O Coop é a ferramenta dela de revisão e moderação, com filas, roteamento, regras automáticas e integrações, em TypeScript e sob a licença Apache-2.0. O Coop decidiu levar os recursos de proteção de quem revisa, o desfoque e os outros filtros sobre a mídia que os moderadores analisam, para o content-review-filters, pacote de código aberto da Meta. Contribuo de fora, sem remuneração, cerca de cinco horas por semana, e tudo acontece em inglês: issues, pull requests, revisões e o Discord do projeto.",
+        "responsibilities": [
+          "Assumi duas issues do Coop: levar os recursos de proteção para o content-review-filters e adicionar a um banco de hashes a mídia denunciada ao NCMEC.",
+          "Levei as dúvidas de design aos mantenedores antes de escrever código, com as opções e o custo de cada uma; as respostas de produto ficaram com eles.",
+          "Dividi a migração em duas: a parte que só mexe no Coop e uma segunda, que espera as correções que abri no pacote de origem, em vez de contornar o pacote.",
+          "Refiz cada pull request a partir da revisão dos mantenedores e dos revisores automáticos, com descrições que dizem o que mudou, como foi testado e o que ficou de fora."
+        ],
+        "achievements": [
+          "content-review-filters #37, aceito: o desfoque máximo ficou configurável, com 10 px por padrão para nada mudar nos apps que já usam o pacote. Assim caiu o limite que impedia a migração do Coop, cujo desfoque vai até 40 px. Acrescentei o Vitest, com 14 testes, e o script de teste que o fluxo de publicação já chamava.",
+          "Coop #1173, aceito: os parâmetros das ações dos moderadores, que eram gravados mas se perdiam no caminho de volta, aparecem no histórico de ações de cada item, passando pelo adaptador do ClickHouse, pelo serviço, pelo GraphQL e pelo React. Uma única mudança cobre quatro telas.",
+          "Coop #1208, em revisão: a mídia denunciada ao NCMEC vai para um banco de hashes que a organização escolhe, para que o mesmo conteúdo seja reconhecido se voltar. O envio ao banco roda numa fila do BullMQ, para que uma queda do serviço de hashes nunca quebre a denúncia.",
+          "Abri eu mesmo as issues no pacote de origem: o limite do desfoque (#35, fechada pelo #37) e o filtro em WebGL que quebrava sem WebGL2 (#36, com a correção, #38, em revisão)."
+        ],
+        "outcome": "Em andamento. Dois pull requests aceitos; o do banco de hashes está em revisão, e a segunda parte da migração espera uma versão do content-review-filters que inclua o #37. O revisor da Meta agradeceu por eu ter removido uma barreira à adoção do pacote."
+      },
       "imobitech": {
         "tagline": "Lidero a engenharia de uma proptech: backends em Go, um design system compartilhado e a reescrita do produto fiscal para corretores.",
         "context": "A Imobitech é uma proptech de Goiânia que faz split de pagamentos em negócios imobiliários e regularização fiscal de corretores. Tem vários produtos (CRM, Backoffice, GO, pagamentos) e um time pequeno que trabalha em Go.",
@@ -2117,6 +2138,7 @@
         "experience": "Ver a experiência",
         "project": "Ver o projeto",
         "roles": {
+          "roost": "Colaborador voluntário de código aberto",
           "imobitech": "Tech lead",
           "freelance": "Consultor independente e arquiteto de soluções de IA",
           "nectar": "Desenvolvedor sênior",
@@ -2212,7 +2234,7 @@
         },
         "languages": {
           "label": "Idiomas",
-          "text": "Português nativo, e inglês no dia a dia de trabalho."
+          "text": "Português nativo · Inglês intermediário alto · Alemão iniciante"
         },
         "cv": "Currículo · PDF",
         "channels": "Canais",
@@ -2647,7 +2669,7 @@
             "unavailable": "Não estou procurando vaga agora",
             "format": "Remoto de qualquer lugar, ou com mudança para Canadá, Irlanda, Alemanha, Espanha ou Holanda",
             "place": "Goiânia, Brasil · UTC−3",
-            "languages": "Português (nativo) · Inglês, todo dia no trabalho",
+            "languages": "Português nativo · Inglês intermediário alto · Alemão iniciante",
             "stack": [
               "Go",
               "TypeScript",

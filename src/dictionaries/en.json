@@ -21,6 +21,10 @@
   },
   "about": {
     "timeline": {
+      "roost": {
+        "role": "Open-Source Contributor",
+        "summary": "Volunteer on Coop, ROOST's open-source moderation tool: made the blur limit configurable in Meta's open-source package that Coop is moving to, and brought action parameters into the moderators' history. Both changes merged."
+      },
       "imobitech": {
         "role": "Tech Lead",
         "summary": "Tech Lead at a Brazilian proptech. Led the Go rewrite of its real-estate CRM, built the Backoffice, docs and design system, and now write the backend of GO v2, its tax platform for brokers."
@@ -470,6 +474,23 @@
   },
   "career": {
     "details": {
+      "roost": {
+        "tagline": "Volunteer work on an open-source moderation tool: the upstream fix that unblocks its reviewer-wellness migration, and action parameters in its moderators' history.",
+        "context": "ROOST (Robust Open Online Safety Tools) publishes open-source tools for online safety. Coop is its review and moderation tool, with queues, routing, automatic enforcement rules and integrations, in TypeScript under Apache-2.0. Coop decided to move its reviewer-wellness features, the blur and the other filters on the media moderators review, onto Meta's open-source content-review-filters package. I contribute from the outside, unpaid, about five hours a week, and all of it happens in English: issues, pull requests, reviews and the project's Discord.",
+        "responsibilities": [
+          "Claimed two Coop issues: moving the wellness features to content-review-filters, and adding media reported to NCMEC to a hash bank.",
+          "Took the open design questions to the maintainers before writing code, with the options and their trade-offs; the product answers stayed with them.",
+          "Split the migration in two: the part that only touches Coop, and a second one that waits on the fixes I opened upstream, instead of working around the package.",
+          "Reworked each pull request on review, from maintainers and automated reviewers, with descriptions that say what changed, how it was tested and what was left out."
+        ],
+        "achievements": [
+          "content-review-filters #37, merged: the maximum blur became configurable, with a 10px default so existing apps are unaffected. That removed the cap that kept Coop, whose blur goes up to 40px, from migrating. Added Vitest, with 14 tests, and the test script the publish workflow already called.",
+          "Coop #1173, merged: moderators' action parameters, stored but dropped on the way out, now show in each item's action history, wired through the ClickHouse adapter, the service, GraphQL and React. One change covers four screens.",
+          "Coop #1208, in review: media reported to NCMEC goes to a hash bank the organization picks, so the same content is recognized if it comes back. Banking runs on a BullMQ queue, so a hash-service outage never breaks the reporting.",
+          "Opened the upstream issues myself: the blur cap (#35, closed by #37) and the WebGL filter that broke without WebGL2 (#36, with its fix, #38, in review)."
+        ],
+        "outcome": "Ongoing. Two pull requests merged; the hash-bank one is in review, and the second part of the migration waits for a content-review-filters release that includes #37. The Meta reviewer thanked me for addressing a barrier to adoption."
+      },
       "imobitech": {
         "tagline": "Leading engineering at a proptech: Go backends, a shared design system, and the rewrite of its tax product for brokers.",
         "context": "Imobitech is a proptech in Goiânia that splits payments in real-estate deals and handles tax regularization for brokers. It runs several products (CRM, Backoffice, GO, payments) with a small team that works in Go.",
@@ -2022,7 +2043,7 @@
             },
             {
               "name": "English",
-              "level": "upper intermediate"
+              "level": "upper-intermediate"
             },
             {
               "name": "German",
@@ -2118,6 +2139,7 @@
         "experience": "See the experience",
         "project": "See the project",
         "roles": {
+          "roost": "Volunteer open-source contributor",
           "imobitech": "Tech lead",
           "freelance": "Independent consultant and AI solutions architect",
           "nectar": "Senior developer",
@@ -2213,7 +2235,7 @@
         },
         "languages": {
           "label": "Languages",
-          "text": "Native Portuguese, and English every day at work."
+          "text": "Portuguese native · English upper-intermediate · German beginner"
         },
         "cv": "CV · PDF",
         "channels": "Channels",
@@ -2648,7 +2670,7 @@
             "unavailable": "Not looking for a new role right now",
             "format": "Remote from anywhere, or relocating to Canada, Ireland, Germany, Spain or the Netherlands",
             "place": "Goiânia, Brazil · UTC−3",
-            "languages": "Portuguese (native) · English, every day at work",
+            "languages": "Portuguese native · English upper-intermediate · German beginner",
             "stack": [
               "Go",
               "TypeScript",

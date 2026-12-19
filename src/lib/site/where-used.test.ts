@@ -37,7 +37,12 @@ describe("where a technology was used", () => {
   });
 
   it("counts a company once, by its newest experience", () => {
-    expect(companies("React")).toEqual(["imobitech", "self-employed-freelance", "ecto-digital-senior"]);
+    expect(companies("React")).toEqual(["roost", "imobitech", "self-employed-freelance", "ecto-digital-senior"]);
+  });
+
+  it("finds an open-source contribution by what it was built with", () => {
+    expect(companies("GraphQL")).toEqual(["roost"]);
+    expect(companies("ClickHouse")).toEqual(["roost"]);
   });
 
   it("has nothing to list for a practice, which is everyday use", () => {
