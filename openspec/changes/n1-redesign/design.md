@@ -711,3 +711,33 @@ Quando Anton e Space Grotesk não terminam antes da primeira pintura, o `display
 - `n1:fontes substitutas` bloqueia as duas fontes a 320 e 1440 px, nos dois idiomas. Confere que o nome é desenhado por uma substituta do Anton, que cabe na caixa e a caixa na tela, que tem as linhas e a largura (até 3%) do Anton, e que o CLS é 0. No build anterior, 8 asserções falham: o nome passa da caixa a 320 px e tem 130% da largura do Anton nos dois tamanhos.
 - Lighthouse em `/en` (devtools, mediana de 3, HTTP/1.1) com outro agente rodando na máquina (carga perto de 8): 92 · 2,43 s, CLS 0. As fontes terminam entre 1,47 e 1,56 s, antes do FCP (2,22 a 2,33 s), e a página se desenha no Anton e na Space Grotesk. O número só serve de comparação nessa carga.
 - e2e contra `next start`, o comando completo sem `--admin`: 213 casos em 1440×900 e 214 em 390×844, nenhuma falha. Gates: `pnpm lint` (os mesmos 3 avisos), `pnpm test` (3.205 testes), `env -u DATABASE_URL pnpm build` e `openspec validate --all --strict` (41 itens) passam.
+
+### Backoffice com banco (10.3 e 12.4, 2026-12-19)
+
+Um Postgres local (`pgvector/pgvector:pg17`) com `pnpm db:seed`, `pnpm db:seed:demo`, `scripts/a11y-fixtures.mjs up`, `scripts/e2e-projects-fixtures.mjs up` (três imagens no `remote-harness`) e `pnpm db:fill-project-text`. O build é o de sempre, sem `DATABASE_URL`, servido por `next start` em 127.0.0.1. Cada achado da verificação foi conferido antes de mexer.
+
+**Corrigidos.**
+- O nome do cartão na prévia do editor (10.3) saía com peso 500 e `font-stretch` 104%; no site, 620 e 100%. As regras de título do backoffice, `.site-root :is(h1, h2, h3)` e `.site-root h3` em `site.css` e `.main :is(h1, h2, h3)` em `shell.module.css`, pesam mais que a classe do cartão e ganhavam dela. Agora não valem dentro de uma `.n1-island`, nem o negrito de `site.css`. A exclusão fica num `:where()`, e fora da ilha as regras pesam o que pesavam. Já acontecia na `main`, com a prévia antiga.
+- A aba da edição de um projeto dizia "Novo projeto". Agora diz "Editar <nome>", como o título da página. O nome só sai para uma sessão: sem ela, a página redireciona ao login e a aba não leva o nome. Já acontecia na `main`.
+- `projects:galeria` media a caixa da imagem contra a proporção da própria imagem, e o visor do N1 é uma caixa fixa (16:10, 3:4 até 600 px) com `object-fit: contain`. Agora o caso mede o retângulo desenhado: inteiro dentro da caixa, a caixa dentro da tela, e um lado ao menos do tamanho que tinha na galeria. A tela do topo é `figure > a`, sem `h2`.
+- `projects:filtro e busca` esperava 19 projetos. Agora lê o total e o da categoria nos filtros da página, e um projeto a mais no banco (o da fixture, um criado no backoffice) não quebra o caso. Já acontecia na `main`.
+- `projects:aparência` e `tech:contraste` mediam o monograma das placas, que o comentário do caso já dizia ser decoração. O monograma é `aria-hidden`, com o nome ao lado, e vai sobre a placa tingida com as cores do projeto. O backoffice aceita cores claras, e as da fixture (`#BF9EEE` a `#97E1F1`) deixam o monograma em 3,1:1. A placa sai do contraste pelo mesmo `PLATE_DECORATION`, nos dois casos: o ícone sem a classe `lucide`, o monograma com `data-contrast-skip`, que `measureContrast` pula.
+- Num banco recém-semeado, `a11y-admin-axe.mjs` não achava o gatilho de "descartar rascunho" e saía com 1, porque nenhuma semente abria um rascunho. `a11y-fixtures.mjs up` agora abre um no projeto da fixture, com o hash de `draftHash`, e `down` o apaga. O código dos dois scripts é o mesmo da `main`.
+- `n1-rádio:sem rede` falhou uma vez no e2e completo em 390 px, e uma em três rodando sozinho. O aviso de "não carregou" entra subindo, um quadro depois de aparecer. No celular, até chegar ao lugar, ele passa sobre o botão do Rádio e toma o toque, porque tem uma ação. O caso clicava 300 ms depois do texto, e às vezes o aviso ainda subia: numa sonda de 12 tentativas, 3 cliques caíram nele. Agora o caso espera o aviso no lugar antes do segundo clique, como quem o leu: 6 de 6 sozinho em 390, 2 de 2 em 1440 e `n1-rádio:` 4 vezes em 390, sem falha.
+
+**Números.**
+- 10.3, por um script CDP. Um salvamento pelo formulário (as duas frases de vitrine, o ano "2025–2026", TypeScript na stack) mostrou o aviso "Projeto “Remote Harness” salvo." e mudou a linha no banco.
+  - Depois dele, em PT e EN, a 1440 e a 390 px, o cartão da lista, o `ProjectMeta`, o `ProjectIcon`, o nome, a frase e os textos do papel são iguais aos do site, com o HTML normalizado (`h2`/`h3`).
+  - Dos estilos computados do cartão, só diferem o nível do título (`h3` na prévia) e a fonte: o backoffice não carrega as do N1 e desenha a prévia nas substitutas de `n1.css`.
+  - A matriz abriu 48 páginas: edição e novo, 1440 e 390 px, três temas, dois idiomas, com e sem movimento reduzido. Nenhum problema: duas ilhas `inert`, nada além da borda da ilha, as mesmas cores nos três temas, nada anima com movimento reduzido.
+  - O Tab passa por 71 e 64 paradas na edição e 53 e 46 no novo, sempre com foco visível. Nenhuma parada cai dentro da prévia, e o foco volta ao link de pular. Enter e Espaço trocam o idioma da prévia, e o `aria-pressed` acompanha.
+- `a11y-admin-axe.mjs`:
+  - Modo padrão: 18 execuções (dusk, light e dracula, PT e EN, 1440×900, 390×844 e 1024×768). Cada uma mede 45 superfícies em 1440 px e 46 nas outras duas larguras. Nenhuma violação de nenhum nível, nenhuma rolagem lateral, nenhum gatilho perdido e nenhuma rota 404. O rascunho vem da lista ("Rascunhos para revisar"), não do valor de reserva.
+  - `--keyboard`: 8 execuções (os três temas em PT, mais dusk em EN, a 1440 e a 390 px), nenhum problema.
+  - `--motion`: nenhuma animação ou transição sobrando, a 1440 e a 390 px. O controle negativo (`--motion no-preference`) acusa 2.661 e 2.710 e sai com 1, como deve.
+- e2e `--admin`: 20 casos e 619 asserções em 1440×900, 20 casos e 668 asserções em 390×844, nenhuma falha.
+- O e2e completo com `--projects-db`, com a fixture no banco (20 projetos): 214 casos e 2.908 asserções em 1440×900, 215 casos e 2.904 asserções em 390×844, nenhuma falha. Em 390 px é a segunda passada: a primeira teve a falha de `n1-rádio:sem rede` descrita acima. `projects:` tem 10 casos e 492 asserções e `tech:` 4 e 162, nas duas larguras.
+- Gates: `pnpm lint` (os mesmos 3 avisos), `pnpm test` (3.205 testes), `env -u DATABASE_URL pnpm build` e `openspec validate --all --strict` (41 itens) passam.
+
+**Para Marco.**
+- No celular, o aviso de "não carregou" passa sobre o botão do Rádio enquanto sobe (cerca de 0,3 s). Um toque no botão nesse tempo cai no aviso, que tem o botão de recarregar. Depois disso, o aviso fica acima do botão.
