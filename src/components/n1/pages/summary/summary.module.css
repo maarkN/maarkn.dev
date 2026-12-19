@@ -197,8 +197,8 @@
     padding: 0 0 4mm;
   }
   .top {
-    grid-template-columns: 0.8fr 1fr;
-    gap: 7mm;
+    grid-template-columns: minmax(0, 0.62fr) minmax(0, 1fr);
+    gap: 6mm;
   }
   .name {
     font-size: 26pt;
@@ -218,7 +218,9 @@
     box-shadow: none;
   }
   .facts > div {
-    padding: 1.2mm 0;
+    grid-template-columns: 25mm minmax(0, 1fr);
+    gap: 0 4mm;
+    padding: 1mm 0;
     border-color: #0003;
   }
   .facts dt {
@@ -227,10 +229,16 @@
   }
   .facts dd {
     font-size: 9pt;
+    line-height: 1.35;
     color: #121212;
   }
+  /* Two columns again: the sheet is narrower than the phone's breakpoint. */
   .grid {
-    gap: 5mm 9mm;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 5mm 8mm;
+  }
+  .stack {
+    gap: 0.6mm 3mm;
   }
   .grid h2 {
     margin-bottom: 2mm;
@@ -248,9 +256,11 @@
   }
   .deliveries li {
     padding-left: 7mm;
+    line-height: 1.35;
   }
   .entries li {
-    padding: 1.2mm 0;
+    padding: 1mm 0;
+    line-height: 1.35;
     border-color: #0003;
   }
   .entryHead a {
