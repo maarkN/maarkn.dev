@@ -1,10 +1,188 @@
-/* The Resumo window, until group 8 gives it its content. */
-.placeholder {
-  font-size: 17px;
-  line-height: 1.55;
-  color: var(--text-2);
-  max-width: 44ch;
+/* The Resumo window (overview-window.tsx). Measures of the prototype's
+   base.css (.snapshot) and responsive.css. The window's panel and head are
+   the kit's (kit/dialog.tsx): only their padding, ground and spacing change
+   here. */
+
+.overview > div:first-child {
+  padding: clamp(24px, 4.6vh, 42px);
+  background: linear-gradient(126deg, #22252a, #111317 46%);
 }
-.page {
-  margin-top: 22px;
+.overview > div:first-child > div:first-child {
+  margin-bottom: 4px;
+}
+.overview h2 {
+  font-size: clamp(40px, 5vw, 64px);
+}
+
+.job {
+  font-size: clamp(17px, 1.6vw, 23px);
+  font-weight: 650;
+  line-height: 1.25;
+  letter-spacing: -0.045em;
+}
+.intro {
+  margin: 7px 0 21px;
+  color: #cacbce;
+  font-size: 16px;
+  font-weight: 550;
+  line-height: 1.5;
+}
+.available {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: -9px 0 21px;
+  color: var(--ice);
+  font-size: 15px;
+  font-weight: 600;
+}
+.available i {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.facts {
+  margin: 0;
+}
+.facts > div {
+  display: grid;
+  grid-template-columns: 25% 1fr;
+  gap: 12px;
+  padding: 15px 0;
+  border-top: 1px solid var(--line);
+  font-size: 16px;
+  line-height: 1.4;
+  letter-spacing: -0.02em;
+}
+.facts dt {
+  color: var(--ice);
+  font-weight: 600;
+}
+.facts dt a {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  transition: color var(--dur-color);
+}
+.facts dt [data-icon] {
+  width: 0.95em;
+  height: 0.95em;
+  transition: transform var(--dur-icon) var(--ease);
+}
+@media (hover: hover) {
+  .facts dt a:hover {
+    color: var(--text);
+  }
+  .facts dt a:hover [data-icon] {
+    transform: translate(2px, -2px);
+  }
+}
+.facts dd {
+  margin: 0;
+  color: #e1e3e6;
+  font-weight: 450;
+}
+.stack {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 24px;
+  margin-top: 10px;
+  font-weight: 600;
+}
+.cv {
+  min-height: 49px;
+}
+.mail {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 46px;
+  font-size: 16px;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+  transition: color var(--dur-color);
+}
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 24px;
+  margin: 21px 0 0;
+  padding: 0;
+  list-style: none;
+  color: #d4d5d7;
+  font-size: 14px;
+  font-weight: 600;
+}
+.links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 32px;
+  transition: color var(--dur-color);
+}
+.mail [data-icon],
+.links [data-icon] {
+  width: 1em;
+  height: 1em;
+  transition: transform var(--dur-icon) var(--ease);
+}
+@media (hover: hover) {
+  .mail:hover,
+  .links a:hover {
+    color: var(--orange);
+  }
+  .mail:hover [data-icon="ne"],
+  .links a:hover [data-icon="ne"] {
+    transform: translate(2px, -2px);
+  }
+  .links a:hover [data-icon="down"] {
+    transform: translateY(3px);
+  }
+  .links a:hover [data-icon="right"] {
+    transform: translateX(3px);
+  }
+}
+
+@media (max-width: 605px) {
+  .overview > div:first-child {
+    padding: 23px 19px;
+  }
+  .facts > div {
+    grid-template-columns: auto;
+    gap: 4px;
+    padding: 12px 0;
+    font-size: 15px;
+  }
+  .intro {
+    margin-bottom: 15px;
+    font-size: 14px;
+  }
+  .available {
+    margin-top: -5px;
+    margin-bottom: 15px;
+    font-size: 14px;
+  }
+  .stack {
+    gap: 2px 10px;
+  }
+  .actions {
+    gap: 10px 14px;
+    font-size: 15px;
+  }
+  .links {
+    gap: 4px 14px;
+  }
 }

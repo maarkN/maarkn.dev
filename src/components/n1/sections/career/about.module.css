@@ -1,0 +1,174 @@
+/* About me, the pilot (about.tsx, portrait.tsx). Measures of the prototype's
+   chapters.css and responsive.css. */
+
+.pilot {
+  overflow: clip;
+  background: var(--deep-2);
+}
+.split {
+  display: grid;
+  grid-template-columns: 48% 45%;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 90svh;
+  padding: 110px 0;
+}
+
+/* ── the portrait ───────────────────────────────────────────────────────── */
+
+.portrait {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  isolation: isolate;
+}
+/* The ring of marks: a fine conic stripe, cut to a thin band. */
+.rings {
+  position: absolute;
+  inset: 1%;
+  border: 1px solid #ffffff21;
+  border-radius: 50%;
+  background: repeating-conic-gradient(#c0c2c548 0 0.15deg, transparent 0.15deg 2.4deg);
+  mask-image: radial-gradient(circle closest-side, transparent 0 96%, black 96.3%);
+  transform: rotate(50deg);
+}
+/* The round window of the photo. Scaled by the scene, with the photo scaled
+   back inside it: the circle grows, the photo stays. */
+.window {
+  width: 80%;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--orange);
+}
+.inner {
+  width: 100%;
+  height: 100%;
+}
+.inner picture {
+  display: contents;
+}
+/* A photo that does not load leaves its words in the circle, in its place. */
+.photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: grid;
+  place-items: center;
+  color: var(--on-orange);
+  font-weight: 650;
+  text-align: center;
+}
+.helmet {
+  position: absolute;
+  width: 114%;
+  max-width: none;
+  pointer-events: none;
+  opacity: 0;
+}
+.helmet picture {
+  display: contents;
+}
+.helmetImage {
+  width: 100%;
+  height: auto;
+}
+
+/* ── the words ──────────────────────────────────────────────────────────── */
+
+.bio :global(.body) {
+  max-width: 39ch;
+}
+.title {
+  font-size: clamp(68px, min(7.4vw, 13vh), 150px);
+}
+.social {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 26px;
+  margin: 27px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.social a,
+.playlist {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 46px;
+  font-size: var(--size-action);
+  font-weight: 650;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+  transition: color var(--dur-color);
+}
+.social a [data-icon] {
+  transition: transform var(--dur-icon) var(--ease);
+}
+.playlist {
+  padding: 0 18px;
+  border: 1px solid var(--line);
+  border-radius: 32px;
+}
+@media (hover: hover) {
+  .social a:hover,
+  .playlist:hover {
+    color: var(--orange);
+  }
+  .social a:hover [data-icon="ne"] {
+    transform: translate(2px, -2px);
+  }
+}
+/* Only with JavaScript: invisible in its place until the page answers, and
+   gone without it (the <noscript> of about.tsx). */
+.js:not([data-ready]) {
+  visibility: hidden;
+}
+
+@media (max-width: 1030px) {
+  .split {
+    grid-template-columns: 41% 54%;
+  }
+  .title {
+    font-size: 64px;
+  }
+}
+
+@media (max-width: 760px) {
+  .split {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 36px;
+    padding: 64px 0 84px;
+  }
+  .portrait {
+    width: 92%;
+    max-width: 420px;
+    margin: auto;
+  }
+  .title {
+    font-size: var(--size-h2);
+  }
+  .social {
+    gap: 6px 18px;
+  }
+  .playlist {
+    padding: 0 12px;
+  }
+}
+
+@media print {
+  .portrait,
+  .playlist {
+    display: none !important;
+  }
+  .split {
+    display: block;
+    min-height: 0;
+    padding: 20pt 0;
+  }
+}

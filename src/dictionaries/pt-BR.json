@@ -1526,20 +1526,122 @@
       },
       "career": {
         "kicker": "2020 até hoje",
-        "title": "Trajetória."
+        "title": "Trajetória.",
+        "numbers": {
+          "label": "A carreira em números",
+          "years": "anos de carreira",
+          "products": "produtos e plataformas",
+          "models": "produtos com modelos de linguagem",
+          "mentees": "devs que oriento"
+        },
+        "filters": "O que a lista mostra",
+        "groups": {
+          "career": "Carreira",
+          "consulting": "Consultoria",
+          "own": "Autorais"
+        },
+        "shown": "{group}: {count} itens.",
+        "cv": "Baixar currículo · PDF",
+        "now": "hoje",
+        "all": "Ver todas as experiências ({count})",
+        "allProjects": "Ver todos os projetos ({count})",
+        "less": "Mostrar menos",
+        "experience": "Ver a experiência",
+        "project": "Ver o projeto"
       },
       "about": {
         "kicker": "Sobre mim",
-        "title": "Prazer, Marco."
+        "title": "Prazer, Marco.",
+        "body": {
+          "first": "Moro em Goiânia. O que mais gosto na programação é seguir um problema até entender de onde ele vem. Às vezes a solução está numa consulta ao banco. Às vezes é tirar um botão da tela.",
+          "second": "Na Fórmula 1, acompanho a engenharia por trás de cada volta. Na aviação, me interessa como a tripulação aprende com cada incidente. Levo as duas coisas para o time."
+        },
+        "photo": "Marco Filho",
+        "links": "Perfis",
+        "newTab": "(abre em nova aba)",
+        "playlist": {
+          "open": "Playlist",
+          "title": "Playlist",
+          "lead": "Programando, alterno entre eletrônica e rock clássico. Escolha uma das duas trilhas ou sugira uma música.",
+          "tracks": "Trilhas",
+          "electronic": "Eletrônica",
+          "rock": "Rock clássico",
+          "loading": "Carregando o som…",
+          "noAudio": "Sem áudio",
+          "form": "Sugerir uma música",
+          "song": "Nome da música",
+          "artist": "Artista",
+          "add": "Acrescentar à lista",
+          "missingSong": "Escreva o nome da música.",
+          "missingArtist": "Escreva o artista.",
+          "duplicate": "Essa faixa já está na lista.",
+          "added": "Acrescentada à lista deste navegador.",
+          "note": "As sugestões ficam só neste navegador.",
+          "list": "Sugestões",
+          "spotify": "Buscar no Spotify"
+        }
       },
       "contact": {
         "kicker": "Contato · Goiânia, Brasil",
-        "title": "Vamos conversar?"
+        "title": "Vamos conversar?",
+        "body": "Me conta um pouco sobre seu time, a vaga ou o produto que você quer tirar do papel.",
+        "email": "E-mail",
+        "copy": "Copiar e-mail",
+        "write": "Escrever mensagem",
+        "form": "Mensagem para Marco",
+        "name": "Seu nome",
+        "from": "Seu e-mail",
+        "company": "Empresa (opcional)",
+        "message": "O que você tem em mente?",
+        "send": "Enviar mensagem",
+        "sending": "Enviando…",
+        "errors": {
+          "name": "Escreva seu nome, com 2 a 80 caracteres.",
+          "email": "Escreva um e-mail como nome@empresa.com.",
+          "company": "Encurte o nome da empresa para até 120 caracteres.",
+          "message": "Escreva pelo menos 10 caracteres, e no máximo 4.000."
+        },
+        "sent": {
+          "title": "Mensagem enviada.",
+          "body": "Leio todas as mensagens e respondo em uns dois dias úteis.",
+          "again": "Escrever outra"
+        },
+        "failed": {
+          "title": "A mensagem não saiu.",
+          "body": "O que você escreveu continua aqui. Tente de novo, ou escreva para {email}."
+        },
+        "retry": "Tentar de novo",
+        "wait": "Aguarde {seconds}s para mandar outra mensagem."
       },
       "overview": {
         "title": "Marco Filho.",
-        "placeholder": "O resumo de um minuto chega aqui. Enquanto isso, ele está na página do resumo.",
-        "page": "Abrir o resumo em 1 minuto"
+        "role": "Senior Full Stack Engineer / Tech Lead",
+        "place": "Goiânia, Brasil · UTC−3",
+        "reach": "Mais de 6 anos em engenharia e mais de 20 produtos.",
+        "available": "Aberto a vagas sênior, remotas ou com mudança de país.",
+        "facts": "O essencial",
+        "leadership": {
+          "label": "Liderança",
+          "text": "Oriento quatro devs na Imobitech, onde liderei a migração do backend do CRM de TypeScript para Go em menos de dois meses."
+        },
+        "products": {
+          "label": "Produtos",
+          "text": "Na Nectar, coloquei a telefonia do Talk+ em produção com custo por serviço cerca de 60% menor que o do Twilio, e liderei a transcrição das chamadas com IA."
+        },
+        "stack": {
+          "label": "Tecnologias"
+        },
+        "languages": {
+          "label": "Idiomas",
+          "text": "Português nativo, e inglês no dia a dia de trabalho."
+        },
+        "cv": "Currículo · PDF",
+        "channels": "Canais",
+        "linkedin": "LinkedIn",
+        "github": "GitHub",
+        "projects": "Projetos",
+        "summary": "Resumo em 1 minuto",
+        "newTab": "(abre em nova aba)"
       },
       "radio": {
         "title": "Rádio"
