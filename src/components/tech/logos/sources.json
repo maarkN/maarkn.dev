@@ -35,6 +35,15 @@
     "retrieved": "2026-11-30",
     "changes": "fitted from viewBox \"0 0 256 153\" into \"0 0 24 24\"; colour left to the text (fill removed)"
   },
+  "clickhouse": {
+    "name": "ClickHouse",
+    "from": "https://github.com/terravidhal/logoforge/blob/99656fffae69de380a525baf227dc8f392075c4b/logos/clickhouse/icon-mono.svg",
+    "file": "clickhouse.svg",
+    "upstream": "https://github.com/simple-icons/simple-icons/blob/16.32.0/icons/clickhouse.svg",
+    "license": "CC0-1.0",
+    "retrieved": "2026-12-19",
+    "changes": "colour left to the text (fill removed)"
+  },
   "dart": {
     "name": "Dart",
     "from": "https://github.com/terravidhal/logoforge/blob/99656fffae69de380a525baf227dc8f392075c4b/logos/dart/icon-mono.svg",
@@ -159,6 +168,15 @@
     "upstream": "https://github.com/simple-icons/simple-icons/blob/16.32.0/icons/googlecloud.svg",
     "license": "CC0-1.0",
     "retrieved": "2026-11-30",
+    "changes": "colour left to the text (fill removed)"
+  },
+  "graphql": {
+    "name": "GraphQL",
+    "from": "https://github.com/terravidhal/logoforge/blob/99656fffae69de380a525baf227dc8f392075c4b/logos/graphql/icon-mono.svg",
+    "file": "graphql.svg",
+    "upstream": "https://github.com/simple-icons/simple-icons/blob/16.32.0/icons/graphql.svg",
+    "license": "CC0-1.0",
+    "retrieved": "2026-12-19",
     "changes": "colour left to the text (fill removed)"
   },
   "html5": {
@@ -438,6 +456,15 @@
     "upstream": "https://github.com/simple-icons/simple-icons/blob/16.32.0/icons/typescript.svg",
     "license": "CC0-1.0",
     "retrieved": "2026-11-30",
+    "changes": "colour left to the text (fill removed)"
+  },
+  "vitest": {
+    "name": "Vitest",
+    "from": "https://github.com/terravidhal/logoforge/blob/99656fffae69de380a525baf227dc8f392075c4b/logos/vitest/icon-mono.svg",
+    "file": "vitest.svg",
+    "upstream": "https://github.com/simple-icons/simple-icons/blob/16.32.0/icons/vitest.svg",
+    "license": "CC0-1.0",
+    "retrieved": "2026-12-19",
     "changes": "colour left to the text (fill removed)"
   },
   "vue": {

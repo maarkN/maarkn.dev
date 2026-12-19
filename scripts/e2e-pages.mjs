@@ -28,6 +28,7 @@ const HYDRATED = `(() => {
 
 /** As experiências, da mais recente à mais antiga, como `src/lib/timeline.ts`. */
 const EXPERIENCES = [
+  "roost",
   "imobitech",
   "self-employed-freelance",
   "nectar-crm",

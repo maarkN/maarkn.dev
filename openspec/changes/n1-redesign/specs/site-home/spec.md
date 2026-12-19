@@ -412,6 +412,10 @@ Trajetória SHALL mostrar, em português e inglês, quatro números da carreira,
 - **WHEN** uma experiência continua
 - **THEN** o período termina em "hoje" | "present"; um projeto mostra o ano
 
+#### Scenario: Contribuição de código aberto
+- **WHEN** o visitante abre Carreira
+- **THEN** a primeira experiência é a ROOST, "Colaborador voluntário de código aberto" | "Volunteer open-source contributor", de setembro de 2026 até hoje, e ela leva à página da experiência, como as outras
+
 #### Scenario: Sem banco
 - **WHEN** não há banco configurado
 - **THEN** Consultoria e Autorais mostram os projetos da semente

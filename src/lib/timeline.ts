@@ -1,4 +1,5 @@
 type TimelineKey =
+  | "roost"
   | "imobitech"
   | "freelance"
   | "nectar"
@@ -29,6 +30,17 @@ export type TimelineEntry = {
  * the copy for each key lives in the dictionaries (`about.timeline`, `career.details`).
  */
 export const timeline: TimelineEntry[] = [
+  {
+    // Open source, as a volunteer: contributions to Coop and to the package it adopts.
+    key: "roost",
+    slug: "roost",
+    company: "ROOST",
+    period: "Sep 2026 — Now",
+    monogram: "RO",
+    accent: { from: "#14b8a6", to: "#6366f1" },
+    tech: ["TypeScript", "React", "GraphQL", "ClickHouse", "Vitest"],
+    current: true,
+  },
   {
     key: "imobitech",
     slug: "imobitech",

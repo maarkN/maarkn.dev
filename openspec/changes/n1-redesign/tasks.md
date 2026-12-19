@@ -151,7 +151,7 @@ Cada remoção espera uma busca por importadores voltar vazia, e os gates rodam 
 - [ ] 12.6 Lighthouse (`scripts/lighthouse.mjs`) na home, na lista, num projeto e na carreira, mediana de três, nos limites de `site-seo-performance`, com o elemento LCP de cada página; verificar registrando a tabela
 - [ ] 12.7 Trace de desempenho rolando a home inteira com a CPU 4× mais lenta: nenhuma tarefa longa vinda do motor, INP até 200 ms abrindo uma demo, executando uma rota e abrindo o Rádio, deslocamento de layout zero das animações; verificar registrando o trace
 - [ ] 12.8 Navegadores: Chrome, Firefox e o Safari mais antigo disponível (sem View Transitions, sem `text-wrap: balance`), conferindo a fixação, as janelas e as demos; verificar registrando o que difere
-- [ ] 12.9 Textos: cada número e fato da copy com fonte (D13), nenhum texto visível fora dos dicionários além das demos (D10), e a lista de D5 a D15 e T1 a T18 para o QA final de Marco; verificar registrando em "Resultados"
+- [x] 12.9 Textos: cada número e fato da copy com fonte (D13), nenhum texto visível fora dos dicionários além das demos (D10), e a lista de D5 a D15 e T1 a T18 para o QA final de Marco; verificar registrando em "Resultados" (2026-12-19: `site.n1.*` revisto nos dois idiomas, com a fonte de cada número; varredura da árvore TSX do N1 sem texto fora dos dicionários; a lista e os pontos de texto para Marco em "Conteúdo: idiomas, ROOST e revisão dos textos"; D24 e D26 aplicados, com testes em `src/lib/n1/career.test.ts`)
 
 ## 13. Gates
 

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import en from "@/dictionaries/en.json";
 import ptBR from "@/dictionaries/pt-BR.json";
+import { SYSTEM_PROMPT } from "@/lib/chat-system-prompt";
 import { projects } from "@/lib/projects";
 import { isOwn } from "@/lib/site/projects";
 import { techLogo } from "@/lib/tech/logos";
@@ -117,6 +118,66 @@ describe("the numbers and the Resumo, with their sources (D13)", () => {
   it("shows a company without the note after its name", () => {
     expect(companyName("Maarkn Dev Solutions · Consulting")).toBe("Maarkn Dev Solutions");
     expect(companyName("Imobitech")).toBe("Imobitech");
+  });
+});
+
+describe("the languages, one line everywhere (D24)", () => {
+  const LINE = {
+    "pt-BR": "Português nativo · Inglês intermediário alto · Alemão iniciante",
+    en: "Portuguese native · English upper-intermediate · German beginner",
+  } as const;
+
+  it.each([
+    ["pt-BR", ptBR],
+    ["en", en],
+  ] as const)("says the same line in the leadership scene, the Resumo and the summary page, in %s", (locale, dict) => {
+    const step = dict.site.n1.method.languages.items.map((language) => `${language.name} ${language.level}`).join(" · ");
+    expect(step).toBe(LINE[locale]);
+    expect(dict.site.n1.overview.languages.text).toBe(LINE[locale]);
+    expect(dict.site.n1.pages.summary.values.languages).toBe(LINE[locale]);
+  });
+
+  it("gives the Rádio and the assistant's facts the same three levels", () => {
+    expect(ptBR.site.n1.radio.topics.languages.answer).toMatch(/^Português nativo, inglês intermediário alto e alemão iniciante\./);
+    expect(en.site.n1.radio.topics.languages.answer).toMatch(/^Native Portuguese, upper-intermediate English and beginner German\./);
+    expect(SYSTEM_PROMPT).toContain("native Portuguese, upper-intermediate English and beginner German");
+  });
+});
+
+describe("ROOST in Carreira (D26)", () => {
+  const roost = timeline[0]!;
+
+  it("comes first, newest, as a volunteer open-source contribution still going on", () => {
+    expect(roost).toMatchObject({ key: "roost", slug: "roost", company: "ROOST", period: "Sep 2026 — Now", current: true });
+    expect(careerLists(timeline, projects).career[0]!.key).toBe("roost");
+    expect(en.about.timeline.roost.role).toBe("Open-Source Contributor");
+    expect(en.site.n1.career.roles.roost).toBe("Volunteer open-source contributor");
+    expect(ptBR.site.n1.career.roles.roost).toBe("Colaborador voluntário de código aberto");
+  });
+
+  it("calls merged only what was merged, and names the rest as in review (the career material)", () => {
+    for (const detail of [en.career.details.roost, ptBR.career.details.roost]) {
+      const [upstream, coop, banking] = detail.achievements;
+      expect(upstream).toMatch(/^content-review-filters #37, (merged|aceito):/);
+      expect(coop).toMatch(/^Coop #1173, (merged|aceito):/);
+      expect(banking).toMatch(/^Coop #1208, (in review|em revisão):/);
+    }
+  });
+
+  it("is in the assistant's facts", () => {
+    expect(SYSTEM_PROMPT).toMatch(/^- ROOST — open-source contributor.*\(Sep 2026 – now\)/m);
+  });
+});
+
+describe("every experience, in both languages", () => {
+  it.each(timeline.map((entry) => [entry.key, entry] as const))("%s has its role, summary and case", (_, entry) => {
+    for (const dict of [en, ptBR]) {
+      const roles = dict.about.timeline as Record<string, { role: string; summary: string } | undefined>;
+      const details = dict.career.details as Record<string, { tagline: string } | undefined>;
+      expect(roles[entry.key]?.role).toBeTruthy();
+      expect(roles[entry.key]?.summary).toBeTruthy();
+      expect(details[entry.slug]?.tagline).toBeTruthy();
+    }
   });
 });
 

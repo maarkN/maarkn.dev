@@ -249,7 +249,7 @@ describe("on the client", () => {
 
   it("opens an experience in a window, with context, what was led, highlights and outcome", async () => {
     act(() => root.render(<Experience locale="en" dict={DICTS.en} entries={timeline} />));
-    const card = $<HTMLAnchorElement>("a[href='/en/career/nectar-crm']");
+    const card = $<HTMLAnchorElement>("a[href='/en/career/imobitech']");
     const click = new MouseEvent("click", { bubbles: true, cancelable: true, button: 0 });
     act(() => void card.dispatchEvent(click));
     expect(click.defaultPrevented).toBe(true);
@@ -257,7 +257,7 @@ describe("on the client", () => {
     await settle();
     const dialog = $<HTMLDialogElement>("dialog");
     expect(dialog.open).toBe(true);
-    const detail = en.career.details["nectar-crm"];
+    const detail = en.career.details.imobitech;
     for (const heading of Object.values(en.career.chrome)) expect(dialog.textContent).toContain(heading);
     expect(dialog.textContent).toContain(detail.context);
     expect(dialog.textContent).toContain(detail.achievements[0]);
