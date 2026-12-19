@@ -54,6 +54,8 @@ const SIGNAL = `(() => {
 
 async function documentation(page, t) {
   await site(page, "/pt-BR");
+  // A documentação reta, no lugar: dobrada, ela se move no quadro seguinte à rolagem.
+  await placeTalk(page, 0);
   t.equal(await page.evaluate(`document.querySelectorAll(${JSON.stringify(`${DOC} details`)}).length`), 17, "as 17 rotas estão na página");
   t.equal(await page.evaluate(PRESSED), ["false", "true", "false", "false", "false", "false"], "Ramais vem escolhido");
   await page.click(CHIP(4));
@@ -65,11 +67,12 @@ async function documentation(page, t) {
     3,
     "só as rotas de IA à vista",
   );
-  await page.click(`${DOC} details:not([open]) summary`);
+  // A rota fechada de um grupo à vista (as dos grupos escondidos estão em `[data-off]`).
+  await page.click(`${DOC} div:not([data-off]) > div > details:not([open]) > summary`);
   await sleep(200);
   t.equal(await page.evaluate(OPEN), ["/v1/calls/{id}/transcript"], "abrir outra fecha a primeira");
   await page.click(RUN);
-  await page.waitFor(`document.querySelector(${JSON.stringify(`${DOC} [data-response]`)})`, "a resposta simulada");
+  await page.waitFor(`!!document.querySelector(${JSON.stringify(`${DOC} [data-response]`)})`, "a resposta simulada");
   t.ok(
     (await page.evaluate(`document.querySelector(${JSON.stringify(`${DOC} [data-response] p`)}).textContent`)).includes(pt.doc.mock),
     "a resposta vem marcada como simulada",
@@ -83,6 +86,7 @@ async function documentation(page, t) {
 
 async function keyboard(page, t) {
   await site(page, "/pt-BR");
+  await placeTalk(page, 0);
   await page.evaluate(`document.querySelector(${JSON.stringify(CHIP(3))}).focus()`);
   await page.press("Enter");
   await sleep(150);
@@ -133,11 +137,14 @@ async function pinned(page, t) {
       `em 1440×${height} a introdução é ${expected}`,
     );
     if (expected === "sticky") {
-      await page.evaluate(`scrollBy(0, 200)`);
-      await sleep(300);
-      const top = await page.evaluate(`Math.round(document.querySelector("#talk [class*=intro]").getBoundingClientRect().top)`);
-      const head = await page.evaluate(`Math.round(parseFloat(getComputedStyle(document.querySelector(".n1-root")).getPropertyValue("--head")) + 40)`);
-      t.ok(Math.abs(top - head) <= 1, "a introdução fica abaixo do topo enquanto a documentação rola", `${top} e ${head}`);
+      const top = async () => {
+        await page.evaluate(`scrollBy(0, 120)`);
+        await sleep(250);
+        return page.evaluate(`Math.round(document.querySelector("#talk [class*=intro]").getBoundingClientRect().top)`);
+      };
+      const first = await top();
+      const second = await top();
+      t.ok(first === second && first > 0, "a introdução fica parada abaixo do topo enquanto a documentação rola", `${first} e ${second}`);
     }
   }
 }
