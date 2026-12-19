@@ -111,11 +111,13 @@ const hydrated = (page) =>
 
 /**
  * Com a lista no lugar, e já do React: a que chega depois substitui o que tinha o
- * foco, e a que rola só vira parada de Tab quando ele a assume.
+ * foco, e a que rola só vira parada de Tab quando ele a assume. Espera só o
+ * "carregando" das listas (`data-list-state`, table-pager.tsx): um aviso que fica,
+ * como o do rascunho aberto no editor de um projeto, também é `role="status"`.
  */
 const listed = (page) =>
   page.waitFor(
-    `document.querySelector('main [role="status"]') === null &&
+    `document.querySelector('main [data-list-state="loading"]') === null &&
       [...document.querySelectorAll("[data-slot=table-container]")].every((el) => el.scrollWidth <= el.clientWidth || el.tabIndex === 0)`,
     "a lista",
   );
