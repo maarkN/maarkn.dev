@@ -102,6 +102,17 @@
   gap: 12px 14px;
   margin-top: clamp(26px, 2.8vw, 44px);
 }
+/* On a phone, one button under the other. In a row, whether the next one
+   fits depends on the width of the labels, which is not the same in Space
+   Grotesk and in its fallback (n1.css): at 412 px "Download CV" and "1-min
+   summary" fit in Space Grotesk and not in Arial Bold, and the button that
+   went up a row when the face arrived pulled the page below it 66 px. */
+@media (max-width: 480px) {
+  .actions {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
 
 /* ── bands ──────────────────────────────────────────────────────────────── */
 .band {
@@ -145,6 +156,13 @@
   margin: 0;
   font: 400 clamp(54px, 6.4vw, 116px) / 1 var(--face-display);
   letter-spacing: -0.025em;
+  /* The figure's width in Anton, whichever face draws it: `--figure` (in em)
+     and `--chars` come from cover.tsx, and 0.025em a character is the
+     letter-spacing above. The label beside it keeps its place and its lines
+     when Anton takes over from the fallback. Without `--figure` the
+     declaration falls away and the box follows the face. */
+  width: calc(var(--figure) * 1em - var(--chars) * 0.025em);
+  white-space: nowrap;
 }
 .numbers dt {
   max-width: calc(14 * var(--ch-550));

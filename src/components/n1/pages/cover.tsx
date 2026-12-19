@@ -2,6 +2,7 @@ import clsx from "clsx";
 import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
 import { Kicker } from "@/components/n1/kit/kicker";
+import { antonWidth } from "@/lib/n1/figures";
 import styles from "./page.module.css";
 
 export type TrailStep = { label: string; href?: string; lang?: string };
@@ -94,6 +95,16 @@ export function Figure({ value }: { value: string }) {
 }
 
 /**
+ * The box of a figure, its width in Anton (`antonWidth`): the label beside it
+ * keeps its place while a fallback draws the figure (page.module.css,
+ * `.numbers dd`).
+ */
+function figureBox(value: string): CSSProperties | undefined {
+  const width = antonWidth(value);
+  return width === null ? undefined : ({ "--figure": width, "--chars": [...value].length } as CSSProperties);
+}
+
+/**
  * Numbers in a row, big (chapters.css, `.numbers`): a list of terms, the
  * label read before the value. `label` names the list.
  */
@@ -115,7 +126,7 @@ export function Numbers({
       {items.map((item) => (
         <div key={item.key} data-number={item.key}>
           <dt>{item.label}</dt>
-          <dd>
+          <dd style={figureBox(item.value)}>
             <Figure value={item.value} />
           </dd>
         </div>

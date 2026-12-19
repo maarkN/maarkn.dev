@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { brotliDecompressSync } from "node:zlib";
 import { describe, expect, it, vi } from "vitest";
+import { ANTON_ADVANCES, ANTON_UNITS, antonWidth } from "@/lib/n1/figures";
 import { readN1Dark } from "@/lib/n1/tokens";
 import nextConfig from "../../next.config";
 
@@ -69,6 +70,52 @@ function lineBox(path: string) {
   const em = head.readUInt16BE(18);
   const hhea = tables.get("hhea")!;
   return { ascent: hhea.readInt16BE(4) / em, descent: -hhea.readInt16BE(6) / em, gap: hhea.readInt16BE(8) / em };
+}
+
+/**
+ * The advance width of each character of a face, in its units: `cmap` (the
+ * format 4 subtable, for the BMP) gives the glyph, `hmtx` its advance.
+ */
+function advances(path: string, chars: string) {
+  const tables = woff2Tables(path);
+  const cmap = tables.get("cmap")!;
+  let table = -1;
+  for (let i = 0, count = cmap.readUInt16BE(2); i < count; i++) {
+    const offset = cmap.readUInt32BE(4 + i * 8 + 4);
+    if (cmap.readUInt16BE(offset) === 4) table = offset;
+  }
+  expect(table, `${path}: a format 4 cmap`).toBeGreaterThan(-1);
+  const segments = cmap.readUInt16BE(table + 6) / 2;
+  const ends = table + 14;
+  const starts = ends + segments * 2 + 2;
+  const deltas = starts + segments * 2;
+  const ranges = deltas + segments * 2;
+  const glyph = (code: number) => {
+    for (let i = 0; i < segments; i++) {
+      if (code > cmap.readUInt16BE(ends + i * 2)) continue;
+      const start = cmap.readUInt16BE(starts + i * 2);
+      if (code < start) return 0;
+      const delta = cmap.readInt16BE(deltas + i * 2);
+      const range = cmap.readUInt16BE(ranges + i * 2);
+      if (range === 0) return (code + delta) & 0xffff;
+      const id = cmap.readUInt16BE(ranges + i * 2 + range + (code - start) * 2);
+      return id === 0 ? 0 : (id + delta) & 0xffff;
+    }
+    return 0;
+  };
+  const metrics = tables.get("hhea")!.readUInt16BE(34);
+  const hmtx = tables.get("hmtx")!;
+  const units = tables.get("head")!.readUInt16BE(18);
+  return {
+    units,
+    widths: Object.fromEntries(
+      [...chars].map((char) => {
+        const id = glyph(char.codePointAt(0)!);
+        expect(id, `${path}: a glyph for ${char}`).toBeGreaterThan(0);
+        return [char, hmtx.readUInt16BE(Math.min(id, metrics - 1) * 4)];
+      }),
+    ),
+  };
 }
 
 const ANTON = lineBox("src/app/fonts/Anton-latin.woff2");
@@ -202,5 +249,18 @@ describe("the faces of N1", () => {
     // Anton: 2409 / 674 units of 2048; Space Grotesk: 984 / 292 of 1000.
     expect(ANTON).toEqual({ ascent: 2409 / 2048, descent: 674 / 2048, gap: 0 });
     expect(SPACE).toEqual({ ascent: 0.984, descent: 0.292, gap: 0 });
+  });
+
+  it("give a big number's box its width in Anton, from the file (figures.ts)", () => {
+    // The box of a figure does not follow the face that draws it: Impact's "+" is 1,032 units
+    // where Anton's is 728, and the label beside a box that followed it moved when Anton arrived.
+    const anton = advances("src/app/fonts/Anton-latin.woff2", Object.keys(ANTON_ADVANCES).join(""));
+    expect(anton.units).toBe(ANTON_UNITS);
+    expect(anton.widths).toEqual(ANTON_ADVANCES);
+    expect(antonWidth("20+")).toBeCloseTo((1012 * 2 + 728) / 2048, 6);
+    expect(antonWidth("4")).toBeCloseTo(1012 / 2048, 6);
+    // Outside the table, the box follows the face, as before.
+    expect(antonWidth("≈60%")).toBeNull();
+    expect(antonWidth("")).toBeNull();
   });
 });
