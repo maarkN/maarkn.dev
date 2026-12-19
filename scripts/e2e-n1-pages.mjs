@@ -1,0 +1,194 @@
+/**
+ * Casos das páginas internas no N1 em scripts/e2e-site.mjs (grupo 10 da change
+ * n1-redesign): projetos, carreira, resumo, notas, links e os não encontrados.
+ *
+ *   node scripts/e2e-site.mjs --only n1-páginas:
+ *   … --width 390 --height 844
+ *
+ * O que o servidor manda (filtros, busca, seções, cópia) é de
+ * `src/app/[lang]/(site)/pages.test.tsx` e `projects/pages.test.tsx`; aqui fica
+ * o que só a página servida mostra: a folha do holograma fora delas (F11), um
+ * título e nenhuma rolagem horizontal, a janela da carreira sem passagem de
+ * página, os destaques que param e o resumo numa folha A4.
+ */
+import { readFileSync } from "node:fs";
+import { address, noOverflow, site } from "./e2e-chrome.mjs";
+
+const en = JSON.parse(readFileSync(new URL("../src/dictionaries/en.json", import.meta.url), "utf8"));
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+/** Uma página de cada tipo, nos dois idiomas. */
+const PAGES = [
+  "/en/projects",
+  "/pt-BR/projects?cat=own",
+  "/en/projects/remote-harness",
+  "/pt-BR/projects/go-v2-fiscal-backend",
+  "/en/career",
+  "/pt-BR/career/nectar-crm",
+  "/pt-BR/summary",
+  "/en/blog",
+  "/en/blog/shipping-with-three-themes",
+  "/pt-BR/links",
+];
+
+/** As folhas de estilo que a página baixou até agora (pré-busca incluída). */
+const STYLESHEETS = `[...new Set(performance.getEntriesByType("resource")
+  .map((r) => new URL(r.name))
+  .filter((u) => u.pathname.endsWith(".css"))
+  .map((u) => u.pathname))]`;
+
+/** Uma propriedade que só a folha do holograma declara (holo.module.css). */
+const HOLO_MARK = "--bridge:";
+
+/* ── F11: nenhuma página pede a folha do holograma ──────────────────────── */
+
+async function withoutHolo(page, t) {
+  for (const path of ["/en", ...PAGES]) {
+    await site(page, path);
+    // A pré-busca dos links do topo e do rodapé acontece com a página parada.
+    await sleep(1500);
+    const origin = await page.evaluate("location.origin");
+    const holo = [];
+    for (const sheet of await page.evaluate(STYLESHEETS)) {
+      const body = await (await fetch(new URL(sheet, origin))).text();
+      if (body.includes(HOLO_MARK)) holo.push(sheet);
+    }
+    t.equal(holo, [], `${path}: nenhuma folha do holograma`);
+  }
+}
+
+/* ── a página: um título, no lugar certo, sem rolar de lado ─────────────── */
+
+async function onePage(page, t) {
+  for (const path of [...PAGES, "/en/projects/nope", "/pt-BR/career/nope", "/en/blog/nope"]) {
+    await site(page, path);
+    const shape = await page.evaluate(`({
+      titles: document.querySelectorAll("h1").length,
+      main: !!document.querySelector("main#content[tabindex='-1']"),
+    })`);
+    t.equal(shape.titles, 1, `${path}: um h1`);
+    t.ok(shape.main, `${path}: main#content que recebe o foco`);
+    await noOverflow(page, t, path);
+  }
+  t.equal(page.errors, [], "nenhum erro no console");
+}
+
+/* ── a janela da carreira ───────────────────────────────────────────────── */
+
+const WINDOW_TITLE = `document.querySelector("dialog[open] h2")?.textContent`;
+const opener = (slug) => `#${slug} h3 a`;
+
+/**
+ * Abrir, mover e fechar a janela trocam o endereço sem passar por outra página:
+ * nenhuma View Transition, a lista parada no lugar, o mesmo documento.
+ */
+async function careerWindow(page, t, { motion }) {
+  await site(page, "/pt-BR/career", {
+    motion,
+    before: `window.__transitions = 0;
+      const start = Document.prototype.startViewTransition;
+      if (start) Document.prototype.startViewTransition = function (...args) { window.__transitions++; return start.apply(this, args) };`,
+  });
+  await page.evaluate(`document.querySelector("#nectar-crm").scrollIntoView({ block: "center", behavior: "instant" }); window.__same = true`);
+  await sleep(300);
+  const before = await page.evaluate("scrollY");
+
+  await page.click(opener("nectar-crm"));
+  await page.waitFor(`${WINDOW_TITLE} === "Nectar CRM"`, "a janela", 8000);
+  await sleep(400);
+  t.equal(await page.evaluate(address), "/pt-BR/career/nectar-crm", "a janela tem o endereço da experiência");
+  t.equal(await page.evaluate("scrollY"), before, "a lista fica onde estava");
+  t.equal(
+    await page.evaluate(`getComputedStyle(document.querySelector("dialog[open] h2")).color`),
+    "rgb(246, 246, 242)",
+    "a janela é escura, mesmo aberta de dentro do papel",
+  );
+
+  await page.press("ArrowRight");
+  await page.waitFor(`${WINDOW_TITLE} === "Sevencred"`, "a mais antiga", 3000).catch(() => {});
+  t.equal(await page.evaluate(address), "/pt-BR/career/sevencred", "a seta troca de experiência e de endereço");
+
+  await page.press("Escape");
+  await page.waitFor(`!document.querySelector("dialog[open]")`, "a janela fechar", 3000).catch(() => {});
+  t.equal(await page.evaluate(address), "/pt-BR/career", "Esc fecha e volta ao endereço da lista");
+  t.equal(await page.evaluate("scrollY"), before, "com a lista onde estava");
+  t.ok(await page.evaluate(`document.activeElement === document.querySelector(${JSON.stringify(opener("nectar-crm"))})`), "e o foco em quem abriu");
+
+  await page.click(opener("nectar-crm"));
+  await page.waitFor(`!!document.querySelector("dialog[open] h2")`, "a janela de novo", 8000);
+  await page.back();
+  await page.waitFor(`!document.querySelector("dialog[open]")`, "a janela fechar", 3000).catch(() => {});
+  await sleep(300);
+  t.equal(await page.evaluate(address), "/pt-BR/career", "voltar do navegador fecha a janela");
+  await page.call("Page.navigateToHistoryEntry", {
+    entryId: await page.call("Page.getNavigationHistory").then(({ currentIndex, entries }) => entries[currentIndex + 1].id),
+  });
+  await page.waitFor(`${WINDOW_TITLE} === "Nectar CRM"`, "avançar reabrir", 3000).catch(() => {});
+  t.equal(await page.evaluate(WINDOW_TITLE), "Nectar CRM", "avançar reabre a janela");
+  await page.press("Escape");
+  await sleep(400);
+
+  t.equal(await page.evaluate("window.__transitions"), 0, "nada disso é uma passagem de página");
+  t.ok(await page.evaluate("window.__same === true"), "tudo sem recarregar o documento");
+  t.equal(page.errors, [], "nenhum erro no console");
+}
+
+/* ── os destaques ───────────────────────────────────────────────────────── */
+
+const CAROUSEL = "section[aria-roledescription=carousel]";
+const HIGHLIGHTS = `document.querySelector(${JSON.stringify(CAROUSEL)})`;
+
+async function highlights(page, t, { motion }) {
+  await site(page, "/en/projects", { motion });
+  const running = () => page.evaluate(`!!${HIGHLIGHTS}.querySelector("[data-running]")`);
+  if (motion === "reduce") {
+    t.equal(await running(), false, "com movimento reduzido, os destaques não passam sozinhos");
+  } else {
+    await page.evaluate(`${HIGHLIGHTS}.scrollIntoView({ block: "center", behavior: "instant" })`);
+    await sleep(300);
+    t.equal(await running(), true, "à vista, os destaques passam sozinhos");
+    await page.click(`${CAROUSEL} [data-rotation]`);
+    await sleep(100);
+    t.equal(await running(), false, "o botão os pausa");
+    t.equal(
+      await page.evaluate(`${HIGHLIGHTS}.querySelector("[data-rotation]").textContent.trim()`),
+      en.site.n1.pages.projects.highlights.play,
+      "e passa a oferecer seguir",
+    );
+  }
+  // Escolher um destaque mostra o dele, e só o dele.
+  await page.click(`${CAROUSEL} ul > li:nth-child(2) button`);
+  await sleep(200);
+  const state = await page.evaluate(`({
+    shown: [...${HIGHLIGHTS}.querySelectorAll("[role=group]")].map((s) => !s.hidden),
+    pressed: [...${HIGHLIGHTS}.querySelectorAll("ul button")].map((b) => b.getAttribute("aria-pressed")),
+  })`);
+  t.equal(state.shown.indexOf(true), 1, "o escolhido à vista");
+  t.equal(state.shown.filter(Boolean).length, 1, "e só ele");
+  t.equal(state.pressed[1], "true", "marcado como escolhido");
+  t.equal(page.errors, [], "nenhum erro no console");
+}
+
+/* ── o resumo impresso ──────────────────────────────────────────────────── */
+
+async function summaryPrinted(page, t) {
+  for (const locale of ["en", "pt-BR"]) {
+    await site(page, `/${locale}/summary`);
+    const { data } = await page.call("Page.printToPDF", { paperWidth: 8.27, paperHeight: 11.69, preferCSSPageSize: true });
+    const pages = (Buffer.from(data, "base64").toString("latin1").match(/\/Type\s*\/Page[^s]/g) ?? []).length;
+    t.equal(pages, 1, `${locale}: o resumo cabe numa folha A4`);
+  }
+}
+
+export function n1PageCases() {
+  return [
+    { name: "n1-páginas:sem holograma", run: withoutHolo },
+    { name: "n1-páginas:um título", run: onePage },
+    { name: "n1-páginas:janela da carreira", run: (page, t) => careerWindow(page, t, { motion: "no-preference" }) },
+    { name: "n1-páginas:janela da carreira · movimento reduzido", run: (page, t) => careerWindow(page, t, { motion: "reduce" }) },
+    { name: "n1-páginas:destaques", run: (page, t) => highlights(page, t, { motion: "no-preference" }) },
+    { name: "n1-páginas:destaques · movimento reduzido", run: (page, t) => highlights(page, t, { motion: "reduce" }) },
+    { name: "n1-páginas:resumo numa folha", run: summaryPrinted },
+  ];
+}
