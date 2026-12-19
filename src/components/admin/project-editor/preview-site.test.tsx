@@ -37,7 +37,7 @@ vi.mock("@/lib/db", () => ({
 
 const { saveProject } = await import("@/app/_actions/admin-projects");
 const { getAllProjects } = await import("@/lib/projects-repo");
-const { ProjectCard } = await import("@/components/site/projects/project-card");
+const { ProjectCard } = await import("@/components/n1/pages/projects/project-card");
 const { ProjectPreview, previewRow } = await import("./preview");
 const { seedText, seedCaseText } = await import("@/lib/project-text");
 

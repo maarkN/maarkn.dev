@@ -6,7 +6,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
  * The list and the detail of the projects, from `projects-repo` to the HTML
  * the server sends: what is there without JavaScript. Without a database the
  * seed; with one, its rows. What only the browser does (the highlights passing,
- * the gallery window, copying) is in `components/site/projects`.
+ * the gallery window, copying) is in `components/n1/pages/projects`.
  */
 
 const held = vi.hoisted(() => ({ configured: false, rows: [] as Record<string, unknown>[] }));
@@ -37,7 +37,7 @@ const parse = (html: string) => new JSDOM(html).window.document;
 
 const { default: ListPage } = await import("./page");
 const { default: DetailPage } = await import("./[slug]/page");
-const { quickAnswers } = await import("@/components/site/projects/detail");
+const { quickAnswers } = await import("@/components/n1/pages/projects/answers");
 const { getAllProjects } = await import("@/lib/projects-repo");
 const en = (await import("@/dictionaries/en.json")).default;
 const ptBR = (await import("@/dictionaries/pt-BR.json")).default;
@@ -110,7 +110,7 @@ describe("the list, on the server", () => {
     expect(text(doc.querySelector("[role=status]"))).toBe("19 projects");
     expect(text(doc.querySelector("dl"))).toContain("Live3");
     const chips = [...doc.querySelectorAll("nav[aria-label=Categories] a")];
-    expect(chips.map(text)).toEqual(["All19", "Mine5", "Web app5", "Mobile4", "AI · Chatbots5", "Backend · APIs5"]);
+    expect(chips.map(text)).toEqual(["All19", "Personal5", "Web app5", "Mobile4", "AI · Chatbots5", "Backend · APIs5"]);
     expect(chips[0].getAttribute("aria-current")).toBe("page");
   });
 
@@ -226,7 +226,7 @@ describe("the detail, on the server", () => {
     const doc = await detail("en", "dermatology-ai-platform");
     expect(text(doc.querySelector("[class*=meta]"))).toContain("Private code");
     expect(hrefs(doc).filter((href) => href?.includes("github.com/maarkN/"))).toEqual([]);
-    expect(text(doc.body)).toContain("Source code is private");
+    expect(text(doc.body)).toContain("The source code is private");
     expect(hrefs(doc)).toContain("https://dermagenix.pro");
     expect(text(doc.body)).not.toContain("Request a demo");
   });
@@ -240,11 +240,13 @@ describe("the detail, on the server", () => {
     expect(text(doc.querySelector("dl[class*=questions]"))).toContain("NestJS, Asterisk, MongoDB, RabbitMQ e Python.");
   });
 
-  it("without images shows the projection of the icon and no gallery", async () => {
+  it("without images shows its icon on the stand and no gallery", async () => {
     const doc = await detail("en", "go-v2-fiscal-backend");
-    expect(doc.querySelector("[class*=projection][aria-hidden=true]")).not.toBeNull();
+    expect(doc.querySelector("[data-showroom][aria-hidden=true]")).not.toBeNull();
     expect(headings(doc)).not.toContain("Gallery");
-    expect(doc.querySelectorAll("img")).toHaveLength(0);
+    expect(doc.querySelector("section[aria-labelledby=gallery]")).toBeNull();
+    /* The only pictures are the icons of the projects around it. */
+    expect([...doc.querySelectorAll("img")].filter((img) => !img.closest("picture"))).toHaveLength(0);
   });
 
   it("with images shows the screen and the gallery, in order, with captions and text alternatives", async () => {
@@ -274,8 +276,8 @@ describe("the detail, on the server", () => {
       "/uploads/c.webp",
     ]);
     expect([...gallery.querySelectorAll("[lang]")].map((el) => el.getAttribute("lang"))).toEqual(["pt-BR"]);
-    expect(doc.querySelector("[class*=screen] h2")?.textContent).toBe("The board");
-    expect(doc.querySelector("[class*=projection]")).toBeNull();
+    expect(doc.querySelector("figure[class*=screen] figcaption")?.textContent).toBe("The board");
+    expect(doc.querySelector("[data-showroom]")).toBeNull();
   });
 
   it("is in the language of the page, and marks what only exists in the other", async () => {
@@ -303,7 +305,10 @@ describe("the detail, on the server", () => {
 });
 
 describe("the quick questions, for each situation", () => {
-  const labels = (dict: typeof en) => ({ questions: dict.projects.detail.questions, privateNote: dict.projects.privateNote });
+  const labels = (dict: typeof en) => ({
+    questions: dict.site.n1.pages.project.questions,
+    privateNote: dict.site.n1.pages.project.privateNote,
+  });
   const answers = async (locale: "en" | "pt-BR", slug: string, change: Record<string, unknown> = {}) => {
     const project = { ...(await getAllProjects(locale)).find((p) => p.slug === slug)!, ...change };
     return Object.fromEntries(
@@ -328,7 +333,9 @@ describe("the quick questions, for each situation", () => {
   it("say whether the code is open, from the visibility and the repository", async () => {
     expect((await answers("en", "jobradar-ai"))["Is the code open?"]).toBe("Yes, on github.com.");
     expect((await answers("en", "jobradar-ai", { links: {} }))["Is the code open?"]).toBe("It is not published.");
-    expect((await answers("pt-BR", "drug-leaflet-platform"))["O código é aberto?"]).toBe(ptBR.projects.privateNote);
+    expect((await answers("pt-BR", "drug-leaflet-platform"))["O código é aberto?"]).toBe(
+      ptBR.site.n1.pages.project.privateNote,
+    );
   });
 
   it("sum up the role and list the technologies in the language of the page", async () => {
