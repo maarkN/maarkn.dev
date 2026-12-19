@@ -256,7 +256,8 @@ const nextConfig: NextConfig = {
     // a CSS module that the backoffice and the site both import (N1's card in
     // the project preview, the technology logos) pulled the backoffice's
     // sheet, the old holo primitives included, into every page of the site:
-    // 186 kB of render-blocking CSS on the home, against 117 kB with `graph`.
+    // 186 kB of render-blocking CSS on the home, against 117 kB with `graph`,
+    // and with `inlineCss` (below) that CSS would go in every page's HTML.
     // `node scripts/e2e-site.mjs --only "n1-páginas:sem holograma"` checks it.
     cssChunking: "graph",
     // The CSS goes in the HTML as `<style>` elements, with no stylesheet to
