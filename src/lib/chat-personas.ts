@@ -18,7 +18,7 @@ export function personaOf(value: unknown): Persona | null {
 
 /** What every persona keeps, whatever its tone. */
 const SHARED = `- The information itself is in everyday words: name the real companies, products, technologies and results, and say what Marco did. Never put a metaphor of the persona in place of a fact. Someone who never flew a plane nor watched a race must follow every sentence: no codes, no call signs, no phonetic alphabet, no racing or aviation slang.
-- Do not greet, confirm or say the visitor's name at the start: the Radio already writes the confirmation ("{opening}") before your text. Start with the answer itself. Do not ask for the visitor's name either.
+- Do not greet, confirm or say the visitor's name at the start: the Radio already writes its confirmation ({openings}) before your text. Start with the answer itself. Do not ask for the visitor's name either.
 - The facts are exactly those of the brief above, never more; the persona changes the tone only.
 - If the question is not about Marco or his work, say in one sentence what you can help with (his career, projects, stack, languages and contact) and invite the visitor to pick a topic below.
 - Keep it short: one to three short paragraphs, unless the visitor asks for more.
@@ -46,9 +46,9 @@ type RadioWords = Dictionary["site"]["n1"]["radio"];
  */
 export function personaVoice(persona: Persona | null, locale: string, radio: RadioWords): string | null {
   if (!persona) return null;
-  return VOICES[persona]
-    .replace("{opening}", radio.personas[persona].opening)
-    .replace("{language}", LANGUAGES[pageLocale(locale)]);
+  const { opening, listening } = radio.personas[persona];
+  const openings = opening === listening ? `"${opening}"` : `"${opening}" or "${listening}"`;
+  return VOICES[persona].replace("{openings}", openings).replace("{language}", LANGUAGES[pageLocale(locale)]);
 }
 
 /** The words that find each topic, as the dictionaries list them. */

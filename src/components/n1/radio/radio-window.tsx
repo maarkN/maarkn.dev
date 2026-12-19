@@ -76,7 +76,8 @@ const lastId = (conversation: Conversation | null) => conversation?.messages.at(
 export function RadioWindow({ open, onClose, locale, labels, stream }: RadioWindowProps) {
   const conversation = useSyncExternalStore(subscribe, snapshot, () => null);
   const [draft, setDraft] = useState("");
-  const [said, setSaid] = useState("");
+  /** What the live region says now; `n` makes each announcement a new node, so the same words are said again. */
+  const [said, setSaid] = useState<{ text: string; n: number } | null>(null);
   const [Answer, setAnswer] = useState<ComponentType<AnswerProps> | null>(null);
   const loadingAnswer = useRef(false);
   const input = useRef<HTMLInputElement>(null);
@@ -87,7 +88,7 @@ export function RadioWindow({ open, onClose, locale, labels, stream }: RadioWind
   if (open && baseline === null) setBaseline(lastId(snapshot()));
   if (!open && baseline !== null) {
     setBaseline(null);
-    setSaid("");
+    setSaid(null);
   }
   /** What was announced: each message once, by its id and how it ended. */
   const announced = useRef(new Set<string>());
@@ -110,14 +111,15 @@ export function RadioWindow({ open, onClose, locale, labels, stream }: RadioWind
   }, [open]);
 
   // Opened with a question (from the search), or sent one while open: asked
-  // at once, never taken for a name.
+  // at once, never taken for a name. With an answer still on its way, or over
+  // the limit, it waits (`state.ts` keeps it) and goes as soon as it can.
   const request = useRadio();
   useEffect(() => {
-    if (!open) return;
+    if (!open || !canAsk()) return;
     const question = takeQuestion();
     if (question) say(question, context, { asked: true });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, request]);
+  }, [open, request, busy, limited]);
 
   // The renderer of the answers comes with the first one; until then, the text as it is.
   const answering = conversation?.messages.some((message) => message.from === "radio" && message.kind === "answer");
@@ -175,7 +177,8 @@ export function RadioWindow({ open, onClose, locale, labels, stream }: RadioWind
     // its text is not read), and not later: the next answer does not hold it.
     sayTimer.current ??= setTimeout(() => {
       sayTimer.current = null;
-      setSaid(pending.current.join(" "));
+      const text = pending.current.join(" ");
+      setSaid((before) => ({ text, n: (before?.n ?? 0) + 1 }));
       pending.current = [];
     }, 80);
   }, [open, conversation, labels]);
@@ -283,7 +286,7 @@ export function RadioWindow({ open, onClose, locale, labels, stream }: RadioWind
       </ol>
 
       <p className={styles.hidden} aria-live="polite" aria-atomic="true">
-        {said}
+        {said && <span key={said.n}>{said.text}</span>}
       </p>
 
       <div role="group" aria-label={labels.topicsLabel} className={styles.topics}>

@@ -50,12 +50,20 @@ A primeira mensagem de toda conversa SHALL ser a saudação da persona, em portu
 - **WHEN** o visitante responde "Oi"
 - **THEN** "Oi" não vira o nome do visitante
 
+#### Scenario: Concordar ou rir não é nome
+- **WHEN** o visitante responde "Beleza", "Legal", "Cool", "kkk" ou "hmm"
+- **THEN** a resposta não vira o nome do visitante
+
+#### Scenario: Nome de um tema, apresentado
+- **WHEN** o visitante responde "Me chamo Marco"
+- **THEN** o Rádio guarda "Marco" como o nome, e "Marco" sozinho continua uma pergunta sobre Marco
+
 #### Scenario: Nome esquecido
 - **WHEN** o visitante recarrega a página ou troca de canal
 - **THEN** o Rádio não lembra o nome
 
 ### Requirement: Linguagem simples
-As respostas do Rádio SHALL ser escritas, em português e inglês, para quem não conhece aviação nem automobilismo: a persona aparece no tom da saudação e na abertura das respostas ("Rota confirmada" | "Course confirmed" na Torre, "Recebido" | "Copy" no Engenheiro), e a informação vem em palavras do dia a dia, no idioma da página.
+As respostas do Rádio SHALL ser escritas, em português e inglês, para quem não conhece aviação nem automobilismo: a persona aparece no tom da saudação e na abertura das respostas ("Rota confirmada" | "Course confirmed" na Torre, quando a pergunta é uma sugestão ou suas palavras apontam um tema, e "Na escuta" | "Loud and clear" quando não apontam; "Recebido" | "Copy" no Engenheiro), e a informação vem em palavras do dia a dia, no idioma da página.
 
 #### Scenario: Pergunta técnica
 - **WHEN** o visitante pergunta qual é a stack de Marco
@@ -63,7 +71,7 @@ As respostas do Rádio SHALL ser escritas, em português e inglês, para quem n�
 
 #### Scenario: Fora do assunto
 - **WHEN** o visitante pergunta algo que não é sobre Marco nem sobre o trabalho dele
-- **THEN** o Rádio diz com o que pode ajudar e sugere os temas
+- **THEN** o Rádio diz com o que pode ajudar e sugere os temas, e a Torre abre com "Na escuta" | "Loud and clear", sem confirmar uma rota
 
 ### Requirement: Sugestões
 O Rádio SHALL oferecer como sugestões os temas Resumo, Liderança, Projetos, Talk+, Stack, Idiomas, Contato e Currículo (Overview, Leadership, Projects, Talk+, Stack, Languages, Contact, CV). Escolher uma SHALL enviar a pergunta dela, em português e inglês; a resposta de um tema que tem seção na home SHALL terminar com "Ver seção" | "Go to section", que leva a ela, e a de Currículo, com "Baixar currículo" | "Download CV".
@@ -71,6 +79,10 @@ O Rádio SHALL oferecer como sugestões os temas Resumo, Liderança, Projetos, T
 #### Scenario: Ir à seção
 - **WHEN** o visitante escolhe Talk+ e a resposta termina
 - **THEN** "Ver seção" leva ao Talk+ na home, e o Rádio fecha
+
+#### Scenario: Ir à seção de outra página
+- **WHEN** o visitante, numa página interna, ativa "Ver seção" com um clique ou com `Enter`
+- **THEN** a home abre na seção sem recarregar o documento, o foco vai ao título da seção, e a conversa continua lá na próxima abertura
 
 #### Scenario: Currículo
 - **WHEN** o visitante escolhe Currículo
@@ -108,7 +120,7 @@ Sem modelo de IA configurado, cada persona SHALL responder com respostas prepara
 
 #### Scenario: Tema desconhecido
 - **WHEN** não há modelo configurado e a pergunta não corresponde a nenhum tema
-- **THEN** a resposta é "Posso te ajudar com a carreira, os projetos, a stack, os idiomas e o contato do Marco. Selecione um tema abaixo." | "I can help with Marco’s career, projects, stack, languages or contact details. Choose a topic below."
+- **THEN** depois da abertura da persona ("Na escuta" | "Loud and clear" na Torre, "Recebido" | "Copy" no Engenheiro, com o nome quando há), a resposta é "Posso te ajudar com a carreira, os projetos, a stack, os idiomas e o contato do Marco. Selecione um tema abaixo." | "I can help with Marco’s career, projects, stack, languages or contact details. Choose a topic below."
 
 #### Scenario: Limite sem modelo
 - **WHEN** não há modelo configurado e o visitante passa do limite
@@ -119,7 +131,7 @@ A janela do Rádio SHALL prender o foco enquanto está aberta, anunciar cada men
 
 #### Scenario: Leitor de tela
 - **WHEN** chega uma resposta
-- **THEN** o leitor de tela a anuncia uma vez, sem repetir as anteriores
+- **THEN** o leitor de tela a anuncia uma vez, sem repetir as anteriores, também quando ela diz as mesmas palavras da anterior
 
 #### Scenario: Só teclado
 - **WHEN** o visitante usa só o teclado
@@ -157,6 +169,10 @@ O Rádio, a assistente do site, SHALL abrir numa janela a partir de qualquer pá
 #### Scenario: Pergunta vinda da busca
 - **WHEN** a busca do site envia ao Rádio uma frase sem resultado
 - **THEN** o Rádio abre e envia a frase como pergunta
+
+#### Scenario: Pergunta vinda da busca com resposta chegando
+- **WHEN** a busca envia uma frase enquanto uma resposta ainda chega, ou com o limite atingido
+- **THEN** a frase espera e vai como pergunta assim que a resposta termina ou o limite passa
 
 #### Scenario: Falha ao baixar
 - **WHEN** o código do Rádio não chega na primeira abertura

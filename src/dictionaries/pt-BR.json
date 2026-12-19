@@ -1557,13 +1557,15 @@
             "name": "Torre de Goiânia",
             "greeting": "{greeting}, aqui é da central de comandos de Goiânia, Brasil. Vou conduzir seu voo até o destino desejado. Pode me confirmar seu nome?",
             "named": "Certo, {name}, estou aqui para te auxiliar. Há alguma informação que deseja saber?",
-            "opening": "Rota confirmada"
+            "opening": "Rota confirmada",
+            "listening": "Na escuta"
           },
           "engineer": {
             "name": "Engenheiro de corrida",
             "greeting": "{greeting}, aqui é o engenheiro do box. Rádio aberto. Qual é o seu nome?",
             "named": "Prazer, {name}. Quer um resumo da carreira do Marco ou prefere conhecer um projeto?",
-            "opening": "Recebido"
+            "opening": "Recebido",
+            "listening": "Recebido"
           }
         },
         "topicsLabel": "Temas",

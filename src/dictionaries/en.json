@@ -1558,13 +1558,15 @@
             "name": "Goiânia Tower",
             "greeting": "{greeting}, this is the Goiânia command center, in Brazil. I’ll guide your flight to the destination you choose. Can you confirm your name?",
             "named": "All right, {name}, I’m here to help. Is there anything you’d like to know?",
-            "opening": "Course confirmed"
+            "opening": "Course confirmed",
+            "listening": "Loud and clear"
           },
           "engineer": {
             "name": "Race engineer",
             "greeting": "{greeting}, race engineer here. Radio check. What’s your name?",
             "named": "Nice to meet you, {name}. Would you like a career overview or a project tour?",
-            "opening": "Copy"
+            "opening": "Copy",
+            "listening": "Copy"
           }
         },
         "topicsLabel": "Topics",

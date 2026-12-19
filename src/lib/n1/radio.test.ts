@@ -136,6 +136,12 @@ describe("a name in reply to the greeting", () => {
     ["Oi, me chamo Ana", "Ana"],
     ["Hi, I'm Ana", "Ana"],
     ["Boa tarde, sou a Ana", "Ana"],
+    ["Beleza, me chamo Ana", "Ana"],
+    ["Cool, I'm Ana", "Ana"],
+    // Introduced, Marco is a name; alone, a question about him (below).
+    ["Me chamo Marco", "Marco"],
+    ["Sou o Marco", "Marco"],
+    ["I'm Marco", "Marco"],
   ])("%s → %s", (said, name) => {
     expect(nameFrom(said, TERMS)).toBe(name);
   });
@@ -167,6 +173,29 @@ describe("a name in reply to the greeting", () => {
     "ana@example.com",
     "Meu nome é Ana e quero saber da carreira do Marco",
     "Eu queria saber mais sobre os projetos dele",
+    "Marco",
+    "Sou o Marco e quero o currículo",
+    "Beleza",
+    "Legal",
+    "Blz",
+    "Boa",
+    "Fala",
+    "Entendi",
+    "Depois",
+    "Testando",
+    "Cool",
+    "Nice",
+    "Sure",
+    "kkk",
+    "KKKKK",
+    "haha",
+    "rsrs",
+    "hmm",
+    "Hum",
+    "Ahn",
+    "I'm here",
+    "I'm just looking",
+    "Sou nova aqui",
   ])("%s is not a name", (said) => {
     expect(nameFrom(said, TERMS)).toBeNull();
   });

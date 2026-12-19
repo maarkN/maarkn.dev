@@ -199,7 +199,8 @@ describe("the name", () => {
     expect(stream).toHaveBeenCalledTimes(1);
     expect(calls[0]!.messages).toEqual([{ role: "user", content: "Oi" }]);
     await calls[0]!.finish({ status: "done", text: PT.fallback });
-    expect(bubbles().at(-1)).toBe(`Torre de GoiâniaRota confirmada. ${PT.fallback}`);
+    // No topic in its words: the tower hears it, and does not confirm a route.
+    expect(bubbles().at(-1)).toBe(`Torre de GoiâniaNa escuta. ${PT.fallback}`);
   });
 
   it("is asked once: after it, a name-like reply is a question", async () => {
@@ -380,6 +381,24 @@ describe("the window", () => {
     expect(live.textContent).toBe("Rota confirmada. Marco é Tech Lead.");
   });
 
+  it("announces the same words again when a new message says them", async () => {
+    await openAt(15);
+    await act(async () => vi.advanceTimersByTime(100));
+    await type("ele faz malabares?");
+    await calls[0]!.finish({ status: "done", text: PT.fallback });
+    await act(async () => vi.advanceTimersByTime(100));
+    const live = $("[aria-live=polite]");
+    const first = live.firstElementChild;
+    expect(live.textContent).toBe(`Na escuta. ${PT.fallback}`);
+    await type("ele faz malabares?");
+    await calls[1]!.finish({ status: "done", text: PT.fallback });
+    await act(async () => vi.advanceTimersByTime(100));
+    // The same words, in a new node: a reader hears them again.
+    expect(live.textContent).toBe(`Na escuta. ${PT.fallback}`);
+    expect(live.firstElementChild).not.toBe(first);
+    expect(live.children).toHaveLength(1);
+  });
+
   it("does not hold an announcement for the next answer", async () => {
     await openAt(15);
     await act(async () => vi.advanceTimersByTime(100));
@@ -409,6 +428,33 @@ describe("the window", () => {
     await openAt(15);
     expect(stream).toHaveBeenCalledTimes(1);
     expect(calls[0]!.messages).toEqual([{ role: "user", content: "Ana" }]);
+  });
+
+  it("keeps a phrase the search sends while an answer arrives, and asks it once that answer ends", async () => {
+    await openAt(15);
+    await type("Quem é o Marco?");
+    await act(async () => openRadio("ele faz malabares?"));
+    expect(stream).toHaveBeenCalledTimes(1);
+    await calls[0]!.finish({ status: "done", text: PT.topics.overview.answer });
+    expect(stream).toHaveBeenCalledTimes(2);
+    expect(calls[1]!.messages.at(-1)).toEqual({ role: "user", content: "ele faz malabares?" });
+  });
+
+  it("over the limit, keeps the phrase the search sends until the limit ends", async () => {
+    await openAt(15);
+    await type("Quem é o Marco?");
+    const retryAt = new Date(2026, 11, 18, 16, 5).getTime();
+    await calls[0]!.finish({
+      status: "error",
+      text: "",
+      error: Object.assign(new Error("x"), { kind: "rate_limited", status: 429, rateLimit: { retryAt } }) as ChatError,
+    });
+    await act(async () => openRadio("ele faz malabares?"));
+    expect(stream).toHaveBeenCalledTimes(1);
+    expect($("[data-trouble=limit]")).not.toBeNull();
+    await act(async () => vi.advanceTimersByTime(retryAt - Date.now() + 10));
+    expect(stream).toHaveBeenCalledTimes(2);
+    expect(calls[1]!.messages.at(-1)).toEqual({ role: "user", content: "ele faz malabares?" });
   });
 
   it("asks a question the search sends while it is open, even the same one twice", async () => {

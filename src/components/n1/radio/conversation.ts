@@ -2,6 +2,7 @@ import { streamChat, type ChatError, type ChatTurn } from "@/lib/chat-client";
 import {
   drawPersona,
   greetingPeriod,
+  matchTopic,
   nameFrom,
   otherPersona,
   type GreetingPeriod,
@@ -132,11 +133,28 @@ export function stop() {
   controller?.abort();
 }
 
-/** "Rota confirmada, Ana." — the persona's confirmation, with the name when there is one. */
-export function openingOf(persona: Persona, name: string | null, labels: AskContext["labels"]): string {
-  const { opening } = labels.personas[persona];
-  return `${opening}${name ? `, ${name}` : ""}.`;
+/**
+ * "Rota confirmada, Ana." — the persona's confirmation, with the name when
+ * there is one. A question whose words name no topic is not confirmed as a
+ * route: the Rádio says it hears ("Na escuta, Ana."), which also reads well
+ * before "Posso te ajudar com…", the prepared answer when it did not understand.
+ */
+export function openingOf(
+  persona: Persona,
+  name: string | null,
+  labels: AskContext["labels"],
+  { recognized = true }: { recognized?: boolean } = {},
+): string {
+  const { opening, listening } = labels.personas[persona];
+  return `${recognized ? opening : listening}${name ? `, ${name}` : ""}.`;
 }
+
+/** The words that find each topic, from the labels. */
+const termsOf = (labels: AskContext["labels"]) =>
+  Object.fromEntries(Object.entries(labels.topics).map(([key, words]) => [key, words.terms])) as Record<
+    TopicKey,
+    readonly string[]
+  >;
 
 /** Whether a question can go now: nothing on its way, and not over the limit. */
 export function canAsk(now = Date.now()): boolean {
@@ -160,10 +178,7 @@ export function say(
   const question = text.trim();
   if (!conversation || !question || !canAsk()) return false;
   if (!topic && !asked && awaitsName(conversation)) {
-    const terms = Object.fromEntries(
-      Object.entries(context.labels.topics).map(([key, words]) => [key, words.terms]),
-    ) as Record<TopicKey, readonly string[]>;
-    const name = nameFrom(question, terms);
+    const name = nameFrom(question, termsOf(context.labels));
     if (name) {
       update((now) => ({
         ...now,
@@ -222,7 +237,7 @@ async function answer(question: string, topic: TopicKey | null, { locale, labels
       id,
       from: "radio",
       kind: "answer",
-      opening: openingOf(persona, name, labels),
+      opening: openingOf(persona, name, labels, { recognized: !!topic || !!matchTopic(question, termsOf(labels)) }),
       text: "",
       state: "streaming",
       question,

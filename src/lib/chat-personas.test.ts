@@ -26,7 +26,8 @@ describe("the personas of the Rádio", () => {
       expect(prompt.startsWith(SYSTEM_PROMPT)).toBe(true);
       expect(prompt.endsWith(voice)).toBe(true);
       // The model starts with the answer: the Rádio writes the confirmation before it.
-      expect(voice).toContain(`("${RADIO[locale].personas[persona].opening}")`);
+      const { opening, listening } = RADIO[locale].personas[persona];
+      expect(voice).toContain(opening === listening ? `("${opening}")` : `("${opening}" or "${listening}")`);
       expect(voice).toContain(locale === "pt-BR" ? "Brazilian Portuguese" : "English");
       expect(voice).not.toMatch(/\{\w+\}/);
     }
