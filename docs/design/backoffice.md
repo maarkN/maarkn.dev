@@ -1,6 +1,6 @@
 # Telas do backoffice
 
-Mesma linguagem do site, com volume mais baixo: uma folha única sobre planos diagonais. Rotas em inglês, sem prefixo de idioma; interface em PT e EN, com troca no menu da conta e início pelo idioma do site. Três temas.
+A linguagem do holograma ([fundamentos.md](./fundamentos.md), [moldura.md](./moldura.md)), que foi a do site antes do N1, com volume mais baixo: uma folha única sobre planos diagonais. Rotas em inglês, sem prefixo de idioma; interface em PT e EN, com troca no menu da conta e início pelo idioma do site. Três temas.
 
 ## Navegação
 
