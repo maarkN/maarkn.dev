@@ -1,12 +1,21 @@
-/* The garage of projects, on paper (group 5). */
+/* Projects, on paper (the prototype's phone.css, "Projects and device", and
+   responsive.css): the text and the list of the apps, the phone, the case.
+   The section's frame is the grid; the kicker and the title the shell puts
+   in it (sections/shell.tsx) take the first column with the text under
+   them. The phone itself is src/components/n1/phone/phone.module.css. */
+
 .garage {
   overflow: clip;
   isolation: isolate;
+}
+/* Above the plain paper of the surface (n1.css). */
+.garage.garage[data-surface] {
   background: radial-gradient(ellipse at 55% 40%, #fafbf9 0%, #e8e9e5 75%);
 }
+/* The faint grid behind the phone. */
 .garage::before {
-  position: absolute;
   content: "";
+  position: absolute;
   inset: 0;
   z-index: -1;
   background-image:
@@ -15,10 +24,503 @@
   background-size: 52px 52px;
   mask-image: linear-gradient(90deg, transparent 25%, #0009 48%, transparent 81%);
 }
+
 .showcase {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
+  display: grid;
+  grid-template-columns: 31% 38% 24%;
+  grid-template-rows: 1fr auto auto auto 1fr;
+  justify-content: space-between;
+  align-items: center;
   min-height: calc(100svh - var(--head));
   padding: clamp(30px, 4.5svh, 76px) 0;
+}
+.showcase > * {
+  min-width: 0;
+}
+.showcase > p {
+  grid-area: 2 / 1;
+  align-self: end;
+}
+.showcase > h2 {
+  grid-area: 3 / 1;
+  font-size: clamp(70px, 7.7vw, 145px);
+}
+.copy {
+  grid-area: 4 / 1;
+  align-self: start;
+}
+.stage {
+  grid-area: 1 / 2 / -1;
+}
+.case {
+  grid-area: 1 / 3 / -1;
+}
+
+/* ── the diagonal the paper comes in on (1031 px and up) ─────────────────── */
+
+/* The dark of the section before, above a line from the left (18% of the
+   screen down) to the right corner, and the orange band along it. The
+   scene scales it to nothing as the section comes in (sections/garage/
+   garage.tsx); without JavaScript, or with reduced motion, it is not there. */
+.wedge {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  z-index: 3;
+  width: 100vw;
+  height: 19.8vh;
+  margin-left: -50vw;
+  pointer-events: none;
+  transform: scaleY(0);
+  transform-origin: 50% 0;
+}
+.wedge i {
+  position: absolute;
+  inset: 0;
+}
+.wedge i:first-child {
+  background: var(--deep);
+  clip-path: polygon(0 0, 100% 0, 0 90.909%);
+}
+.wedge i:last-child {
+  background: linear-gradient(-5deg, var(--orange) 58%, #ff8843);
+  clip-path: polygon(0 90.909%, 100% 0, 100% 6.364%, 0 100%);
+}
+
+/* ── the text and the list ───────────────────────────────────────────────── */
+
+.copy > p {
+  max-width: 32ch;
+  margin-top: 18px;
+  font-size: clamp(16px, 1.21vw, 20px);
+}
+
+.list {
+  max-width: 465px;
+  margin: 35px 0 21px;
+  padding: 0;
+  list-style: none;
+}
+.listItem {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  width: 100%;
+  padding: 17px 0;
+  border-top: 1px solid var(--line);
+  color: var(--text);
+}
+li:last-child > .listItem {
+  border-bottom: 1px solid var(--line);
+}
+/* Pressed or pointed at: the app moves in a little, its arrow lights. */
+.listItem > * {
+  transition: transform 0.25s var(--ease);
+}
+.listItem > svg[data-icon] {
+  flex: none;
+  margin-left: auto;
+  transition:
+    transform 0.25s var(--ease),
+    color 0.2s;
+}
+.listItem[aria-pressed="true"] > span,
+button.listItem:hover > span {
+  transform: translateX(9px);
+}
+.listItem[aria-pressed="true"] > svg[data-icon],
+button.listItem:hover > svg[data-icon] {
+  color: var(--accent-2);
+  transform: translateX(3px);
+}
+.listIcon {
+  flex: none;
+}
+.listIcon img {
+  width: clamp(42px, 3.4vw, 59px);
+  height: auto;
+  border-radius: 23%;
+}
+.listName {
+  display: grid;
+  text-align: left;
+}
+.listName b {
+  font-size: clamp(18px, 1.48vw, 25px);
+  line-height: 1.18;
+  letter-spacing: -0.045em;
+}
+.listName small {
+  color: var(--text-2);
+  font-size: 14px;
+  font-weight: 450;
+}
+
+/* Without JavaScript the list is the projects: what each one was, below it. */
+.details {
+  padding: 0 0 17px;
+  border-bottom: 1px solid var(--line);
+  color: var(--text-2);
+  font-size: 15px;
+  line-height: 1.5;
+}
+.details > * + * {
+  margin-top: 8px;
+}
+.details p:first-child {
+  font: 600 11px / 1.6 var(--face-mono);
+  letter-spacing: 0.085em;
+  text-transform: uppercase;
+}
+
+.talk {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  font-weight: 600;
+}
+.talk > svg[data-icon="braces"] {
+  color: var(--accent);
+  font-size: 20px;
+}
+.talk:hover {
+  color: var(--accent);
+}
+
+/* ── the phone's stage ───────────────────────────────────────────────────── */
+
+.stage {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  perspective: 1700px;
+}
+.tools {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 22px;
+}
+.tools button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 38px;
+  font: 600 11px / 1.3 var(--face-mono);
+  letter-spacing: 0.035em;
+  text-transform: uppercase;
+}
+.tools button:not(:disabled):hover {
+  color: var(--accent);
+}
+/* No app open: nothing to go back from, nothing to expand. */
+.tools button:disabled {
+  visibility: hidden;
+}
+
+/* ── the case ────────────────────────────────────────────────────────────── */
+
+.casePanel {
+  animation: reveal var(--dur-reveal) var(--ease);
+}
+@keyframes reveal {
+  from {
+    opacity: 0.1;
+    transform: translateY(10px);
+  }
+}
+.case :where(.role, .kicker) {
+  color: var(--text-2);
+  font: 600 11px / 1.6 var(--face-mono);
+  letter-spacing: 0.085em;
+  text-transform: uppercase;
+}
+.case h3 {
+  margin: 14px 0 19px;
+  font-size: clamp(34px, 3vw, 58px);
+  font-weight: 650;
+  line-height: 1.04;
+  letter-spacing: -0.067em;
+}
+.case .text {
+  color: #3f4246;
+  font-size: clamp(16px, 1.24vw, 19px);
+  font-weight: 450;
+  line-height: 1.56;
+  letter-spacing: -0.02em;
+}
+.stack {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin: 18px 0 0;
+  padding: 0;
+  font-size: 14px;
+  font-weight: 650;
+  list-style: none;
+}
+.hint,
+.gesture {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 26px 0 12px;
+  font-size: 15px;
+  font-weight: 550;
+  line-height: 1.5;
+}
+.hint > svg[data-icon] {
+  flex: none;
+  margin-top: 0.1em;
+  color: var(--accent-2);
+}
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 22px;
+  font-size: 15px;
+  font-weight: 600;
+}
+.links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+}
+.links a:hover {
+  color: var(--accent);
+}
+
+/* The panel before an app is open: three stripes, the invitation, the gesture. */
+.stripes {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 24px;
+}
+.stripes i {
+  display: block;
+  width: 7px;
+  height: 22px;
+  background: var(--orange);
+  transform: skew(-25deg);
+}
+.gesture {
+  display: grid;
+  color: var(--text-2);
+  font-size: 14px;
+}
+.gesture i {
+  display: block;
+  width: 78px;
+  height: 4px;
+  border-radius: 12px;
+  background: #17191a;
+}
+
+/* ── widths ──────────────────────────────────────────────────────────────── */
+
+@media (max-width: 1200px) {
+  .showcase {
+    grid-template-columns: 29% 35% 29%;
+  }
+  .showcase > p {
+    font-size: 10px;
+  }
+  .listItem {
+    gap: 11px;
+  }
+  .case h3 {
+    font-size: 35px;
+  }
+}
+
+/* Two columns: the text, the list and the case on the left, the phone held on the right. */
+@media (max-width: 1030px) {
+  .wedge {
+    display: none;
+  }
+  .showcase {
+    grid-template-columns: 46% 48%;
+    grid-template-rows: auto auto auto 1fr;
+    align-items: start;
+    min-height: 0;
+    padding: 72px 0;
+  }
+  .showcase > p {
+    grid-area: 1 / 1;
+    margin-top: 24px;
+  }
+  .showcase > h2 {
+    grid-area: 2 / 1;
+  }
+  .copy {
+    grid-area: 3 / 1;
+  }
+  .case {
+    grid-area: 4 / 1;
+  }
+  .stage {
+    position: sticky;
+    top: 84px;
+    grid-area: 1 / 2 / span 4;
+    align-self: center;
+  }
+  .case[data-start] {
+    display: none;
+  }
+  .case h3 {
+    margin: 8px 0 13px;
+  }
+  .hint {
+    margin: 14px 0 3px;
+  }
+  .case .role {
+    margin-top: 24px;
+  }
+  .list {
+    margin: 23px 0 10px;
+  }
+}
+
+/* One column: three cards side by side, the phone under them, the case
+   only while an app is open. */
+@media (max-width: 760px) {
+  .showcase {
+    grid-template-columns: 100%;
+    grid-template-rows: none;
+    padding: 65px 0;
+  }
+  .showcase > p,
+  .showcase > h2,
+  .copy,
+  .stage,
+  .case {
+    grid-area: auto;
+  }
+  /* The kicker of the prototype's phone widths: tighter, so the garage's
+     fits one line at 320 px, and nearer the title. */
+  .showcase > p {
+    margin-top: 0;
+    margin-bottom: 19px;
+    letter-spacing: 0.065em;
+  }
+  .showcase > h2 {
+    font-size: var(--size-h2);
+  }
+  .copy > p {
+    max-width: 40ch;
+  }
+  .stage,
+  .case {
+    margin-top: 22px;
+  }
+  .list {
+    display: flex;
+    gap: 7px;
+    max-width: none;
+    margin: 22px 0 10px;
+  }
+  .list > li {
+    flex: 1;
+    min-width: 0;
+  }
+  .listItem,
+  li:last-child > .listItem {
+    flex-direction: column;
+    gap: 8px;
+    height: 100%;
+    padding: 11px 3px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    font-size: 12px;
+    text-align: center;
+  }
+  .listItem[aria-pressed="true"] {
+    border-color: #202123;
+    background: #fff;
+  }
+  .listItem[aria-pressed="true"] > span,
+  button.listItem:hover > span {
+    transform: none;
+  }
+  .listItem > svg[data-icon],
+  .listName small {
+    display: none;
+  }
+  .listName {
+    text-align: center;
+  }
+  .listName b {
+    font-size: clamp(11px, 2.9vw, 15px);
+    white-space: nowrap;
+  }
+  .listIcon img {
+    width: 35px;
+  }
+  .talk {
+    min-height: 44px;
+    gap: 8px;
+    font-size: 14px;
+  }
+  .stage {
+    position: relative;
+    top: auto;
+    align-self: auto;
+    gap: 3px;
+  }
+  .tools {
+    gap: 17px;
+  }
+  /* Controls outside the phone are 44 px targets on a phone (spec "Seções da
+     home", "Celular"); the words stay where the prototype's 40 px put them. */
+  .tools button {
+    min-height: 44px;
+  }
+  .case .role {
+    margin-top: 0;
+  }
+  .case .text {
+    font-size: 16px;
+  }
+
+  /* Without JavaScript the cards cannot hold what each project was: a list again. */
+  .list:has(noscript > *) {
+    display: block;
+  }
+  .list:has(noscript > *) .listItem {
+    flex-direction: row;
+    padding: 14px 0;
+    border-width: 1px 0 0;
+    border-radius: 0;
+    text-align: left;
+  }
+  .list:has(noscript > *) .listItem > svg[data-icon],
+  .list:has(noscript > *) .listName small {
+    display: block;
+  }
+  .list:has(noscript > *) .listName {
+    text-align: left;
+  }
+  .list:has(noscript > *) .listName b {
+    font-size: 18px;
+  }
+  .list:has(noscript > *) .listIcon img {
+    width: 42px;
+  }
+}
+
+/* Without JavaScript the phone does not answer, and the case's invitation would say it does. */
+.showcase:has(noscript > *) .case,
+.showcase:has(noscript > *) .tools {
+  display: none;
+}
+
+@media print {
+  .wedge,
+  .stage {
+    display: none;
+  }
 }

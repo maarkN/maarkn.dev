@@ -1532,7 +1532,43 @@
       },
       "projects": {
         "kicker": "Selected work · Web & mobile",
-        "title": "Projects."
+        "title": "Projects.",
+        "body": "I built these three apps for developers and healthcare teams. Try them here with fictional data.",
+        "talk": "Explore the Talk+ API",
+        "list": "Apps on the phone",
+        "phone": "Phone with the three demos",
+        "homeScreen": "Home screen",
+        "expand": "Expand",
+        "demo": "{name} demo",
+        "notification": "1 request waiting for you",
+        "start": {
+          "kicker": "Interactive demo",
+          "title": "Tap to open.",
+          "text": "Approve a command, review an AI suggestion or apply for a shift.",
+          "gesture": "Use the bottom bar to return home."
+        },
+        "project": "See the project",
+        "newTab": "opens in a new tab",
+        "apps": {
+          "remote-harness": {
+            "type": "Coding agents",
+            "role": "Personal project · Open source",
+            "text": "I built an app for following coding agents and approving their commands from a phone. I created the mobile app, the daemon that runs on the computer and the relay in Go. Messages are encrypted end to end.",
+            "how": "Open the waiting session and approve or deny the test command."
+          },
+          "dermagenix": {
+            "type": "AI-assisted records",
+            "role": "Consulting · Full stack engineering",
+            "text": "As the sole engineer, I built the API, the clinic’s web platform and app, the patient portal and the store. Every AI suggestion cites its sources and waits for a professional to accept it.",
+            "how": "Under Alertas, review a suggestion and check the source excerpt."
+          },
+          "doctorx": {
+            "type": "Medical shifts",
+            "role": "Consulting · Product modernization",
+            "text": "I took over a stalled shift marketplace. I rewrote the API in NestJS, rebuilt most of the Flutter app and built the staff admin in React. Doctors and hospitals agree on a shift and sign it in the same app.",
+            "how": "Choose a shift, view its details and send a mock offer."
+          }
+        }
       },
       "talk": {
         "kicker": "Nectar CRM · 2024",

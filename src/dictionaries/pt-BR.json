@@ -1531,7 +1531,43 @@
       },
       "projects": {
         "kicker": "Trabalhos selecionados · Web e mobile",
-        "title": "Projetos."
+        "title": "Projetos.",
+        "body": "Desenvolvi estes três apps para devs e equipes de saúde. Teste cada um com dados fictícios.",
+        "talk": "Explorar a API do Talk+",
+        "list": "Apps no telefone",
+        "phone": "Telefone com as três demonstrações",
+        "homeScreen": "Tela de início",
+        "expand": "Ampliar",
+        "demo": "Demonstração do {name}",
+        "notification": "1 permissão pendente",
+        "start": {
+          "kicker": "Demonstração interativa",
+          "title": "Toque para abrir.",
+          "text": "Você pode autorizar um comando, revisar uma sugestão da IA ou se candidatar a um plantão.",
+          "gesture": "Use a barra inferior para voltar à tela inicial."
+        },
+        "project": "Ver o projeto",
+        "newTab": "abre em outra aba",
+        "apps": {
+          "remote-harness": {
+            "type": "Agentes de código",
+            "role": "Produto autoral · Open source",
+            "text": "Criei um app para acompanhar agentes de código e autorizar comandos pelo celular. Desenvolvi o app, o serviço que roda no computador e o relay em Go. A conversa é criptografada de ponta a ponta.",
+            "how": "Abra a sessão em espera e aprove ou recuse o comando de teste."
+          },
+          "dermagenix": {
+            "type": "Prontuário com IA",
+            "role": "Consultoria · Engenharia full stack",
+            "text": "Fui o único engenheiro do projeto: criei a API, a plataforma web e o app da clínica, o portal do paciente e a loja. Cada sugestão da IA cita as fontes e espera o aceite do profissional.",
+            "how": "Em Alertas, revise uma sugestão e confira o trecho de origem."
+          },
+          "doctorx": {
+            "type": "Plantões médicos",
+            "role": "Consultoria · Modernização de produto",
+            "text": "Assumi um marketplace de plantões que estava parado. Reescrevi a API em NestJS, refiz boa parte do app Flutter e construí o painel interno em React. Médicos e hospitais negociam e assinam o plantão no mesmo app.",
+            "how": "Escolha um plantão, veja os detalhes e envie uma proposta simulada."
+          }
+        }
       },
       "talk": {
         "kicker": "Nectar CRM · 2024",

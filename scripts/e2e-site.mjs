@@ -27,6 +27,7 @@
  *   … --only home:                        # a home: seções, trilho, contato, assistente
  *   … --only projeção:                    # a projeção: formas, tags, voo, alternativas, orçamento
  *   … --only n1:                          # o N1: orçamento da home, som no clique, home parada
+ *   … --only garagem:                     # o telefone: demos fora da carga, abrir e fechar, visor ampliado
  *   … --only identidade:                  # a cor da barra por tema, o título e os ícones
  *   … --only indexação:                   # sitemap, canônico, hreflang, prévia e dados estruturados
  *   … --only endereços:                   # os endereços de antes do rebranding
@@ -63,6 +64,7 @@ import { holoCases } from "./e2e-holo.mjs";
 import { homeCases } from "./e2e-home.mjs";
 import { n1Cases } from "./e2e-n1.mjs";
 import { n1RaceCases } from "./e2e-n1-race.mjs";
+import { garageCases } from "./e2e-n1-garage.mjs";
 import { pageCases } from "./e2e-pages.mjs";
 import { projectionCases } from "./e2e-projection.mjs";
 import { projectCases } from "./e2e-projects.mjs";
@@ -354,6 +356,7 @@ const CASES = HOLO
       ...projectionCases({ width: WIDTH, height: HEIGHT }),
       ...n1Cases(),
       ...n1RaceCases(),
+      ...garageCases(),
       ...cliLookCases,
       ...seoCases({ base: BASE, width: WIDTH }),
       ...auditCases,

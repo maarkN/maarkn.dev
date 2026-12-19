@@ -39,7 +39,7 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
     <main id="content" tabIndex={-1} className={`n1-root ${styles.home}`} data-home="">
       <HomeScroll />
       <Race t={t} locale={lang} />
-      <Projects t={t} />
+      <Projects t={t} lang={lang} />
       <Talk t={t} />
       <Method t={t} />
       <Stack t={t} />
