@@ -873,11 +873,11 @@ Na revisão, os 404 e as telas do backoffice com sessão. Os valores de antes, e
 
 **Revisão do D29 (2026-12-19).** Cada achado da revisão foi conferido contra o código e um build de produção (build sem `DATABASE_URL`, `next start` em 127.0.0.1, HTTP/1.1). "Antes" é ed0b58b. O D29 fica como está: `display: block` nas duas faces e `inlineCss` ligado.
 
-1. **As páginas internas se deslocam quando as fontes chegam.** Confirmado. Num harness CDP com os dois arquivos segurados por 1,5 s, em 12 páginas, nos dois idiomas e a 320, 360, 375, 390, 412 e 430 px, ed0b58b passa de 0,001 em onze cargas. Por onde o deslocamento começa:
+1. **As páginas internas se deslocam quando as fontes chegam.** Confirmado. Num harness CDP com os dois arquivos segurados por 1,5 s, em 12 páginas, nos dois idiomas e a 320, 360, 375, 390, 412 e 430 px, ed0b58b chega a 0,001 ou mais em onze cargas. Por onde o deslocamento começa:
    - os botões da capa: `/en/career` a 412 px (0,1212);
-   - os números: `/en/career` a 320 px (0,0044) e `/pt-BR/career` a 360 px (0,0077);
+   - os números: `/en/career` a 320 px (0,0044) e `/pt-BR/career` a 360 px (0,0077), a 390 (0,0050) e a 412 (0,0010);
    - os fatos do resumo: `/pt-BR/summary` a 430 px (0,0034);
-   - o texto de apoio da capa: `/en/career` a 390 px (0,0234), `/pt-BR/career` a 320 px (0,0161), a 390 (0,0050), a 412 (0,0010) e a 430 (0,0170), `/pt-BR/projects` a 375 px (0,0149) e `/en/summary` a 430 px (0,0170).
+   - o texto de apoio da capa: `/en/career` a 390 px (0,0234), `/pt-BR/career` a 320 px (0,0161) e a 430 (0,0170, onde os números também andam para o lado), `/pt-BR/projects` a 375 px (0,0149) e `/en/summary` a 430 px (0,0170).
 
    A home, os links, o blog e os dois projetos medidos ficam perto de 0. Três causas, duas corrigidas:
    - **Os botões da capa.** Numa linha, o segundo botão cabe ou não conforme a largura dos rótulos, que não é a mesma na Space Grotesk e na Arial Bold. A 412 px, "Download CV" e "1-min summary" cabem na Space Grotesk e não na substituta, e a faixa de papel subia 66 px quando a fonte chegava. Até 480 px, os botões agora ficam um abaixo do outro (`.actions`, `page.module.css`), na carreira, no resumo, num projeto e no não encontrado.
