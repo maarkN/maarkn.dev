@@ -270,9 +270,26 @@ body {
 ::-webkit-scrollbar-thumb { background: var(--sel); border-radius: 0; }
 ::-webkit-scrollbar-thumb:hover { background: var(--purple); }
 
-/* Reduced motion */
+/* Reduced motion. On an N1 page the switch is `html[data-motion="reduce"]`
+   (n1.css), which the boot script writes from the footer's choice or from the
+   system, so a visitor can turn motion back on against the system (spec
+   site-motion, "Ativar contra o sistema"): the system's rule here leaves N1
+   alone on such a page, and reaches it only when no script runs to read the
+   choice. An N1 island in a document without that boot script (the
+   backoffice's preview) keeps the system's rule. */
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
+  :not(:root:has(.n1-root:not(.n1-island)) :is(.n1-root, .n1-root *)),
+  :not(:root:has(.n1-root:not(.n1-island)) :is(.n1-root, .n1-root *))::before,
+  :not(:root:has(.n1-root:not(.n1-island)) :is(.n1-root, .n1-root *))::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) and (scripting: none) {
+  :is(.n1-root, .n1-root *),
+  :is(.n1-root, .n1-root *)::before,
+  :is(.n1-root, .n1-root *)::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;

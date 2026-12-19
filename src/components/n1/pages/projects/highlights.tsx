@@ -50,12 +50,14 @@ function subscribeVisibility(change: () => void) {
 /**
  * The highlights that open the list, as the garage of the home: the list of
  * apps on one side, the chosen one on its stand on the other. They pass on
- * their own, one every `HIGHLIGHT_MS`, shown by the orange line under them:
- * the next one comes when the line is full, so holding the line holds them.
- * It holds while the pointer or the focus is on them (but for the focus on
- * the pause itself), while they are off the screen and while the tab is
- * hidden; the visitor pauses them until resuming. With reduced motion the
- * line does not run (n1.css), and nothing passes on its own.
+ * their own, one every `HIGHLIGHT_MS`, shown by the orange line under them.
+ * The clock is a timer, which keeps what was already shown when it holds; the
+ * line only draws it, so a stylesheet that shortens animations (the system's
+ * reduced motion in globals.css, an extension) never makes them race. They
+ * hold while the pointer or the focus is on them (but for the focus on the
+ * pause itself), while they are off the screen and while the tab is hidden;
+ * the visitor pauses them until resuming. With reduced motion the line does
+ * not run (n1.css), and nothing passes on its own.
  *
  * Only the visitor's choice is read, in a live region there from the start.
  * Without JavaScript the first one is shown, and the list is the links to
@@ -83,15 +85,40 @@ export function ProjectHighlights({ items, labels }: { items: readonly Highlight
     return () => observer.disconnect();
   }, []);
 
-  if (items.length === 0) return null;
-  const current = Math.min(index, items.length - 1);
-  const rotating = hydrated && !paused && !reduced && items.length > 1;
+  const total = items.length;
+  const current = Math.min(index, total - 1);
+  const rotating = hydrated && !paused && !reduced && total > 1;
   const held = pointed || focused || hidden || !onScreen;
+  const running = rotating && !held;
+  /** The run of the line: a new one for each highlight and after a pause, as its `key`. */
+  const run = `${current}-${paused}`;
 
-  const go = (next: number, byVisitor: boolean) => {
+  // What the line already drew of this run, kept while it holds.
+  const spent = useRef({ run: "", ms: 0 });
+  useEffect(() => {
+    if (!running) return;
+    if (spent.current.run !== run) spent.current = { run, ms: 0 };
+    const from = performance.now();
+    const timer = window.setTimeout(
+      () => {
+        setIndex((current + 1) % total);
+        setMoved(true);
+        setChosen(null);
+      },
+      Math.max(0, HIGHLIGHT_MS - spent.current.ms),
+    );
+    return () => {
+      window.clearTimeout(timer);
+      if (spent.current.run === run) spent.current.ms += performance.now() - from;
+    };
+  }, [running, run, current, total]);
+
+  if (total === 0) return null;
+
+  const choose = (next: number) => {
     setIndex(next);
     setMoved(true);
-    setChosen(byVisitor ? next : null);
+    setChosen(next);
   };
 
   return (
@@ -154,7 +181,7 @@ export function ProjectHighlights({ items, labels }: { items: readonly Highlight
                         className={styles.pick}
                         aria-pressed={i === current}
                         aria-controls={`${id}-stage`}
-                        onClick={() => go(i, true)}
+                        onClick={() => choose(i)}
                       >
                         {body}
                       </button>
@@ -203,7 +230,7 @@ export function ProjectHighlights({ items, labels }: { items: readonly Highlight
               style={{ "--rotation": `${HIGHLIGHT_MS}ms` } as CSSProperties}
               aria-hidden="true"
             >
-              <span key={`${current}-${paused}`} onAnimationEnd={() => go((current + 1) % items.length, false)} />
+              <span key={run} />
             </div>
           )}
         </div>
