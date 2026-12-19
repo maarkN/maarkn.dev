@@ -83,8 +83,8 @@ describe("the routes of the Talk+ documentation (D11)", () => {
   });
 
   it("say they are illustrative and not the official contract, and the saving is the sourced one (D13)", () => {
-    expect(WORDS["pt-BR"].doc.notice).toMatch(/ilustrativas.*fictícios.*Não é o contrato oficial/s);
-    expect(WORDS.en.doc.notice).toMatch(/Illustrative.*made-up.*not the official API contract/s);
+    expect(WORDS["pt-BR"].doc.notice).toMatch(/ilustrativas.*fictícios.*Não é o contrato oficial/);
+    expect(WORDS.en.doc.notice).toMatch(/Illustrative.*made-up.*not the official API contract/);
     expect(`${WORDS["pt-BR"].saving.value} ${WORDS["pt-BR"].saving.label}`).toBe(
       "≈60% de redução no custo por serviço em relação ao Twilio.",
     );
