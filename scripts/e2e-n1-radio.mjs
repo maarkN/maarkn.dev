@@ -9,7 +9,7 @@
  * endereço, que vale para a máquina toda, nem dependem de chave de modelo.
  */
 import { readFileSync } from "node:fs";
-import { site } from "./e2e-chrome.mjs";
+import { address, site } from "./e2e-chrome.mjs";
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const dictionary = (locale) =>
@@ -169,6 +169,62 @@ async function keyboard(page, t) {
   t.equal(page.errors, [], "nenhum erro no console");
 }
 
+/* ── "Ver seção" ───────────────────────────────────────────────────────── */
+
+/**
+ * "Go to section" by a real click and by `Enter`: events of the browser,
+ * never `a.click()`. Between the capture and the bubbling of a trusted click
+ * the browser runs the page's microtasks, and a window that unmounted its
+ * content there would leave the link without its own handler: the browser
+ * would follow the bare address, reloading another page, and the focus would
+ * be lost.
+ */
+async function toSection(page, t, { from, by }) {
+  const chat = await answerChat(page, WORDS.en.topics.talk.answer);
+  await site(page, from);
+  await page.evaluate("window.__sameDocument = true");
+  await openRadio(page);
+  // Talk+, the fourth suggestion.
+  await page.click(`${WINDOW} [role=group] button:nth-child(4)`);
+  const link = `${WINDOW} ol a[href="/en#talk"]`;
+  await page.waitFor(`!!${$(link)}`, "Go to section", 8000);
+  if (by === "mouse") await page.click(link);
+  else {
+    await page.evaluate(`${$(link)}.focus()`);
+    await page.press("Enter");
+  }
+  await page.waitFor(CLOSED, "o Rádio fechar", 3000);
+  await page.waitFor(`${address} === "/en#talk"`, "chegar ao Talk+", 8000);
+  await page.waitFor(`document.activeElement?.id === "talk-title"`, "o foco no título", 3000).catch(() => {});
+  await sleep(400);
+  t.ok(await page.evaluate("window.__sameDocument === true"), "sem recarregar o documento");
+  t.equal(await page.evaluate("document.activeElement.id"), "talk-title", "o foco no título do Talk+");
+  // The next stop after the title, in the order of the document: inside the
+  // section when it has one, never back at the top or at the Rádio's button.
+  const after = `(() => {
+    const title = document.getElementById("talk-title");
+    return [...document.querySelectorAll("a[href], :is(button, input, select, textarea):not(:disabled), summary, [tabindex]")]
+      .filter((el) => el.tabIndex >= 0 && el.checkVisibility() && !el.closest("[inert]"))
+      .find((el) => title.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING);
+  })()`;
+  await page.evaluate(`void (window.__next = ${after})`);
+  await page.press("Tab");
+  t.ok(await page.evaluate("document.activeElement === window.__next"), "e o Tab seguinte continua do título", await page.evaluate(focused));
+  t.ok((await page.evaluate("document.querySelectorAll('dialog[open]').length")) === 0, "com o Rádio fechado");
+  // The same document: the conversation is there at the next opening.
+  const shown = await page.evaluate(
+    `[...document.querySelectorAll("[data-radio]")].find((button) => button.checkVisibility({ opacityProperty: true, visibilityProperty: true }))?.dataset.radio`,
+  );
+  await page.click(`[data-radio=${shown}]`);
+  await page.waitFor(OPEN, "o Rádio abrir de novo", 5000);
+  t.ok(
+    await page.evaluate(`${BUBBLES}.some((text) => text.includes(${JSON.stringify(WORDS.en.topics.talk.answer.slice(0, 30))}))`),
+    "e a conversa continua na próxima abertura",
+  );
+  await chat.stop();
+  t.equal(page.errors, [], "nenhum erro no console");
+}
+
 /* ── movimento reduzido ────────────────────────────────────────────────── */
 
 async function reducedMotion(page, t) {
@@ -229,6 +285,12 @@ export function radioCases() {
       { name: `n1-rádio:busca ${locale}`, run: (page, t) => fromSearch(page, t, locale) },
     ]),
     { name: "n1-rádio:teclado", run: keyboard },
+    ...[
+      ["/en", "mouse"],
+      ["/en", "Enter"],
+      ["/en/projects", "mouse"],
+      ["/en/projects", "Enter"],
+    ].map(([from, by]) => ({ name: `n1-rádio:ver seção de ${from} por ${by}`, run: (page, t) => toSection(page, t, { from, by }) })),
     { name: "n1-rádio:movimento reduzido", run: reducedMotion },
     { name: "n1-rádio:sem rede", run: offline },
     { name: "n1-rádio:celular", run: phone },
