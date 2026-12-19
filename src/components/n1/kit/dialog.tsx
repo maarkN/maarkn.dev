@@ -159,20 +159,34 @@ export function Dialog({
     stops.at(event.shiftKey ? -1 : 0)?.focus();
   };
 
+  /** A link inside was followed: the parent hears of it once the link's own handlers ran. */
+  const leaving = useRef(false);
+
   const onClick = (event: MouseEvent<HTMLDialogElement>) => {
+    if (leaving.current) {
+      leaving.current = false;
+      onClose();
+      return;
+    }
     // Both ends of the click outside: releasing a text selection there must not close it.
     if (event.target === ref.current && pressedOutside.current) onClose();
   };
 
   // A link inside leads elsewhere. Captured before the link's own handler, which may
   // focus its destination at once: the window goes without fading, so the page is
-  // no longer inert behind it, and the focus stays where the link puts it.
+  // no longer inert behind it, and the focus stays where the link puts it. The
+  // parent is told in the bubbling (`onClick`), after the link's handlers: between
+  // the two phases of a real click the browser runs the page's microtasks, where
+  // React would already unmount the link, and the browser would then follow the
+  // bare address (a whole new document) without the link's client navigation.
+  // Should a handler stop the click there, the native `close` event tells it.
   const onClickCapture = (event: MouseEvent<HTMLDialogElement>) => {
+    leaving.current = false;
     if (event.target === ref.current || !navigates(event.target)) return;
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     restoreFocus.current = false;
     if (ref.current?.open) ref.current.close();
-    onClose();
+    leaving.current = true;
   };
 
   return (
