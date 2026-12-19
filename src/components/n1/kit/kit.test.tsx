@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { readFileSync, readdirSync } from "node:fs";
-import { act, StrictMode, useState, type ReactNode } from "react";
+import { act, StrictMode, useState, type MouseEvent as ReactMouseEvent, type ReactNode } from "react";
+import { flushSync } from "react-dom";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ICON_PATHS } from "@/lib/n1/icons";
@@ -310,6 +311,32 @@ describe("Dialog", () => {
     openIt();
     click($("#away"));
     expect(opened).toBe(true);
+  });
+
+  it("lets a link inside run its own handler, though the page's work runs between the two phases of the click", () => {
+    // Browsers fire `close` later, and run the page's microtasks between the
+    // capture and the bubbling of a real click: `flushSync` stands for them.
+    HTMLDialogElement.prototype.close = function () {
+      this.open = false;
+      setTimeout(() => this.dispatchEvent(new Event("close")));
+    };
+    const followed = vi.fn((event: ReactMouseEvent) => event.preventDefault());
+    render(
+      <Case>
+        <a id="client" href="#talk" onClick={followed}>
+          Talk+
+        </a>
+      </Case>,
+    );
+    openIt();
+    const link = $("#client");
+    link.addEventListener("click", () => flushSync(() => {}), { capture: true });
+    click(link);
+    expect(followed).toHaveBeenCalledTimes(1);
+    expect(followed.mock.calls[0]![0].defaultPrevented).toBe(true);
+    expect(opened).toBe(false);
+    expect($<HTMLDialogElement>("dialog").open).toBe(false);
+    expect(document.activeElement).not.toBe($("#opener"));
   });
 
   it("fades out, then closes; with reduced motion it closes at once", async () => {

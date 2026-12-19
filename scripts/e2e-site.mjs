@@ -29,6 +29,7 @@
  *   … --only n1:                          # o N1: orçamento da home, som no clique, home parada
  *   … --only garagem:                     # o telefone: demos fora da carga, abrir e fechar, visor ampliado
  *   … --only n1-career:                   # o fim da home do N1: Trajetória, piloto, hangar, Resumo
+ *   … --only n1-rádio:                    # o Rádio: fora da carga, entradas, teclado, rede, celular
  *   … --only identidade:                  # a cor da barra por tema, o título e os ícones
  *   … --only indexação:                   # sitemap, canônico, hreflang, prévia e dados estruturados
  *   … --only endereços:                   # os endereços de antes do rebranding
@@ -69,6 +70,7 @@ import { garageCases } from "./e2e-n1-garage.mjs";
 import { talkCases } from "./e2e-n1-talk.mjs";
 import { flightCases } from "./e2e-n1-flight.mjs";
 import { n1CareerCases } from "./e2e-n1-career.mjs";
+import { radioCases } from "./e2e-n1-radio.mjs";
 import { pageCases } from "./e2e-pages.mjs";
 import { projectionCases } from "./e2e-projection.mjs";
 import { projectCases } from "./e2e-projects.mjs";
@@ -364,6 +366,7 @@ const CASES = HOLO
       ...talkCases(),
       ...flightCases(),
       ...n1CareerCases(),
+      ...radioCases(),
       ...cliLookCases,
       ...seoCases({ base: BASE, width: WIDTH }),
       ...auditCases,

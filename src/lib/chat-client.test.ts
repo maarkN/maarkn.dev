@@ -93,6 +93,16 @@ describe("streamChat", () => {
     });
   });
 
+  it("says which persona of the Rádio speaks only when it is given", async () => {
+    const fetch = fetchWith(() => sseResponse(["ok"]));
+    await streamChat({ messages: question, locale: "pt-BR", persona: "tower", fetch });
+    await streamChat({ messages: question, locale: "pt-BR", persona: "", fetch });
+    const bodies = (fetch as unknown as ReturnType<typeof vi.fn>).mock.calls.map(([, init]) => JSON.parse(init.body));
+    expect(bodies[0]).toEqual({ messages: [{ role: "user", content: "what stack do you use?" }], locale: "pt-BR", persona: "tower" });
+    // The CLI version's `ask` sends none: its request is the one of the test above.
+    expect(bodies[1]).not.toHaveProperty("persona");
+  });
+
   it("reassembles events split across reads", async () => {
     const payload = sse("chunk", { delta: "he" }) + sse("chunk", { delta: "llo" });
     const bytes = ENCODER.encode(payload);

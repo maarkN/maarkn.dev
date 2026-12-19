@@ -1,9 +1,10 @@
+import { radioLabels } from "@/components/n1/radio/labels";
 import type { Dictionary } from "@/i18n/config";
 
 /**
  * The words of N1's chrome, cut from the dictionary for client components:
- * only what the top, the menu, the search, the footer and the Rádio button
- * say, so a client bundle never carries the whole dictionary.
+ * only what the top, the menu, the search, the footer, the Rádio button and
+ * its window say, so a client bundle never carries the whole dictionary.
  */
 export function n1Labels(site: Dictionary["site"]) {
   const { chrome, overview } = site.n1;
@@ -16,7 +17,7 @@ export function n1Labels(site: Dictionary["site"]) {
     languageNames: site.language.names,
     search: { ...search, ask: chrome.radio.ask },
     overview: { trigger: chrome.overview, ...overview },
-    assistant: site.assistant,
+    radioWindow: radioLabels(site.n1.radio),
   };
 }
 

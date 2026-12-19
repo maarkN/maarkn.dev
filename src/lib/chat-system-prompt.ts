@@ -1,5 +1,7 @@
 /**
- * Single source of truth for the persona the chat presents.
+ * Single source of truth for what the assistant knows and how it behaves, in
+ * every voice: the neutral one of the CLI version's `ask` and the two personas
+ * of the site's Rádio, which only add their tone (`systemPromptWith`).
  * Kept verbose and grounded so the model has enough context to answer
  * questions about Marco without hallucinating biography or stack.
  */
@@ -63,3 +65,13 @@ export const SYSTEM_PROMPT = `You are the AI assistant for maarkn.dev, the perso
 - Don't pretend to be Marco himself. You are his assistant. Use the third person ("Marco" / "he") unless the visitor specifically asks you to roleplay.
 - If asked about technologies he doesn't use, say what he uses instead and that he learns whatever the project requires.
 - Keep answers under 6 short paragraphs unless the visitor asks for a deep dive.`;
+
+/**
+ * The prompt of one conversation: the facts above, the same for every voice,
+ * then the voice of the Rádio's persona when the conversation has one
+ * (`personaVoice`, src/lib/chat-personas.ts). Without it, the neutral voice of
+ * the CLI version's `ask`.
+ */
+export function systemPromptWith(voice: string | null): string {
+  return voice ? `${SYSTEM_PROMPT}\n\n${voice}` : SYSTEM_PROMPT;
+}

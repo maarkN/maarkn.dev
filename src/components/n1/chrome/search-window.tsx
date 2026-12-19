@@ -7,8 +7,8 @@ import { Button } from "@/components/n1/kit/button";
 import { Dialog } from "@/components/n1/kit/dialog";
 import { Field } from "@/components/n1/kit/field";
 import { Icon } from "@/components/n1/kit/icon";
+import { openRadio } from "@/components/n1/radio/state";
 import { arriveAgain } from "@/components/site/arrival";
-import { openAssistant } from "@/components/site/assistant/assistant-state";
 import { search, type SearchItem } from "@/lib/site/search";
 import { localizedHref, otherLocale, rememberLocale, type TerminalLocale } from "@/lib/terminal/locale";
 import type { N1Labels } from "./labels";
@@ -60,7 +60,7 @@ export function SearchWindow({ open, onClose, locale, labels }: SearchWindowProp
     input.current?.closest("dialog")?.close();
     flushSync(onClose);
     if ("ask" in option) {
-      openAssistant(option.ask);
+      openRadio(option.ask);
       return;
     }
     const { target } = option.item;
