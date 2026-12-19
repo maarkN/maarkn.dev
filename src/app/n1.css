@@ -97,7 +97,7 @@
   --focus: #3bcdb3;
 
   /* Faces (src/app/n1-fonts.ts). The mono is Cascadia Code, which the
-     [lang] layout already preloads for the CLI version. */
+     [lang] layout names, not preloaded (src/app/document-fonts.ts). */
   --face-display: var(--font-anton), Impact, "Arial Narrow", sans-serif;
   --face-text: var(--font-space), Arial, sans-serif;
   --face-mono: var(--font-caskaydia), "Cascadia Code Fallback", "SFMono-Regular", Menlo, Consolas, monospace;
@@ -167,6 +167,26 @@
   background: var(--paper);
   color: var(--text);
   color-scheme: light;
+}
+
+/* A window is the dark surface wherever it opens: a <dialog> inherits the
+   tokens of the section it sits in, and on paper they are the paper's. The
+   values are the dark ones above (src/lib/n1/tokens.test.ts holds them equal). */
+.n1-root [data-surface="paper"] dialog {
+  --text: #f6f6f2;
+  --text-2: #ccced3;
+  --text-3: #b2b6bd;
+  --nav: #e2e3e6;
+  --accent: #ff5b1b;
+  --accent-2: #ff5b1b;
+  --line: #ffffff29;
+  --edge: #ffffff60;
+  --edge-2: #ffffff37;
+  --fill: #f6f6f2;
+  --on-fill: #090a0c;
+  --focus: #3bcdb3;
+
+  color-scheme: dark;
 }
 
 /* Phone widths. */
@@ -350,11 +370,15 @@
 
 /* ── scenes away from the screen (src/components/n1/motion/scene.ts) ────── */
 /* A section registered as a scene has `data-near` only while it is near the
-   screen: away from it, its CSS loops stop. */
-.n1-root [data-scene]:not([data-near]) *,
-.n1-root [data-scene]:not([data-near]) *::before,
-.n1-root [data-scene]:not([data-near]) *::after {
-  animation-play-state: paused !important;
+   screen: away from it, its CSS loops stop. Only on a screen with scripts,
+   which are what set `data-near`: without them, and on paper, nothing would
+   ever start, and a one-time entrance would stay on its first frame. */
+@media screen and (scripting: enabled) {
+  .n1-root [data-scene]:not([data-near]) *,
+  .n1-root [data-scene]:not([data-near]) *::before,
+  .n1-root [data-scene]:not([data-near]) *::after {
+    animation-play-state: paused !important;
+  }
 }
 
 /* ── passing between pages (chrome/page-transition.tsx, T9) ─────────────── */
@@ -362,9 +386,9 @@
    appears, under 300 ms. The top and the Rádio button have names of their own
    and do not move; what has no name (the foot, the ground) changes at once,
    without the browser's cross-fade. No `@view-transition`: a change of
-   language, a document load, is immediate. The root's rules hold only on an
-   N1 page: the backoffice imports this sheet for its preview (T16), and keeps
-   its own fade of the root (site.css). */
+   language, a document load, is immediate. Every rule holds only on an N1
+   page: the backoffice imports this sheet for its preview (T16), and keeps
+   its own transitions (site.css). */
 :root:has(.n1-root:not(.n1-island))::view-transition {
   pointer-events: none;
 }
@@ -376,42 +400,42 @@
 :root:has(.n1-root:not(.n1-island))::view-transition-old(root) {
   display: none;
 }
-::view-transition-group(.n1-page),
-::view-transition-group(.n1-forward),
-::view-transition-group(.n1-back) {
+:root:has(.n1-root:not(.n1-island))::view-transition-group(.n1-page),
+:root:has(.n1-root:not(.n1-island))::view-transition-group(.n1-forward),
+:root:has(.n1-root:not(.n1-island))::view-transition-group(.n1-back) {
   animation: none;
 }
-::view-transition-old(.n1-page),
-::view-transition-old(.n1-forward),
-::view-transition-old(.n1-back) {
+:root:has(.n1-root:not(.n1-island))::view-transition-old(.n1-page),
+:root:has(.n1-root:not(.n1-island))::view-transition-old(.n1-forward),
+:root:has(.n1-root:not(.n1-island))::view-transition-old(.n1-back) {
   animation: n1-page-out 140ms cubic-bezier(0.2, 0, 0, 1) both;
 }
-::view-transition-new(.n1-page) {
+:root:has(.n1-root:not(.n1-island))::view-transition-new(.n1-page) {
   animation: n1-page-in 260ms cubic-bezier(0.2, 0, 0, 1) both;
 }
-::view-transition-new(.n1-forward) {
+:root:has(.n1-root:not(.n1-island))::view-transition-new(.n1-forward) {
   animation: n1-page-forward 260ms cubic-bezier(0.2, 0, 0, 1) both;
 }
-::view-transition-new(.n1-back) {
+:root:has(.n1-root:not(.n1-island))::view-transition-new(.n1-back) {
   animation: n1-page-back 260ms cubic-bezier(0.2, 0, 0, 1) both;
 }
-::view-transition-group(n1-top),
-::view-transition-group(n1-radio),
-::view-transition-group(n1-radio-compact) {
+:root:has(.n1-root:not(.n1-island))::view-transition-group(n1-top),
+:root:has(.n1-root:not(.n1-island))::view-transition-group(n1-radio),
+:root:has(.n1-root:not(.n1-island))::view-transition-group(n1-radio-compact) {
   z-index: 1;
   animation: none;
 }
-::view-transition-old(n1-top),
-::view-transition-new(n1-top),
-::view-transition-old(n1-radio),
-::view-transition-new(n1-radio),
-::view-transition-old(n1-radio-compact),
-::view-transition-new(n1-radio-compact) {
+:root:has(.n1-root:not(.n1-island))::view-transition-old(n1-top),
+:root:has(.n1-root:not(.n1-island))::view-transition-new(n1-top),
+:root:has(.n1-root:not(.n1-island))::view-transition-old(n1-radio),
+:root:has(.n1-root:not(.n1-island))::view-transition-new(n1-radio),
+:root:has(.n1-root:not(.n1-island))::view-transition-old(n1-radio-compact),
+:root:has(.n1-root:not(.n1-island))::view-transition-new(n1-radio-compact) {
   animation: none;
 }
-::view-transition-old(n1-top),
-::view-transition-old(n1-radio),
-::view-transition-old(n1-radio-compact) {
+:root:has(.n1-root:not(.n1-island))::view-transition-old(n1-top),
+:root:has(.n1-root:not(.n1-island))::view-transition-old(n1-radio),
+:root:has(.n1-root:not(.n1-island))::view-transition-old(n1-radio-compact) {
   display: none;
 }
 @keyframes n1-page-out {
@@ -437,10 +461,20 @@
     transform: translateX(-14px);
   }
 }
-:root[data-motion="reduce"]::view-transition-group(*),
-:root[data-motion="reduce"]::view-transition-old(*),
-:root[data-motion="reduce"]::view-transition-new(*) {
+:root[data-motion="reduce"]:has(.n1-root:not(.n1-island))::view-transition-group(*),
+:root[data-motion="reduce"]:has(.n1-root:not(.n1-island))::view-transition-old(*),
+:root[data-motion="reduce"]:has(.n1-root:not(.n1-island))::view-transition-new(*) {
   animation: none !important;
+}
+
+/* ── in-page links glide; the browser's own scrolls of a load do not ────── */
+/* A reload in the middle of a page puts it back where it was, and an address
+   with a section opens there, at once: the boot script marks the document
+   (`data-n1-smooth`, src/lib/n1/smooth-scroll.ts) only once the page has
+   loaded, and from then on a link to a section of the page scrolls smoothly.
+   globals.css leaves an N1 page to this rule. */
+:root[data-n1-smooth]:not([data-motion="reduce"]):has(.n1-root:not(.n1-island)) {
+  scroll-behavior: smooth;
 }
 
 /* ── reduced motion: one switch, set before the first paint ─────────────── */
@@ -473,13 +507,22 @@
   .n1-root.n1-island {
     display: none !important;
   }
+  /* On paper every animation is its last frame: an entrance that never ran
+     (below the screen, or in a scene away from it) prints whole. */
+  .n1-root,
+  .n1-root *,
+  .n1-root *::before,
+  .n1-root *::after {
+    animation: none !important;
+  }
   .n1-root [data-enter] {
     opacity: 1 !important;
     transform: none !important;
     transition: none !important;
   }
   .n1-root,
-  .n1-root [data-surface="paper"] {
+  .n1-root [data-surface="paper"],
+  .n1-root [data-surface="paper"] dialog {
     --text: #121212;
     --text-2: #121212;
     --text-3: #121212;

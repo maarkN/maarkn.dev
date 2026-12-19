@@ -195,17 +195,22 @@
 }
 
 /* ── the launch ─────────────────────────────────────────────────────────── */
-/* With JavaScript the car waits off the track until the stage decides: the
-   launch (from below, race-stage.tsx) or, with the page already scrolled,
-   parked where the scroll puts it. Scrolled before that, the whole art waits
+/* With JavaScript the car is painted by the server's HTML at the start of the
+   launch (D28): below the track, the part of it on the screen already drawn,
+   and the track a tenth back. The stage then launches it from there (only
+   `transform` and `translate`, race-stage.tsx) or, with the page already
+   scrolled, parks it where the scroll puts it. So the car's first paint is
+   the image arriving, not the scripts: it is the page's largest paint, and it
+   waits for nothing else. Scrolled before that, the whole art waits
    (`--race-wait`, from the scroll), so a reload in the middle never shows the
    grid first; opened at a section (an anchor, `data-n1-anchored` on <html>),
-   it waits until the browser's scroll to it stops. Without JavaScript and with reduced motion, the car is
-   parked from the first paint.
+   it waits until the browser's scroll to it stops. Without JavaScript and
+   with reduced motion, the car is parked from the first paint.
    Scripts that never come (a failed download) or come very late must not
    leave the opening without its car: 5 s after the first paint `--race-late`
-   shows the car and the art where the CSS put them, parked. It runs on the
-   race, not inside the art, whose loops wait for `data-near` (n1.css). */
+   shows the art where the CSS put it, and the car runs the launch by itself
+   (`--race-car`, `--race-ground`). They run on the race, not inside the art,
+   whose loops wait for `data-near` (n1.css). */
 @property --race-late {
   syntax: "<number>";
   inherits: true;
@@ -216,12 +221,29 @@
   inherits: false;
   initial-value: 1;
 }
+/* The start of the launch: the car below the track, the track a tenth back. */
+@property --race-car {
+  syntax: "<percentage>";
+  inherits: true;
+  initial-value: 103%;
+}
+@property --race-ground {
+  syntax: "<percentage>";
+  inherits: true;
+  initial-value: -10%;
+}
 @media (scripting: enabled) {
   :root:not([data-motion="reduce"]) .race:not([data-ready]) {
-    animation: race-late var(--dur-reveal) var(--ease) 5s both;
+    animation:
+      race-late var(--dur-reveal) var(--ease) 5s both,
+      race-late-car 1320ms 5s both,
+      race-late-ground 1470ms cubic-bezier(0.05, 0.55, 0.2, 1) 5s both;
   }
   :root:not([data-motion="reduce"]) .race:not([data-launch]) .car {
-    opacity: var(--race-late);
+    transform: translateY(var(--race-car));
+  }
+  :root:not([data-motion="reduce"]) .race:not([data-launch]) .ground {
+    translate: 0 var(--race-ground);
   }
   :root:not([data-motion="reduce"]) .race:not([data-launch]) > .art {
     opacity: max(var(--race-wait), var(--race-late));
@@ -246,6 +268,25 @@
 @keyframes race-late {
   to {
     --race-late: 1;
+  }
+}
+/* The launch of race-stage.tsx, in CSS: `--ease-launch`, then `--ease-track`. */
+@keyframes race-late-car {
+  0% {
+    --race-car: 103%;
+    animation-timing-function: cubic-bezier(0.18, 0.66, 0.17, 1);
+  }
+  65% {
+    --race-car: -2%;
+    animation-timing-function: cubic-bezier(0.18, 0.66, 0.17, 1);
+  }
+  100% {
+    --race-car: 0%;
+  }
+}
+@keyframes race-late-ground {
+  to {
+    --race-ground: 0%;
   }
 }
 @keyframes race-wait {

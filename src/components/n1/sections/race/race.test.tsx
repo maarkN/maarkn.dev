@@ -195,12 +195,12 @@ async function hydrate(locale: "en" | "pt-BR") {
   flush();
 }
 
-/** What race.module.css does on the first paint with JavaScript: the car waits for the stage. */
+/** What race.module.css does on the first paint with JavaScript: the car waits at the start of the launch, painted (D28). */
 let firstPaint: HTMLStyleElement;
 
 beforeEach(() => {
   firstPaint = document.createElement("style");
-  firstPaint.textContent = "[data-race=car] { opacity: 0 }";
+  firstPaint.textContent = "[data-race=car] { transform: translateY(103%) }";
   document.head.append(firstPaint);
   frames = [];
   vi.stubGlobal("requestAnimationFrame", (callback: FrameRequestCallback) => frames.push(callback));
@@ -306,9 +306,10 @@ describe("the race, hydrated", () => {
     }
   });
 
-  it("leaves a car the CSS already showed (scripts later than 5 s) where it is", async () => {
+  it("leaves a car the CSS already launched (scripts later than 5 s) where it is", async () => {
     const late = document.createElement("style");
-    late.textContent = "[data-race=car] { opacity: 1 }";
+    // race.module.css after 5 s without `data-ready`: `--race-late` runs on the race.
+    late.textContent = "div { --race-late: 1 }";
     document.head.append(late);
     Element.prototype.animate = vi.fn(() => ({ cancel() {} }) as unknown as Animation) as unknown as Element["animate"];
     try {

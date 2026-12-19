@@ -11,13 +11,14 @@ import { StackArt } from "./stack-art";
  * technologies (with their logos, `TechList`) and where Marco used them,
  * beside a race car in a wind tunnel. The areas are `<details>` of one group,
  * so they open and close without JavaScript and only one stays open; the
- * first comes open. The car, the tunnel and the beam are stack-art.tsx.
+ * first comes open, and an open one shows a minus, as in the prototype. The
+ * car, the tunnel and the beam are stack-art.tsx.
  *
- * Not a `scene` of the shell: the stack has no CSS loop to pause, and n1.css
- * pauses every animation of a scene away from the screen, which would hold
- * the open area's reveal on its first frame (almost transparent) without
- * JavaScript and on paper. The car still joins the motion engine's frames
- * only near the screen (stack-art.tsx registers the section).
+ * A `scene` of the shell, as every section with motion: away from the screen
+ * its CSS animations wait, only on a screen with scripts (n1.css), so the
+ * open area is whole without JavaScript and on paper. The car joins the
+ * motion engine's frames only near the screen (stack-art.tsx registers the
+ * section).
  */
 export function Stack({ t }: { t: N1Words }) {
   const s = t.stack;
@@ -28,13 +29,21 @@ export function Stack({ t }: { t: N1Words }) {
       frameClassName={styles.stackFrame}
       kicker={s.kicker}
       title={s.title}
+      scene
     >
       <StackArt>
         <N1Image name="racer" alt="" sizes="(max-width: 760px) 103vw, 61vw" className={styles.racer} />
       </StackArt>
       <div className={styles.toolkit} data-enter="">
         {s.areas.map((area, i) => (
-          <Accordion key={area.name} name="stack-area" open={i === 0} summary={area.name} className={styles.tool}>
+          <Accordion
+            key={area.name}
+            name="stack-area"
+            open={i === 0}
+            openIcon="minus"
+            summary={area.name}
+            className={styles.tool}
+          >
             <TechList names={area.tech} className={styles.techs} />
             <p className={styles.toolText}>{area.body}</p>
           </Accordion>

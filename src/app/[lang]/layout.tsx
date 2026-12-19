@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
 import "../globals.css";
-import { fontVars } from "../fonts";
+import { documentFontVars } from "../document-fonts";
 import { ThemeProvider } from "@/components/theme-provider";
 import { ConsoleEgg } from "@/components/dev/console-egg";
 import { getDictionary, hasLocale, locales, defaultLocale, type Locale } from "@/i18n/config";
@@ -88,7 +88,7 @@ export default async function LocaleLayout({
       data-font="caskaydia"
       data-scroll-behavior="smooth"
       suppressHydrationWarning
-      className={fontVars}
+      className={documentFontVars}
     >
       <body className="min-h-dvh antialiased">
         {/* A plain <script>, not next/script: `beforeInteractive` queues inline

@@ -95,6 +95,19 @@
   --font: var(--font-daddytime), "DaddyTimeMono", ui-monospace, Menlo, Consolas, monospace;
 }
 
+/* The CLI version's screen reads its own Cascadia Code, the preloaded one that
+   its layout names (src/app/fonts.ts): the face named on <html> is the site's,
+   not preloaded (src/app/document-fonts.ts). `--font` is read again here, where
+   `--font-caskaydia` is the CLI version's. */
+[data-terminal-route] {
+  --font: var(--font-caskaydia), "Cascadia Code Blocks", "Cascadia Code Fallback", ui-monospace, Menlo, Consolas, monospace;
+
+  font-family: var(--font);
+}
+:root[data-font="daddytime"] [data-terminal-route] {
+  --font: var(--font-daddytime), "DaddyTimeMono", ui-monospace, Menlo, Consolas, monospace;
+}
+
 /* Box drawing and block elements of Cascadia Code. Only requested when one of
    these characters is on screen. */
 @font-face {
@@ -233,9 +246,11 @@ html {
 /* Both root layouts put `data-scroll-behavior="smooth"` on <html>, so the
    router turns this off while it scrolls a new page to the top: without it,
    the jump to the top starts animating and the router, seeing the page still
-   off screen, scrolls the page segment into view instead, under the bar. */
+   off screen, scrolls the page segment into view instead, under the bar.
+   An N1 page is not smooth until it has loaded (n1.css, `data-n1-smooth`), so
+   a reload in the middle of it is not a glide down from the top. */
 @media (prefers-reduced-motion: no-preference) {
-  html {
+  html:not(:has(.n1-root:not(.n1-island))) {
     scroll-behavior: smooth;
   }
 }

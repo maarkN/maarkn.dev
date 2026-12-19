@@ -223,6 +223,14 @@
 [data-surface="paper"] .kicker::before {
   background: repeating-linear-gradient(90deg, var(--accent-2) 0 5px, transparent 5px 8px);
 }
+/* The prototype's phone widths (responsive.css): tighter, so a long label fits
+   one line at 320 px, and nearer the title. */
+@media (max-width: 760px) {
+  .kicker {
+    margin-bottom: 19px;
+    letter-spacing: 0.065em;
+  }
+}
 
 /* ── chips: a filter, pressed or not ─────────────────────────────────────── */
 
@@ -305,6 +313,18 @@
 }
 .accordion[open] > .summary [data-icon="plus"] {
   transform: rotate(45deg);
+}
+/* `openIcon="minus"` (the prototype's stack): open, the plus closes to a minus.
+   Only the band of the horizontal stroke (1.8 of 24, at 46–54%) is left. */
+.minus > .summary [data-icon="plus"] {
+  clip-path: inset(0);
+  transition:
+    clip-path var(--dur-icon) var(--ease),
+    color var(--dur-color);
+}
+.minus[open] > .summary [data-icon="plus"] {
+  transform: none;
+  clip-path: inset(46% 0);
 }
 @media (hover: hover) {
   .summary:hover {
