@@ -54,6 +54,14 @@ Respostas às perguntas abertas da especificação e dos grupos 2 e 3.
 - **D22. Nomes.** "Autorais" / "Personal" substitui "Meus" / "Mine" na lista de projetos. O detalhe técnico das rotas do Talk+ também sai em inglês.
 - **D23. LCP.** Se o carro da largada for o elemento LCP e passar de 2,0 s, a decisão (atrasar a entrada do carro ou reduzir a arte) vai ao QA com os números.
 
+### Propostas da sessão principal depois das seções (2026-12-19, a revisar no QA final)
+
+- **D24. Idiomas.** "Português nativo · Inglês intermediário alto · Alemão iniciante", igual em todo o site (passo Liderança, Rádio, janela Resumo). Fonte: o briefing que Marco escreveu para o redesign, que pede para falar de "Portugues (Nativo), Inglês (Intermediario Alto), Alemão (Iniciando)".
+- **D25. Forward Deployed Engineer.** O passo Processo continua com os dois últimos anos como Forward Deployed Engineer. Fonte: o mesmo briefing ("experiência prática de FDE nos últimos 2 anos alocado em projetos de maneira estratégica").
+- **D26. ROOST.** A ROOST entra em "Carreira" como contribuição voluntária de código aberto, de setembro de 2026 até hoje, com os fatos do material de carreira de Marco. Ela entra em `timeline.ts` e no que lê esse arquivo (página da experiência, Versão CLI, prompt da assistente).
+- **D27. Consultoria.** O filtro mostra os projetos para clientes menos os feitos como funcionário (o mapa `EMPLOYER_PROJECTS` em `src/lib/n1/career.ts`).
+- **D28. LCP sem mudar a largada.** Antes de levar o D23 a Marco, a integração tenta manter a largada na carga: o carro pinta já no HTML do servidor, na pose de saída e dentro da tela, e a largada anima só `transform`. O primeiro quadro do carro passa a ser o LCP, e os estilos e fontes que bloqueiam a pintura diminuem. Os números são medidos com a máquina quieta e vão ao QA.
+
 <!-- Os agentes de especificação acrescentam abaixo as decisões técnicas (alternativas, migração, desempenho), sem alterar esta seção. -->
 
 ### Técnicas (da especificação)
