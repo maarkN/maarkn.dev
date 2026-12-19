@@ -1604,7 +1604,7 @@
                   "path": "/v1/connectors",
                   "title": "Conectar a operadora SIP",
                   "text": "A plataforma liga a central à operadora SIP, por onde as ligações entram e saem.",
-                  "detail": "O Asterisk roda em Docker, com Kamailio, NAT, TLS e fail2ban.",
+                  "detail": "Coloquei o Asterisk em Docker, com o Kamailio na frente como proxy SIP, NAT, TLS e fail2ban, para testar a escala horizontal.",
                   "request": {
                     "provider": "operadora-x",
                     "host": "sip.exemplo.com",
@@ -1849,7 +1849,7 @@
                   "path": "/v1/balance/recharge",
                   "title": "Adicionar créditos",
                   "text": "O cliente recarrega pelo CRM, e o saldo muda assim que o Asaas confirma o pagamento.",
-                  "detail": "Escrevi e testei uma biblioteca para a API do Asaas, que recebe as confirmações por webhook.",
+                  "detail": "Escrevi e testei uma biblioteca para a API do Asaas; o webhook de pagamento recarrega o saldo.",
                   "request": {
                     "amount": 100
                   },

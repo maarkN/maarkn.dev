@@ -1605,7 +1605,7 @@
                   "path": "/v1/connectors",
                   "title": "Connect the SIP carrier",
                   "text": "The platform links the phone system to the SIP carrier that calls come in and go out through.",
-                  "detail": "Asterisk runs in Docker, with Kamailio, NAT, TLS and fail2ban.",
+                  "detail": "I containerised Asterisk, with Kamailio in front as the SIP proxy, NAT, TLS and fail2ban, to test scaling it out.",
                   "request": {
                     "provider": "operadora-x",
                     "host": "sip.exemplo.com",
@@ -1850,7 +1850,7 @@
                   "path": "/v1/balance/recharge",
                   "title": "Add credit",
                   "text": "Customers top up from the CRM, and the balance changes as soon as Asaas confirms the payment.",
-                  "detail": "I wrote and tested a library for the Asaas API, which receives the confirmations by webhook.",
+                  "detail": "I wrote and tested a library for the Asaas API; the payment webhook tops up the balance.",
                   "request": {
                     "amount": 100
                   },
