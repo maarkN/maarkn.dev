@@ -10,6 +10,11 @@
  * o que só a página servida mostra: a folha do holograma fora delas (F11), um
  * título e nenhuma rolagem horizontal, a janela da carreira sem passagem de
  * página, os destaques que param e o resumo numa folha A4.
+ *
+ * `sem holograma` olha todas as folhas que a página baixou: com a junção
+ * padrão do Turbopack, um módulo de CSS que o backoffice e o site importam
+ * levava a folha do backoffice, holo incluído, a toda página do site
+ * (`cssChunking: "graph"`, next.config.ts).
  */
 import { readFileSync } from "node:fs";
 import { address, noOverflow, site } from "./e2e-chrome.mjs";
@@ -60,18 +65,40 @@ async function withoutHolo(page, t) {
 
 /* ── a página: um título, no lugar certo, sem rolar de lado ─────────────── */
 
+const SHAPE = `({
+  titles: document.querySelectorAll("h1").length,
+  main: !!document.querySelector("main#content[tabindex='-1']"),
+})`;
+
 async function onePage(page, t) {
-  for (const path of [...PAGES, "/en/projects/nope", "/pt-BR/career/nope", "/en/blog/nope"]) {
+  for (const path of PAGES) {
     await site(page, path);
-    const shape = await page.evaluate(`({
-      titles: document.querySelectorAll("h1").length,
-      main: !!document.querySelector("main#content[tabindex='-1']"),
-    })`);
+    const shape = await page.evaluate(SHAPE);
     t.equal(shape.titles, 1, `${path}: um h1`);
     t.ok(shape.main, `${path}: main#content que recebe o foco`);
     await noOverflow(page, t, path);
   }
   t.equal(page.errors, [], "nenhum erro no console");
+}
+
+/** O não encontrado de projeto, experiência e nota: 404, um título, o caminho para a lista. */
+async function lost(page, t) {
+  for (const [path, list] of [
+    ["/en/projects/nope", "/en/projects"],
+    ["/pt-BR/career/nope", "/pt-BR/career"],
+    ["/en/blog/nope", "/en/blog"],
+  ]) {
+    const origin = await page.evaluate("location.origin");
+    t.equal((await fetch(`${origin}${path}`)).status, 404, `${path}: responde 404`);
+    await page.call("Page.navigate", { url: `${origin}${path}` });
+    await page.waitFor(`!!document.querySelector("main#content h1")`, "o título", 8000).catch(() => {});
+    await sleep(300);
+    const shape = await page.evaluate(SHAPE);
+    t.equal(shape.titles, 1, `${path}: um h1`);
+    t.ok(shape.main, `${path}: main#content que recebe o foco`);
+    t.ok(await page.evaluate(`!!document.querySelector('main a[href="${list}"]')`), `${path}: oferece a lista`);
+    await noOverflow(page, t, path);
+  }
 }
 
 /* ── a janela da carreira ───────────────────────────────────────────────── */
@@ -185,6 +212,7 @@ export function n1PageCases() {
   return [
     { name: "n1-páginas:sem holograma", run: withoutHolo },
     { name: "n1-páginas:um título", run: onePage },
+    { name: "n1-páginas:não encontrado", run: (page, t) => site(page, "/en").then(() => lost(page, t)) },
     { name: "n1-páginas:janela da carreira", run: (page, t) => careerWindow(page, t, { motion: "no-preference" }) },
     { name: "n1-páginas:janela da carreira · movimento reduzido", run: (page, t) => careerWindow(page, t, { motion: "reduce" }) },
     { name: "n1-páginas:destaques", run: (page, t) => highlights(page, t, { motion: "no-preference" }) },
