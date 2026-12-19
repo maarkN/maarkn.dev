@@ -1,75 +1,94 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { HoloAnchor } from "@/components/holo/link";
-import styles from "@/components/site/channels/channels.module.css";
-import pageStyles from "@/components/site/page.module.css";
+import { Icon } from "@/components/n1/kit/icon";
+import { Kicker } from "@/components/n1/kit/kicker";
+import styles from "@/components/n1/pages/links/links.module.css";
+import pageStyles from "@/components/n1/pages/page.module.css";
 import { getDictionary, hasLocale } from "@/i18n/config";
+import type { IconName } from "@/lib/n1/icons";
 import { pageMetadata } from "@/lib/seo";
 import { site } from "@/lib/site";
 
 export async function generateMetadata({ params }: PageProps<"/[lang]/links">): Promise<Metadata> {
   const { lang } = await params;
   if (!hasLocale(lang)) return {};
-  const { site } = await getDictionary(lang);
-  return pageMetadata(lang, "/links", { title: site.pages.links, description: site.meta.links });
+  const { site: words } = await getDictionary(lang);
+  return pageMetadata(lang, "/links", { title: words.pages.links, description: words.meta.links });
 }
 
 const strip = (url: string) => url.replace(/^https?:\/\//i, "");
 
+type Channel = { key: string; icon: IconName; label: string; value: string; href: string; away?: boolean; file?: boolean };
+
 /**
- * Every way to reach Marco, for a profile or a bio: email, LinkedIn, GitHub,
- * WhatsApp, the CV and Instagram, each a button that fills the width of a
- * phone, and whether he is available. No photograph.
+ * Every way to reach Marco, for a profile or a bio, in N1: his name, role,
+ * three lines about him and whether he is available, then email, LinkedIn,
+ * GitHub, WhatsApp, the CV and Instagram, each a row the width of a phone. No
+ * photograph.
  */
 export default async function LinksPage({ params }: PageProps<"/[lang]/links">) {
   const { lang } = await params;
   if (!hasLocale(lang)) notFound();
 
-  const dict = await getDictionary(lang);
-  const t = dict.links;
-  const l = t.links;
-  const away = { target: "_blank", rel: "noopener noreferrer" } as const;
-  const channels = [
-    { key: "email", label: l.email.label, value: site.email, href: `mailto:${site.email}` },
-    { key: "linkedin", label: l.linkedin.label, value: strip(site.social.linkedin), href: site.social.linkedin, ...away },
-    { key: "github", label: l.github.label, value: strip(site.social.github), href: site.social.github, ...away },
-    { key: "whatsapp", label: l.whatsapp.label, value: site.phone, href: site.social.whatsapp, ...away },
-    {
-      key: "cv",
-      label: l.cv.label,
-      value: `${site.cvPath.split("/").pop()} · ${l.cv.hint}`,
-      href: site.cvPath,
-      ...away,
-    },
-    { key: "instagram", label: l.instagram.label, value: strip(site.social.instagram), href: site.social.instagram, ...away },
+  const words = (await getDictionary(lang)).site.n1.pages;
+  const t = words.links;
+  const c = t.channels;
+  const channels: Channel[] = [
+    { key: "email", icon: "mail", label: c.email, value: site.email, href: `mailto:${site.email}` },
+    { key: "linkedin", icon: "case", label: c.linkedin, value: strip(site.social.linkedin), href: site.social.linkedin, away: true },
+    { key: "github", icon: "braces", label: c.github, value: strip(site.social.github), href: site.social.github, away: true },
+    { key: "whatsapp", icon: "chat", label: c.whatsapp, value: site.phone, href: site.social.whatsapp, away: true },
+    { key: "cv", icon: "download", label: c.cv, value: `${site.cvPath.split("/").pop()} · ${t.cvHint}`, href: site.cvPath, file: true },
+    { key: "instagram", icon: "heart", label: c.instagram, value: strip(site.social.instagram), href: site.social.instagram, away: true },
   ];
+  const [first, ...rest] = t.role.split(" / ");
 
   return (
-    <main id="content" tabIndex={-1} className={`site-root ${pageStyles.page} ${styles.links}`}>
-      <header className={styles.head}>
-        <h1 tabIndex={-1}>
-          {t.name} <span className={styles.nick}>· {site.nick}</span>
-        </h1>
-        <p className={styles.role}>{t.role}</p>
-        <p className={pageStyles.lead}>{t.bio}</p>
-        {site.available && (
-          <p className={styles.available}>
-            <span className={pageStyles.now} aria-hidden="true" />
-            {t.available}
-          </p>
-        )}
-      </header>
-      <ul className={styles.channels} aria-label={dict.site.channels.label}>
-        {channels.map(({ key, label, value, ...link }) => (
-          <li key={key}>
-            <HoloAnchor {...link} size="lg" seed={`link-${key}`} className={styles.channel}>
-              <span className={styles.channelLabel}>{label}</span>
-              <span className={styles.channelValue}>{value}</span>
-              {"target" in link && <span className={pageStyles.hidden}>{dict.site.channels.newTab}</span>}
-            </HoloAnchor>
-          </li>
-        ))}
-      </ul>
+    <main id="content" tabIndex={-1} className="n1-root">
+      <div className={`${pageStyles.cover} ${styles.page}`}>
+        <div className={`frame ${styles.layout}`}>
+          <div>
+            <Kicker>{t.kicker}</Kicker>
+            <h1 tabIndex={-1} className={styles.name}>
+              {site.name}
+              <em>.</em>
+            </h1>
+            <p className={styles.role}>
+              {first}
+              {rest.map((part) => (
+                <span key={part}>
+                  <em> / </em>
+                  {part}
+                </span>
+              ))}
+            </p>
+            <p className={`lead ${pageStyles.lead}`}>{t.bio}</p>
+            {site.available && <p className={styles.available}>{t.available}</p>}
+          </div>
+          <ul className={styles.channels} aria-label={t.label}>
+            {channels.map(({ key, icon, label, value, href, away, file }) => (
+              <li key={key}>
+                <a
+                  href={href}
+                  className={styles.channel}
+                  {...(away && { target: "_blank", rel: "noopener noreferrer" })}
+                  {...(file && { download: "" })}
+                >
+                  <span className={styles.glyph}>
+                    <Icon name={icon} />
+                  </span>
+                  <span className={styles.channelBody}>
+                    <span className={styles.channelLabel}>{label}</span>
+                    <span className={styles.channelValue}>{value}</span>
+                  </span>
+                  <Icon name={away ? "ne" : file ? "download" : "right"} className={styles.arrow} />
+                  {away && <span className="sr-only"> ({words.newTab})</span>}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
     </main>
   );
 }

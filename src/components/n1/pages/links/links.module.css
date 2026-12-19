@@ -1,0 +1,132 @@
+/* ════════════════════════════════════════════════
+   The links of N1: who Marco is in three lines and every way to reach him,
+   as the list of apps of the garage (phone.css, `#app-list`) on the dark
+   ground: a row per channel, 64 px tall, the whole row the target.
+   ════════════════════════════════════════════════ */
+
+.page {
+  display: grid;
+  align-content: center;
+  min-height: min(100svh, 1080px);
+}
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 44%) minmax(0, 50%);
+  justify-content: space-between;
+  align-items: center;
+  gap: 44px;
+}
+.name {
+  font-size: var(--size-h2);
+}
+.name:focus {
+  outline: none;
+}
+.role {
+  margin-top: 16px;
+  font-size: var(--size-role);
+  font-weight: 450;
+  letter-spacing: -0.045em;
+  line-height: 1.2;
+}
+.role em {
+  font-weight: 400;
+}
+.available {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  margin-top: 26px;
+  font-weight: 550;
+}
+.available::before {
+  content: "";
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--focus);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--focus) 24%, transparent);
+}
+.channels {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.channel {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  min-height: 72px;
+  padding: 12px 4px;
+  border-top: 1px solid var(--line);
+  color: var(--text);
+  transition: color var(--dur-color);
+}
+.channels li:last-child .channel {
+  border-bottom: 1px solid var(--line);
+}
+.glyph {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border: 1px solid var(--edge-2);
+  border-radius: 23%;
+  font-size: 20px;
+  transition:
+    border-color var(--dur-color),
+    color var(--dur-color);
+}
+.channelBody {
+  display: grid;
+  min-width: 0;
+  transition: translate var(--dur-reveal) var(--ease);
+}
+.channelLabel {
+  font-size: clamp(18px, 1.48vw, 25px);
+  font-weight: 650;
+  letter-spacing: -0.045em;
+  line-height: 1.18;
+}
+.channelValue {
+  font: 500 13px / 1.45 var(--face-mono);
+  letter-spacing: 0.02em;
+  color: var(--text-2);
+  overflow-wrap: anywhere;
+}
+.arrow {
+  margin-left: auto;
+  font-size: 18px;
+  color: var(--text-3);
+  transition:
+    translate var(--dur-icon) var(--ease),
+    color var(--dur-color);
+}
+@media (hover: hover) {
+  .channel:hover .channelBody {
+    translate: 9px 0;
+  }
+  .channel:hover .glyph {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .channel:hover .arrow {
+    color: var(--accent);
+    translate: 3px 0;
+  }
+}
+@media (max-width: 1030px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+}
+@media print {
+  .page {
+    min-height: 0;
+  }
+  .arrow,
+  .glyph {
+    display: none;
+  }
+}

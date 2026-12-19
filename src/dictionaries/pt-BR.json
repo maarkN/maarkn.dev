@@ -1545,10 +1545,271 @@
         "title": "Rádio"
       },
       "pages": {
-        "back": "Voltar"
+        "back": "Voltar",
+        "trail": "Caminho",
+        "newTab": "abre em nova aba",
+        "now": "hoje",
+        "projects": {
+          "kicker": "Portfólio · {count} projetos",
+          "title": "Projetos.",
+          "lead": "Produtos que construí ou liderei: plataformas de IA, apps, backends e algumas ferramentas de código aberto. Filtre por tipo, busque por tecnologia e abra qualquer um para ver o que é, qual foi a minha função e o que entreguei.",
+          "numbers": "Projetos por situação",
+          "total": "projetos no portfólio",
+          "highlights": {
+            "kicker": "No grid",
+            "label": "Destaques",
+            "roledescription": "carrossel",
+            "slide": "destaque",
+            "position": "{current} de {total}",
+            "chosen": "{name}, destaque {current} de {total}",
+            "choose": "Escolher um destaque",
+            "pause": "Pausar destaques",
+            "play": "Retomar destaques",
+            "view": "Ver projeto"
+          },
+          "filters": "Categorias",
+          "all": "Todos",
+          "own": "Autorais",
+          "search": "Buscar por nome ou tecnologia",
+          "submit": "Buscar",
+          "results": {
+            "all": {
+              "one": "1 projeto",
+              "many": "{count} projetos"
+            },
+            "some": "{count} de {total} projetos"
+          },
+          "none": "Nada aqui corresponde a “{query}”.",
+          "empty": "Nada nessa categoria ainda.",
+          "clear": "Limpar filtros"
+        },
+        "project": {
+          "kicker": "{category} · {year}",
+          "actions": {
+            "label": "O que fazer com este projeto",
+            "open": "Abrir {host}",
+            "openSite": "Abrir o site",
+            "code": "Ver o código",
+            "demo": "Pedir uma demonstração",
+            "copy": "Copiar link",
+            "copied": "Link copiado."
+          },
+          "screen": "Capa de {name}",
+          "sections": {
+            "gallery": "Galeria",
+            "questions": "Perguntas rápidas"
+          },
+          "facts": {
+            "title": "Ficha técnica",
+            "status": "Situação",
+            "year": "Ano",
+            "category": "Categoria",
+            "code": "Código",
+            "stack": "Feito com"
+          },
+          "links": {
+            "title": "Links",
+            "site": "Site",
+            "code": "Código",
+            "none": "Sem links públicos."
+          },
+          "privateNote": "O código é privado. Apresento ao vivo, numa chamada, para quem estiver recrutando ou avaliando.",
+          "contact": {
+            "title": "Quer algo parecido?",
+            "text": "Me conta sobre o produto, o time ou a vaga. Leio todas as mensagens e respondo em até dois dias úteis.",
+            "link": "Fale comigo"
+          },
+          "questions": {
+            "live": {
+              "question": "Está no ar?",
+              "at": "Sim, em {host}.",
+              "yes": "Sim, está no ar.",
+              "internal": "Não para o público: é de uso interno.",
+              "nda": "Está sob NDA, então não pode ser mostrado em público.",
+              "archived": "Não. O projeto foi encerrado."
+            },
+            "role": {
+              "question": "Qual foi a sua função?"
+            },
+            "code": {
+              "question": "O código é aberto?",
+              "at": "Sim, no {host}.",
+              "yes": "Sim.",
+              "unpublished": "Não está publicado."
+            },
+            "stack": {
+              "question": "Com o que foi feito?"
+            }
+          },
+          "gallery": {
+            "image": "Imagem {n}",
+            "alt": "{name}, imagem {n}",
+            "enlarge": "Ampliar {image}",
+            "position": "{current} de {total}",
+            "previous": "Imagem anterior",
+            "next": "Próxima imagem",
+            "close": "Fechar"
+          },
+          "similar": "Projetos parecidos",
+          "next": "Próximo projeto"
+        },
+        "career": {
+          "kicker": "Trajetória · {from} até hoje",
+          "title": "Carreira.",
+          "lead": "Seis anos construindo software, função por função: para quem trabalhei, o que ficou comigo e o que saiu disso. Escolha uma para ler o caso inteiro.",
+          "numbers": "A carreira em números",
+          "mentor": {
+            "value": "4",
+            "label": "devs que oriento hoje"
+          },
+          "timelineTitle": "Ano a ano",
+          "timeline": "Linha do tempo, de {from} a {to}",
+          "list": "Todas as funções, da mais recente",
+          "listTitle": "Função por função.",
+          "current": "função atual",
+          "pager": "Outras funções",
+          "window": {
+            "close": "Fechar",
+            "newer": "Função mais recente",
+            "older": "Função mais antiga",
+            "newest": "Não há função mais recente",
+            "oldest": "Não há função mais antiga"
+          },
+          "figures": {
+            "imobitech": {
+              "value": "2.419 → 18,8 ms",
+              "label": "na consulta mais pesada da caixa de entrada (base sintética de 200 mil conversas)"
+            },
+            "freelance": {
+              "value": "11.744",
+              "label": "medicamentos estruturados da ANVISA, junto com 6.780 bulas"
+            },
+            "nectar": {
+              "value": "~60%",
+              "label": "de custo a menos por serviço que o Twilio, num piloto com 4 clientes"
+            }
+          },
+          "detail": {
+            "context": "Contexto",
+            "responsibilities": "O que eu liderei",
+            "achievements": "Destaques",
+            "outcome": "Resultado",
+            "stack": "Stack"
+          }
+        },
+        "summary": {
+          "kicker": "Resumo em 1 minuto",
+          "title": "Resumo em 1 minuto",
+          "lead": "Para quem tria currículos: o que eu faço, o que procuro e por onde passei, em uma página.",
+          "facts": "De relance",
+          "labels": {
+            "role": "Cargo",
+            "seniority": "Senioridade",
+            "now": "Hoje",
+            "seeking": "Procuro",
+            "format": "Formato",
+            "place": "Local e fuso",
+            "languages": "Idiomas",
+            "stack": "Stack",
+            "ai": "IA"
+          },
+          "values": {
+            "role": "Senior Full Stack Engineer / Tech Lead",
+            "seniority": "Sênior e liderança técnica, {years} anos",
+            "now": "Tech Lead na Imobitech, com consultoria própria em paralelo",
+            "seeking": "Vagas sênior de backend, full stack, Tech Lead e IA/LLM",
+            "unavailable": "Não estou procurando vaga agora",
+            "format": "Remoto de qualquer lugar, ou com mudança para Canadá, Irlanda, Alemanha, Espanha ou Holanda",
+            "place": "Goiânia, Brasil · UTC−3",
+            "languages": "Português (nativo) · Inglês, todo dia no trabalho",
+            "stack": [
+              "Go",
+              "TypeScript",
+              "Node.js",
+              "NestJS",
+              "React",
+              "Next.js",
+              "Flutter",
+              "PostgreSQL",
+              "Kafka",
+              "Docker"
+            ],
+            "ai": "RAG, agentes no WhatsApp e pipelines de extração com avaliação; construo com agentes de código (Claude Code, Codex)"
+          },
+          "deliveries": {
+            "title": "Cinco entregas",
+            "items": [
+              "Reescrevi em Go o backend do CRM da Imobitech em menos de dois meses, sem quebrar o front-end em produção.",
+              "Troquei o Twilio por um VoIP próprio com custo por serviço cerca de 60% menor (Nectar CRM).",
+              "Coloquei no ar um SaaS de dermatologia com IA como único engenheiro (Dermagenix).",
+              "Estruturei 11.744 medicamentos e 6.780 bulas da ANVISA, com ingestão diária (Bula Digital).",
+              "Oriento quatro desenvolvedores e defino os padrões de arquitetura do time atual."
+            ]
+          },
+          "experiences": "Últimas experiências",
+          "allExperiences": "Carreira completa",
+          "cases": "Casos de sucesso",
+          "contacts": "Contatos",
+          "actions": {
+            "label": "Levar o resumo",
+            "copy": "Copiar em texto",
+            "copied": "Resumo copiado em texto simples.",
+            "cv": "Baixar currículo",
+            "email": "Mandar e-mail",
+            "print": "Imprimir"
+          }
+        },
+        "notes": {
+          "kicker": "Notas de campo · {count}",
+          "title": "Notas.",
+          "lead": "Ensaios curtos que saem do trabalho: construir produtos, IA em produção, escolhas de arquitetura e fazer o software chegar às mãos das pessoas. Uma nova quando houver algo que valha registrar.",
+          "count": {
+            "one": "1 nota",
+            "many": "{count} notas"
+          },
+          "minutes": "{count} min de leitura",
+          "topics": "Assuntos",
+          "language": {
+            "en": "Em inglês",
+            "pt-BR": "Em português"
+          },
+          "read": "Ler a nota",
+          "back": "Todas as notas",
+          "empty": "Nenhuma nota ainda. Volte em breve."
+        },
+        "links": {
+          "kicker": "Links · Goiânia, Brasil",
+          "role": "Senior Full Stack Engineer / Tech Lead",
+          "bio": "Lidero um time de quatro desenvolvedores na Imobitech e construo backends em Go e TypeScript, apps web e mobile e funcionalidades com LLM: RAG, agentes no WhatsApp, pipelines de extração. Aberto a vagas sênior, remotas ou com mudança de país.",
+          "available": "Aberto a novas oportunidades",
+          "label": "Canais",
+          "channels": {
+            "email": "Mandar e-mail",
+            "linkedin": "LinkedIn",
+            "github": "GitHub",
+            "whatsapp": "WhatsApp",
+            "cv": "Baixar currículo",
+            "instagram": "Instagram"
+          },
+          "cvHint": "PDF · atualizado em 2026"
+        }
       },
       "notFound": {
-        "title": "Fora da pista."
+        "title": "Fora da pista.",
+        "kicker": "Erro 404",
+        "home": "Voltar ao início",
+        "project": {
+          "text": "Este endereço não é um projeto. Ele pode ter mudado, ou o projeto saiu do portfólio. Todos estão na lista.",
+          "list": "Ver todos os projetos"
+        },
+        "experience": {
+          "text": "Este endereço não é uma função minha. Todas estão na carreira, da mais recente para a mais antiga.",
+          "list": "Ver a carreira"
+        },
+        "note": {
+          "text": "Este endereço não é uma nota. Ele pode ter mudado, ou a nota saiu do ar. Todas estão na lista.",
+          "list": "Ver todas as notas"
+        }
       }
     },
     "channels": {

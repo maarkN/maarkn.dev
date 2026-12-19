@@ -1,18 +1,20 @@
+import { PageNotFound } from "@/components/n1/pages/not-found";
 import en from "@/dictionaries/en.json";
 import ptBR from "@/dictionaries/pt-BR.json";
-import { PageNotFound } from "@/components/site/not-found";
 
 /**
  * An address that is no note: 404, inside the site, with the way to the list.
  * A not-found file gets no params, so both languages go to the browser, which
  * picks the one in the address; only these few words.
  */
+const words = (n: typeof en.site.n1.notFound) => ({
+  kicker: n.kicker,
+  title: n.title,
+  text: n.note.text,
+  list: n.note.list,
+  home: n.home,
+});
+
 export default function NotFound() {
-  return (
-    <PageNotFound
-      labels={{ en: en.site.notes.notFound, "pt-BR": ptBR.site.notes.notFound }}
-      fallback="en"
-      path="/blog"
-    />
-  );
+  return <PageNotFound words={{ en: words(en.site.n1.notFound), "pt-BR": words(ptBR.site.n1.notFound) }} path="/blog" />;
 }
