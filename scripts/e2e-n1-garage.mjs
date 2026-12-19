@@ -166,6 +166,111 @@ async function narrow(page, t) {
   })()`);
   t.ok(box.top >= box.head - 1 && box.bottom <= box.height + 1, "o telefone e os botões ficam inteiros na tela", JSON.stringify(box));
   t.equal(await page.evaluate(`getComputedStyle(document.querySelector("#projects aside")).display`), "block", "o caso aparece abaixo, com um app aberto");
+  const tools = await page.evaluate(`[...${STAGE}.lastElementChild.querySelectorAll("button")].map((b) => Math.round(b.getBoundingClientRect().height))`);
+  t.ok(tools.length === 2 && tools.every((h) => h >= 44), "Tela de início e Ampliar têm 44 px de alvo", JSON.stringify(tools));
+  t.equal(page.errors, [], "nenhum erro no console");
+}
+
+/** O rótulo acima do título cabe numa linha em 320 px, nos dois idiomas, como no protótipo. */
+async function kicker(page, t) {
+  await page.density(2, { width: 320, height: 640, mobile: true });
+  for (const lang of ["pt-BR", "en"]) {
+    await site(page, `/${lang}`);
+    const lines = await page.evaluate(`(() => {
+      const kicker = document.querySelector("#projects .frame > p");
+      return Math.round(kicker.getBoundingClientRect().height / parseFloat(getComputedStyle(kicker).lineHeight));
+    })()`);
+    t.equal(lines, 1, `o rótulo da garagem numa linha em 320 px (${lang})`);
+  }
+  t.equal(page.errors, [], "nenhum erro no console");
+}
+
+/* ── o visor ampliado num telefone ───────────────────────────────────────── */
+
+/**
+ * Os controles visíveis da janela com menos de 44 × 44 px, ou que outra coisa
+ * cobre: o centro e o meio de cada lado (2 px para dentro) respondem a ele.
+ * Só os que estão inteiros na tela e na lista que os rola são tocados.
+ */
+const SMALL = `(() => {
+  const dialog = document.querySelector("dialog[open]");
+  return [...dialog.querySelectorAll("a[href], button, input, select, textarea, summary")]
+    .filter((el) => el.checkVisibility())
+    .flatMap((el) => {
+      const r = el.getBoundingClientRect();
+      const name = (el.getAttribute("aria-label") || el.textContent || el.tagName).trim().slice(0, 30);
+      if (r.width < 43.5 || r.height < 43.5) return [name + " " + Math.round(r.width) + "×" + Math.round(r.height)];
+      const view = el.closest("[data-scroll]")?.getBoundingClientRect() ?? { top: 0, bottom: innerHeight };
+      if (r.top < Math.max(0, view.top) || r.bottom > Math.min(innerHeight, view.bottom)) return [];
+      const x = r.left + r.width / 2, y = r.top + r.height / 2;
+      const points = [[x, y], [x, r.top + 2], [x, r.bottom - 2], [r.left + 2, y], [r.right - 2, y]];
+      return points.some(([px, py]) => !el.contains(document.elementFromPoint(px, py))) ? [name + " coberto"] : [];
+    });
+})()`;
+
+/** Um botão da janela pelo texto ou pelo nome, apertado como um toque o apertaria. */
+const PRESS = (label) => `(() => {
+  const button = [...document.querySelectorAll("dialog[open] button")].find(
+    (b) => b.checkVisibility() && (b.getAttribute("aria-label") || b.textContent).trim().startsWith(${JSON.stringify(label)}),
+  );
+  button?.click();
+  return !!button;
+})()`;
+
+async function expandedOnPhone(page, t) {
+  await page.density(2, { width: 390, height: 844, mobile: true });
+  await page.call("Emulation.setTouchEmulationEnabled", { enabled: true, maxTouchPoints: 5 });
+  await site(page, "/pt-BR");
+  const apps = [
+    [1, "remote-harness", ["Rate limit the login", "Sessions", "Settings"]],
+    [2, "dermagenix", ["Revisar", "Trecho de origem", "Editar"]],
+    [3, "doctorx", ["Visualizar", "Fazer proposta", "Voltar", "Voltar", "Filtrar", "Voltar", "Menu"]],
+  ];
+  for (const [n, app, screens] of apps) {
+    await toGarage(page);
+    await page.click(ITEM(n));
+    await opened(page, app);
+    await page.click(EXPAND);
+    await page.waitFor(`!!document.querySelector("dialog[open] [data-demo-root]")`, "a janela abrir", 8000);
+    await sleep(500);
+    const box = await page.evaluate(`(({ x, y, width, height }) => [x, y, width, height])(document.querySelector("dialog[open]").getBoundingClientRect())`);
+    t.equal(box, [0, 0, 390, 844], `${app}: a janela ocupa a tela`);
+    t.equal(await page.evaluate(SMALL), [], `${app}: todo controle da janela tem 44 × 44 px, descoberto`);
+    for (const label of screens) {
+      t.ok(await page.evaluate(PRESS(label)), `${app}: ${label}`);
+      await sleep(450);
+      t.equal(await page.evaluate(SMALL), [], `${app}, depois de ${label}: 44 × 44 px, descoberto`);
+    }
+    await page.press("Escape");
+    await page.waitFor(`!document.querySelector("dialog[open]")`, "a janela fechar", 4000);
+    await sleep(300);
+  }
+  t.equal(page.errors, [], "nenhum erro no console");
+}
+
+/**
+ * Safari e Firefox no macOS não põem o foco num botão clicado: com o foco no
+ * campo da demo, "Ampliar" apertado sem foco ainda devolve o foco a ele.
+ */
+async function focusBack(page, t) {
+  await site(page, "/pt-BR");
+  await toGarage(page);
+  await page.click(ITEM(3));
+  await opened(page, "doctorx");
+  await page.evaluate(`[...document.querySelectorAll("#projects [data-demo-root] button")].find((b) => b.textContent.trim() === "Chats").click()`);
+  await sleep(450);
+  await page.evaluate(`[...document.querySelectorAll("#projects [data-demo-root] button")].find((b) => b.textContent.trim().startsWith("Marina")).click()`);
+  await sleep(450);
+  await page.evaluate(`document.querySelector('#projects [data-demo-root] input[name="message"]').focus()`);
+  t.ok(await page.evaluate(`document.activeElement.matches('input[name="message"]')`), "o foco no campo da conversa");
+  await page.evaluate(`document.querySelector(${JSON.stringify(EXPAND)}).click()`);
+  await page.waitFor(`!!document.querySelector("dialog[open] [data-demo-root]")`, "a janela abrir", 8000);
+  await sleep(400);
+  await page.press("Escape");
+  await page.waitFor(`!document.querySelector("dialog[open]") && ${STAGE}.dataset.phoneStage === "app"`, "a janela fechar", 4000);
+  await sleep(200);
+  const focus = await page.evaluate(`document.activeElement === document.querySelector(${JSON.stringify(EXPAND)}) || document.activeElement.tagName`);
+  t.equal(focus, true, "o foco volta a Ampliar");
   t.equal(page.errors, [], "nenhum erro no console");
 }
 
@@ -219,6 +324,9 @@ export function garageCases() {
     { name: "garagem:abrir e fechar", run: openAndClose },
     { name: "garagem:visor ampliado", run: expanded },
     { name: "garagem:390 px", run: narrow },
+    { name: "garagem:rótulo em 320 px", run: kicker },
+    { name: "garagem:visor ampliado em 390 px", run: expandedOnPhone },
+    { name: "garagem:foco devolvido sem foco no clique", run: focusBack },
     { name: "garagem:movimento reduzido", run: reduced },
     { name: "garagem:axe", run: accessible },
   ];
