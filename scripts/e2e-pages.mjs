@@ -1,30 +1,25 @@
 /**
  * Casos da carreira, do resumo, das notas e dos links em scripts/e2e-site.mjs
- * (`rebrand-06-career-and-pages`): a linha do tempo e a lista, a janela de uma
- * experiência com endereço próprio, o resumo que se copia e se imprime em uma
- * folha, a leitura de uma nota e os canais, nos três temas. O que depende de
- * largura usa a do comando.
+ * (páginas do N1, change n1-redesign): a linha do tempo e a lista, a janela de
+ * uma experiência com endereço próprio, o resumo que se copia e se imprime em
+ * uma folha, a leitura de uma nota e os canais, no visual único do site. O que
+ * depende de largura usa a do comando.
  */
-import { axeSource, measureContrast } from "./e2e-holo.mjs";
-import { save } from "./e2e-theme.mjs";
+import { readFileSync } from "node:fs";
+import { axe, ready, site, visible } from "./e2e-chrome.mjs";
+import { measureContrast } from "./e2e-holo.mjs";
 
-const THEMES = ["dusk", "light", "dracula"];
 const BASE = process.env.E2E_BASE ?? "http://localhost:5050";
+const read = (locale) => JSON.parse(readFileSync(new URL(`../src/dictionaries/${locale}.json`, import.meta.url), "utf8"));
+const DICT = { en: read("en"), "pt-BR": read("pt-BR") };
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const js = JSON.stringify;
 const $ = (selector) => `document.querySelector(${js(selector)})`;
-const visible = (selector) =>
-  `[...document.querySelectorAll(${js(selector)})].some((el) => el.checkVisibility() && el.getBoundingClientRect().width > 0)`;
 const text = (selector) => `(${$(selector)}?.textContent ?? "").replace(/\\s+/g, " ").trim()`;
 const address = `location.pathname + location.search + location.hash`;
 const scrolled = `Math.round(document.scrollingElement.scrollTop)`;
 const noSideways = `[document.documentElement.scrollWidth, document.documentElement.clientWidth]`;
-
-const HYDRATED = `(() => {
-  const el = document.querySelector("button[aria-keyshortcuts]");
-  return !!el && Object.keys(el).some((key) => key.startsWith("__reactProps"));
-})()`;
 
 /** As experiências, da mais recente à mais antiga, como `src/lib/timeline.ts`. */
 const EXPERIENCES = [
@@ -39,30 +34,10 @@ const EXPERIENCES = [
   "collectgram-jr",
 ];
 
-async function site(page, path, { theme = "dusk", motion = "no-preference", before = "" } = {}) {
-  await page.prefer({ scheme: "dark", motion });
-  await page.beforeLoad(
-    save({}) + `if (!localStorage.getItem("maarkn-site-theme")) localStorage.setItem("maarkn-site-theme", ${js(theme)});` + before,
-  );
-  await page.open(path);
-  await page.waitFor(HYDRATED, "a página responder");
-  await sleep(150);
-}
-
-async function axe(page, t, label, { atLeast = 10 } = {}) {
-  await page.evaluate(`${axeSource()}; 0`);
-  const found = await page.evaluate(`axe.run(document, { rules: { "target-size": { enabled: true } } }).then((r) => ({
-    violations: r.violations.map((v) => v.id + ": " + v.nodes.map((n) => n.target.join(" ")).slice(0, 4).join(" | ")),
-    contrast: (r.passes.find((p) => p.id === "color-contrast")?.nodes.length ?? 0)
-      + (r.incomplete.find((p) => p.id === "color-contrast")?.nodes.length ?? 0),
-  }))`);
-  t.equal(found.violations, [], `axe, ${label}: nenhuma violação`);
-  t.ok(found.contrast >= atLeast, `axe, ${label}: olhou o contraste`, `${found.contrast}`);
-}
-
 /* ── carreira ────────────────────────────────────────────────────────────── */
 
-const card = (locale, slug) => `main ol[class*=list] a[href="/${locale}/career/${slug}"]`;
+/** O nome da empresa, na lista, é o link da experiência. */
+const card = (locale, slug) => `main ol[class*=list] h3 a[href="/${locale}/career/${slug}"]`;
 const bar = (locale, slug) => `main [data-timeline] a[href="/${locale}/career/${slug}"]`;
 const windowTitle = text("dialog[open] h2");
 
@@ -86,21 +61,22 @@ async function panorama(page, t, locale) {
     EXPERIENCES,
     "a lista, da mais recente à mais antiga, cada uma com a sua âncora",
   );
+  /* A barra mostra só a empresa; o nome acessível diz também o cargo e o período. */
   const bars = await page.evaluate(`[...document.querySelectorAll("main [data-timeline] ol[aria-label] a")].map((a) => {
     const r = a.getBoundingClientRect();
-    return { href: a.getAttribute("href"), name: a.textContent.replace(/\\s+/g, " ").trim(), top: Math.round(r.top), left: r.left, right: r.right };
+    return { href: a.getAttribute("href"), name: a.getAttribute("aria-label") ?? "", top: Math.round(r.top), left: r.left, right: r.right };
   })`);
   t.equal(bars.length, EXPERIENCES.length, "uma barra por experiência");
   const roles = await page.evaluate(`[...document.querySelectorAll("main ol[class*=list] > li")].map((li) => ({
     slug: li.id,
     company: li.querySelector("h3").textContent.trim(),
-    role: li.querySelector("p").textContent.trim(),
-    period: li.querySelectorAll("p")[1].textContent.trim(),
+    role: li.querySelector("[class*=roleName]").textContent.trim(),
+    period: li.querySelector("[class*=period]").firstChild.textContent.trim(),
   }))`);
   for (const role of roles) {
     const named = bars.find((b) => b.href === `/${locale}/career/${role.slug}`)?.name ?? "";
     t.ok(
-      named.startsWith(role.company) && named.includes(role.role) && named.includes(role.period),
+      named.startsWith(role.company) && named.includes(role.role) && named.toLowerCase().includes(role.period.toLowerCase()),
       `${role.slug}: a barra se anuncia com empresa, cargo e período`,
       named,
     );
@@ -195,11 +171,17 @@ async function careerWindow(page, t, { motion }) {
 
   /* O endereço da janela, aberto por outra pessoa ou recarregado, é a página. */
   await page.reload();
-  await page.waitFor(HYDRATED, "a página responder");
+  await ready(page);
   t.equal(await page.evaluate(`document.querySelector("dialog[open]")`), null, "recarregar mostra a página, sem janela");
   t.equal(await page.evaluate(text("main h1")), "Nectar CRM", "com a experiência no título");
-  const onPage = await page.evaluate(`document.querySelector("main article").innerText`);
-  const lines = inWindow.split("\n").map((line) => line.trim()).filter((line) => line.length > 30);
+  /* A janela junta período e cargo numa linha só, que a página separa; caixa
+     alta é do estilo, não do texto. */
+  const onPage = (await page.evaluate(`document.querySelector("main").innerText`)).toLowerCase();
+  const lines = inWindow
+    .split("\n")
+    .flatMap((line) => line.split(" · "))
+    .map((line) => line.trim().toLowerCase())
+    .filter((line) => line.length > 12);
   t.ok(lines.length > 8 && lines.every((line) => onPage.includes(line)), "e o mesmo conteúdo da janela", `${lines.filter((l) => !onPage.includes(l)).join(" | ")}`);
   t.equal(page.errors, [], "nenhum erro no console");
 }
@@ -231,14 +213,25 @@ async function careerWithoutScript(page, t) {
   t.ok(await page.evaluate(visible(`main nav a[href="/pt-BR/career"]`)), "com o caminho de volta à carreira");
 }
 
-async function careerMissing(page, t) {
-  for (const [locale, title] of [["en", "This role is not here"], ["pt-BR", "Esta função não está aqui"]]) {
-    const path = `/${locale}/career/no-such-role`;
-    t.equal((await fetch(`${BASE}${path}`)).status, 404, `${locale}: responde 404`);
-    await page.call("Page.navigate", { url: `${BASE}${path}` });
-    await page.waitFor(`document.querySelector("main h1")?.textContent === ${js(title)}`, "o título", 8000).catch(() => {});
-    t.equal(await page.evaluate(text("main h1")), title, `${locale}: diz que a experiência não está aqui`);
-    t.ok(await page.evaluate(visible(`main a[href="/${locale}/career"]`)), `${locale}: e oferece a carreira`);
+/**
+ * O 404 de uma experiência ou de uma nota: "Fora da pista.", o que o endereço
+ * não é, no idioma dele, e o caminho para a lista e para o início.
+ */
+async function missing(page, t, { kind, path, list, what }) {
+  for (const locale of ["en", "pt-BR"]) {
+    const lost = DICT[locale].site.n1.notFound;
+    const url = `/${locale}/${path}`;
+    t.equal((await fetch(`${BASE}${url}`)).status, 404, `${locale}: responde 404`);
+    await page.call("Page.navigate", { url: `${BASE}${url}` });
+    await page.waitFor(`document.querySelector("main h1")?.textContent === ${js(lost.title)}`, "o título", 8000).catch(() => {});
+    t.equal(await page.evaluate(text("main h1")), lost.title, `${locale}: diz que saiu da pista`);
+    t.ok((await page.evaluate(`document.querySelector("main").textContent`)).includes(lost[kind].text), `${locale}: e que o endereço não é ${what}`);
+    t.ok(await page.evaluate(visible(`main a[href="/${locale}/${list}"]`)), `${locale}: oferece a lista`);
+    t.ok(await page.evaluate(visible(`main a[href="/${locale}"]`)), `${locale}: e o início`);
+    /* A metadata de um 404 chega em fluxo, depois do corpo. */
+    const tab = `${lost.meta} · maarkn.dev`;
+    await page.waitFor(`document.title === ${js(tab)}`, "o título da aba", 5000).catch(() => {});
+    t.equal(await page.evaluate(`document.title`), tab, `${locale}: a aba diz que a página não existe`);
   }
 }
 
@@ -262,35 +255,43 @@ async function summaryAtAGlance(page, t, { locale, width }) {
   t.equal(page.errors, [], "nenhum erro no console");
 }
 
-/** Copiar em texto simples, com os contatos; bloqueado, o aviso e o texto selecionado (verificação 101). */
+/**
+ * Copiar em texto simples, com os contatos, e o aviso ao pé da tela; com a área
+ * de transferência recusada, o aviso traz o próprio texto, para copiar à mão
+ * (verificação 101).
+ */
 async function summaryCopy(page, t) {
+  const words = DICT["pt-BR"].site.n1.pages.summary;
   await site(page, "/pt-BR/summary");
   /* O que vai para a área de transferência, sem precisar de permissão para lê-la. */
   await page.evaluate(`(() => {
     const write = navigator.clipboard.writeText.bind(navigator.clipboard);
     navigator.clipboard.writeText = (text) => { window.__copied = text; return write(text); };
   })()`);
-  const copy = "main button[class*=copy]";
+  await page.evaluate(`[...document.querySelectorAll("main button")].find((b) => b.textContent.trim() === ${js(words.actions.copy)}).setAttribute("data-e2e", "copy")`);
+  const copy = "[data-e2e=copy]";
+  const notice = `document.querySelector("[role=status] p")`;
   await page.click(copy);
-  await page.waitFor(`!!document.querySelector("main [role=status] [data-tone=ok]")`, "o aviso", 3000).catch(() => {});
-  t.ok(await page.evaluate(`!!document.querySelector("main [role=status] [data-tone=ok]")`), "copiar avisa que copiou");
+  await page.waitFor(`${notice}?.textContent === ${js(words.actions.copied)}`, "o aviso", 3000).catch(() => {});
+  t.equal(await page.evaluate(`${notice}?.textContent`), words.actions.copied, "copiar avisa que copiou");
   const copied = (await page.evaluate(`window.__copied ?? ""`)) || "nada copiado";
   t.ok(
-    copied.startsWith("Marco Filho — ") && copied.includes("Cargo: ") && copied.includes("Procura: ") && copied.includes("contact@maarkn.dev") &&
-      copied.includes("https://maarkn.dev/pt-BR/summary") && copied.includes("https://maarkn.dev/cv/marco-filho.pdf"),
+    copied.startsWith("Marco Filho — ") && copied.includes(`${words.labels.role}: `) && copied.includes(`${words.labels.seeking}: `) &&
+      copied.includes("contact@maarkn.dev") && copied.includes("https://maarkn.dev/pt-BR/summary") && copied.includes("https://maarkn.dev/cv/marco-filho.pdf"),
     "o texto, no idioma da página, com os contatos",
     copied.slice(0, 120),
   );
   t.ok(!/<[a-z]/i.test(copied), "sem marcação");
 
-  await page.evaluate(`navigator.clipboard.writeText = () => Promise.reject(new DOMException("blocked", "NotAllowedError"))`);
+  /* A área de transferência e o execCommand recusados. */
+  await page.evaluate(`navigator.clipboard.writeText = () => Promise.reject(new DOMException("blocked", "NotAllowedError")); document.execCommand = () => false`);
   await page.click(copy);
-  await page.waitFor(`!!document.querySelector("main [role=status] [data-tone=warn] textarea")`, "o aviso de falha", 3000).catch(() => {});
+  await page.waitFor(`!!document.querySelector("[role=status] p[data-value]")`, "o aviso com o texto", 3000).catch(() => {});
   const failed = await page.evaluate(`(() => {
-    const area = document.querySelector("main [role=status] [data-tone=warn] textarea");
-    return area && { focused: document.activeElement === area, all: area.selectionStart === 0 && area.selectionEnd === area.value.length, text: area.value };
+    const held = document.querySelector("[role=status] p[data-value]");
+    return held && { reachable: held.tabIndex === 0, text: held.textContent };
   })()`);
-  t.ok(failed?.focused && failed.all, "bloqueada, avisa e deixa o texto selecionado");
+  t.ok(failed?.reachable, "recusada, o aviso traz o texto, ao alcance do Tab");
   t.equal(failed?.text, copied, "o mesmo texto");
   t.equal(page.errors, [], "nenhum erro no console");
 }
@@ -298,39 +299,48 @@ async function summaryCopy(page, t) {
 /** Na impressão, uma folha A4, sem o topo nem os botões (verificação 102). */
 async function summaryPrint(page, t) {
   for (const locale of ["pt-BR", "en"]) {
-    await site(page, `/${locale}/summary`, { theme: "dracula" });
+    await site(page, `/${locale}/summary`);
     const { data } = await page.call("Page.printToPDF", { preferCSSPageSize: true, printBackground: false });
     const pdf = Buffer.from(data, "base64").toString("latin1");
     const pages = (pdf.match(/\/Type\s*\/Page[^s]/g) ?? []).length;
     t.equal(pages, 1, `${locale}: uma folha`);
     await page.call("Emulation.setEmulatedMedia", { media: "print" });
-    const shown = await page.evaluate(`({
-      top: [...document.querySelectorAll(".site-island")].some((el) => el.checkVisibility()),
-      buttons: [...document.querySelectorAll("main a[class*=control], main button")].some((el) => el.checkVisibility()),
-      ink: getComputedStyle(document.querySelector("main dd")).color,
-    })`);
+    /* A tinta é o preto do N1 (#121212), não o 0 puro: perto do máximo contra o branco. */
+    const shown = await page.evaluate(`(() => {
+      const lum = (c) => { const [r, g, b] = c.match(/\\d+/g).slice(0, 3).map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+      return {
+        chrome: [...document.querySelectorAll("header, footer")].some((el) => !el.closest("main") && el.checkVisibility()),
+        buttons: [...document.querySelectorAll("main [role=group] a, main button")].some((el) => el.checkVisibility()),
+        ink: [...document.querySelectorAll("main dd, main li")].every((el) => 1.05 / (lum(getComputedStyle(el).color) + 0.05) >= 18),
+      };
+    })()`);
     await page.call("Emulation.setEmulatedMedia", { media: "" });
-    t.equal(shown, { top: false, buttons: false, ink: "rgb(0, 0, 0)" }, `${locale}: sem o topo nem os botões, em tinta preta`);
+    t.equal(shown, { chrome: false, buttons: false, ink: true }, `${locale}: sem o topo, o rodapé nem os botões, em tinta preta`);
   }
 }
 
-/** Sem JavaScript, o resumo está todo lá; copiar, que não responderia, não aparece. */
+/** Sem JavaScript, o resumo está todo lá; copiar e imprimir, que não responderiam, não aparecem. */
 async function summaryWithoutScript(page, t) {
   await page.call("Emulation.setScriptExecutionDisabled", { value: true });
   await page.open("/pt-BR/summary");
   t.equal(await page.evaluate(`document.querySelectorAll("main dl > div").length`), 9, "os fatos vêm do servidor");
-  t.ok(!(await page.evaluate(visible("main button"))), "copiar não aparece");
+  t.ok(!(await page.evaluate(visible("main button"))), "copiar e imprimir não aparecem");
   t.ok(await page.evaluate(visible(`main a[href="/cv/marco-filho.pdf"]`)), "o CV, sim");
 }
 
-/** A abertura da home leva ao resumo, também sem JavaScript (verificação 103). */
-async function summaryFromHome(page, t) {
+/**
+ * A home leva ao resumo também sem JavaScript (verificação 103): no topo, a
+ * Visão geral é o link do resumo até a página responder; abaixo de 1031 px,
+ * onde o topo não a mostra, a abertura mostra o mesmo caminho.
+ */
+async function summaryFromHome(page, t, { width }) {
+  const where = width >= 1031 ? "header" : "#start";
   for (const locale of ["pt-BR", "en"]) {
     await page.call("Emulation.setScriptExecutionDisabled", { value: true });
     await page.open(`/${locale}`);
-    const link = `main section[aria-labelledby=opening-title] a[href="/${locale}/summary"]`;
-    t.ok(await page.evaluate(visible(link)), `${locale}: sem JavaScript, a abertura mostra o caminho para o resumo`);
-    await page.evaluate(`${$(link)}.click()`);
+    const link = `${where} a[href="/${locale}/summary"]`;
+    t.ok(await page.evaluate(visible(link)), `${locale}: sem JavaScript, ${where === "header" ? "o topo" : "a abertura"} mostra o caminho para o resumo`);
+    await page.evaluate(`[...document.querySelectorAll(${js(link)})].find((a) => a.checkVisibility({ visibilityProperty: true }))?.click()`);
     await page.waitFor(`location.pathname === "/${locale}/summary" && document.readyState === "complete"`, "o resumo", 8000).catch(() => {});
     t.equal(await page.evaluate(`location.pathname`), `/${locale}/summary`, `${locale}: e ele leva ao resumo no idioma da página`);
     await page.call("Emulation.setScriptExecutionDisabled", { value: false });
@@ -374,16 +384,6 @@ async function notes(page, t) {
   t.equal(page.errors, [], "nenhum erro no console");
 }
 
-async function notesMissing(page, t) {
-  for (const [locale, title] of [["en", "This note is not here"], ["pt-BR", "Esta nota não está aqui"]]) {
-    const path = `/${locale}/blog/no-such-note`;
-    t.equal((await fetch(`${BASE}${path}`)).status, 404, `${locale}: responde 404`);
-    await page.call("Page.navigate", { url: `${BASE}${path}` });
-    await page.waitFor(`document.querySelector("main h1")?.textContent === ${js(title)}`, "o título", 8000).catch(() => {});
-    t.equal(await page.evaluate(text("main h1")), title, `${locale}: diz que a nota não está aqui`);
-    t.ok(await page.evaluate(visible(`main a[href="/${locale}/blog"]`)), `${locale}: e oferece a lista`);
-  }
-}
 
 /* ── links ───────────────────────────────────────────────────────────────── */
 
@@ -404,17 +404,43 @@ async function links(page, t, { width }) {
   t.ok(content <= box, `sem rolagem horizontal em ${width} px`, `${content}px em ${box}`);
 }
 
-/* ── a aparência, nos três temas ─────────────────────────────────────────── */
+/* ── a aparência ─────────────────────────────────────────────────────────── */
+
+/**
+ * `measureContrast` de tela em tela, rolando: a captura da página inteira
+ * redimensiona a janela, e a carreira, que mede a linha do tempo em
+ * JavaScript, assenta 11 px mais acima depois dela (390 px), tirando os selos
+ * de "função atual" de cima do fundo deles. Cada tela é medida como está.
+ */
+async function measureByScreens(page, t, label, scope, atLeast) {
+  const found = { count: 0, low: [] };
+  const sink = {
+    ok: (_, what, detail) => {
+      if (what.endsWith("há o que medir")) found.count += Number(detail) || 0;
+    },
+    equal: (actual) => found.low.push(...actual),
+  };
+  const { total, view } = await page.evaluate(`({ total: document.documentElement.scrollHeight, view: innerHeight })`);
+  const step = Math.max(200, view - 120);
+  for (let y = 0; ; y += step) {
+    await page.evaluate(`window.scrollTo({ top: ${y}, behavior: "instant" })`);
+    await sleep(150);
+    await measureContrast(page, sink, label, scope, 0);
+    if (y + view >= total) break;
+  }
+  t.ok(found.count >= atLeast, `${label}: há o que medir`, `${found.count}`);
+  t.equal([...new Set(found.low)], [], `${label}: todo texto atinge 4.5:1, e todo ícone 3:1`);
+}
 
 /**
  * axe, contraste contra os pixels de trás e nenhuma rolagem horizontal, em cada
- * página e na janela (verificação 106).
+ * página e na janela (verificação 106). O site tem um visual só (D1).
  */
-async function look(page, t, { theme, width }) {
+async function look(page, t, { width }) {
   const paths = ["/pt-BR/career", "/en/career/nectar-crm", "/pt-BR/summary", "/en/summary", "/pt-BR/blog", "/pt-BR/blog/voip-from-scratch", "/en/links"];
   for (const path of paths) {
-    const label = `${theme}, ${path}`;
-    await site(page, path, { theme, motion: "reduce" });
+    const label = path;
+    await site(page, path, { motion: "reduce" });
     await page.hover({ x: 2, y: 2 });
     await sleep(200);
     await axe(page, t, label);
@@ -422,18 +448,18 @@ async function look(page, t, { theme, width }) {
     t.ok(content <= box, `${label}: sem rolagem horizontal em ${width} px`, `${content}px em ${box}`);
     await page.evaluate(`(() => {
       for (const el of document.querySelectorAll("body *")) {
-        if (!el.closest("main") && getComputedStyle(el).position === "fixed") el.style.visibility = "hidden";
+        if (!el.closest("main") && ["fixed", "sticky"].includes(getComputedStyle(el).position)) el.style.visibility = "hidden";
       }
     })()`);
-    await measureContrast(page, t, label, "main", 10, { full: true });
+    await measureByScreens(page, t, label, "main", 10);
   }
 
-  await site(page, "/pt-BR/career", { theme, motion: "reduce" });
+  await site(page, "/pt-BR/career", { motion: "reduce" });
   await page.click(card("pt-BR", "nectar-crm"));
   await page.waitFor(`!!document.querySelector("dialog[open] h2")`, "a janela", 8000);
   await sleep(300);
-  await axe(page, t, `${theme}, a janela`);
-  await measureContrast(page, t, `${theme}, a janela`, "dialog[open]", 10);
+  await axe(page, t, "a janela");
+  await measureContrast(page, t, "a janela", "dialog[open]", 10);
   t.equal(page.errors, [], "nenhum erro no console");
 }
 
@@ -444,15 +470,15 @@ export function pageCases({ width }) {
     { name: "career:janela · movimento reduzido", run: (page, t) => careerWindow(page, t, { motion: "reduce" }) },
     { name: "career:teclado", run: careerKeyboard },
     { name: "career:sem JavaScript", run: careerWithoutScript },
-    { name: "career:404", run: careerMissing },
+    { name: "career:404", run: (page, t) => missing(page, t, { kind: "experience", path: "career/no-such-role", list: "career", what: "uma experiência" }) },
     ...["pt-BR", "en"].map((locale) => ({ name: `summary:${locale}`, run: (page, t) => summaryAtAGlance(page, t, { locale, width }) })),
     { name: "summary:copiar", run: summaryCopy },
     { name: "summary:impressão", run: summaryPrint },
     { name: "summary:sem JavaScript", run: summaryWithoutScript },
-    { name: "summary:da home", run: summaryFromHome },
+    { name: "summary:da home", run: (page, t) => summaryFromHome(page, t, { width }) },
     { name: "notes:leitura", run: notes },
-    { name: "notes:404", run: notesMissing },
+    { name: "notes:404", run: (page, t) => missing(page, t, { kind: "note", path: "blog/no-such-note", list: "blog", what: "uma nota" }) },
     { name: "links:canais", run: (page, t) => links(page, t, { width }) },
-    ...THEMES.map((theme) => ({ name: `pages:${theme}`, run: (page, t) => look(page, t, { theme, width }) })),
+    { name: "pages:aparência", run: (page, t) => look(page, t, { width }) },
   ];
 }

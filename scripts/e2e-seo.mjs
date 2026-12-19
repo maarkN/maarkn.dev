@@ -73,14 +73,16 @@ const BAR = (pageSelector, token = "--bg") => `(() => {
 
 const theme = `document.documentElement.dataset.siteTheme`;
 
+/** Um tema do site antigo guardado no navegador, como o de quem visitou antes do N1. */
+const oldTheme = (saved) => `localStorage.setItem("maarkn-site-theme", ${JSON.stringify(saved)});`;
+
 /**
  * O site tem um visual só (N1): a barra é a cor do topo, `--deep-2`, em toda
- * página, a home N1 e as páginas que ainda são do site antigo, qualquer que
- * seja o tema antigo salvo (que o site não lê mais).
+ * página, qualquer que seja o tema antigo salvo (que o site não lê mais).
  */
 async function barOfN1(page, t) {
   for (const [path, saved] of [["/pt-BR", "dusk"], ["/en/projects", "light"], ["/pt-BR/career", "dracula"]]) {
-    await site(page, path, { theme: saved });
+    await site(page, path, { before: oldTheme(saved) });
     const { bar, page: top } = await page.evaluate(BAR("header.n1-root", "--deep-2"));
     t.ok(bar && bar === top, `${path}: a barra tem a cor do topo`, `barra ${bar}, topo ${top}`);
     t.equal(await page.evaluate(theme), undefined, `${path}: o tema antigo salvo (${saved}) não chega ao site`);
@@ -91,7 +93,7 @@ async function barOfN1(page, t) {
 
 async function barOnCli(page, t) {
   const CLI = "rgb(40, 42, 54)"; // --bg das duas paletas (globals.css)
-  await site(page, "/en/projects", { theme: "light" });
+  await site(page, "/en/projects", { before: oldTheme("light") });
   await page.click('footer a[href="/en/terminal"]');
   await page.waitFor(`location.pathname === "/en/terminal" && document.activeElement?.id === "cmd"`, "a Versão CLI", 8000);
   let { bar, page: bg } = await page.evaluate(BAR("body"));

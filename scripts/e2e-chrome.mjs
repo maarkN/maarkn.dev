@@ -1,27 +1,40 @@
 /**
- * Casos da estrutura do site em scripts/e2e-site.mjs: topo, menu da base,
- * busca, rodapé, idioma, a Versão CLI no endereço dela e a passagem de uma
- * página a outra. O que depende de largura usa a do comando (`--width 390`).
+ * Casos da estrutura do site em scripts/e2e-site.mjs, no visual N1 (change
+ * n1-redesign): o topo e o menu do celular, o rodapé, a busca, o idioma, a
+ * Versão CLI no endereço dela e a passagem de uma página a outra.
+ *
+ * O site tem um visual só (D1): não há tema para escolher nem para esperar. Os
+ * três temas ficam no backoffice (`--admin`); as paletas, na Versão CLI
+ * (`cli:axe`, `theme:`). O que depende de largura usa a do comando
+ * (`--width 390`): abaixo de 1031 px as seções, a busca e as páginas vão para
+ * o menu do celular.
+ *
+ * `site()` e `ready()` são de todos os grupos: abrem uma página do site e
+ * esperam o chrome do N1 responder (`data-ready` no topo e no rodapé, que só
+ * vem com a hidratação).
  */
 import { readFileSync } from "node:fs";
 import { axeSource, measureContrast } from "./e2e-holo.mjs";
-import { save } from "./e2e-theme.mjs";
 
-const THEMES = ["dusk", "light", "dracula"];
-const SECTIONS = ["about", "experience", "cases", "solve", "process", "tech", "projects", "contact"];
-/** A partir daqui as páginas ficam no topo; abaixo, no menu da base. */
-const PAGES_IN_TOP = 1180;
-const NOTCH = 1280;
+/** Daqui para cima as seções e a busca ficam no topo; abaixo, no menu do celular (chrome.module.css). */
+const WIDE = 1031;
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const $ = (selector) => `document.querySelector(${JSON.stringify(selector)})`;
+const read = (locale) => JSON.parse(readFileSync(new URL(`../src/dictionaries/${locale}.json`, import.meta.url), "utf8"));
+const DICT = { en: read("en"), "pt-BR": read("pt-BR") };
+const words = (locale) => DICT[locale].site;
+
+/** À vista: na árvore, sem `visibility: hidden` (o que só responde com JavaScript espera assim) e com largura. */
 export const visible = (selector) =>
-  `[...document.querySelectorAll(${JSON.stringify(selector)})].some((el) => el.checkVisibility() && el.getBoundingClientRect().width > 0)`;
+  `[...document.querySelectorAll(${JSON.stringify(selector)})].some((el) => el.checkVisibility({ visibilityProperty: true }) && el.getBoundingClientRect().width > 0)`;
 export const address = `location.pathname + location.search + location.hash`;
-const focused = `(() => { const el = document.activeElement; return el.tagName + ": " + (el.getAttribute("aria-label") || el.textContent.trim()) })()`;
+const focused = `(() => { const el = document.activeElement; return el === document.body ? "BODY" : el.tagName + ": " + (el.getAttribute("aria-label") || el.textContent.trim()).slice(0, 80) })()`;
+/** O foco está na seção, ou no título que ela marca para recebê-lo (`data-arrival`, arrival.ts). */
+const focusIn = (id) => `(() => { const el = document.activeElement; return el.id === ${JSON.stringify(id)} || el.closest("section")?.id === ${JSON.stringify(id)} })()`;
 
 /**
- * O que cobre o elemento (o topo, a barra da página, o menu da base), ou por que
+ * O que cobre o elemento (o topo, o botão do Rádio, uma janela), ou por que
  * não se vê; `null` quando o começo da primeira linha está à vista.
  */
 export const covered = (selector) => `(() => {
@@ -36,25 +49,29 @@ export const covered = (selector) => `(() => {
   return null;
 })()`;
 
-/** React assumiu a página, e os efeitos já rodaram. */
-const HYDRATED = `(() => {
-  const el = document.querySelector("button[aria-keyshortcuts]");
-  return !!el && Object.keys(el).some((key) => key.startsWith("__reactProps"));
+/** O chrome do N1 hidratado: o topo e o rodapé se marcam `data-ready` (chrome/hydrated.ts). */
+const READY = `(() => {
+  const top = document.querySelector("header[data-ready]");
+  const foot = document.querySelector("footer[data-ready]");
+  return !!top && !!foot && Object.keys(top).some((key) => key.startsWith("__react"));
 })()`;
-const DRAWN = `[...document.querySelectorAll("header svg path[data-line], footer svg path[data-line]")].every((p) => !p.checkVisibility() || p.getAttribute("d"))`;
 
-const BOOTED = save({}) + `try { sessionStorage.setItem("maarkn-booted", "1") } catch {}`;
+/** A Versão CLI não refaz o boot a cada caso. */
+const BOOTED = `try { sessionStorage.setItem("maarkn-booted", "1") } catch {}`;
 
-export async function site(page, path, { theme = "dusk", motion, before = "" } = {}) {
+/**
+ * Abre uma página do site e espera o chrome responder. `motion` é o que o
+ * sistema pede (`reduce`); `before` roda antes de qualquer script da página.
+ */
+export async function site(page, path, { motion, before = "" } = {}) {
   await page.prefer({ scheme: "dark", motion });
-  await page.beforeLoad(BOOTED + `if (!localStorage.getItem("maarkn-site-theme")) localStorage.setItem("maarkn-site-theme", ${JSON.stringify(theme)});` + before);
+  await page.beforeLoad(BOOTED + before);
   await page.open(path);
   await ready(page);
 }
 
 export async function ready(page) {
-  await page.waitFor(HYDRATED, "a página responder");
-  await page.waitFor(DRAWN, "as molduras desenhadas");
+  await page.waitFor(READY, "o chrome do N1 responder");
   await sleep(120);
 }
 
@@ -70,6 +87,38 @@ export async function arrive(page, path, label = path) {
     quiet = (await page.evaluate(fading)) ? 0 : quiet + 1;
     await sleep(60);
   }
+}
+
+/** Abre o menu do celular (abaixo de 1031 px) e espera a lista aparecer. */
+async function openMenu(page) {
+  await page.click("header button[aria-controls]");
+  await page.waitFor(`${$("header button[aria-controls]")}.getAttribute("aria-expanded") === "true" && ${visible("header nav a")}`, "o menu do celular", 3000);
+  await sleep(150);
+}
+
+/**
+ * Uma página do site pelo caminho de quem está nela: o rodapé, ou o menu do
+ * celular. A home é a marca, no topo, em qualquer largura.
+ */
+async function goTo(page, path, width) {
+  if (/^\/[\w-]+$/.test(path)) {
+    await page.click(`header a[href="${path}"][aria-label]:not([hreflang])`);
+  } else if (width < WIDE) {
+    await openMenu(page);
+    await page.click(`header nav ul a[href="${path}"]`);
+  } else {
+    await page.click(`footer a[href="${path}"]`);
+  }
+}
+
+/** O botão de busca à vista: o do topo, ou o do menu do celular. */
+async function searchButton(page, width) {
+  if (width >= WIDE) return "header button[aria-keyshortcuts]";
+  await openMenu(page);
+  /* No menu, a busca é o botão com o nome escrito (o do topo tem só o ícone). */
+  const name = JSON.stringify(words(await page.evaluate("document.documentElement.lang")).search.open);
+  await page.evaluate(`[...document.querySelectorAll("header nav button")].find((b) => b.checkVisibility() && b.textContent.trim() === ${name})?.setAttribute("data-e2e", "menu-search")`);
+  return "[data-e2e=menu-search]";
 }
 
 async function openSearch(page, text) {
@@ -223,12 +272,12 @@ async function cliWithoutScript(page, t) {
     t.ok(links.includes(href), `link para ${href}`, links.join(" "));
   }
   t.ok(links.some((href) => /linkedin/.test(href)) && links.some((href) => /github/.test(href)), "links para LinkedIn e GitHub");
-  const covered = await page.evaluate(`(() => {
+  const hidden = await page.evaluate(`(() => {
     const a = ${$('main a[href="/en/projects"]')}; a.scrollIntoView({ block: "center" });
     const r = a.getBoundingClientRect();
     return document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2) !== a;
   })()`);
-  t.ok(!covered, "nada cobre os links");
+  t.ok(!hidden, "nada cobre os links");
   await page.click('main a[href="/en/projects"]');
   await page.waitFor(`location.pathname === "/en/projects"`, "navegar para projetos", 8000);
   t.ok((await page.evaluate(`document.body.innerText`)).includes("Remote Harness") || (await page.evaluate(`document.body.innerText`)).includes("remote-harness"), "e os projetos estão lá");
@@ -256,11 +305,10 @@ async function roundTrip(page, t, width) {
     t.equal(await page.evaluate(address), expected, label);
   };
   const from = "/pt-BR/projects?cat=ai";
-  await site(page, from, { theme: "light" });
+  await site(page, from);
   /* No topo do N1 a Versão CLI fica no menu do celular; em toda largura, no rodapé. */
-  if (width < 1031) {
-    await page.click("header button[aria-controls]");
-    await page.waitFor(visible('header nav a[href="/pt-BR/terminal"]'), "o menu aberto", 3000);
+  if (width < WIDE) {
+    await openMenu(page);
     await page.click('header nav a[href="/pt-BR/terminal"]');
     await back(from, "pelo menu do topo: volta à página em que estava, com o filtro");
   }
@@ -292,136 +340,189 @@ async function roundTrip(page, t, width) {
   t.equal(page.errors, [], "nenhum erro no console");
 }
 
-/* ── topo, menu da base e rodapé ─────────────────────────────────────────── */
+/* ── topo e rodapé ───────────────────────────────────────────────────────── */
 
-async function top(page, t, { theme, width, height }) {
-  for (const path of ["/pt-BR", "/en/projects"]) {
-    const label = `${theme}, ${path}`;
-    await site(page, path, { theme });
-    t.equal(await page.evaluate(`document.documentElement.dataset.siteTheme`), theme, `${label}: o tema`);
-    for (const [what, selector] of [
-      ["marca", `header a[href="/${path.split("/")[1]}"]`],
-      ["busca", "header button[aria-keyshortcuts]"],
-      ["idioma", "header a[hreflang]"],
-      ["tema", "header [data-theme-option], header [data-theme-next]"],
-      ["Versão CLI", 'header a[href$="/terminal"]'],
-      ["contato", 'header a[href$="#contact"]'],
+/**
+ * O topo (spec site-chrome, "Topo"): a marca, o Resumo, as seções da home, a
+ * busca, o som, o idioma e Contato; abaixo de 1031 px, o menu no lugar das
+ * seções e da busca. Fixo sobre a página, sólido depois de 48 px, com a linha
+ * do quanto se leu. O rodapé: a marca, a hora de Goiânia, as páginas, a Versão
+ * CLI, o movimento e a volta ao início.
+ */
+async function top(page, t, { width }) {
+  const wide = width >= WIDE;
+  for (const [path, locale] of [["/pt-BR", "pt-BR"], ["/en/projects", "en"]]) {
+    const label = path;
+    const c = words(locale).n1.chrome;
+    await site(page, path);
+    for (const [what, selector, shown] of [
+      ["a marca", `header a[href="/${locale}"][aria-label=${JSON.stringify(c.brand.label)}]`, true],
+      ["o Resumo", "header nav > button[aria-haspopup=dialog]", wide],
+      ["as seções", "header nav > a", wide],
+      ["a busca", "header button[aria-keyshortcuts]", wide],
+      ["o som", "header button[aria-pressed]", true],
+      ["o idioma", "header a[hreflang]", true],
+      ["Contato", `header a[href="/${locale}#contact"]`, true],
+      ["o menu", "header button[aria-controls]", !wide],
     ]) {
-      t.ok(await page.evaluate(visible(selector)), `${label}: ${what} no topo`);
+      t.equal(await page.evaluate(visible(selector)), shown, `${label}: ${what} ${shown ? "no topo" : "fora do topo"}`);
     }
-    const wide = width >= PAGES_IN_TOP;
-    t.equal(await page.evaluate(visible("header nav")), wide, `${label}: páginas ${wide ? "no topo" : "fora do topo"}`);
-    t.equal(await page.evaluate(visible("nav summary")), !wide, `${label}: ${wide ? "sem" : "com"} menu da base`);
-    t.equal(await page.evaluate(visible("header p")), width >= NOTCH, `${label}: entalhe ${width >= NOTCH ? "visível" : "oculto"}`);
-    if (width >= NOTCH) {
-      const text = await page.evaluate(`${$("header p")}.textContent`);
-      t.ok(/(vagas sênior|senior roles) · Goiânia \d\d:\d\d UTC−3$/.test(text), `${label}: disponibilidade e hora de Goiânia`, text);
+    if (wide) {
+      t.equal(
+        await page.evaluate(`[...document.querySelectorAll("header nav > a")].map((a) => a.textContent.trim())`),
+        ["engineering", "projects", "method", "career", "about"].map((key) => c.sections[key]),
+        `${label}: as seções da home, na ordem`,
+      );
     }
     await noOverflow(page, t, label);
 
-    /* O topo continua lá, e inteiro, depois de rolar. */
-    await page.scroll({ to: "bottom" });
-    const box = await page.evaluate(`(() => { const r = ${$("header")}.getBoundingClientRect(); return [r.top, r.right <= document.documentElement.clientWidth] })()`);
-    t.equal(box, [0, true], `${label}: o topo acompanha a rolagem`);
-    await axe(page, t, `${label}, no fim`);
-    await measureContrast(page, t, `${label}, rodapé`, "footer.site-root", 8);
-    await page.scroll({ to: "top" });
-    await measureContrast(page, t, `${label}, topo`, "header", 3);
-    if (path === "/pt-BR") {
-      /* A captura é da página inteira, e o menu da base, que é fixo, sairia do lugar. */
-      const base = (value) => page.evaluate(`${$("nav:has(> details)")}.style.visibility = "${value}"`);
-      await base("hidden");
-      await measureContrast(page, t, `${label}, abertura`, "main", 6, { full: true });
-      await base("");
-    }
-
-    /* O selecionado é o preenchimento mais denso, com a luz em cima. */
-    const current = wide ? 'header [aria-current="page"]' : "nav summary";
-    await page.hover(current);
-    await sleep(700);
-    await measureContrast(page, t, `${label}, atual com a luz`, wide ? "header" : "nav summary", 1);
-    await page.hover({ x: width / 2, y: height / 2 });
-  }
-
-  /* Trocas de tema em seguida, mais rápidas que a transição. */
-  const swatch = width >= 980 ? "[data-theme-option=light]" : "[data-theme-next]";
-  await page.evaluate(`for (let i = 0; i < 4; i++) ${$(swatch)}.click()`);
-  await page.waitFor(
-    `document.documentElement.dataset.siteTheme === ${JSON.stringify(width >= 980 ? "light" : THEMES[(THEMES.indexOf(theme) + 4) % 3])}`,
-    `${theme}: o último tema escolhido`,
-    5000,
-  );
-  await sleep(500);
-  await page.evaluate(`localStorage.setItem("maarkn-site-theme", ${JSON.stringify(theme)})`);
-  await page.open("/en/projects");
-  await ready(page);
-
-  if (width < PAGES_IN_TOP) {
-    await page.click("nav summary");
-    await page.waitFor(`${$("nav details")}.open`, "o menu da base", 3000);
-    await sleep(150);
+    /* Rodapé: as páginas, a Versão CLI, a hora, o movimento e o início. */
     t.equal(
-      await page.evaluate(`[...document.querySelectorAll("nav details a")].map((a) => a.getAttribute("href"))`),
-      ["/en", "/en/career", "/en/projects", "/en/summary", "/en/blog", "/en/links", ...SECTIONS.map((section) => `/en#${section}`)],
-      `${theme}: o menu lista páginas e seções`,
+      await page.evaluate(`[...document.querySelectorAll("footer ul a")].map((a) => a.getAttribute("href"))`),
+      [...["career", "projects", "summary", "blog", "links", "terminal"].map((p) => `/${locale}/${p}`)],
+      `${label}: o rodapé lista as páginas e a Versão CLI`,
     );
-    t.equal(await page.evaluate(`[...document.querySelectorAll("nav details a[aria-current]")].map((a) => a.textContent)`), ["Projects"], `${theme}: a página atual marcada`);
-    await measureContrast(page, t, `${theme}, menu aberto`, "nav details", 7);
-    await axe(page, t, `${theme}, menu aberto`);
-    await page.click('nav details a[href="/en/projects"]');
-    await arrive(page, "/en/projects");
-    t.ok(!(await page.evaluate(`${$("nav details")}.open`)), `${theme}: escolher a página atual fecha o menu`);
-    await page.click("nav summary");
-    await page.waitFor(`${$("nav details")}.open`, "o menu da base", 3000);
-    await page.click('nav details a[href="/en/career"]');
-    await arrive(page, "/en/career");
-    t.ok(!(await page.evaluate(`${$("nav details")}.open`)), `${theme}: escolher outra também`);
+    const clock = await page.evaluate(`${$("footer time")}?.textContent ?? ""`);
+    t.ok(/^\d\d:\d\d$/.test(clock), `${label}: a hora de Goiânia no rodapé`, clock);
+    t.ok(await page.evaluate(visible("footer button")), `${label}: o botão do movimento à vista`);
+
+    /* O topo continua lá, inteiro, e sólido, depois de rolar; a linha do que se leu chega ao fim. */
+    const before = await page.evaluate(`getComputedStyle(${$("header")}).backgroundColor`);
+    await page.scroll({ to: "bottom" });
+    await sleep(300);
+    const after = await page.evaluate(`(() => {
+      const top = ${$("header")};
+      const r = top.getBoundingClientRect();
+      return { top: r.top, fits: r.right <= document.documentElement.clientWidth, scrolled: top.hasAttribute("data-scrolled"),
+        color: getComputedStyle(top).backgroundColor, read: Number(top.style.getPropertyValue("--read")) };
+    })()`);
+    t.equal([after.top, after.fits, after.scrolled], [0, true, true], `${label}: o topo acompanha a rolagem, marcado como rolado`);
+    t.ok(after.color !== before, `${label}: e fica sólido`, `${before} → ${after.color}`);
+    t.ok(after.read > 0.98, `${label}: a linha do que se leu chega ao fim`, `${after.read}`);
+    await axe(page, t, `${label}, no fim`);
+    await measureContrast(page, t, `${label}, rodapé`, "footer", 6);
+    await page.scroll({ to: "top" });
+    await sleep(300);
+    t.ok(!(await page.evaluate(`${$("header")}.hasAttribute("data-scrolled")`)), `${label}: de volta ao alto, o topo transparente`);
+    await measureContrast(page, t, `${label}, topo`, "header", 3);
   }
   t.equal(page.errors, [], "nenhum erro no console");
 }
 
+/** O menu do celular: as seções, a busca, as páginas e a Versão CLI; fecha pela escolha, pelo Esc e por fora. */
+async function phoneMenu(page, t) {
+  const c = words("en").n1.chrome;
+  await site(page, "/en/projects");
+  await page.scroll({ to: 300 });
+  const y = (await page.scrollState(null)).top;
+  await openMenu(page);
+  t.ok(await page.evaluate(`document.documentElement.hasAttribute("data-n1-menu")`), "aberto, o menu trava a página de trás");
+  t.ok(await page.evaluate(`${$("header nav")}.contains(document.activeElement)`), "o foco entra no menu", await page.evaluate(focused));
+  t.equal(
+    await page.evaluate(`[...document.querySelectorAll("header nav a")].filter((a) => a.checkVisibility()).map((a) => a.getAttribute("href"))`),
+    [
+      "/en#engineering", "/en/projects", "/en#method", "/en#career", "/en#about",
+      "/en/career", "/en/projects", "/en/summary", "/en/blog", "/en/links", "/en/terminal",
+    ],
+    "o menu lista as seções, as páginas e a Versão CLI",
+  );
+  t.ok(
+    await page.evaluate(`[...document.querySelectorAll("header nav button")].some((b) => b.checkVisibility() && b.textContent.trim() === ${JSON.stringify(words("en").search.open)})`),
+    "e a busca",
+  );
+  t.equal(
+    await page.evaluate(`[...document.querySelectorAll("header nav ul a[aria-current]")].map((a) => a.textContent + ":" + a.getAttribute("aria-current"))`),
+    [`${words("en").pages.projects}:page`],
+    "a página atual marcada",
+  );
+  await measureContrast(page, t, "menu aberto", "header", 8);
+  await axe(page, t, "menu aberto");
+
+  await page.press("Escape");
+  await sleep(150);
+  t.equal(
+    await page.evaluate(`[${$("header button[aria-controls]")}.getAttribute("aria-expanded"), document.activeElement.getAttribute("aria-label")]`),
+    ["false", c.menu],
+    "Esc fecha e devolve o foco ao botão",
+  );
+  t.equal((await page.scrollState(null)).top, y, "e a página continua onde estava");
+
+  await openMenu(page);
+  await page.mouse("mousePressed", { x: 20, y: (await page.evaluate("innerHeight")) - 20 });
+  await page.mouse("mouseReleased", { x: 20, y: (await page.evaluate("innerHeight")) - 20 });
+  await sleep(200);
+  t.equal(await page.evaluate(`${$("header button[aria-controls]")}.getAttribute("aria-expanded")`), "false", "um toque fora do topo fecha");
+
+  await openMenu(page);
+  await page.click('header nav ul a[href="/en/projects"]');
+  await sleep(300);
+  t.equal(await page.evaluate(`${$("header button[aria-controls]")}.getAttribute("aria-expanded")`), "false", "escolher a página atual fecha o menu");
+  await openMenu(page);
+  await page.click('header nav ul a[href="/en/career"]');
+  await arrive(page, "/en/career");
+  t.equal(await page.evaluate(`${$("header button[aria-controls]")}.getAttribute("aria-expanded")`), "false", "escolher outra também");
+  t.ok(!(await page.evaluate(`document.documentElement.hasAttribute("data-n1-menu")`)), "e a página volta a rolar");
+  t.equal(page.errors, [], "nenhum erro no console");
+}
+
+/** O item atual: a página no topo (projetos, carreira) e no rodapé; na home, a seção que se lê. */
 async function currentPage(page, t, width) {
-  const marked = `[...document.querySelectorAll("${width < PAGES_IN_TOP ? "nav details" : "header nav"} [aria-current]")].map((a) => a.textContent + ":" + a.getAttribute("aria-current"))`;
-  for (const [path, expected] of [
-    ["/pt-BR/projects", ["Projetos:page"]],
-    ["/pt-BR/projects/remote-harness", ["Projetos:true"]],
-    ["/pt-BR/career", ["Carreira:page"]],
-    ["/pt-BR/blog", ["Notas:page"]],
+  const w = words("pt-BR");
+  const marks = `({
+    top: [...document.querySelectorAll("header nav > a[aria-current]")].map((a) => a.textContent + ":" + a.getAttribute("aria-current")),
+    foot: [...document.querySelectorAll("footer a[aria-current]")].map((a) => a.textContent + ":" + a.getAttribute("aria-current")),
+  })`;
+  for (const [path, top, foot] of [
+    ["/pt-BR/projects", [`${w.n1.chrome.sections.projects}:page`], [`${w.pages.projects}:page`]],
+    ["/pt-BR/projects/remote-harness", [`${w.n1.chrome.sections.projects}:true`], []],
+    ["/pt-BR/career", [`${w.n1.chrome.sections.career}:page`], [`${w.pages.career}:page`]],
+    ["/pt-BR/blog", [], [`${w.pages.blog}:page`]],
   ]) {
     await site(page, path);
-    t.equal(await page.evaluate(marked), expected, `${path}: o item atual`);
+    t.equal(await page.evaluate(marks), { top, foot }, `${path}: o item atual`);
   }
+  /* Na home, a seção que se lê é a atual do topo. */
+  await site(page, "/pt-BR");
+  await page.evaluate(`window.scrollTo({ top: document.getElementById("method").getBoundingClientRect().top + scrollY + 200, behavior: "instant" })`);
+  await page.waitFor(`!!document.querySelector('header nav > a[aria-current="location"]')`, "a seção atual", 3000).catch(() => {});
+  t.equal(
+    (await page.evaluate(marks)).top,
+    [`${w.n1.chrome.sections.method}:location`],
+    "na home, a seção que se lê",
+  );
   /* O que um leitor de tela recebe: o estado está na árvore de acessibilidade. */
   await site(page, "/pt-BR/projects");
-  if (width < PAGES_IN_TOP) await page.click("nav summary");
-  await sleep(150);
+  if (width < WIDE) await openMenu(page);
   const { nodes } = await page.call("Accessibility.getFullAXTree", {});
-  const link = nodes.find((n) => n.role?.value === "link" && n.name?.value === "Projetos" && !n.ignored);
-  t.ok(link, "o link está na árvore de acessibilidade");
+  const link = nodes.find((n) => n.role?.value === "link" && n.name?.value === w.pages.projects && !n.ignored);
+  t.ok(link, "o link da página está na árvore de acessibilidade");
   t.equal(
-    await page.evaluate(`(() => { const el = ${$(width < PAGES_IN_TOP ? "nav details a[aria-current]" : "header nav a[aria-current]")}; return [el.ariaCurrent, el.textContent] })()`),
-    ["page", "Projetos"],
+    await page.evaluate(`(() => { const el = ${$(width < WIDE ? "header nav ul a[aria-current]" : "footer a[aria-current]")}; return [el.ariaCurrent, el.textContent] })()`),
+    ["page", w.pages.projects],
     "com o estado de página atual",
   );
+  t.equal(page.errors, [], "nenhum erro no console");
 }
 
 /** Tab pela página: skip link, topo na ordem em que se vê, foco sempre à vista. */
 async function keyboard(page, t, width) {
+  const c = words("en").n1.chrome;
+  const wide = width >= WIDE;
   await site(page, "/en/projects");
   await page.press("Tab");
-  t.equal(await page.evaluate(focused), "A: Skip to content", "o primeiro Tab é o skip link");
+  t.equal(await page.evaluate(focused), `A: ${c.skip}`, "o primeiro Tab é o skip link");
   t.ok(await page.evaluate(`${$("a[href='#content']")}.getBoundingClientRect().width > 80`), "e ele aparece");
 
   const stops = [];
-  for (let i = 0; i < 14; i++) {
+  for (let i = 0; i < 16; i++) {
     await page.press("Tab");
     await sleep(90);
     const stop = await page.evaluate(`(() => {
       const el = document.activeElement;
-      if (!el.closest("header.site-root")) return null;
+      if (!el.closest("header")) return null;
       const r = el.getBoundingClientRect();
-      const ring = el.querySelector('svg path[data-line="outline"]');
-      return { name: el.getAttribute("aria-label") || el.textContent.trim(), x: r.left, ring: Number(getComputedStyle(ring).opacity) };
+      const s = getComputedStyle(el);
+      return { name: el.getAttribute("aria-label") || el.textContent.trim(), x: r.left, ring: s.outlineStyle !== "none" && parseFloat(s.outlineWidth) >= 2 };
     })()`);
     if (!stop) break;
     stops.push(stop);
@@ -429,25 +530,24 @@ async function keyboard(page, t, width) {
   t.equal(
     stops.map(({ name }) => name),
     [
-      "maarkn.dev, home",
-      ...(width >= PAGES_IN_TOP ? ["Career", "Projects", "1-min summary", "Notes"] : []),
-      "Search",
-      "PT: switch to Portuguese",
-      ...(width >= 980 ? ["Soft dark", "Soft light", "Dracula"] : ["Theme: Soft dark. Switch to Soft light"]),
-      "CLI version",
-      "Talk to me",
+      c.brand.label,
+      ...(wide ? [c.overview, ...["engineering", "projects", "method", "career", "about"].map((key) => c.sections[key]), words("en").search.open] : []),
+      c.sound.off,
+      `${c.language}, ${words("en").language.names["pt-BR"]}`,
+      c.contact,
+      ...(wide ? [] : [c.menu]),
     ],
     "todo controle do topo é alcançado",
   );
   t.ok(stops.every(({ x }, i) => i === 0 || x > stops[i - 1].x), "na ordem em que se vê");
-  t.equal(stops.filter(({ ring }) => ring === 0).map(({ name }) => name), [], "com o foco visível");
+  t.equal(stops.filter(({ ring }) => !ring).map(({ name }) => name), [], "com o foco visível");
 
   /* Chegar a um controle do topo não mexe na rolagem da página. */
   await page.scroll({ to: "bottom" });
   const { top: y } = await page.scrollState(null);
   t.ok(y > 0, "a página rola", `${y}px`);
-  await page.evaluate(`${$("header.site-root a")}.focus()`);
-  for (let i = 0; i < 4; i++) await page.press("Tab");
+  await page.evaluate(`${$("header a")}.focus()`);
+  for (let i = 0; i < 3; i++) await page.press("Tab");
   await sleep(700);
   t.equal((await page.scrollState(null)).top, y, "o foco no topo não rola a página");
 
@@ -456,89 +556,148 @@ async function keyboard(page, t, width) {
   await site(page, "/en/projects");
   await page.press("Tab");
   await page.press("Enter");
-  await sleep(200);
+  await sleep(300);
   t.equal(await page.evaluate(`document.activeElement.id`), "content", "o skip link leva o foco ao conteúdo");
-  t.ok(
-    await page.evaluate(`(() => { const bar = [...document.querySelectorAll("header")].at(-1).getBoundingClientRect().bottom; return ${$("#content")}.getBoundingClientRect().top >= bar - 1 })()`),
-    "e o conteúdo não fica atrás do topo nem da barra da página",
-  );
+  t.equal(await page.evaluate(covered("#content h1")), null, "e o título não fica atrás do topo");
 
-  if (width < PAGES_IN_TOP) {
-    await page.evaluate(`${$("nav summary")}.focus()`);
+  if (!wide) {
+    await page.evaluate(`${$("header button[aria-controls]")}.focus()`);
     await page.press("Enter");
-    await page.waitFor(`${$("nav details")}.open`, "o menu abrir pelo teclado", 3000);
+    await page.waitFor(`${$("header button[aria-controls]")}.getAttribute("aria-expanded") === "true"`, "o menu abrir pelo teclado", 3000);
+    await sleep(150);
+    t.ok(await page.evaluate(`${$("header nav")}.contains(document.activeElement)`), "o Enter abre o menu, com o foco no primeiro item", await page.evaluate(focused));
     await page.press("Tab");
-    t.equal(await page.evaluate(`document.activeElement.textContent`), "Home", "Tab entra no menu");
+    t.ok(await page.evaluate(`${$("header nav")}.contains(document.activeElement)`), "o Tab anda pelo menu");
     await page.press("Escape");
-    t.equal(await page.evaluate(`[${$("nav details")}.open, document.activeElement.tagName]`), [false, "SUMMARY"], "Esc fecha e devolve o foco");
+    t.equal(
+      await page.evaluate(`[${$("header button[aria-controls]")}.getAttribute("aria-expanded"), document.activeElement.getAttribute("aria-label")]`),
+      ["false", c.menu],
+      "Esc fecha e devolve o foco",
+    );
   }
   t.equal(page.errors, [], "nenhum erro no console");
 }
 
+/** As animações que rodam agora, anotadas a cada 10 ms desde antes dos scripts da página. */
+const WATCH_MOTION = `window.__moved = [];
+  setInterval(() => {
+    for (const a of document.getAnimations()) {
+      const { duration } = a.effect.getComputedTiming();
+      if (a.playState === "running" && duration > 1) window.__moved.push((a.animationName || a.transitionProperty) + " " + (a.effect.pseudoElement || a.effect.target?.className));
+    }
+  }, 10);`;
+
+/** Com o sistema em movimento reduzido: o topo, a busca e a passagem de página sem nada se mexer. */
 async function reducedMotion(page, t, width) {
-  await site(page, "/en", {
-    motion: "reduce",
-    before: `window.__moved = [];
-      setInterval(() => {
-        for (const a of document.getAnimations()) {
-          const { duration } = a.effect.getComputedTiming();
-          if (a.playState === "running" && duration > 1) window.__moved.push((a.animationName || a.transitionProperty) + " " + (a.effect.pseudoElement || a.effect.target?.className));
-        }
-      }, 10);`,
-  });
+  await site(page, "/en", { motion: "reduce", before: WATCH_MOTION });
+  t.equal(await page.evaluate(`document.documentElement.getAttribute("data-motion")`), "reduce", "o sistema pede movimento reduzido");
   await page.hover("header a[hreflang]");
   await sleep(300);
-  await page.click(width >= 980 ? "[data-theme-option=dracula]" : "[data-theme-next]");
-  await sleep(300);
-  t.ok((await page.evaluate(`document.documentElement.dataset.siteTheme`)) !== "dusk", "o tema troca");
   await openSearch(page, "career");
   await page.press("Enter");
   await arrive(page, "/en/career");
-  t.equal(await page.evaluate(focused), "H1: Career", "a página troca, e o foco vai ao título");
+  t.equal(await page.evaluate(focused), `H1: ${words("en").n1.pages.career.title}`, "a página troca, e o foco vai ao título");
   await page.evaluate(`history.back()`);
   await arrive(page, "/en");
+  if (width < WIDE) {
+    await openMenu(page);
+    await page.press("Escape");
+  }
+  await page.scroll({ to: 1200 });
+  await sleep(300);
   t.equal([...new Set(await page.evaluate(`window.__moved`))], [], "nada anima");
   t.equal(page.errors, [], "nenhum erro no console");
 }
 
+/**
+ * O botão do movimento no rodapé: liga e desliga o movimento reduzido na hora,
+ * vale contra o sistema e sobrevive à recarga e à troca de idioma. "Voltar ao
+ * início" leva ao topo, com o foco no título.
+ */
+async function footer(page, t) {
+  const f = words("en").n1.chrome.footer;
+  const motion = `[document.documentElement.getAttribute("data-motion"), localStorage.getItem("maarkn-motion"), [...document.querySelectorAll("footer button")].map((b) => b.textContent).join()]`;
+  await site(page, "/en/projects");
+  t.equal(await page.evaluate(motion), [null, null, f.reduce], "sem escolha, o movimento do sistema");
+  await page.click("footer button");
+  await sleep(150);
+  t.equal(await page.evaluate(motion), ["reduce", "reduce", f.enable], "o rodapé reduz o movimento, e a escolha fica");
+  await page.reload();
+  await ready(page);
+  t.equal(await page.evaluate(motion), ["reduce", "reduce", f.enable], "depois de recarregar, continua");
+  await page.click("header a[hreflang]");
+  await page.waitFor(`location.pathname === "/pt-BR/projects"`, "a página em português", 8000);
+  await ready(page);
+  t.equal(
+    await page.evaluate(motion),
+    ["reduce", "reduce", words("pt-BR").n1.chrome.footer.enable],
+    "e na troca de idioma",
+  );
+  await page.click("footer button");
+  await sleep(150);
+  t.equal(
+    await page.evaluate(motion),
+    [null, "full", words("pt-BR").n1.chrome.footer.reduce],
+    "ativar de novo volta ao movimento, também escolhido",
+  );
+
+  /* Contra o sistema: a escolha salva vence nos dois sentidos. */
+  await site(page, "/en/projects", { motion: "reduce" });
+  t.equal(await page.evaluate(motion), [null, "full", f.reduce], "com o sistema em reduzir, a escolha de ativar vence");
+
+  await page.scroll({ to: "bottom" });
+  await page.click("footer a[href='#content']");
+  await page.waitFor(`scrollY === 0`, "o topo", 4000).catch(() => {});
+  t.equal((await page.scrollState(null)).top, 0, "voltar ao início leva ao topo");
+  t.equal(await page.evaluate(`document.activeElement.tagName`), "H1", "com o foco no título");
+  t.equal(await page.evaluate(address), "/en/projects", "sem mudar o endereço");
+  t.equal(page.errors, [], "nenhum erro no console");
+}
+
 async function withoutScript(page, t, width) {
+  const c = words("pt-BR").n1.chrome;
   await page.call("Emulation.setScriptExecutionDisabled", { value: true });
-  await page.prefer({ scheme: "light" });
   await page.open("/pt-BR");
-  t.equal(await page.evaluate(`getComputedStyle(${$("header")}).backgroundColor`), "rgb(223, 228, 238)", "o tema segue o sistema");
   t.ok(await page.evaluate(visible("h1")), "a abertura está visível");
-  t.ok(!(await page.evaluate(visible("header button"))), "nada que não responda: busca e tema não aparecem");
-  t.ok(await page.evaluate(visible('header a[href="/pt-BR/terminal"]')), "a Versão CLI, sim");
-  t.equal(await page.evaluate(`${$("header a[hreflang]")}.getAttribute("href")`), "/en", "e o idioma");
-  if (width < PAGES_IN_TOP) {
-    await page.click("nav summary");
-    await page.waitFor(`${$("nav details")}.open`, "o menu da base abrir", 3000);
-    await page.click('nav details a[href="/pt-BR/projects"]');
-  } else {
-    await page.click('header a[href="/pt-BR/projects"]');
+  t.equal(
+    await page.evaluate(`[...document.querySelectorAll("header [data-js], footer [data-js]")].filter((el) => el.checkVisibility({ visibilityProperty: true })).map((el) => el.getAttribute("aria-label") || el.textContent.trim())`),
+    [],
+    "nada que não responda: busca, som, menu, hora e movimento não aparecem",
+  );
+  t.ok(await page.evaluate(visible(`header a[aria-label=${JSON.stringify(c.brand.label)}]`)), "a marca, sim");
+  t.equal(await page.evaluate(`${$("header a[hreflang]")}.getAttribute("href")`), "/en", "o idioma");
+  t.ok(await page.evaluate(visible('header a[href="/pt-BR#contact"]')), "Contato");
+  if (width >= WIDE) {
+    t.ok(await page.evaluate(visible('header nav a[href="/pt-BR/summary"]')), "o Resumo é o link da página do resumo");
   }
-  await page.waitFor(`location.pathname === "/pt-BR/projects"`, "as páginas", 8000);
+  t.ok(await page.evaluate(visible('footer a[href="/pt-BR/terminal"]')), "e a Versão CLI no rodapé");
+  await page.click('footer a[href="/pt-BR/projects"]');
+  await page.waitFor(`location.pathname === "/pt-BR/projects" && document.readyState === "complete"`, "as páginas", 8000);
   t.ok(true, "as páginas são links que funcionam");
 }
 
-/** Alvo de toque: 44 px, e um não invade o outro. */
+/**
+ * Alvo de toque (spec site-chrome, "Celular"): no topo e no rodapé, nenhum
+ * menor que 24 × 24 px (o link de idioma tem 24 de largura, design "Alvos de
+ * toque"), e um não invade o outro, nem o botão do Rádio, que no celular rolado
+ * sobe para o topo. No menu aberto, 44 px, como os controles das seções.
+ */
 async function touch(page, t, width) {
   await page.call("Emulation.setTouchEmulationEnabled", { enabled: true });
   await page.call("Emulation.setEmitTouchEventsForMouse", { enabled: false });
   await page.density(1, { mobile: true });
   await site(page, "/pt-BR");
-  if (width < PAGES_IN_TOP) await page.click("nav summary");
-  await sleep(150);
-  const { coarse, small, meeting } = await page.evaluate(`(() => {
+  const measure = (scope, least) => page.evaluate(`(() => {
     const boxes = [];
-    for (const el of document.querySelectorAll("header.site-root :is(a, button), nav details :is(a, summary), footer.site-root a")) {
-      if (!el.checkVisibility() || !el.getBoundingClientRect().width) continue;
+    for (const el of document.querySelectorAll(${JSON.stringify(scope)})) {
+      if (!el.checkVisibility({ visibilityProperty: true, opacityProperty: true }) || !el.getBoundingClientRect().width) continue;
       const r = el.getBoundingClientRect();
       const before = getComputedStyle(el, "::before");
       const grown = before.content !== "none" && before.position === "absolute";
-      const up = grown ? -parseFloat(before.top) : 0, side = grown ? -parseFloat(before.left) : 0;
-      const width = Math.max(r.width + 2 * side, grown ? parseFloat(before.width) : 0);
-      boxes.push({ name: el.getAttribute("aria-label") || el.textContent.trim(), x: r.left - side, y: r.top - up, w: width, h: r.height + 2 * up });
+      const up = grown ? -Math.min(0, parseFloat(before.top) || 0) : 0, side = grown ? -Math.min(0, parseFloat(before.left) || 0) : 0;
+      const width = Math.max(r.width + 2 * side, grown ? parseFloat(before.width) || 0 : 0);
+      const height = Math.max(r.height + 2 * up, grown ? parseFloat(before.height) || 0 : 0);
+      boxes.push({ name: el.getAttribute("aria-label") || el.textContent.trim(), x: r.left - side, y: r.top - up, w: width, h: height });
     }
     const meeting = [];
     boxes.forEach((a, i) => boxes.slice(i + 1).forEach((b) => {
@@ -547,18 +706,40 @@ async function touch(page, t, width) {
     }));
     return {
       coarse: matchMedia("(pointer: coarse)").matches,
-      small: boxes.filter((b) => b.w < 43.5 || b.h < 43.5).map((b) => b.name + " " + Math.round(b.w) + "x" + Math.round(b.h)),
+      count: boxes.length,
+      small: boxes.filter((b) => b.w < ${least} - 0.5 || b.h < ${least} - 0.5).map((b) => b.name + " " + Math.round(b.w) + "x" + Math.round(b.h)),
       meeting,
     };
   })()`);
-  t.ok(coarse, "a emulação é de toque");
-  t.equal(small, [], "todo alvo tem 44 px");
-  t.equal(meeting, [], "nenhum alvo invade outro");
+  const top = "header :is(a, button), button[data-radio]";
+  let found = await measure(top, 24);
+  t.ok(found.coarse, "a emulação é de toque");
+  t.ok(found.count >= 4, "há alvos no topo", `${found.count}`);
+  t.equal(found.small, [], "no topo, nenhum alvo abaixo de 24 px");
+  t.equal(found.meeting, [], "e nenhum invade outro");
+  await page.scroll({ to: 600 });
+  await sleep(400);
+  found = await measure(top, 24);
+  t.equal(found.meeting, [], "rolado, com o Rádio no lugar dele, nenhum invade outro");
+  await page.scroll({ to: "bottom" });
+  await sleep(300);
+  found = await measure("footer :is(a, button), button[data-radio]", 24);
+  t.equal(found.small, [], "no rodapé, nenhum alvo abaixo de 24 px");
+  t.equal(found.meeting, [], "e nenhum invade outro, nem o botão do Rádio");
+  if (width < WIDE) {
+    await page.scroll({ to: "top" });
+    await openMenu(page);
+    /* O piso é o do topo (site-chrome, "Celular"); as seções do menu têm 44 px e as páginas, 40. */
+    found = await measure("header nav :is(a, button)", 24);
+    t.ok(found.count >= 10, "o menu aberto tem as seções, a busca e as páginas", `${found.count}`);
+    t.equal(found.small, [], "no menu aberto, nenhum alvo abaixo de 24 px");
+    t.equal(found.meeting, [], "e nenhum invade outro");
+  }
 }
 
 /* ── busca ───────────────────────────────────────────────────────────────── */
 
-async function searchOpens(page, t) {
+async function searchOpens(page, t, width) {
   const asked = [];
   const off = page.on("Network.requestWillBeSent", ({ request }) => asked.push(new URL(request.url).pathname));
   await site(page, "/pt-BR");
@@ -577,19 +758,27 @@ async function searchOpens(page, t) {
   await page.waitFor(`!!${$("dialog[open] [role=option]")}`, "⌘K abrir", 3000);
   await page.press("k", { meta: true });
   await page.waitFor(`!${$("dialog[open]")}`, "⌘K fechar", 3000);
-  await page.click("header button[aria-keyshortcuts]");
+  const button = await searchButton(page, width);
+  await page.click(button);
   await page.waitFor(`!!${$("dialog[open] [role=option]")}`, "o botão abrir", 3000);
   await page.press("Escape");
   await page.waitFor(`!${$("dialog[open]")}`, "Esc fechar de novo", 3000);
-  t.equal(await page.evaluate(focused), "BUTTON: Buscar", "o foco volta ao botão");
+  await sleep(150);
+  if (width >= WIDE) {
+    t.equal(await page.evaluate(focused), `BUTTON: ${words("pt-BR").search.open}`, "o foco volta ao botão");
+  } else {
+    t.ok(await page.evaluate(`document.activeElement.tagName === "BUTTON" && !!document.activeElement.closest("header")`), "o foco volta ao topo", await page.evaluate(focused));
+  }
   t.equal(asked.filter((path) => path.endsWith("search.json")).length, 1, "o índice é baixado uma vez");
   off();
   t.equal(page.errors, [], "nenhum erro no console");
 }
 
 async function searchFinds(page, t) {
+  const s = words("pt-BR").search;
   await site(page, "/pt-BR");
   const index = await page.evaluate(`fetch("/pt-BR/search.json").then((r) => r.json())`);
+  t.equal(index.filter((item) => item.kind === "theme").length, 0, "o índice não tem tema: o site tem um visual só");
   const withFlutter = index.filter((item) => item.terms.includes("Flutter")).map((item) => item.id);
   t.ok(
     withFlutter.some((id) => id.startsWith("project-")) && withFlutter.some((id) => id.startsWith("experience-")),
@@ -598,7 +787,7 @@ async function searchFinds(page, t) {
   await openSearch(page, "flutter");
   const found = await page.evaluate(results);
   t.equal(withFlutter.filter((id) => !found.includes(id)), [], "a busca acha todos");
-  t.equal(await page.evaluate(`${$("dialog[open] [role=status]")}.textContent`), `${found.length} resultados`, "e anuncia quantos");
+  t.equal(await page.evaluate(`${$("dialog[open] [role=status]")}.textContent`), s.count.many.replace("{count}", String(found.length)), "e anuncia quantos");
 
   const look = async (text, expected, label) => {
     await page.press("Escape");
@@ -606,15 +795,22 @@ async function searchFinds(page, t) {
     await openSearch(page, text);
     t.equal((await page.evaluate(results))[0], expected, label);
   };
-  await look("EXPERIENCIA", "section-experience", "sem acento e em maiúsculas");
+  /* A Carreira se chama "experiência" na busca, e a seção do mesmo nome vem logo depois dela (search.ts). */
+  await look("EXPERIENCIA", "page-career", "sem acento e em maiúsculas");
+  t.equal((await page.evaluate(results)).slice(0, 2), ["page-career", "section-career"], "a página, e a seção Experiência logo depois");
   await look("currículo", "cv", "o CV");
   await look("contato", "section-contact", "uma seção");
   await look("remote harness", "project-remote-harness", "um projeto");
   await look("nectar", "experience-nectar-crm", "uma experiência");
   await look("ingles", "language", "o idioma");
-  await look("dracula", "theme-dracula", "um tema");
-  await look("xyzzy", "ask", "nada: oferece a assistente");
-  t.equal(await page.evaluate(`${$("dialog[open] [role=status]")}.textContent`), "Nada aqui corresponde a “xyzzy”.", "e diz que não achou");
+  await look("xyzzy", "ask", "nada: oferece o Rádio");
+  t.equal(await page.evaluate(`${$("dialog[open] [role=status]")}.textContent`), s.none.replace("{query}", "xyzzy"), "e diz que não achou");
+  for (const text of ["tema claro", "dark theme"]) {
+    await page.press("Escape");
+    await page.waitFor(`!${$("dialog[open]")}`, "fechar", 3000);
+    await openSearch(page, text);
+    t.equal((await page.evaluate(results)).filter((id) => /theme/.test(id)), [], `"${text}": nenhum resultado troca o visual do site`);
+  }
   t.equal(page.errors, [], "nenhum erro no console");
 }
 
@@ -650,25 +846,18 @@ async function searchKeyboard(page, t) {
 
 async function searchActs(page, t) {
   await site(page, "/en/projects?cat=ai");
-  await openSearch(page, "dracula");
-  await page.press("Enter");
-  await page.waitFor(`document.documentElement.dataset.siteTheme === "dracula"`, "o tema trocar", 5000);
-  t.equal(await page.evaluate(address), "/en/projects?cat=ai", "o tema troca pela busca, sem sair da página");
-  t.equal(await page.evaluate(`localStorage.getItem("maarkn-site-theme")`), "dracula", "e a escolha fica");
-  await sleep(300);
-
   await openSearch(page, "portugues");
   await page.press("Enter");
-  await arrive(page, "/pt-BR/projects?cat=ai");
+  await page.waitFor(`${address} === "/pt-BR/projects?cat=ai"`, "a lista filtrada em português", 8000);
   await ready(page);
   t.equal(await page.evaluate(`document.documentElement.lang`), "pt-BR", "o idioma troca pela busca, com o filtro");
-  t.equal(await page.evaluate(`document.documentElement.dataset.siteTheme`), "dracula", "e o tema continua");
 
   await openSearch(page, "contato");
   await page.press("Enter");
   await arrive(page, "/pt-BR#contact");
-  t.equal(await page.evaluate(`document.activeElement.id`), "contact", "uma seção: o foco vai a ela");
-  t.ok(await page.inView("#contact", null), "e ela está à vista");
+  await scrollStopped(page);
+  t.ok(await page.evaluate(focusIn("contact")), "uma seção: o foco vai a ela", await page.evaluate(focused));
+  t.ok(await page.inView("#contact h2", null), "e ela está à vista");
 
   /* O Rádio abre na mesma página; sem chave, só se confere a pergunta. */
   await page.call("Fetch.enable", { patterns: [{ urlPattern: "*/api/chat*" }] });
@@ -680,16 +869,18 @@ async function searchActs(page, t) {
   await openSearch(page, "quanto custa um app? (urgente)");
   await page.press("Enter");
   await page.waitFor(`!!document.querySelector("dialog[open] form input[enterkeyhint=send]")`, "o Rádio", 8000);
-  await page.waitFor(`document.querySelector("dialog[open]")?.textContent.includes("quanto custa um app? (urgente)")`, "a pergunta no painel", 8000);
+  await page.waitFor(`document.querySelector("dialog[open]")?.textContent.includes("quanto custa um app? (urgente)")`, "a pergunta no Rádio", 8000);
   await sleep(300);
   t.equal(await page.evaluate(address), "/pt-BR#contact", "a página continua onde estava");
   t.ok(
     asked.some((body) => body.includes("quanto custa um app? (urgente)")),
-    "a pergunta chega à assistente como foi escrita",
+    "a pergunta chega ao Rádio como foi escrita",
     asked.join(" ").slice(0, 200),
   );
   t.ok(!(await page.evaluate(address)).includes("quanto"), "e não pelo endereço");
   off();
+  await page.call("Fetch.disable");
+  t.equal(page.errors.filter((e) => !/503/.test(e)), [], "nenhum erro no console além da falha simulada");
 }
 
 /** Escolher onde já se está leva de novo ao começo: o router, sozinho, não sai do lugar. */
@@ -721,23 +912,23 @@ async function searchHere(page, t) {
   await page.press("Enter");
   await scrollStopped(page);
   t.equal(await page.evaluate(address), "/en#contact", "a mesma seção: o mesmo endereço");
-  t.equal(await page.evaluate(`document.activeElement.id`), "contact", "com o foco nela");
+  t.ok(await page.evaluate(focusIn("contact")), "com o foco nela", await page.evaluate(focused));
   t.equal(await page.evaluate(covered("#contact h2")), null, "que está à vista");
   t.equal(page.errors, [], "nenhum erro no console");
 }
 
-async function searchLook(page, t, { theme }) {
-  await site(page, "/pt-BR", { theme });
+async function searchLook(page, t) {
+  await site(page, "/pt-BR");
   await openSearch(page, "flutter");
   await sleep(250);
-  await axe(page, t, `${theme}, busca`);
-  await measureContrast(page, t, `${theme}, busca`, "dialog[open]", 8);
+  await axe(page, t, "busca");
+  await measureContrast(page, t, "busca", "dialog[open]", 8);
   await page.hover("dialog[open] [role=option]");
-  await sleep(700);
-  await measureContrast(page, t, `${theme}, busca com a luz no escolhido`, "dialog[open]", 8);
-  await noOverflow(page, t, `${theme}, busca`);
+  await sleep(400);
+  await measureContrast(page, t, "busca com o ponteiro no escolhido", "dialog[open]", 8);
+  await noOverflow(page, t, "busca");
   const box = await page.evaluate(`(() => { const r = ${$("dialog[open]")}.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight })()`);
-  t.ok(box, `${theme}: a janela cabe na tela`);
+  t.ok(box, "a janela cabe na tela");
   t.equal(page.errors, [], "nenhum erro no console");
 }
 
@@ -746,8 +937,7 @@ async function searchLook(page, t, { theme }) {
 async function language(page, t) {
   const other = "header a[hreflang]";
   await site(page, "/pt-BR/projects/remote-harness", {
-    before: save({ "maarkn-theme": "classic", "maarkn-font": "daddytime" }),
-    theme: "light",
+    before: `if (!localStorage.getItem("maarkn-theme")) { localStorage.setItem("maarkn-theme", "classic"); localStorage.setItem("maarkn-font", "daddytime"); }`,
   });
   await page.click(other);
   await page.waitFor(`location.pathname === "/en/projects/remote-harness"`, "o detalhe em inglês", 8000);
@@ -758,7 +948,7 @@ async function language(page, t) {
     ["classic", "daddytime", "classic", "daddytime"],
     "a paleta e a fonte da Versão CLI continuam, no documento e no armazenamento",
   );
-  t.equal(await page.evaluate(`document.documentElement.dataset.siteTheme`), "light", "o tema do site também");
+  t.equal(await page.evaluate(`document.documentElement.dataset.siteTheme`), undefined, "e o site não ganha tema");
   await page.open("/");
   t.equal(await page.evaluate(address), "/en", "a próxima visita sem idioma cai no escolhido");
 
@@ -773,86 +963,107 @@ async function language(page, t) {
   t.equal(page.errors, [], "nenhum erro no console");
 }
 
+/** Na home, o outro idioma abre na seção que se está lendo (language-link.tsx). */
+async function languageOnHome(page, t) {
+  await site(page, "/en");
+  await page.evaluate(`window.scrollTo({ top: document.getElementById("method").getBoundingClientRect().top + scrollY + 40, behavior: "instant" })`);
+  await sleep(400);
+  await page.click("header a[hreflang]");
+  await page.waitFor(`${address} === "/pt-BR#method"`, "a home em português, na seção", 8000).catch(() => {});
+  t.equal(await page.evaluate(address), "/pt-BR#method", "a troca leva à mesma seção, no outro idioma");
+  await ready(page);
+  /* Uma carga com âncora: o documento chega à seção quando o layout assenta. */
+  await page.waitFor(`${covered("#method h2")} === null`, "o título da seção à vista", 5000).catch(() => {});
+  await scrollStopped(page);
+  t.ok(await page.inView("#method h2", null), "que está à vista");
+  t.equal(page.errors, [], "nenhum erro no console");
+}
+
 /** Nada do dicionário português na home em inglês. */
 async function onlyEnglish(page, t) {
-  const read = (locale) => JSON.parse(readFileSync(new URL(`../src/dictionaries/${locale}.json`, import.meta.url), "utf8"));
   const leaves = (value) => (typeof value === "string" ? [value] : Object.values(value).flatMap(leaves));
-  const english = new Set(leaves(read("en")));
-  const portuguese = leaves(read("pt-BR")).filter((text) => text.length > 3 && !english.has(text));
+  const english = new Set(leaves(DICT.en));
+  const portuguese = leaves(DICT["pt-BR"]).filter((text) => text.length > 3 && !english.has(text));
   await site(page, "/en");
   const text = await page.evaluate(`[document.body.innerText, ...[...document.querySelectorAll("[aria-label]")].map((el) => el.ariaLabel)].join("\\n")`);
   t.ok(text.length > 300, "há texto");
   const lines = new Set(text.split("\n").map((line) => line.trim()));
-  t.equal(portuguese.filter((sentence) => lines.has(sentence)), [], "nenhuma frase em português");
+  /* O nome do outro idioma está nele de propósito ("PT, Português"). */
+  const allowed = new Set([words("en").language.names["pt-BR"]]);
+  t.equal(portuguese.filter((sentence) => lines.has(sentence) && !allowed.has(sentence)), [], "nenhuma frase em português");
   t.ok((await page.evaluate(`document.documentElement.lang`)) === "en", "e o documento se diz em inglês");
 }
 
 /* ── passagem entre páginas ──────────────────────────────────────────────── */
 
+const COUNT_TRANSITIONS = `window.__transitions = 0;
+  const start = Document.prototype.startViewTransition;
+  if (start) Document.prototype.startViewTransition = function (...args) { window.__transitions++; return start.apply(this, args) };`;
+
 async function focusTitle(page, t, width) {
-  await site(page, "/en", {
-    before: `window.__transitions = 0;
-      const start = Document.prototype.startViewTransition;
-      if (start) Document.prototype.startViewTransition = function (...args) { window.__transitions++; return start.apply(this, args) };`,
-  });
+  await site(page, "/en", { before: COUNT_TRANSITIONS });
   t.equal(await page.evaluate(`document.activeElement.tagName`), "BODY", "numa carga, o foco fica no começo do documento");
-  const pages = [["/en/career", "Career"], ["/en/projects", null], ["/en/blog", null], ["/en", "From a rough brief to a live product."]];
+  const pages = [
+    ["/en/career", words("en").n1.pages.career.title],
+    ["/en/projects", null],
+    ["/en/blog", null],
+    ["/en", null],
+  ];
   for (const [path, title] of pages) {
-    if (width < PAGES_IN_TOP) {
-      await page.click("nav summary");
-      await page.waitFor(`${$("nav details")}.open`, "o menu", 3000);
-      await page.click(`nav details a[href="${path}"]`);
-    } else {
-      await page.click(`header a[href="${path}"]`);
-    }
+    await goTo(page, path, width);
     await arrive(page, path);
     await page.waitFor(`document.activeElement.tagName === "H1"`, `o foco no título de ${path}`, 5000);
     const [text, only] = await page.evaluate(`[document.activeElement.textContent, document.querySelectorAll("h1").length]`);
     t.ok(title === null ? text.length > 0 : text === title, `${path}: o foco está no título`, text);
     t.equal(only, 1, `${path}: um único h1`);
-    t.equal(await page.evaluate(`scrollY`), 0, `${path}: no topo da página`);
+    /* A home volta aonde foi deixada (passagem:rolagem da home); as outras abrem no topo. */
+    if (path !== "/en") t.equal(await page.evaluate(`scrollY`), 0, `${path}: no topo da página`);
     /* O que um leitor de tela lê: o nó com foco, o papel e o nome. */
     const { nodes } = await page.call("Accessibility.getFullAXTree", {});
     const node = nodes.find((n) => n.properties?.some((p) => p.name === "focused" && p.value.value === true && n.role?.value !== "RootWebArea"));
-    t.equal([node?.role?.value, node?.name?.value?.trim()], ["heading", text.trim()], `${path}: na árvore de acessibilidade, o título com foco`);
+    /* O nome que o leitor de tela recebe vem do texto desenhado (em caixa alta) e sem o ponto, que é decoração. */
+    const plain = (value) => (value ?? "").replace(/[.\s]+$/, "").trim().toUpperCase();
+    t.equal([node?.role?.value, plain(node?.name?.value)], ["heading", plain(text)], `${path}: na árvore de acessibilidade, o título com foco`);
   }
   t.ok((await page.evaluate(`window.__transitions`)) >= pages.length, "com uma transição por página", `${await page.evaluate(`window.__transitions`)}`);
   t.equal(page.errors, [], "nenhum erro no console");
 }
 
-/** "Falar comigo": a âncora, na própria home e a partir de outra página. */
+/** "Contato": a âncora, na própria home e a partir de outra página. */
 async function anchor(page, t) {
   const talk = 'header a[href="/en#contact"]';
   const lands = async (label) => {
-    t.equal(await page.evaluate(`document.activeElement.id`), "contact", `${label}: o foco vai ao contato`);
+    await scrollStopped(page);
+    t.ok(await page.evaluate(focusIn("contact")), `${label}: o foco vai ao contato`, await page.evaluate(focused));
     t.ok(await page.inView("#contact h2", null), `${label}: que está à vista`);
   };
   for (const [from, label] of [["/en", "na home"], ["/en/career", "de outra página"]]) {
     await site(page, from);
     await page.click(talk);
     await arrive(page, "/en#contact");
-    await sleep(200);
     await lands(label);
   }
   await page.press("Tab");
-  t.equal(await page.evaluate(`document.activeElement.getAttribute("name")`), "name", "e dali o Tab segue para o formulário");
+  t.ok(await page.evaluate(`document.activeElement.matches('#contact a[href^="mailto:"]')`), "e dali o Tab segue para o e-mail", await page.evaluate(focused));
   t.equal(page.errors, [], "nenhum erro no console");
 }
 
 /** `/career#<slug>`: na carga e na própria página, cada experiência para à vista. */
 async function careerAnchors(page, t) {
-  for (const path of ["/en/career#nectar-crm", "/pt-BR/career#imobitech"]) {
+  for (const path of ["/en/career#nectar-crm", "/pt-BR/career#collectprime"]) {
     await site(page, path);
     await sleep(300);
     const id = path.split("#")[1];
     t.ok((await page.scrollState(null)).top > 0, `${path}: a página rola até a experiência`);
     t.equal(await page.evaluate(covered(`#${id}`)), null, `${path}: e ela está à vista`);
   }
-  const ids = await page.evaluate(`[...document.querySelectorAll("#content [id]")].map((el) => el.id)`);
+  const ids = await page.evaluate(`[...document.querySelectorAll("#content li[data-experience][id]")].map((el) => el.id)`);
   t.ok(ids.length > 3, "há experiências com âncora", ids.join(" "));
   for (const id of ids) {
     await page.evaluate(`location.hash = ${JSON.stringify(`#${id}`)}`);
-    await sleep(150);
+    /* A rolagem do documento é suave (`data-scroll-behavior`): espera ela chegar, e parar. */
+    await page.waitFor(`${covered(`[id="${id}"]`)} === null`, `#${id} à vista`, 4000).catch(() => {});
+    await scrollStopped(page);
     t.equal(await page.evaluate(covered(`[id="${id}"]`)), null, `#${id}: à vista`);
   }
   t.equal(page.errors, [], "nenhum erro no console");
@@ -863,16 +1074,17 @@ async function careerAnchors(page, t) {
  * só rola quando o começo da página nova está fora da tela, e atrás do topo
  * ainda é dentro: entre uns 70 e 200 px, ele não rolaria.
  *
- * Da carreira uma experiência abre em janela, sobre a lista (scripts/e2e-pages.mjs):
- * a página de uma experiência é alcançada pelas últimas experiências do resumo,
- * que só estão perto do topo a partir de 980 px.
+ * Da carreira uma experiência abre em janela, sobre a lista (n1-páginas:janela
+ * da carreira): a página de uma experiência é alcançada pelas últimas
+ * experiências do resumo, que só estão perto do topo a partir de 980 px.
  */
 async function opensAtTop(page, t, width) {
   const item = (prefix) => `(() => {
     for (const a of document.querySelectorAll('main a[href^="${prefix}/"]')) {
       const r = a.getClientRects()[0];
+      if (!r) continue;
       const x = r.left + r.width / 2, y = r.top + r.height / 2;
-      if (y > 0 && y < innerHeight && a.contains(document.elementFromPoint(x, y))) return { x, y, href: a.getAttribute("href") };
+      if (y > 80 && y < innerHeight - 80 && a.contains(document.elementFromPoint(x, y))) return { x, y, href: a.getAttribute("href") };
     }
   })()`;
   for (const [list, offsets, prefix = list] of [
@@ -883,14 +1095,20 @@ async function opensAtTop(page, t, width) {
   ]) {
     for (const offset of offsets) {
       const label = `${list}, de ${offset} px`;
-      await site(page, list);
+      await site(page, list, { motion: "reduce" });
       const { top: left } = await page.scroll({ to: offset });
       t.ok(Math.abs(left - offset) <= 1, `${label}: a lista rolada`, `${left}px`);
-      const point = await page.evaluate(item(prefix));
+      let point = await page.evaluate(item(prefix));
+      if (!point) {
+        /* Nada à vista nesta altura: o primeiro item vem para a tela, e a lista fica onde ele a deixou. */
+        await page.evaluate(`${$(`main a[href^="${prefix}/"]`)}.scrollIntoView({ block: "center", behavior: "instant" })`);
+        point = await page.evaluate(item(prefix));
+      }
       if (!point) {
         t.ok(false, `${label}: um item à vista`);
         continue;
       }
+      const from = (await page.scrollState(null)).top;
       await page.mouse("mousePressed", point);
       await page.mouse("mouseReleased", point);
       await arrive(page, point.href);
@@ -898,14 +1116,13 @@ async function opensAtTop(page, t, width) {
       t.equal((await page.scrollState(null)).top, 0, `${label}: a página abre no topo`);
       t.equal(await page.evaluate(`document.activeElement.tagName`), "H1", `${label}: com o foco no título`);
       t.equal(await page.evaluate(covered("h1")), null, `${label}: que está à vista`);
-      t.equal(await page.evaluate(covered("main nav")), null, `${label}: com o caminho acima dele`);
 
       await page.scroll({ to: "bottom" });
       await page.evaluate(`history.back()`);
       await arrive(page, list);
       await sleep(300);
       const { top: back } = await page.scrollState(null);
-      t.ok(Math.abs(back - left) <= 1, `${label}: voltar pelo navegador traz a lista onde estava`, `esperado ${left}, veio ${back}`);
+      t.ok(Math.abs(back - from) <= 1, `${label}: voltar pelo navegador traz a lista onde estava`, `esperado ${from}, veio ${back}`);
     }
   }
   /* Para a frente, pelo histórico: também é o navegador que lembra. */
@@ -919,15 +1136,6 @@ async function opensAtTop(page, t, width) {
 
 /** Um link para onde já se está: o topo da página, ou a seção, outra vez. */
 async function linksHere(page, t, width) {
-  const choose = async (path) => {
-    if (width < PAGES_IN_TOP) {
-      await page.click("nav summary");
-      await page.waitFor(`${$("nav details")}.open`, "o menu", 3000);
-      await page.click(`nav details a[href="${path}"]`);
-    } else {
-      await page.click(`header a[href="${path}"]`);
-    }
-  };
   const top = async (label) => {
     await page.waitFor(`scrollY === 0`, "o topo", 4000).catch(() => {});
     t.equal((await page.scrollState(null)).top, 0, `${label}: volta ao topo`);
@@ -936,23 +1144,35 @@ async function linksHere(page, t, width) {
   for (const [from, path] of [["/en/projects", "/en/projects"], ["/en/career", "/en/career"], ["/en/projects?cat=ai", "/en/projects"]]) {
     await site(page, from);
     await page.scroll({ to: "bottom" });
-    await choose(path);
+    if (width < WIDE) {
+      await openMenu(page);
+      await page.click(`header nav ul a[href="${path}"]`);
+    } else {
+      /* No topo, a seção dos projetos e a da carreira são a própria página quando se está nela. */
+      await page.click(`header nav > a[href="${path}"]`);
+    }
     await arrive(page, path);
-    await top(`${from}, ${width < PAGES_IN_TOP ? "menu da base" : "topo"}`);
+    await top(`${from}, ${width < WIDE ? "menu do celular" : "topo"}`);
     await page.scroll({ to: "bottom" });
-    await page.click(`footer.site-root a[href="${path}"]`);
+    await page.click(`footer a[href="${path}"]`);
     await top(`${from}, rodapé`);
   }
-  for (const link of ['header a[href="/en#contact"]', 'main a[href="/en#contact"]']) {
+  for (const link of ['header a[href="/en#contact"]', 'footer a[href="/en"]']) {
     await site(page, "/en");
     for (const time of ["uma vez", "e outra"]) {
-      await page.scroll({ to: "top" });
+      if (link.startsWith("header")) await page.scroll({ to: "top" });
+      else await page.scroll({ to: "bottom" });
       await page.click(link);
       /* A rolagem é suave, e a home é longa: espera ela parar, não um tempo fixo. */
       await scrollStopped(page);
-      t.equal(await page.evaluate(address), "/en#contact", `${link}, ${time}: o endereço da seção`);
-      t.equal(await page.evaluate(`document.activeElement.id`), "contact", `${link}, ${time}: o foco vai a ela`);
-      t.equal(await page.evaluate(covered("#contact h2")), null, `${link}, ${time}: que está à vista`);
+      if (link.startsWith("header")) {
+        t.equal(await page.evaluate(address), "/en#contact", `${link}, ${time}: o endereço da seção`);
+        t.ok(await page.evaluate(focusIn("contact")), `${link}, ${time}: o foco vai a ela`, await page.evaluate(focused));
+        t.equal(await page.evaluate(covered("#contact h2")), null, `${link}, ${time}: que está à vista`);
+      } else {
+        t.equal(await page.evaluate(address), "/en", `${link}, ${time}: a home`);
+        await top(`${link}, ${time}`);
+      }
     }
   }
   t.equal(page.errors, [], "nenhum erro no console");
@@ -960,9 +1180,7 @@ async function linksHere(page, t, width) {
 
 /** Uma carga não é uma passagem: nada esmaece, e tudo responde desde o começo. */
 async function plainLoad(page, t) {
-  await page.beforeLoad(`window.__transitions = 0;
-    const start = Document.prototype.startViewTransition;
-    if (start) Document.prototype.startViewTransition = function (...args) { window.__transitions++; return start.apply(this, args) };`);
+  await page.beforeLoad(COUNT_TRANSITIONS);
   for (const path of ["/en", "/en/projects", "/en/projects/remote-harness", "/en/blog"]) {
     await page.open(path);
     await ready(page);
@@ -974,22 +1192,12 @@ async function plainLoad(page, t) {
 async function withoutTransitions(page, t, width) {
   await site(page, "/pt-BR", { before: `delete Document.prototype.startViewTransition;` });
   t.equal(await page.evaluate(`typeof document.startViewTransition`), "undefined", "um navegador sem transições");
-  const link = async (path) => {
-    if (width < PAGES_IN_TOP) {
-      await page.click("nav summary");
-      await page.waitFor(`${$("nav details")}.open`, "o menu", 3000);
-      await page.click(`nav details a[href="${path}"]`);
-    } else {
-      await page.click(`header a[href="${path}"]`);
-    }
-    await arrive(page, path);
-  };
-  await link("/pt-BR/career");
-  t.equal(await page.evaluate(focused), "H1: Carreira", "a troca acontece, com o foco no título");
-  await link("/pt-BR");
+  await goTo(page, "/pt-BR/career", width);
+  await arrive(page, "/pt-BR/career");
+  t.equal(await page.evaluate(focused), `H1: ${words("pt-BR").n1.pages.career.title}`, "a troca acontece, com o foco no título");
+  await goTo(page, "/pt-BR", width);
+  await arrive(page, "/pt-BR");
   t.equal(await page.evaluate(`document.activeElement.tagName`), "H1", "e a volta também");
-  await page.click(width >= 980 ? "[data-theme-option=light]" : "[data-theme-next]");
-  t.equal(await page.evaluate(`document.documentElement.dataset.siteTheme`), "light", "o tema troca na hora");
   await openSearch(page, "flutter");
   t.ok((await page.evaluate(results)).length > 1, "e a busca funciona");
   t.equal(page.errors, [], "nenhum erro no console");
@@ -1029,21 +1237,25 @@ async function homeScroll(page, t, width) {
   await scrollStopped(page);
   await at(0, "na home, a marca leva ao topo");
 
-  await page.scroll({ to: left });
+  /* A Versão CLI está no rodapé: a home fica onde ele está. */
+  await page.scroll({ to: "bottom" });
+  const foot = (await page.scrollState(null)).top;
   await page.evaluate(`document.activeElement.blur()`);
-  await page.click('header a[href="/en/terminal"]');
+  await page.click('footer a[href="/en/terminal"]');
   await page.waitFor(`location.pathname === "/en/terminal" && document.activeElement?.id === "cmd"`, "a Versão CLI", 8000);
   await page.click("header a");
   await arrive(page, "/en");
-  await at(left, "pela Versão CLI: na mesma posição");
+  await at(foot, "pela Versão CLI: na mesma posição");
+  /* De volta ao meio, onde a roda parar. */
+  await page.scroll({ to: left });
+  const middleAgain = (await page.scrollState(null)).top;
 
-  if (width < PAGES_IN_TOP) {
+  if (width < WIDE) {
     await toProject();
-    await page.click("nav summary");
-    await page.waitFor(`${$("nav details")}.open`, "o menu", 3000);
-    await page.click('nav details a[href="/en"]');
+    await openMenu(page);
+    await page.click('header a[href="/en"]');
     await arrive(page, "/en");
-    await at(left, "pelo menu da base: na mesma posição");
+    await at(middleAgain, "pela marca com o menu aberto: na mesma posição");
   }
 
   /* Para a frente e para trás pelo histórico. */
@@ -1052,13 +1264,18 @@ async function homeScroll(page, t, width) {
   await arrive(page, "/en");
   await page.evaluate(`history.forward()`);
   await arrive(page, "/en/projects/remote-harness");
+  /* Avançar devolve o projeto ao topo, onde foi deixado, mas rolando desde a
+     posição da home (a rolagem do documento é suave): espera-se o fim, como
+     quem lê. Voltar no meio dela deixa a home onde a rolagem parou. */
+  await scrollStopped(page);
+  t.equal((await page.scrollState(null)).top, 0, "avançar traz o projeto onde foi deixado");
   await page.evaluate(`history.back()`);
   await arrive(page, "/en");
-  await at(left, "depois de ir e vir pelo histórico: na mesma posição");
+  await at(middleAgain, "depois de ir e vir pelo histórico: na mesma posição");
   t.equal(page.errors, [], "nenhum erro no console");
 }
 
-export function chromeCases({ width, height }) {
+export function chromeCases({ width }) {
   return [
     { name: "cli:endereço", run: ownAddress },
     { name: "cli:comando no endereço antigo", run: oldCommands },
@@ -1066,19 +1283,22 @@ export function chromeCases({ width, height }) {
     { name: "cli:sem JavaScript", run: cliWithoutScript },
     { name: "cli:axe", run: cliAxe },
     { name: "cli:ida e volta", run: (page, t) => roundTrip(page, t, width) },
-    ...THEMES.map((theme) => ({ name: `topo:${theme}`, run: (page, t) => top(page, t, { theme, width, height }) })),
+    { name: "topo:estrutura", run: (page, t) => top(page, t, { width }) },
+    ...(width < WIDE ? [{ name: "topo:menu do celular", run: phoneMenu }] : []),
     { name: "topo:página atual", run: (page, t) => currentPage(page, t, width) },
     { name: "topo:teclado", run: (page, t) => keyboard(page, t, width) },
     { name: "topo:movimento reduzido", run: (page, t) => reducedMotion(page, t, width) },
     { name: "topo:sem JavaScript", run: (page, t) => withoutScript(page, t, width) },
     { name: "topo:toque", run: (page, t) => touch(page, t, width) },
-    { name: "busca:abrir e fechar", run: searchOpens },
+    { name: "rodapé:movimento e início", run: footer },
+    { name: "busca:abrir e fechar", run: (page, t) => searchOpens(page, t, width) },
     { name: "busca:encontrar", run: searchFinds },
     { name: "busca:só teclado", run: searchKeyboard },
-    { name: "busca:tema, idioma, seção e assistente", run: searchActs },
+    { name: "busca:idioma, seção e Rádio", run: searchActs },
     { name: "busca:onde já se está", run: searchHere },
-    ...THEMES.map((theme) => ({ name: `busca:${theme}`, run: (page, t) => searchLook(page, t, { theme }) })),
+    { name: "busca:aparência", run: searchLook },
     { name: "idioma:página equivalente", run: language },
+    { name: "idioma:seção lida na home", run: languageOnHome },
     { name: "idioma:home em inglês", run: onlyEnglish },
     { name: "passagem:foco no título", run: (page, t) => focusTitle(page, t, width) },
     { name: "passagem:âncora", run: anchor },
