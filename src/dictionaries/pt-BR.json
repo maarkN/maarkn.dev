@@ -1542,7 +1542,250 @@
         "page": "Abrir o resumo em 1 minuto"
       },
       "radio": {
-        "title": "Rádio"
+        "title": "Rádio",
+        "close": "Fechar o Rádio",
+        "switch": "Trocar canal",
+        "log": "Conversa",
+        "you": "Você",
+        "greetings": {
+          "morning": "Bom dia",
+          "afternoon": "Boa tarde",
+          "evening": "Boa noite"
+        },
+        "personas": {
+          "tower": {
+            "name": "Torre de Goiânia",
+            "greeting": "{greeting}, aqui é da central de comandos de Goiânia, Brasil. Vou conduzir seu voo até o destino desejado. Pode me confirmar seu nome?",
+            "named": "Certo, {name}, estou aqui para te auxiliar. Há alguma informação que deseja saber?",
+            "opening": "Rota confirmada"
+          },
+          "engineer": {
+            "name": "Engenheiro de corrida",
+            "greeting": "{greeting}, aqui é o engenheiro do box. Rádio aberto. Qual é o seu nome?",
+            "named": "Prazer, {name}. Quer um resumo da carreira do Marco ou prefere conhecer um projeto?",
+            "opening": "Recebido"
+          }
+        },
+        "topicsLabel": "Temas",
+        "topics": {
+          "overview": {
+            "label": "Resumo",
+            "question": "Quem é o Marco, em poucas palavras?",
+            "answer": "Marco é Senior Full Stack Engineer e Tech Lead na Imobitech, em Goiânia. São mais de seis anos de engenharia e mais de 20 produtos web e mobile, da arquitetura à produção. Hoje ele orienta quatro devs e escreve em Go o backend de uma plataforma fiscal para corretores de imóveis.",
+            "terms": [
+              "resum*",
+              "summary",
+              "overview",
+              "carreira*",
+              "career*",
+              "experi*",
+              "trajet*",
+              "perfil*",
+              "profile",
+              "bio",
+              "marco?",
+              "sobre?",
+              "about?",
+              "quem?",
+              "who?"
+            ]
+          },
+          "leadership": {
+            "label": "Liderança",
+            "question": "Como o Marco lidera um time?",
+            "answer": "Na Imobitech, ele orienta quatro devs no dia a dia, ensina o time a trabalhar com agentes de código e a escrever a especificação antes do código, e reescreveu o backend do CRM de TypeScript para Go em menos de dois meses. Na Nectar CRM, assumiu o produto de telefonia e liderou a transcrição das chamadas com IA.",
+            "terms": [
+              "lider*",
+              "lead*",
+              "mentor*",
+              "orient*",
+              "equipe*",
+              "time",
+              "times",
+              "team*",
+              "gestao",
+              "gerenci*",
+              "manag*",
+              "imobitech"
+            ]
+          },
+          "projects": {
+            "label": "Projetos",
+            "question": "Quais projetos posso testar aqui?",
+            "answer": "Três produtos reais, com demos de dados fictícios que funcionam aqui mesmo, na seção Projetos: no Remote Harness, você acompanha e comanda agentes de código pelo celular; no Dermagenix, uma plataforma de dermatologia com IA, revisa uma sugestão da IA; no DoctorX, um marketplace de plantões médicos, se candidata a um plantão.",
+            "terms": [
+              "projet*",
+              "project*",
+              "app",
+              "apps",
+              "aplicativo*",
+              "case",
+              "cases",
+              "portfolio",
+              "portifolio",
+              "demo*",
+              "doctor*",
+              "derma*",
+              "harness",
+              "mobile",
+              "produto*",
+              "product*"
+            ]
+          },
+          "talk": {
+            "label": "Talk+",
+            "question": "O que o Marco fez no Talk+?",
+            "answer": "Na Nectar CRM, Marco assumiu o Talk+, a telefonia própria do CRM, e o colocou em produção no lugar do Twilio, com custo por serviço cerca de 60% menor e quatro clientes no piloto. Ele também liderou a transcrição das chamadas com IA, que resume cada ligação.",
+            "terms": [
+              "talk*",
+              "voip",
+              "asterisk",
+              "nectar",
+              "twilio",
+              "telefonia",
+              "telephony",
+              "sensevox",
+              "api",
+              "apis",
+              "swagger"
+            ]
+          },
+          "stack": {
+            "label": "Stack",
+            "question": "Qual é a stack principal do Marco?",
+            "answer": "No backend, Marco trabalha principalmente com Go e TypeScript (NestJS), sobre PostgreSQL. Nas interfaces, usa React, Next.js, React Native e Flutter. Em produtos com IA, trabalha com Python, RAG, transcrição de áudio e busca vetorial.",
+            "terms": [
+              "stack*",
+              "tech*",
+              "tecnolog*",
+              "ferramenta*",
+              "tool*",
+              "framework*",
+              "linguagem*",
+              "programming",
+              "go",
+              "golang",
+              "typescript",
+              "javascript",
+              "python",
+              "react*",
+              "nextjs",
+              "node*",
+              "nestjs",
+              "flutter",
+              "postgres*",
+              "aws",
+              "docker",
+              "ia",
+              "ai",
+              "llm*",
+              "rag",
+              "agent*",
+              "backend",
+              "frontend",
+              "fullstack"
+            ]
+          },
+          "languages": {
+            "label": "Idiomas",
+            "question": "Quais idiomas o Marco fala e onde ele mora?",
+            "answer": "Português nativo, inglês intermediário alto e alemão iniciante. Marco mora em Goiânia, no fuso de Brasília, UTC−3. Trabalha remoto, em português ou em inglês.",
+            "terms": [
+              "idioma*",
+              "lingua",
+              "linguas",
+              "language*",
+              "ingles",
+              "english",
+              "alemao",
+              "german",
+              "portugues",
+              "portuguese",
+              "speak*",
+              "fuso",
+              "timezone",
+              "utc",
+              "mora",
+              "morar",
+              "reside",
+              "based",
+              "local*",
+              "location",
+              "cidade",
+              "city",
+              "goiania",
+              "brasil",
+              "brazil",
+              "onde?",
+              "where?",
+              "live?",
+              "lives?"
+            ]
+          },
+          "contact": {
+            "label": "Contato",
+            "question": "Qual é a melhor forma de falar com o Marco?",
+            "answer": "Escreva para contact@maarkn.dev ou use o formulário da seção Contato. Ajuda contar o desafio, o perfil da vaga e como o time trabalha.",
+            "terms": [
+              "contat*",
+              "contact*",
+              "email",
+              "mail",
+              "vaga*",
+              "job*",
+              "contrat*",
+              "hire",
+              "hiring",
+              "dispon*",
+              "avail*",
+              "falar",
+              "falo",
+              "conversa*",
+              "reach",
+              "whatsapp",
+              "linkedin",
+              "telefone",
+              "phone",
+              "entrevista*",
+              "interview*"
+            ]
+          },
+          "cv": {
+            "label": "Currículo",
+            "question": "Onde baixo o currículo do Marco?",
+            "answer": "O currículo, em inglês, reúne num PDF a experiência, as tecnologias e os principais projetos do Marco.",
+            "terms": [
+              "cv",
+              "curricul*",
+              "resume",
+              "pdf"
+            ]
+          }
+        },
+        "fallback": "Posso te ajudar com a carreira, os projetos, a stack, os idiomas e o contato do Marco. Selecione um tema abaixo.",
+        "toSection": "Ver seção",
+        "cv": "Baixar currículo",
+        "field": "Pergunta",
+        "placeholder": "Pergunte sobre o Marco…",
+        "send": "Enviar",
+        "stop": "Interromper",
+        "stopped": "Interrompida aqui.",
+        "waiting": "Respondendo…",
+        "newTab": "abre em outra aba",
+        "foot": "Baseado no CV e nos projetos do Marco; pode errar. Nome opcional.",
+        "limit": {
+          "title": "Você chegou ao limite de mensagens.",
+          "body": "Pode perguntar de novo às {time}. Enquanto isso, escreva para {email}."
+        },
+        "unavailable": {
+          "title": "O Rádio está fora do ar agora.",
+          "body": "Tente de novo em instantes, ou escreva para {email}."
+        },
+        "cut": {
+          "title": "A resposta foi cortada.",
+          "body": "O que chegou está acima. Tente de novo, ou escreva para {email}."
+        },
+        "retry": "Tentar de novo"
       },
       "pages": {
         "back": "Voltar"

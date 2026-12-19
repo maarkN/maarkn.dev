@@ -1,4 +1,6 @@
-import { SYSTEM_PROMPT } from "@/lib/chat-system-prompt";
+import { getDictionary } from "@/i18n/config";
+import { personaOf, personaVoice, preparedAnswer } from "@/lib/chat-personas";
+import { systemPromptWith } from "@/lib/chat-system-prompt";
 import { clientKey, consume } from "@/lib/rate-limit";
 import {
   CHAT_LIMITS,
@@ -21,6 +23,13 @@ type ClientMessage = { role: "user" | "assistant"; content: string };
 type IncomingBody = {
   messages?: ClientMessage[];
   locale?: string;
+  /**
+   * The voice of the site's Rádio (`tower` or `engineer`). Optional: without
+   * it, or with a value it does not know, the neutral voice of the CLI
+   * version's `ask`. There is no field for the visitor's name: it never
+   * leaves the browser.
+   */
+  persona?: unknown;
 };
 
 const MAX_HISTORY = 12;
@@ -60,6 +69,9 @@ export async function POST(request: Request) {
 
   const locale =
     typeof body.locale === "string" ? body.locale.slice(0, 12) : "en";
+  const persona = personaOf(body.persona);
+  // The Rádio's words (its opening, its prepared answers), in the page's language.
+  const radio = persona ? (await getDictionary(locale === "pt-BR" ? "pt-BR" : "en")).site.n1.radio : null;
   const question =
     [...messages].reverse().find((m) => m.role === "user")?.content ?? "";
 
@@ -75,7 +87,7 @@ export async function POST(request: Request) {
     });
     const startedAt = Date.now();
     return new Response(
-      mockStream(messages, (answer) =>
+      mockStream(radio ? preparedAnswer(question, radio).text : pickMockReply(lastWords(messages)), (answer) =>
         logChatFinish(logId, {
           answer,
           status: "mock",
@@ -91,9 +103,10 @@ export async function POST(request: Request) {
 
   // RAG: pull the most relevant slices of Marco's CV/dossiers for this question.
   const context = formatContext(await retrieve(question, { k: 6, apiKey }));
+  const prompt = systemPromptWith(radio && personaVoice(persona, locale, radio));
   const systemContent = context
-    ? `${SYSTEM_PROMPT}\n\n# Retrieved context\nThe excerpts below come from Marco's CV and project dossiers. Ground your answer in them and name the relevant project, metric or tech. If the answer is not in this context or the brief above, say you are not sure and point to the contact form — never invent.\n\n${context}`
-    : SYSTEM_PROMPT;
+    ? `${prompt}\n\n# Retrieved context\nThe excerpts below come from Marco's CV and project dossiers. Ground your answer in them and name the relevant project, metric or tech. If the answer is not in this context or the brief above, say you are not sure and point to the contact form — never invent.\n\n${context}`
+    : prompt;
 
   const promptTokens =
     estimateTokens(systemContent) +
@@ -262,13 +275,15 @@ function toClientStream(
   });
 }
 
+/**
+ * The offline preview: `reply` word by word, as a model would stream it. With
+ * a persona it is the Rádio's prepared answer (`preparedAnswer`); without one,
+ * the neutral replies of `pickMockReply`.
+ */
 function mockStream(
-  messages: ClientMessage[],
+  reply: string,
   onComplete: OnComplete
 ): ReadableStream<Uint8Array> {
-  const last = messages[messages.length - 1]?.content.toLowerCase() ?? "";
-  const reply = pickMockReply(last);
-
   return new ReadableStream<Uint8Array>({
     async start(controller) {
       const tokens = reply.split(/(\s+)/);
@@ -282,6 +297,11 @@ function mockStream(
       await onComplete(reply, false);
     },
   });
+}
+
+/** What the neutral preview answers to: the last message, as it always did. */
+function lastWords(messages: ClientMessage[]): string {
+  return messages[messages.length - 1]?.content.toLowerCase() ?? "";
 }
 
 function pickMockReply(prompt: string): string {
