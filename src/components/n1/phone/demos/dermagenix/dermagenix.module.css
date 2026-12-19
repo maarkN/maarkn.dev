@@ -1,0 +1,211 @@
+/* Dermagenix: the clinic's dark app, in gold and teal (the prototype's phone.css, `.dg`). */
+
+.dg {
+  --gold: #f8c73d;
+  background: #13151c;
+  color: #f1f3f7;
+}
+.scroll {
+  padding: 1cqw 4cqw 5cqw;
+}
+
+.clinic {
+  padding: 2.5cqw 1cqw 5cqw;
+}
+.clinic small,
+.clinic b,
+.visit time,
+.heading svg[data-icon],
+.heading button,
+.padded small,
+.padded p svg[data-icon] {
+  color: var(--gold);
+}
+.clinic small,
+.padded small,
+.alerts > small {
+  font-size: 3.1cqw;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+}
+.clinic h3 {
+  margin: 1.6cqw 0 0.7cqw;
+  font-size: 5.98cqw;
+}
+.clinic b,
+.clinic p {
+  display: block;
+  font-size: 3.6cqw;
+}
+.clinic p,
+.date {
+  /* Room for the date, which only the client writes: nothing moves when it comes. */
+  min-height: 1.35em;
+  margin-top: 1.3cqw;
+  color: #a2a8b6;
+}
+.date {
+  margin: 3cqw 0;
+}
+
+.card {
+  overflow: hidden;
+  margin-bottom: 3.6cqw;
+  border: 1px solid #ffffff14;
+  border-radius: 4.7cqw;
+  background: #1c1f2a;
+}
+
+.heading,
+.visit,
+.pending,
+.verdict {
+  display: flex;
+  align-items: center;
+  gap: 2cqw;
+}
+.heading,
+.visit,
+.pending {
+  justify-content: space-between;
+  padding: 3.7cqw 3.6cqw;
+}
+.heading,
+.visit:not(:last-child) {
+  border-bottom: 1px solid #fff1;
+}
+.heading b {
+  flex: 1;
+  font-size: 4cqw;
+}
+.heading button {
+  font-size: 3.2cqw;
+}
+
+.visit {
+  gap: 1.3cqw;
+  padding: 3.4cqw 3cqw;
+}
+.visit > button:first-child {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  gap: 2.15cqw;
+  font-size: 3.48cqw;
+  text-align: left;
+}
+.visit time {
+  font-weight: 650;
+}
+.visit small {
+  display: block;
+  margin-top: 0.6cqw;
+  color: #adb2be;
+  font-size: 3.1cqw;
+}
+.teal {
+  padding: 2.3cqw;
+  border-radius: 2.15cqw;
+  background: #2a9d8f;
+  color: #fff;
+  font-size: 2.9cqw;
+  font-weight: 600;
+  text-align: center;
+}
+
+.alerts .heading span {
+  padding: 0.3cqw 1.7cqw;
+  border-radius: 9px;
+  background: #462225;
+  color: #ff9d91;
+  font-size: 3cqw;
+}
+.notice {
+  margin: 3.8cqw 3.5cqw;
+  padding: 3cqw;
+  border: 1px solid #f6b23242;
+  border-radius: 2.5cqw;
+  background: #e2971212;
+  color: #ffcb6a;
+  font-size: 3.42cqw;
+}
+.alerts > small,
+.stats {
+  color: #afb4c2;
+}
+.alerts > small {
+  display: block;
+  margin-left: 4cqw;
+}
+.alerts > p {
+  padding: 4cqw;
+}
+.pending {
+  padding-top: 1.6cqw;
+}
+
+.stats {
+  display: flex;
+  justify-content: space-evenly;
+  gap: 1.4cqw;
+  padding: 3.9cqw 2.2cqw;
+  font-size: 2.94cqw;
+  text-align: center;
+}
+.stats b {
+  display: block;
+  color: #fff;
+  font-size: 5.2cqw;
+}
+
+.padded {
+  padding: 5cqw;
+}
+.padded h3 {
+  margin: 2cqw 0;
+}
+.padded p {
+  margin: 3cqw 0;
+}
+.padded > small {
+  display: block;
+}
+.clinical {
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.suggestion,
+.source {
+  margin: 1cqw 0 3cqw;
+  padding: 3cqw;
+  border-radius: 2.5cqw;
+  background: #10121a;
+}
+.suggestion textarea {
+  color: inherit;
+}
+.source {
+  border-left: 2px solid var(--gold);
+}
+.source small {
+  display: block;
+  margin-top: 1cqw;
+}
+.turn {
+  transition: transform var(--dur-slide) var(--ease);
+}
+[aria-expanded="true"] > .turn {
+  transform: rotate(90deg);
+}
+
+.verdict {
+  justify-content: space-evenly;
+  margin-top: 4cqw;
+}
+.verdict button {
+  padding: 2cqw 3cqw;
+}
+.verdict button + button {
+  color: #ffa4a4;
+}

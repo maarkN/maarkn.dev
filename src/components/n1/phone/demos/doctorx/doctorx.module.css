@@ -1,0 +1,234 @@
+/* DoctorX: the light app of the marketplace, in its teal (the prototype's phone.css, `.dx`). */
+
+.dx {
+  --teal: #0e4c5d;
+  background: #f5f5f7;
+  color: #212122;
+}
+/* The white band behind the status bar, which turns dark on this app (phone.module.css). */
+.dx::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 16cqw;
+  background: #fff;
+}
+.dx :focus-visible {
+  outline-color: var(--teal);
+}
+
+.head,
+.dx .tabbar {
+  border-color: #dbdbdd;
+  background: #fff;
+  color: var(--teal);
+}
+.head {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2cqw;
+  padding: 2.5cqw 4.4cqw;
+  box-shadow: 0 2px 8px #0001;
+}
+.head > img {
+  width: 30cqw;
+  height: auto;
+}
+.head svg[data-icon] {
+  font-size: 5cqw;
+}
+.head > button:first-child {
+  display: grid;
+  place-items: center;
+  min-width: 9.4cqw;
+  min-height: 9.4cqw;
+}
+
+.avatar {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 9.4cqw;
+  height: 9.4cqw;
+  border-radius: 50%;
+  background: var(--teal);
+  color: #fff;
+  font-size: 3.65cqw;
+  font-style: normal;
+  font-weight: 650;
+}
+
+.dx .tabbar {
+  box-shadow: 0 5cqw 0 5cqw #fff;
+}
+.dx .tabbar button {
+  color: #626369;
+  font-size: 2.78cqw;
+  letter-spacing: -0.035em;
+}
+.dx .tabbar button[aria-current] {
+  color: var(--teal);
+  font-weight: 700;
+}
+
+.scroll {
+  padding: 3.5cqw;
+}
+
+.heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2cqw;
+  margin: 1.5cqw 0.6cqw 3cqw;
+}
+.heading button {
+  display: flex;
+  align-items: center;
+  gap: 1cqw;
+  color: var(--teal);
+  font-weight: 600;
+}
+
+.card {
+  overflow: hidden;
+  margin-bottom: 3.6cqw;
+  padding: 4cqw;
+  border: 1px solid #e1e1e3;
+  border-radius: 3.15cqw;
+  background: #fff;
+  box-shadow: 0 2px 7px #22242d09;
+}
+.padded {
+  padding: 5cqw;
+}
+.card > strong,
+.card > b {
+  display: block;
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  gap: 2.4cqw;
+  margin-bottom: 2cqw;
+}
+.top b {
+  flex: 1;
+  line-height: 1.4;
+}
+.top b small {
+  display: block;
+  font-weight: 400;
+}
+.top button {
+  padding: 1cqw;
+  color: var(--teal);
+}
+.top button:disabled {
+  opacity: 0.5;
+}
+.card .avatar {
+  background: #def0f3;
+  color: var(--teal);
+}
+.liked svg[data-icon] {
+  color: #d24148;
+  fill: #d24148;
+}
+
+.card small {
+  color: #77787b;
+  font-size: 3cqw;
+}
+.footnote {
+  display: block;
+  margin-top: 2cqw;
+}
+
+.price {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2cqw;
+  margin: 2cqw 0 2.75cqw;
+  font-size: 4.85cqw;
+  font-weight: 700;
+}
+.price span,
+.badge {
+  display: inline-block;
+  padding: 1cqw 2.3cqw;
+  border-radius: 8cqw;
+  background: #dfe;
+  color: #118844;
+  font-size: 3.1cqw;
+  font-weight: 650;
+}
+.badge {
+  margin: 1.2cqw 0;
+  background: #def;
+  color: var(--teal);
+}
+
+.card p {
+  margin: 1.7cqw 0;
+  color: #525254;
+  font-size: 3.58cqw;
+  overflow-wrap: anywhere;
+}
+.card p svg[data-icon] {
+  margin-right: 1.1cqw;
+  color: #959698;
+}
+/* Room for the shift's day, which only the client writes. */
+.when {
+  display: inline-block;
+  min-width: 40%;
+  min-height: 1.35em;
+  vertical-align: middle;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 2cqw;
+  margin-top: 3.3cqw;
+}
+.actions button {
+  flex: 1;
+  padding: 2.55cqw 0;
+  border: 1px solid var(--teal);
+  border-radius: 2cqw;
+  color: var(--teal);
+  font-size: 3.58cqw;
+  font-weight: 600;
+  text-align: center;
+}
+.actions button + button,
+.dx .primary {
+  background: var(--teal);
+  color: #fff;
+}
+
+.bubble {
+  padding: 2cqw;
+  border-radius: 2cqw;
+  background: #e1f2f6;
+}
+.dx input,
+.dx textarea {
+  border-color: #c8c8cc;
+  background: #fff;
+  color: #212122;
+}
+.card h3 {
+  margin-bottom: 2cqw;
+}
+
+/* In the expanded window the status bar is not above it: a thinner band. */
+[data-expanded] .dx::before {
+  height: 5cqw;
+}

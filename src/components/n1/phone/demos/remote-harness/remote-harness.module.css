@@ -1,0 +1,382 @@
+/* Remote Harness: a terminal app, dark and in mono (the prototype's phone.css, `.rh`). */
+
+.rh {
+  --amber: #ffb63f;
+  --gray: #a4a4a7;
+  padding-inline: 3.5cqw;
+  background: #09090b;
+  color: #f5f3ed;
+  font: 500 3.35cqw / 1.46 var(--face-mono);
+  letter-spacing: -0.025em;
+}
+.rh h3 {
+  font: inherit;
+  font-weight: 650;
+}
+
+.head {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.8cqw 0 3cqw;
+  font-size: 4.1cqw;
+}
+.head h3 {
+  display: flex;
+  align-items: center;
+  gap: 1.6cqw;
+  font-size: inherit;
+}
+.head > button {
+  position: absolute;
+  right: 0;
+  display: grid;
+  place-items: center;
+  width: 8cqw;
+  height: 8cqw;
+  color: var(--gray);
+}
+.mini,
+.agent {
+  display: inline-block;
+  width: 5.1cqw;
+  height: 5.1cqw;
+  border-radius: 1cqw;
+  vertical-align: middle;
+}
+
+.count {
+  display: flex;
+  align-items: center;
+  gap: 2cqw;
+  color: var(--gray);
+  font-size: 2.9cqw;
+}
+.count i {
+  width: 1.7cqw;
+  height: 1.7cqw;
+  border-radius: 50%;
+  background: #b8e79a;
+}
+
+.filters {
+  display: flex;
+  gap: 1.1cqw;
+  padding: 1.7cqw 0;
+  overflow: auto;
+  scrollbar-width: none;
+}
+.filters::-webkit-scrollbar {
+  display: none;
+}
+.filters button {
+  flex: none;
+  padding: 1.15cqw 2.6cqw;
+  border: 1px solid #fff1;
+  border-radius: 2.4cqw;
+  background: #16161a;
+  color: #eee;
+  font-size: 3.1cqw;
+}
+.filters [aria-pressed="true"] {
+  background: var(--amber);
+  color: #0a0907;
+}
+
+.rh .search,
+.rh .compose {
+  display: flex;
+  align-items: center;
+  gap: 2cqw;
+  margin: 1.9cqw 0;
+  padding: 0 3cqw;
+  border-radius: 3cqw;
+  background: #16161a;
+  color: #a09fa6;
+}
+.rh .search input,
+.rh .compose input {
+  flex: 1;
+  margin: 0;
+  padding: 2.2cqw 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: #eee;
+  font-family: inherit;
+  font-size: 3.35cqw;
+  outline-offset: 0;
+}
+.search input::-webkit-search-cancel-button {
+  display: none;
+}
+.search input::placeholder,
+.compose input::placeholder {
+  color: #8d8c93;
+}
+.rh .compose {
+  margin-bottom: 0;
+}
+.compose button {
+  display: grid;
+  place-items: center;
+  min-width: 7cqw;
+  min-height: 8cqw;
+  color: var(--amber);
+}
+
+.list {
+  padding-bottom: 14cqw;
+}
+
+.waitBox,
+.session {
+  display: block;
+  width: 100%;
+  margin: 0 0 2cqw;
+  padding: 2.65cqw 3cqw;
+  border: 1px solid #fff1;
+  border-radius: 3.5cqw;
+  background: #141416;
+  text-align: left;
+}
+.waitBox,
+.await {
+  border-color: #ffcd4db3;
+}
+.waitBox {
+  background: #1e190d;
+}
+.waitBox strong {
+  display: flex;
+  align-items: center;
+  gap: 1.4cqw;
+  color: #ffe292;
+  font-size: 2.95cqw;
+  letter-spacing: 0.025em;
+}
+
+.line {
+  display: flex;
+  align-items: center;
+  gap: 1.65cqw;
+  color: #a29e98;
+  font-size: 3cqw;
+}
+.line strong,
+.task {
+  overflow: hidden;
+  color: #f2f0ed;
+  font-size: 3.34cqw;
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.line small,
+.line svg[data-icon] {
+  margin-left: auto;
+  font-size: 2.8cqw;
+  white-space: nowrap;
+}
+.waitBox .line strong {
+  color: #ffe292;
+  font-size: 2.85cqw;
+}
+.task {
+  display: flex;
+  align-items: center;
+  gap: 1.65cqw;
+  width: 100%;
+  margin: 1.25cqw 0;
+  text-align: left;
+}
+
+.command,
+.folder,
+.sub {
+  display: block;
+  padding: 1.1cqw 0;
+  color: var(--gray);
+  font-size: 2.98cqw;
+}
+.folder,
+.sub {
+  padding-left: 6.7cqw;
+}
+.sub {
+  padding-bottom: 0;
+  font-size: 2.78cqw;
+}
+
+.answers {
+  display: flex;
+  justify-content: space-between;
+  gap: 2cqw;
+  margin-top: 1.2cqw;
+}
+.answers button {
+  flex: 1;
+  padding: 1.9cqw 0;
+  border: 1px solid #fff1;
+  border-radius: 1.8cqw;
+  background: #ffffff0d;
+  color: #fff;
+  font-size: 3.1cqw;
+  font-weight: 600;
+  text-align: center;
+}
+.answers [data-answer="deny"] {
+  border-color: #ff887791;
+  background: #ff655515;
+  color: #ff8877;
+}
+.answers [data-answer="allow"] {
+  border-color: #b9e98b91;
+  background: #b9e98b18;
+  color: #b9e98b;
+}
+
+.state,
+.group {
+  padding: 0.3cqw 1.2cqw;
+  border-radius: 8px;
+  background: #203024;
+  color: #acdc95;
+  font-size: 2.8cqw;
+}
+.state[data-state="waiting"],
+.state[data-state="running"] {
+  background: #392a14;
+  color: #ffce69;
+}
+.state[data-state="denied"] {
+  background: #441c16;
+  color: #ffa17c;
+}
+.group {
+  background: #391e17;
+  color: #ff9269;
+}
+.group[data-group="Work"] {
+  background: #142038;
+  color: #7cc9fe;
+}
+.group[data-group="OpenRouter"] {
+  background: #2a1c38;
+  color: #cbc1f5;
+}
+
+.newTask {
+  position: absolute;
+  right: 4.7cqw;
+  bottom: 9cqw;
+  display: grid;
+  place-items: center;
+  width: 13cqw;
+  height: 13cqw;
+  border-radius: 50%;
+  background: var(--amber);
+  color: #0a0907;
+  font-size: 5.9cqw;
+  box-shadow: 0 4px 15px #0008;
+}
+
+.detail {
+  display: flex;
+  align-items: center;
+  gap: 3cqw;
+  padding-bottom: 4cqw;
+  font-size: 3.64cqw;
+}
+.detail h3 {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-size: inherit;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.detail button {
+  display: grid;
+  place-items: center;
+  min-width: 7cqw;
+  min-height: 8cqw;
+}
+
+.meta,
+.context {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1.2cqw;
+  padding: 2cqw 0;
+  border-block: 1px solid #ffffff20;
+  color: var(--gray);
+  font-size: 2.94cqw;
+}
+.context {
+  border-top: 0;
+}
+
+.console {
+  padding: 2cqw;
+  overflow-wrap: anywhere;
+}
+.console > * {
+  display: block;
+  margin: 3cqw 0;
+}
+.console small,
+.console code {
+  color: #a2a1a9;
+  font-family: inherit;
+  font-size: 3cqw;
+}
+.console b {
+  font-weight: 650;
+}
+.console b::before {
+  content: "● ";
+  color: #aad297;
+}
+.console code {
+  padding: 2cqw;
+  background: #162013;
+  color: #c1e595;
+}
+.console pre {
+  margin: 0;
+  font: inherit;
+  white-space: pre-wrap;
+}
+.reply > * {
+  display: block;
+}
+.reply small {
+  margin-top: 1cqw;
+}
+
+.ask {
+  margin-bottom: 0;
+}
+
+.settings {
+  padding: 3cqw;
+}
+.settings small,
+.settings b {
+  display: block;
+  margin-top: 4cqw;
+}
+.settings small {
+  color: var(--amber);
+}
+.settings p {
+  margin: 2cqw 0;
+  color: var(--gray);
+}
+.rh .primary {
+  background: var(--amber);
+  color: #0a0907;
+}
