@@ -1,6 +1,660 @@
-/* Talk+ (group 6). */
+/* Talk+ (talk.tsx, api-doc.tsx, talk-signal.tsx): the case of Nectar CRM held
+   beside an API reference in the vocabulary of Swagger UI, from the
+   prototype (chapters.css, ".api"). The colour of each method is its own
+   (`--op` on `--tint`), kept in contrast by talk.test.ts. Motion is
+   `transform` and `opacity` only, and n1.css stops all of it with reduced
+   motion. */
+
 .api {
   isolation: isolate;
   padding: clamp(64px, 6vw, 120px) 0 clamp(90px, 11vw, 175px);
   background: radial-gradient(ellipse at 14% 54%, #14161a, transparent 61%), var(--deep-1);
+}
+
+.split {
+  display: grid;
+  grid-template-columns: 42% 52%;
+  justify-content: space-between;
+  align-items: start;
+}
+
+/* ── the introduction ───────────────────────────────────────────────────── */
+
+.intro {
+  min-width: 0;
+}
+/* Held beside the documentation while it scrolls, where the screen is tall
+   enough for all of it (not on a phone, not on a low screen). */
+@media (min-width: 761px) and (min-height: 741px) {
+  .intro {
+    position: sticky;
+    top: calc(var(--head) + 40px);
+  }
+}
+.title {
+  font-size: clamp(96px, 10vw, 180px);
+}
+.body {
+  max-width: 38ch;
+}
+.saving {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  margin: 36px 0 18px;
+}
+.saving strong {
+  flex: none;
+  font: 400 clamp(50px, 5vw, 96px) / 1.05 var(--face-display);
+  letter-spacing: -0.025em;
+  color: var(--ice);
+}
+.saving span {
+  max-width: 20ch;
+  font-size: clamp(15px, 1.16vw, 19px);
+  line-height: 1.4;
+  color: var(--text-2);
+}
+.pilot {
+  max-width: 46ch;
+  margin: 0;
+}
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 30px;
+  margin-top: 14px;
+}
+
+/* ── the documentation ──────────────────────────────────────────────────── */
+
+.doc {
+  min-width: 0;
+  padding: clamp(22px, 2.3vw, 48px);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--panel);
+  box-shadow: 0 40px 70px #0005;
+  transform-origin: 50% 0;
+}
+/* The filters and "Executar exemplo" keep their place, unseen, until the page
+   answers: hydrating then changes only their visibility, and nothing moves. */
+.doc:not([data-ready]) [data-js] {
+  visibility: hidden;
+}
+.heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.name {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: clamp(22px, 1.65vw, 32px);
+  font-weight: 650;
+  letter-spacing: -0.04em;
+  color: var(--text);
+}
+.name small {
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: #ffffff16;
+  color: #dfe1e2;
+  font: 12px var(--face-mono);
+  letter-spacing: 0;
+}
+.mode {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 9px;
+  font-size: 10px;
+  color: var(--ice);
+}
+.mode::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.notice {
+  max-width: 53ch;
+}
+.filters {
+  margin: 24px 0 20px;
+}
+.filters > div {
+  gap: 6px;
+}
+.filters button {
+  min-height: 38px;
+  padding: 8px 13px;
+  font-size: 13px;
+  font-weight: 650;
+}
+@media (pointer: coarse) {
+  .filters button {
+    min-height: 44px;
+  }
+}
+
+.groups {
+  display: grid;
+  gap: 22px;
+}
+.groups[data-changed] {
+  animation: rows-in var(--dur-reveal) var(--ease);
+}
+.group {
+  position: relative;
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+/* The server's HTML already lays out as the first filter does (only its group,
+   its title for a screen reader): an anchor below Talk+ is aimed at the layout
+   the page keeps once it answers. */
+.group[data-off] {
+  display: none;
+}
+.groupTitle {
+  padding: 0 2px 6px;
+  border-bottom: 1px solid var(--line);
+  font: 600 12px / 1.35 var(--face-mono);
+  letter-spacing: 0.085em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+/* One group chosen: its chip names it, and its title stays for a screen reader only. */
+.groups:not([data-all]) .groupTitle {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.rows {
+  display: grid;
+  gap: 8px;
+}
+/* Without JavaScript, and on paper: every group, each under its title, and no
+   room kept for the filters and "Executar exemplo", which never come. */
+@media (scripting: none), print {
+  .groups {
+    margin-top: 24px;
+  }
+  .group[data-off] {
+    display: grid;
+  }
+  .groups:not([data-all]) .groupTitle {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
+    white-space: normal;
+  }
+  .doc [data-js],
+  .tryRow {
+    display: none;
+  }
+}
+
+/* A route: the colour of its method on the edge, the badge and the examples. */
+.post {
+  --op: #8ddec5;
+  --tint: #152a25;
+}
+.get {
+  --op: #9ac9ff;
+  --tint: #162435;
+}
+.ws {
+  --op: #d7b1ff;
+  --tint: #251c34;
+}
+.rows > .endpoint,
+.rows > .endpoint:last-child {
+  min-width: 0;
+  border: 1px solid color-mix(in srgb, var(--op) 39%, transparent);
+  border-radius: 8px;
+  background: var(--tint);
+}
+.endpoint > .summary {
+  min-height: 54px;
+  padding: 12px;
+  border-radius: 7px;
+  color: var(--text);
+}
+.endpoint > .summary:focus-visible {
+  outline-offset: 2px;
+}
+.endpoint > .summary > [data-icon="plus"] {
+  display: none;
+}
+@media (hover: hover) {
+  .endpoint > .summary:hover {
+    color: var(--text);
+    background: color-mix(in srgb, var(--op) 7%, transparent);
+  }
+}
+.line {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
+.method {
+  flex: none;
+  width: 58px;
+  padding: 7px 0;
+  border-radius: 5px;
+  background: var(--op);
+  color: #101415;
+  font: 700 12px / 1.2 var(--face-mono);
+  text-align: center;
+}
+.signature {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 14px;
+  min-width: 0;
+}
+.path {
+  min-width: 0;
+  font: 500 clamp(12px, 1.03vw, 17px) / 1.35 var(--face-mono);
+  overflow-wrap: anywhere;
+}
+.param {
+  color: var(--op);
+}
+.what {
+  font-size: 14px;
+  line-height: 1.35;
+  color: var(--text-3);
+}
+.chev {
+  flex: none;
+  margin-left: auto;
+  transition: transform 300ms var(--ease);
+}
+.endpoint[open] .chev {
+  transform: rotate(90deg);
+}
+
+/* The body of a route: the kit's panel, with the prototype's padding. */
+.endpoint > :not(summary) {
+  padding: 10px 19px 20px;
+  font-size: 15px;
+}
+.text {
+  max-width: 65ch;
+  margin: 6px 0 12px;
+  font-weight: 450;
+  line-height: 1.5;
+  color: var(--text-2);
+}
+.detail {
+  max-width: 65ch;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--text-3);
+}
+.label {
+  font: 600 11px / 1.35 var(--face-mono);
+  letter-spacing: 0.085em;
+  text-transform: uppercase;
+  color: var(--op);
+}
+.detail > .label {
+  margin-right: 4px;
+}
+.block {
+  margin-top: 16px;
+}
+.block > .label {
+  margin-bottom: 8px;
+}
+.type {
+  margin-left: 8px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--text-3);
+}
+.params {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  font-size: 13px;
+}
+.params dt code,
+.params dd code {
+  font: 500 13px / 1.4 var(--face-mono);
+  color: var(--text);
+}
+.params dd {
+  margin: 2px 0 0;
+  color: var(--text-2);
+}
+.where {
+  font: 11px var(--face-mono);
+  color: var(--text-3);
+}
+.required {
+  font: 600 11px var(--face-mono);
+  color: var(--op);
+}
+.json {
+  margin: 0;
+  padding: 13px 16px;
+  border-radius: 6px;
+  background: #06080b94;
+  color: var(--text-3);
+  font: 12px / 1.6 var(--face-mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.json:focus {
+  outline: none;
+}
+.key {
+  color: var(--text);
+}
+.string {
+  color: var(--op);
+}
+.number,
+.literal {
+  color: #ffc799;
+}
+
+/* "Try it out": only the route's mock response, no request leaves the page. */
+.tryRow {
+  display: flex;
+  margin-top: 12px;
+}
+.tryRow .try {
+  min-height: 44px;
+  gap: 10px;
+  color: var(--op);
+  font-size: 14px;
+}
+.try [data-icon] {
+  width: 14px;
+  height: 14px;
+}
+.try [data-icon="play"] {
+  fill: currentColor;
+}
+@media (hover: hover) {
+  .tryRow .try:hover {
+    color: var(--text);
+  }
+}
+.response {
+  animation: rows-in var(--dur-reveal) var(--ease);
+}
+.responseHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 2px 0 10px;
+  color: var(--op);
+  font-size: 14px;
+  font-weight: 650;
+}
+.responseHead strong {
+  font-family: var(--face-mono);
+}
+.responseHead .copy {
+  border-color: color-mix(in srgb, var(--op) 45%, transparent);
+  color: var(--op);
+}
+
+@keyframes rows-in {
+  from {
+    opacity: 0.1;
+    transform: translateY(10px);
+  }
+}
+
+/* ── the signal: from the phone of the projects down to the documentation ── */
+
+.signal {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 0;
+  overflow: visible;
+  pointer-events: none;
+  opacity: 0;
+}
+.wires {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 1px;
+  overflow: visible;
+}
+.wires path {
+  stroke: var(--orange);
+  stroke-width: 1.4;
+  stroke-linecap: round;
+}
+.wire {
+  stroke-opacity: 0.55;
+}
+.wireSide {
+  stroke-opacity: 0.32;
+}
+/* The packets exist only while the signal shows, so nothing runs unseen. */
+.lane {
+  display: none;
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+.signal[data-live] .lane {
+  display: block;
+}
+.packet {
+  position: absolute;
+  top: -1.25px;
+  left: -7px;
+  width: 14px;
+  height: 2.5px;
+  border-radius: 2px;
+  background: var(--orange);
+  opacity: 0;
+  animation: packet var(--trip, 2s) linear infinite;
+}
+@media (max-width: 1030px) {
+  .signal {
+    display: none;
+  }
+}
+
+/* ── narrower ───────────────────────────────────────────────────────────── */
+
+@media (max-width: 1200px) {
+  .split {
+    grid-template-columns: 38% 56%;
+  }
+}
+@media (max-width: 1030px) {
+  .split {
+    grid-template-columns: 35% 60%;
+  }
+  .doc {
+    padding: 19px;
+  }
+  .mode {
+    font-size: 9px;
+  }
+  .saving {
+    flex-direction: column;
+    align-items: start;
+    gap: 12px;
+    margin: 26px 0 12px;
+  }
+}
+@media (max-width: 760px) {
+  .api {
+    padding: 60px 0;
+  }
+  .split {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  .title {
+    font-size: 82px;
+  }
+  .body {
+    max-width: 42ch;
+  }
+  .saving {
+    flex-direction: row;
+    align-items: center;
+    gap: 20px;
+  }
+  .doc {
+    width: 100%;
+    padding: 16px;
+    border-radius: 14px;
+  }
+  .name {
+    gap: 6px;
+    font-size: 18px;
+  }
+  .name small {
+    display: none;
+  }
+  .filters {
+    margin: 16px 0;
+  }
+  .filters > div {
+    gap: 5px;
+  }
+  .filters button {
+    min-height: 44px;
+    padding: 7px 12px;
+    font-size: 12px;
+  }
+  .endpoint > .summary {
+    padding: 9px;
+  }
+  .line {
+    gap: 9px;
+  }
+  .method {
+    width: 41px;
+    font-size: 10px;
+  }
+  .signature {
+    flex-direction: column;
+    align-items: start;
+  }
+  .path {
+    font-size: 11px;
+  }
+  .what {
+    font-size: 12.5px;
+  }
+  .endpoint > :not(summary) {
+    padding: 7px 12px 15px;
+    font-size: 14px;
+  }
+  .json {
+    padding: 10px;
+    font-size: 11px;
+  }
+}
+@media (max-width: 390px) {
+  .mode {
+    font-size: 8px;
+    letter-spacing: 0;
+  }
+}
+@media print {
+  .title {
+    font-size: 30pt;
+  }
+  .api {
+    padding: 20pt 0;
+  }
+  .doc {
+    transform: none !important;
+    box-shadow: none;
+  }
+}
+
+/* The trip of a packet along its line: each step reads the points that
+   talk-signal.tsx writes on the lane (`packetVars`). Written by
+   `packetKeyframes()` (src/lib/n1/talk.ts); talk.test.ts checks it. */
+@keyframes packet {
+  0% {
+    transform: translate(var(--x0), var(--y0)) rotate(var(--a0));
+    opacity: 0;
+  }
+  6.25% {
+    transform: translate(var(--x1), var(--y1)) rotate(var(--a1));
+    opacity: 1;
+  }
+  12.5% {
+    transform: translate(var(--x2), var(--y2)) rotate(var(--a2));
+  }
+  18.75% {
+    transform: translate(var(--x3), var(--y3)) rotate(var(--a3));
+  }
+  25% {
+    transform: translate(var(--x4), var(--y4)) rotate(var(--a4));
+  }
+  31.25% {
+    transform: translate(var(--x5), var(--y5)) rotate(var(--a5));
+  }
+  37.5% {
+    transform: translate(var(--x6), var(--y6)) rotate(var(--a6));
+  }
+  43.75% {
+    transform: translate(var(--x7), var(--y7)) rotate(var(--a7));
+  }
+  50% {
+    transform: translate(var(--x8), var(--y8)) rotate(var(--a8));
+  }
+  56.25% {
+    transform: translate(var(--x9), var(--y9)) rotate(var(--a9));
+  }
+  62.5% {
+    transform: translate(var(--x10), var(--y10)) rotate(var(--a10));
+  }
+  68.75% {
+    transform: translate(var(--x11), var(--y11)) rotate(var(--a11));
+  }
+  75% {
+    transform: translate(var(--x12), var(--y12)) rotate(var(--a12));
+  }
+  81.25% {
+    transform: translate(var(--x13), var(--y13)) rotate(var(--a13));
+  }
+  87.5% {
+    transform: translate(var(--x14), var(--y14)) rotate(var(--a14));
+  }
+  93.75% {
+    transform: translate(var(--x15), var(--y15)) rotate(var(--a15));
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--x16), var(--y16)) rotate(var(--a16));
+    opacity: 0;
+  }
 }

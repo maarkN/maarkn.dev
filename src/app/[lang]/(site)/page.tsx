@@ -40,7 +40,7 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
       <HomeScroll />
       <Race t={t} locale={lang} />
       <Projects t={t} lang={lang} />
-      <Talk t={t} />
+      <Talk t={t} lang={lang} />
       <Method t={t} />
       <Stack t={t} />
       <Career t={t} />
