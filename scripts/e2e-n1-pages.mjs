@@ -20,6 +20,7 @@ import { readFileSync } from "node:fs";
 import { address, noOverflow, site } from "./e2e-chrome.mjs";
 
 const en = JSON.parse(readFileSync(new URL("../src/dictionaries/en.json", import.meta.url), "utf8"));
+const pt = JSON.parse(readFileSync(new URL("../src/dictionaries/pt-BR.json", import.meta.url), "utf8"));
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -97,6 +98,8 @@ async function lost(page, t) {
     t.equal(shape.titles, 1, `${path}: um h1`);
     t.ok(shape.main, `${path}: main#content que recebe o foco`);
     t.ok(await page.evaluate(`!!document.querySelector('main a[href="${list}"]')`), `${path}: oferece a lista`);
+    const lostTitle = (path.startsWith("/pt-BR") ? pt : en).site.n1.notFound.meta;
+    t.ok((await page.evaluate("document.title")).startsWith(lostTitle), `${path}: a aba diz que não achou`, await page.evaluate("document.title"));
     await noOverflow(page, t, path);
   }
 }
@@ -125,6 +128,12 @@ async function careerWindow(page, t, { motion }) {
   await page.waitFor(`${WINDOW_TITLE} === "Nectar CRM"`, "a janela", 8000);
   await sleep(400);
   t.equal(await page.evaluate(address), "/pt-BR/career/nectar-crm", "a janela tem o endereço da experiência");
+  const listTitle = `${pt.site.pages.career} · maarkn.dev`;
+  t.equal(
+    await page.evaluate("document.title"),
+    listTitle.replace(pt.site.pages.career, pt.site.meta.experience.replace("{company}", "Nectar CRM")),
+    "e a aba, o nome dela",
+  );
   t.equal(await page.evaluate("scrollY"), before, "a lista fica onde estava");
   t.equal(
     await page.evaluate(`getComputedStyle(document.querySelector("dialog[open] h2")).color`),
@@ -139,6 +148,7 @@ async function careerWindow(page, t, { motion }) {
   await page.press("Escape");
   await page.waitFor(`!document.querySelector("dialog[open]")`, "a janela fechar", 3000).catch(() => {});
   t.equal(await page.evaluate(address), "/pt-BR/career", "Esc fecha e volta ao endereço da lista");
+  t.equal(await page.evaluate("document.title"), listTitle, "e a aba volta a ser a da carreira");
   t.equal(await page.evaluate("scrollY"), before, "com a lista onde estava");
   t.ok(await page.evaluate(`document.activeElement === document.querySelector(${JSON.stringify(opener("nectar-crm"))})`), "e o foco em quem abriu");
 
@@ -197,14 +207,84 @@ async function highlights(page, t, { motion }) {
   t.equal(page.errors, [], "nenhum erro no console");
 }
 
+/** O destaque à vista agora, contado de quadro em quadro: quantas vezes trocou. */
+const COUNT_SLIDES = (ms) => `new Promise((resolve) => {
+  const slides = [...${HIGHLIGHTS}.querySelectorAll("[role=group]")];
+  const now = () => slides.findIndex((s) => !s.hidden);
+  let last = now(), changes = 0;
+  const end = performance.now() + ${ms};
+  const tick = () => {
+    const at = now();
+    if (at !== last) { changes++; last = at; }
+    if (performance.now() < end) requestAnimationFrame(tick); else resolve(changes);
+  };
+  requestAnimationFrame(tick);
+})`;
+
+/**
+ * O sistema pede movimento reduzido e o visitante escolheu "Ativar animações"
+ * (spec site-motion, "Ativar contra o sistema"): os destaques voltam a passar
+ * sozinhos, um a cada 7 s, com a linha correndo no tempo dela. A regra de
+ * globals.css que encurta toda animação com movimento reduzido não alcança o N1.
+ */
+async function highlightsAgainstSystem(page, t) {
+  await site(page, "/en/projects", { motion: "reduce", before: `localStorage.setItem("maarkn-motion", "full");` });
+  t.equal(await page.evaluate(`document.documentElement.getAttribute("data-motion")`), null, "a escolha do rodapé vence o sistema");
+  await page.evaluate(`${HIGHLIGHTS}.scrollIntoView({ block: "center", behavior: "instant" })`);
+  await sleep(300);
+  t.equal(
+    await page.evaluate(`getComputedStyle(${HIGHLIGHTS}.querySelector("[data-running] > span")).animationDuration`),
+    "7s",
+    "a linha corre os 7 s",
+  );
+  t.equal(await page.evaluate(COUNT_SLIDES(2000)), 0, "em 2 s, nenhum destaque passa");
+  t.equal(await page.evaluate(COUNT_SLIDES(6000)), 1, "e aos 7 s, passa um");
+  t.equal(page.errors, [], "nenhum erro no console");
+}
+
 /* ── o resumo impresso ──────────────────────────────────────────────────── */
+
+/**
+ * O que a impressão pinta, com "Gráficos de fundo" ligado: os fundos do
+ * documento e de cada bloco do resumo, e a cor do texto. Escuro é luminância
+ * abaixo de 0,5.
+ */
+const PRINTED = `(() => {
+  const rgb = (value) => (value.match(/[\\d.]+/g) ?? []).map(Number);
+  const light = ([r, g, b]) => (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
+  const painted = (value) => { const [, , , a = 1] = rgb(value); return rgb(value).length >= 3 && a > 0; };
+  const dark = [];
+  for (const el of [document.documentElement, document.body, ...document.querySelectorAll("main, main *")]) {
+    const style = getComputedStyle(el);
+    if (!el.checkVisibility()) continue;
+    if (painted(style.backgroundColor) && light(rgb(style.backgroundColor)) < 0.5) dark.push(el.tagName + "." + el.className + " " + style.backgroundColor);
+    if (style.backgroundImage !== "none" && /gradient/.test(style.backgroundImage)) dark.push(el.tagName + "." + el.className + " gradient");
+  }
+  const ink = [...document.querySelectorAll("main :is(h1, h2, h3, p, li, dt, dd)")]
+    .filter((el) => el.checkVisibility() && el.textContent.trim())
+    .map((el) => light(rgb(getComputedStyle(el).color)));
+  return { dark, inkMax: Math.max(...ink), scheme: getComputedStyle(document.documentElement).colorScheme };
+})()`;
 
 async function summaryPrinted(page, t) {
   for (const locale of ["en", "pt-BR"]) {
     await site(page, `/${locale}/summary`);
-    const { data } = await page.call("Page.printToPDF", { paperWidth: 8.27, paperHeight: 11.69, preferCSSPageSize: true });
-    const pages = (Buffer.from(data, "base64").toString("latin1").match(/\/Type\s*\/Page[^s]/g) ?? []).length;
-    t.equal(pages, 1, `${locale}: o resumo cabe numa folha A4`);
+    for (const printBackground of [false, true]) {
+      const { data } = await page.call("Page.printToPDF", {
+        paperWidth: 8.27,
+        paperHeight: 11.69,
+        preferCSSPageSize: true,
+        printBackground,
+      });
+      const pages = (Buffer.from(data, "base64").toString("latin1").match(/\/Type\s*\/Page[^s]/g) ?? []).length;
+      t.equal(pages, 1, `${locale}: o resumo cabe numa folha A4${printBackground ? ", com os fundos" : ""}`);
+    }
+    await page.call("Emulation.setEmulatedMedia", { media: "print" });
+    const printed = await page.evaluate(PRINTED);
+    await page.call("Emulation.setEmulatedMedia", { media: "" });
+    t.equal(printed.dark, [], `${locale}: no papel, nenhum fundo escuro`);
+    t.ok(printed.inkMax < 0.2, `${locale}: e o texto é preto`, printed.inkMax);
+    t.equal(printed.scheme, "light", `${locale}: num documento claro`);
   }
 }
 
@@ -217,6 +297,7 @@ export function n1PageCases() {
     { name: "n1-páginas:janela da carreira · movimento reduzido", run: (page, t) => careerWindow(page, t, { motion: "reduce" }) },
     { name: "n1-páginas:destaques", run: (page, t) => highlights(page, t, { motion: "no-preference" }) },
     { name: "n1-páginas:destaques · movimento reduzido", run: (page, t) => highlights(page, t, { motion: "reduce" }) },
+    { name: "n1-páginas:destaques · ativar contra o sistema", run: highlightsAgainstSystem },
     { name: "n1-páginas:resumo numa folha", run: summaryPrinted },
   ];
 }
