@@ -64,23 +64,7 @@ export const OLD_ANCHORS = {
   tech: "stack",
 } as const satisfies Record<string, SectionKey>;
 
-/**
- * The eight sections of the home before N1, for its modules (the rail, the
- * menu at the base, the projection), which stay until they are removed.
- */
-export const LEGACY_SECTIONS = [
-  "about",
-  "experience",
-  "cases",
-  "solve",
-  "process",
-  "tech",
-  "projects",
-  "contact",
-] as const;
-export type LegacySectionKey = (typeof LEGACY_SECTIONS)[number];
-
-export const sectionHref = (locale: string, section: SectionKey | LegacySectionKey) => `/${locale}#${section}`;
+export const sectionHref = (locale: string, section: SectionKey) => `/${locale}#${section}`;
 
 /** The page the visitor is on; `exact` is false inside it (a project, a post). */
 export function currentPage(pathname: string): { page: PageKey; exact: boolean } | null {

@@ -54,9 +54,10 @@ function AnchorHere(props: Props) {
  * "PT" in English), and for screen readers the abbreviation and the full name,
  * in that language ("EN, English": the name holds what is seen, so a voice
  * command that says "EN" finds it). A
- * document load on purpose (`LanguageLink` in src/components/site/links.tsx
- * says why); the search and the filter of the address go along, and on the
- * home the section being read.
+ * document load on purpose: `<html lang>` and the texts change, and a client
+ * navigation between languages replaces <html>, which would put the CLI
+ * version's palette and font back to their defaults. The search and the
+ * filter of the address go along, and on the home the section being read.
  */
 export function N1LanguageLink(props: Props) {
   return (

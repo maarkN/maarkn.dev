@@ -1,45 +1,11 @@
-import type { Dictionary } from "@/i18n/config";
-import { fill } from "@/lib/admin/text";
-import { DESTINATION_KEYS } from "./home";
-
 /**
- * The 1-minute summary as facts and as plain text. Pure: the page shows the
- * facts, and its button copies the text, both built from the same sources
- * (the dictionaries, `timeline`, the success cases and `site`).
+ * The 1-minute summary as plain text, for its copy button. Pure: the page shows
+ * the facts (src/components/n1/pages/summary/facts.ts), and this writes the
+ * same facts and blocks as text.
  */
 
-/** `items`: the value as a list of technologies, which the page shows with their logos. */
-type Fact = { key: string; label: string; value: string; items?: readonly string[] };
-
-/** "Canada, Ireland, Germany, Spain and Netherlands", as the language writes a list. */
-function listOf(names: string[], locale: string): string {
-  return new Intl.ListFormat(locale, { style: "long", type: "conjunction" }).format(names);
-}
-
-/**
- * Role, seniority, today, what Marco is looking for, format and destinations,
- * where and in what time zone, languages, stack and AI. Unavailable, the
- * summary says so in place of what he is looking for.
- */
-export function summaryFacts(dict: Dictionary, locale: string, available: boolean): Fact[] {
-  const t = dict.site.summary;
-  const about = dict.site.home.about;
-  const countries = DESTINATION_KEYS.map((key) => about.destinations.names[key]);
-  const facts: [keyof typeof t.labels, string][] = [
-    ["role", dict.links.role],
-    ["seniority", fill(t.values.seniority, { years: dict.bigNumbers.items.years.value })],
-    ["now", t.values.now],
-    ["seeking", available ? t.values.seeking : t.values.unavailable],
-    ["format", fill(t.values.format, { countries: listOf(countries, locale) })],
-    ["place", about.facts.baseValue],
-    ["languages", about.facts.languagesValue],
-    ["stack", listOf(t.values.stack, locale)],
-    ["ai", t.values.ai],
-  ];
-  return facts.map(([key, value]) =>
-    key === "stack" ? { key, label: t.labels[key], value, items: t.values.stack } : { key, label: t.labels[key], value },
-  );
-}
+/** A line of the summary, as the page shows it. */
+type Fact = { key: string; label: string; value: string };
 
 type SummaryText = {
   name: string;

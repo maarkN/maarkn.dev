@@ -9,16 +9,14 @@ import styles from "@/components/n1/chrome/chrome.module.css";
 import { PagePassage } from "@/components/site/page-passage";
 import { getDictionary, hasLocale } from "@/i18n/config";
 import { n1FontVars } from "../../n1-fonts";
-import "../../site.css";
 import "../../n1.css";
 
 /**
  * Every page of the site, in N1's chrome (spec `site-chrome`): the skip link,
  * the top, the page, the foot and the Rádio button, with what happens between
  * pages (focus, scroll, the place the CLI version returns to). The chrome does
- * not remount between pages, so the sound keeps playing. The pages of the site
- * before N1 still render here, with their own `site.css`, until group 10 moves
- * them; the site's faces are N1's only (T5), so they read the fallbacks.
+ * not remount between pages, so the sound keeps playing. The site's faces and
+ * tokens are N1's only (T5): the backoffice's themes (`site.css`) stay out.
  */
 export default async function SiteLayout({ children, params }: LayoutProps<"/[lang]">) {
   const { lang } = await params;

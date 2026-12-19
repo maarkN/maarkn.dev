@@ -13,47 +13,13 @@
 /* ── the layout around the pages ─────────────────────────────────────────
    `--foot-room` is the height of the foot, which the foot writes here
    (footer.tsx): on the home the contact section keeps it free, and the foot
-   lies there. Without JavaScript, a measure that holds it.
-
-   The pages of the site before N1 (`.site-root`) live inside this chrome
-   until group 10: no rail and no menu at the base, and the top is N1's. */
+   lies there. Without JavaScript, a measure that holds it. */
 .shell {
   --foot-room: 124px;
 }
 @media (max-width: 760px) {
   .shell {
     --foot-room: 230px;
-  }
-}
-:global(:root:root):has(.shell) {
-  --site-rail: 0px;
-  --site-base: 0px;
-  /* N1's `--head` (n1.css) only exists under `.n1-root`, which an old page
-     is not: the same measures, for them, until group 10 removes this. */
-  --site-top: clamp(72px, 9vh, 96px);
-}
-@media (max-width: 1030px) {
-  :global(:root:root):has(.shell) {
-    --site-top: 72px;
-  }
-}
-@media (min-width: 761px) and (max-height: 740px) {
-  :global(:root:root):has(.shell) {
-    --site-top: 68px;
-  }
-}
-@media (max-width: 760px) {
-  :global(:root:root):has(.shell) {
-    --site-top: 64px;
-  }
-}
-.shell > :global(main.site-root) {
-  padding-top: calc(var(--site-top) + 40px);
-}
-@media print {
-  /* The top is not printed (n1.css), so nothing is kept for it. */
-  .shell > :global(main.site-root) {
-    padding-top: 0;
   }
 }
 

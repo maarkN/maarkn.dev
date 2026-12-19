@@ -308,19 +308,15 @@ describe("the browser's bar", () => {
     return null;
   }
 
-  it("is the top of N1 again when the chrome comes back from the CLI version, around an old page too", () => {
+  it("is the top of N1 again when the chrome comes back from the CLI version", () => {
     const meta = document.createElement("meta");
     meta.name = "theme-color";
     meta.setAttribute("data-theme-color", "");
     meta.content = CLI_PAGE;
     document.head.append(meta);
-    const old = document.createElement("main");
-    old.className = "site-root";
-    document.body.append(old);
     render(<Chrome />);
     expect(meta.content).toBe(N1_BAR);
     meta.remove();
-    old.remove();
   });
 });
 

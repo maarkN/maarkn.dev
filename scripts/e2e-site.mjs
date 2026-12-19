@@ -25,7 +25,6 @@
  *   … --only tech:                        # os logos de tecnologia, onde aparecem
  *   … --only cmd-deeplink                 # `cd ~` depois de carregar `?cmd=`
  *   … --only home:                        # a home: seções, trilho, contato, assistente
- *   … --only projeção:                    # a projeção: formas, tags, voo, alternativas, orçamento
  *   … --only n1:                          # o N1: orçamento da home, som no clique, home parada
  *   … --only garagem:                     # o telefone: demos fora da carga, abrir e fechar, visor ampliado
  *   … --only n1-career:                   # o fim da home do N1: Trajetória, piloto, hangar, Resumo
@@ -74,7 +73,6 @@ import { n1CareerCases } from "./e2e-n1-career.mjs";
 import { radioCases } from "./e2e-n1-radio.mjs";
 import { n1PageCases } from "./e2e-n1-pages.mjs";
 import { pageCases } from "./e2e-pages.mjs";
-import { projectionCases } from "./e2e-projection.mjs";
 import { projectCases } from "./e2e-projects.mjs";
 import { seoCases } from "./e2e-seo.mjs";
 import { techCases } from "./e2e-tech.mjs";
@@ -361,7 +359,6 @@ const CASES = HOLO
       ...themeCases,
       ...chromeCases({ width: WIDTH, height: HEIGHT }),
       ...homeCases({ width: WIDTH }),
-      ...projectionCases({ width: WIDTH, height: HEIGHT }),
       ...n1Cases(),
       ...n1RaceCases(),
       ...garageCases(),
