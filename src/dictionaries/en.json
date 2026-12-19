@@ -1988,10 +1988,109 @@
       },
       "method": {
         "kicker": "How I work",
-        "title": "Before I write code."
+        "scenesLabel": "Scenes",
+        "previous": "Previous scene",
+        "next": "Next scene",
+        "scenes": [
+          {
+            "name": "Process",
+            "title": "Before I write code.",
+            "body": "For the past two years I’ve worked alongside client teams as a Forward Deployed Engineer. I watch how people work, build a prototype, then test it with the people who’ll use it."
+          },
+          {
+            "name": "Agents",
+            "title": "Who’s in control?",
+            "body": "I write the spec and acceptance criteria. The agent harness limits what the agent can access, and reusable skills spell out how to test and review a change. I review the code and decide what ships."
+          },
+          {
+            "name": "Leadership",
+            "title": "One decision, two conversations.",
+            "body": "At DoctorX I walk the partners through the trade-offs and what can wait. With engineers, that decision becomes scope and acceptance criteria. At Imobitech I mentor four developers, review code and help unblock delivery."
+          },
+          {
+            "name": "Resilience",
+            "title": "What if it fails?",
+            "body": "A payment request may arrive twice. The customer should pay once. I use unique keys, retry queues and logs to trace each operation. Here, a replica takes over if the primary service fails."
+          }
+        ],
+        "languages": {
+          "label": "Languages",
+          "items": [
+            {
+              "name": "Portuguese",
+              "level": "native"
+            },
+            {
+              "name": "English",
+              "level": "upper intermediate"
+            },
+            {
+              "name": "German",
+              "level": "beginner"
+            }
+          ]
+        },
+        "failover": {
+          "label": "Outage simulation",
+          "primary": "Primary",
+          "replica": "Replica",
+          "on": "ON",
+          "off": "OFF",
+          "standby": "Standby",
+          "simulate": "Simulate outage",
+          "restore": "Restore service"
+        }
       },
       "stack": {
         "kicker": "Tools and technologies",
+        "areas": [
+          {
+            "name": "Backend",
+            "tech": [
+              "Go",
+              "TypeScript",
+              "NestJS",
+              "PostgreSQL",
+              "Kafka",
+              "Redis"
+            ],
+            "body": "At Imobitech, I rewrote the CRM backend from TypeScript to Go in under two months, one domain at a time so the team could maintain each part."
+          },
+          {
+            "name": "Web & mobile",
+            "tech": [
+              "React",
+              "Next.js",
+              "React Native",
+              "Expo",
+              "Flutter"
+            ],
+            "body": "At Dermagenix I created the design system and four interfaces, from the clinician’s app to the patient storefront."
+          },
+          {
+            "name": "AI & data",
+            "tech": [
+              "Python",
+              "Whisper",
+              "RAG",
+              "pgvector",
+              "Qdrant",
+              "LangGraph"
+            ],
+            "body": "For search and transcription, I link each answer to its source so a person can check the original before deciding."
+          },
+          {
+            "name": "Infrastructure",
+            "tech": [
+              "AWS",
+              "Docker",
+              "Kubernetes",
+              "GitHub Actions",
+              "OpenTelemetry"
+            ],
+            "body": "I automate deployments and monitor logs, metrics and traces so the team can follow a request when something fails."
+          }
+        ],
         "title": "My stack."
       },
       "career": {

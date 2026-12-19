@@ -1,27 +1,746 @@
-/* The flight (how I work) and the stack (group 7). */
+/* How I work (method.tsx, flight.tsx) and the stack (stack.tsx, stack-art.tsx).
+   Prototype v5: chapters.css (.flight, .stack) and responsive.css. */
+
+/* ══ How I work: the flight ═══════════════════════════════════════════════ */
+
 .flight {
-  height: 178svh;
   background: var(--deep-1);
-  /* It starts under the top, as in the prototype (T12). */
+  /* Arriving by a link, the pinned frame (which pads the top itself) starts at the top of the screen. */
   scroll-margin-top: calc(-1 * var(--head));
 }
+/* The pin: the frame stays on screen while the section scrolls this much more
+   (the prototype's 178 svh, but as a length after the frame, so a frame that
+   grows never shortens the flight). */
+.flight::after {
+  content: "";
+  display: block;
+  height: 78svh;
+}
 .flightFrame {
+  /* The frame is the whole width (the pictures are), its text keeps to the column. */
+  --pad: max(var(--gutter), calc((100% - var(--max)) / 2));
+  --lift-k: 1;
   position: sticky;
   top: 0;
   display: flex;
   flex-direction: column;
   justify-content: center;
+  width: 100%;
   min-height: 100svh;
-  padding: calc(var(--head) + 32px) 0 94px;
+  padding: calc(var(--head) + 55px) var(--pad) 160px;
+  overflow: clip;
+  isolation: isolate;
 }
+
+/* The section's heading is its name, the kicker; each scene's title is an h3. */
+.flightFrame > h2[data-enter] {
+  font: inherit;
+  letter-spacing: normal;
+  text-transform: none;
+  translate: 0 calc(var(--lift, 0px) * var(--lift-k));
+  transition:
+    transform var(--dur-enter) var(--ease),
+    opacity var(--dur-enter-fade),
+    translate var(--lift-time, 0s) var(--ease);
+}
+
+/* ── the pictures ───────────────────────────────────────────────────────── */
+
+.sight {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: clip;
+  background: var(--deep);
+  pointer-events: none;
+}
+.layer,
+.sun,
+.gradient {
+  position: absolute;
+  inset: 0;
+}
+.layer picture,
+.deck picture {
+  position: absolute;
+  inset: 0;
+}
+.cover {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+}
+.flight[data-near] :is(.cockpit, .iris, .deck) {
+  will-change: transform;
+}
+
+/* The flight deck, seen through an ellipse the shape of the screen centred at
+   48% (`inset` puts its centre there). The iris scales; the deck inside is
+   scaled back by the inverse (flight.tsx), so the ellipse cuts it without
+   resizing it. Open, it covers the corners. */
+.iris {
+  position: absolute;
+  inset: -2% 0 2%;
+  overflow: hidden;
+  border-radius: 50%;
+  opacity: 0;
+  transform: scale(1.6);
+}
+.deck {
+  position: absolute;
+  inset: 2% 0 -2%;
+  transform: scale(0.625);
+  transform-origin: 50% 48%;
+}
+/* The cold edge of the iris, gone once it is open. */
+.rim {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, transparent 80%, #81efdc1f 93%, #b9fff166 99%, transparent 100%);
+  opacity: 0;
+}
+
+/* The intercom is a picture in a frame, at the right; the cabin covers. */
+.intercom {
+  position: absolute;
+  top: 52%;
+  left: 36%;
+  width: 55%;
+  height: auto;
+  max-width: none;
+  translate: 0 -52%;
+}
+.still {
+  opacity: 0;
+  scale: 1.11;
+}
+
+.sun {
+  background: radial-gradient(ellipse at 67% 36%, #ffbc645e, transparent 19%);
+  mix-blend-mode: screen;
+  opacity: 0;
+  animation: sun 5s alternate ease-in-out infinite;
+}
+@keyframes sun {
+  to {
+    transform: translate(2%, -1%) scale(1.04);
+  }
+}
+/* The flight deck's lights. */
+.instrument {
+  position: absolute;
+  bottom: 37%;
+  left: 55%;
+  width: 3px;
+  height: 3px;
+  background: #89f7cd;
+  box-shadow:
+    10px 0 2px #ccff3c,
+    22px 0 5px #ffc33c,
+    65px 32px 7px #fff;
+  opacity: 0.2;
+  animation: blink 2.6s steps(3) infinite;
+}
+@keyframes blink {
+  50% {
+    opacity: 0.97;
+  }
+}
+.gradient {
+  background:
+    linear-gradient(90deg, #060709f5, #060709cf 30%, #06070936 64%, #0607091a),
+    linear-gradient(0deg, #060709fa, transparent 37%, transparent 76%, #0607099c);
+}
+/* The attitude indicator: level at the end of the dive. */
+.horizon {
+  position: absolute;
+  top: 42%;
+  left: 71%;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  mix-blend-mode: screen;
+  opacity: 0;
+  transform: rotate(-36deg);
+}
+.horizon i {
+  width: 4vw;
+  height: 8px;
+  border-bottom: 1px solid var(--ice);
+  border-left: 1px solid var(--ice);
+}
+.horizon i:last-child {
+  transform: scaleX(-1);
+}
+.horizon b {
+  width: 11px;
+  height: 11px;
+  border: 1px solid var(--ice);
+  border-radius: 50%;
+}
+.sight:is([data-shot="2"], [data-shot="3"]) .instrument {
+  visibility: hidden;
+}
+
+/* Once the visitor chose a scene (and with reduced motion), each scene is a
+   still picture that fades in; the dive goes back to rest. */
+.sight[data-mode="rest"] .cockpit {
+  transition:
+    opacity 0.5s var(--ease),
+    transform 0.6s var(--ease);
+}
+.sight[data-mode="rest"]:not([data-shot="0"]) .cockpit {
+  opacity: 0;
+}
+.sight[data-mode="rest"] :is(.iris, .sun, .horizon) {
+  opacity: 0;
+  transition:
+    opacity 0.5s var(--ease),
+    transform 0.6s var(--ease);
+}
+.sight[data-mode="rest"] .horizon {
+  transform: none;
+}
+.sight[data-mode="rest"][data-shot="1"] .iris {
+  opacity: 1;
+}
+.sight[data-mode="rest"][data-shot="1"] .sun {
+  opacity: 0.75;
+}
+.sight[data-mode="rest"][data-shot="1"] .horizon {
+  opacity: 0.8;
+}
+.sight[data-mode="rest"] .still {
+  transition:
+    opacity 0.64s var(--ease),
+    scale 1s var(--ease);
+}
+.sight[data-mode="rest"][data-shot="2"] [data-still="2"],
+.sight[data-mode="rest"][data-shot="3"] [data-still="3"] {
+  opacity: 1;
+  scale: 1;
+}
+
+/* ── the panels ─────────────────────────────────────────────────────────── */
+
+/* The four panels share one place, the height of the tallest, so a change of
+   scene never moves the page; the kicker follows the one shown (`--lift`). */
+.panels {
+  display: grid;
+  width: min(44%, 720px);
+}
+.panel {
+  grid-area: 1 / 1;
+  align-self: center;
+  opacity: 0;
+  visibility: hidden;
+  translate: 0 16px;
+  transition:
+    opacity 0.22s var(--ease),
+    translate 0.22s var(--ease),
+    visibility 0s linear 0.22s;
+}
+.panel[data-shown] {
+  opacity: 1;
+  visibility: visible;
+  translate: none;
+  transition:
+    opacity 0.64s var(--ease) 0.16s,
+    translate var(--dur-enter) var(--ease) 0.16s,
+    visibility 0s;
+}
+.title {
+  font-size: clamp(58px, min(6.7vw, 11vh), 124px);
+}
+.body {
+  color: var(--text);
+  max-width: 42ch;
+}
+.languages,
+.replica {
+  margin: 22px 0 16px;
+  font-size: 15px;
+  line-height: 1.55;
+}
+.replica {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  font: 500 12px / 1.55 var(--face-mono);
+  text-transform: uppercase;
+}
+.replica span:first-child,
+.replica[data-failing] span:last-child {
+  color: var(--ice);
+}
+.replica span:last-child {
+  color: var(--text-2);
+}
+.replica[data-failing] span:first-child {
+  color: var(--accent);
+}
+.replica [data-icon] {
+  color: var(--text-2);
+}
+.failover:not([data-ready]) .outage {
+  visibility: hidden;
+}
+.failover .outage[data-failing] {
+  background: var(--fill);
+  border-color: var(--fill);
+  color: var(--on-fill);
+}
+
+/* Read out by a screen reader, never seen: the scene the visitor chose. */
+.said {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ── the steps and the arrows ───────────────────────────────────────────── */
+
+.nav {
+  position: absolute;
+  right: calc(var(--pad) + 115px);
+  bottom: 5vh;
+  left: var(--pad);
+  display: flex;
+  align-items: center;
+  gap: 5vw;
+}
+.nav:not([data-ready]) {
+  visibility: hidden;
+}
+.steps {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+}
+.steps .step {
+  display: block;
+  min-height: 0;
+  padding: 16px 0;
+  border: 0;
+  border-top: 2px solid #ffffff52;
+  border-radius: 0;
+  background: none;
+  color: var(--text-2);
+  font-size: clamp(15px, 1.25vw, 20px);
+  font-weight: 600;
+  line-height: 1.5;
+  text-align: left;
+  white-space: normal;
+}
+.steps .step small {
+  margin-right: 14px;
+  font: 500 12px var(--face-mono);
+  transition: color var(--dur-color);
+}
+.steps .step[aria-pressed="true"] {
+  border-color: var(--orange);
+  background: none;
+  color: var(--white);
+}
+.steps .step[aria-pressed="true"] small {
+  color: var(--orange);
+}
+@media (hover: hover) {
+  .steps .step:hover {
+    background: none;
+    color: var(--white);
+  }
+  .steps .step:not([aria-pressed="true"]):hover {
+    border-color: #ffffffb0;
+  }
+}
+.arrows {
+  display: flex;
+  gap: 9px;
+}
+
+/* ── widths and heights ─────────────────────────────────────────────────── */
+
+@media (max-width: 1030px) {
+  .panels {
+    width: 60%;
+  }
+  .nav {
+    right: calc(var(--pad) + 62px);
+  }
+}
+@media (min-width: 761px) and (max-width: 930px) {
+  .panels {
+    width: 68%;
+  }
+}
+@media (min-width: 761px) and (max-height: 740px) {
+  /* The prototype's 130 px under the words, less what the tallest scene needs at 700 px. */
+  .flightFrame {
+    padding-top: 104px;
+    padding-bottom: 110px;
+  }
+  .title {
+    font-size: min(10.5vh, 6.5vw);
+  }
+}
+@media (max-width: 760px) {
+  .flight::after {
+    height: 66svh;
+  }
+  .flightFrame {
+    --lift-k: 0;
+    justify-content: flex-start;
+    min-height: max(100svh, 625px);
+    padding-top: 100px;
+    padding-bottom: 165px;
+  }
+  .panels {
+    width: 100%;
+  }
+  .panel {
+    align-self: start;
+  }
+  .title {
+    font-size: var(--size-h2);
+  }
+  /* The pictures stand on the base, 80% of the height (the layers stay
+     whole: the dive zooms on the middle of the screen). */
+  :is(.cockpit, .deck, [data-still="3"]) picture {
+    top: 20%;
+  }
+  .cover {
+    object-position: 50% 100%;
+  }
+  .intercom {
+    top: 16%;
+    left: 40%;
+    width: auto;
+    height: 80%;
+    translate: -40% 0;
+  }
+  .gradient {
+    background: linear-gradient(#060709fb, #060709ce 32%, #06070929 64%, #060709f2 91%);
+  }
+  .horizon {
+    top: 60%;
+  }
+  .languages,
+  .replica {
+    margin: 18px 0 12px;
+    font-size: 13px;
+  }
+  /* A finger's target, as every control of the section on a phone. */
+  .failover .outage {
+    min-height: 44px;
+  }
+  .nav {
+    right: var(--pad);
+    bottom: max(23px, env(safe-area-inset-bottom));
+  }
+  .arrows {
+    display: none;
+  }
+  .steps {
+    gap: 5px;
+  }
+  .steps .step {
+    padding: 12px 0;
+    font-size: clamp(12px, 3.45vw, 17px);
+    letter-spacing: -0.035em;
+  }
+  .steps .step small {
+    display: block;
+    margin: 0 0 6px;
+    font-size: 10px;
+  }
+}
+@media (max-width: 390px) {
+  .body {
+    font-size: 15px;
+  }
+}
+/* A short phone (320 × 568, 375 × 667): the frame fits the screen, so the
+   pin never puts the kicker and the title under the top. Less room over the
+   words and under them (the steps need 84 px), a smaller title. */
+@media (max-width: 760px) and (max-height: 700px) {
+  .flightFrame {
+    min-height: 100svh;
+    padding-top: calc(var(--head) + 22px);
+    padding-bottom: 100px;
+  }
+  .title {
+    font-size: clamp(36px, min(12.8vw, 7.2vh), 80px);
+  }
+  .languages,
+  .replica {
+    margin: 14px 0 8px;
+  }
+}
+
+/* ── still: reduced motion, no JavaScript, paper ────────────────────────── */
+
+/* Reduced motion: nothing pins, and a scene changes only by the controls. */
+:global(html[data-motion="reduce"]) .flight::after {
+  display: none;
+}
+:global(html[data-motion="reduce"]) .flightFrame {
+  position: relative;
+}
+
+/* Without JavaScript (and on paper) the four scenes read one after another,
+   over the first picture. */
+@media (scripting: none) {
+  .flight::after {
+    display: none;
+  }
+  .flightFrame {
+    position: relative;
+    padding-bottom: clamp(90px, 10vw, 160px);
+  }
+  .sight {
+    bottom: auto;
+    height: max(100svh, 625px);
+  }
+  .panel {
+    grid-area: auto;
+    opacity: 1;
+    visibility: visible;
+    translate: none;
+  }
+  .panel + .panel {
+    margin-top: clamp(56px, 8vh, 96px);
+  }
+  .nav,
+  .outage {
+    display: none;
+  }
+}
+@media print {
+  .flight {
+    background: none;
+  }
+  .flight::after,
+  .sight,
+  .nav,
+  .outage {
+    display: none;
+  }
+  .flightFrame {
+    position: relative;
+    min-height: 0;
+    padding: 48px 0;
+  }
+  .flightFrame > h2[data-enter] {
+    translate: none;
+  }
+  .panels {
+    width: auto;
+  }
+  .panel {
+    grid-area: auto;
+    opacity: 1;
+    visibility: visible;
+    translate: none;
+    transition: none;
+  }
+  .panel + .panel {
+    margin-top: 40px;
+  }
+  .title {
+    font-size: 40px;
+  }
+  .body,
+  .replica span,
+  .replica [data-icon] {
+    color: var(--text-2);
+  }
+}
+
+/* ══ Stack ═════════════════════════════════════════════════════════════════ */
+
 .stack {
   overflow: clip;
   background: var(--deep-0);
 }
 .stackFrame {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
+  display: grid;
+  grid-template-columns: 53% 40%;
+  /* The rows around the words take what the car leaves, so the words sit on its middle. */
+  grid-template-rows: 1fr auto auto auto 1fr;
+  justify-content: space-between;
+  align-items: center;
   min-height: 84svh;
   padding: clamp(90px, 10vw, 175px) 0;
+}
+.stackFrame > * {
+  grid-column: 2;
+}
+.stackFrame > :nth-child(1) {
+  grid-row: 2;
+}
+.stackFrame > h2 {
+  grid-row: 3;
+  font-size: clamp(58px, 6.5vw, 125px);
+}
+.art {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-items: center;
+  grid-column: 1;
+  grid-row: 1 / -1;
+  height: max(440px, 38vw);
+  max-height: 850px;
+}
+.car {
+  position: relative;
+  z-index: 1;
+  /* The air shows through the dark of the car, as on a wind tunnel's screen. */
+  mix-blend-mode: screen;
+}
+.stack[data-near] .car {
+  will-change: transform;
+}
+.racer {
+  position: relative;
+  width: 115%;
+  max-width: none;
+  margin-left: -9%;
+  height: auto;
+}
+.tunnel,
+.beam {
+  position: absolute;
+  top: 0;
+  left: -22%;
+  width: 124%;
+  height: 100%;
+  pointer-events: none;
+}
+.tunnel {
+  opacity: 0.9;
+  mask-image: linear-gradient(90deg, transparent, #000 19% 90%, transparent);
+}
+/* The beam stands at the place of the area open (`--scan`, stack-art.tsx). */
+.beam {
+  z-index: 2;
+  background: linear-gradient(90deg, transparent, #7beed90a 49%, #b9fff147 50%, transparent 50.25%);
+  mix-blend-mode: screen;
+  mask-image: linear-gradient(transparent 10%, #000 32% 66%, transparent 88%);
+  transform: translateX(calc(var(--scan, 20%) - 50%)) skew(-15deg);
+  transition: transform 0.84s var(--ease);
+}
+
+.toolkit {
+  grid-row: 4;
+  align-self: start;
+  margin-top: 34px;
+}
+.tool > summary {
+  padding: 17px 0;
+  font-size: clamp(20px, 1.55vw, 26px);
+  font-weight: 600;
+  letter-spacing: -0.04em;
+}
+.tool > summary [data-icon] {
+  width: 15px;
+  height: 15px;
+  clip-path: inset(0);
+  transition:
+    clip-path var(--dur-icon) var(--ease),
+    color var(--dur-color);
+}
+/* Open, the plus closes to a minus, as in the prototype. */
+.toolkit .tool[open] > summary [data-icon="plus"] {
+  color: var(--orange);
+  transform: none;
+  /* Only the band of the horizontal stroke (1.8 of 24, at 46–54%) is left. */
+  clip-path: inset(46% 0);
+}
+.tool > div {
+  padding: 0 0 23px;
+}
+.techs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--ice);
+  font: 500 14px / 1.6 var(--face-mono);
+}
+.toolText {
+  margin-top: 12px;
+  color: var(--text-2);
+  font-size: 16px;
+  font-weight: 450;
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+
+@media (max-width: 1030px) {
+  .stackFrame {
+    grid-template-columns: 47% 49%;
+  }
+}
+@media (max-width: 760px) {
+  /* The car on top, the width of the screen; the words under it. */
+  .stackFrame {
+    grid-template-columns: 100%;
+    grid-template-rows: none;
+    padding: 40px 0 72px;
+  }
+  .stackFrame > * {
+    grid-column: 1;
+  }
+  .art {
+    grid-row: 1;
+    width: 100%;
+    height: min(70vw, 400px);
+    margin-bottom: 10px;
+  }
+  .stackFrame > :nth-child(1) {
+    grid-row: 2;
+  }
+  .stackFrame > h2 {
+    grid-row: 3;
+    font-size: var(--size-h2);
+  }
+  .toolkit {
+    grid-row: 4;
+  }
+  .racer {
+    width: 103%;
+    margin: 0;
+  }
+  .tunnel {
+    left: -10%;
+    width: 117%;
+  }
+}
+@media print {
+  .art {
+    display: none;
+  }
+  .stack {
+    background: none;
+  }
+  .stackFrame {
+    display: block;
+    min-height: 0;
+    padding: 48px 0;
+  }
+  .techs,
+  .toolText {
+    color: var(--text-2);
+  }
 }

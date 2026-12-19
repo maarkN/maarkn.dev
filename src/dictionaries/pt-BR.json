@@ -1987,10 +1987,109 @@
       },
       "method": {
         "kicker": "Como trabalho",
-        "title": "Antes do código."
+        "scenesLabel": "Cenas",
+        "previous": "Cena anterior",
+        "next": "Próxima cena",
+        "scenes": [
+          {
+            "name": "Processo",
+            "title": "Antes do código.",
+            "body": "Nos últimos dois anos, trabalhei junto às equipes dos clientes como Forward Deployed Engineer. Observo como o trabalho acontece, monto um protótipo e testo o fluxo com quem vai usar o produto."
+          },
+          {
+            "name": "Agentes",
+            "title": "Quem está no comando?",
+            "body": "Especifico a mudança e os critérios de aceite. Configuro o ambiente do agente, o harness, para limitar o que ele acessa. Com as skills, deixo rotinas de teste e revisão prontas para repetir. Eu reviso o código e decido o que vai para produção."
+          },
+          {
+            "name": "Liderança",
+            "title": "Uma decisão, duas conversas.",
+            "body": "Na DoctorX, explico aos sócios o risco de cada caminho e o que pode esperar. Com o time técnico, traduzo a decisão em escopo e critérios de aceite. Na Imobitech, oriento quatro devs, reviso código e ajudo a destravar entregas."
+          },
+          {
+            "name": "Resiliência",
+            "title": "E se falhar?",
+            "body": "Se uma cobrança chega duas vezes, o cliente deve pagar só uma. Uso identificadores únicos, filas com novas tentativas e logs para rastrear cada operação. No exemplo abaixo, uma réplica assume quando o serviço principal cai."
+          }
+        ],
+        "languages": {
+          "label": "Idiomas",
+          "items": [
+            {
+              "name": "Português",
+              "level": "nativo"
+            },
+            {
+              "name": "Inglês",
+              "level": "intermediário alto"
+            },
+            {
+              "name": "Alemão",
+              "level": "iniciante"
+            }
+          ]
+        },
+        "failover": {
+          "label": "Simulação de falha",
+          "primary": "Principal",
+          "replica": "Réplica",
+          "on": "ON",
+          "off": "OFF",
+          "standby": "Reserva",
+          "simulate": "Simular falha",
+          "restore": "Restaurar serviço"
+        }
       },
       "stack": {
         "kicker": "Ferramentas e tecnologias",
+        "areas": [
+          {
+            "name": "Backend",
+            "tech": [
+              "Go",
+              "TypeScript",
+              "NestJS",
+              "PostgreSQL",
+              "Kafka",
+              "Redis"
+            ],
+            "body": "Na Imobitech, reescrevi o backend do CRM de TypeScript para Go em menos de dois meses. Dividi a migração por domínio para que o time pudesse manter cada parte."
+          },
+          {
+            "name": "Web & mobile",
+            "tech": [
+              "React",
+              "Next.js",
+              "React Native",
+              "Expo",
+              "Flutter"
+            ],
+            "body": "No Dermagenix, criei o design system e quatro interfaces, do aplicativo do profissional à loja do paciente."
+          },
+          {
+            "name": "IA e dados",
+            "tech": [
+              "Python",
+              "Whisper",
+              "RAG",
+              "pgvector",
+              "Qdrant",
+              "LangGraph"
+            ],
+            "body": "Em buscas e transcrições, ligo cada resposta à fonte e deixo o usuário conferir o trecho original antes de decidir."
+          },
+          {
+            "name": "Infraestrutura",
+            "tech": [
+              "AWS",
+              "Docker",
+              "Kubernetes",
+              "GitHub Actions",
+              "OpenTelemetry"
+            ],
+            "body": "Automatizo o deploy e acompanho logs, métricas e rastros das requisições. Quando algo falha, o time consegue seguir o caminho da operação."
+          }
+        ],
         "title": "Minha stack."
       },
       "career": {
