@@ -266,7 +266,7 @@ describe("footer", () => {
 });
 
 describe("Rádio button", () => {
-  const radio = <RadioTrigger locale="en" label={LABELS.en.radio.label} assistant={LABELS.en.assistant} />;
+  const radio = <RadioTrigger locale="en" label={LABELS.en.radio.label} radio={LABELS.en.radioWindow} />;
   afterEach(() => html.removeAttribute(SCROLLED_ATTR));
 
   it("does not exist before the page answers, and opens a window once it does, in either form", () => {

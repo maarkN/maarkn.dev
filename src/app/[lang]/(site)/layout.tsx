@@ -34,7 +34,7 @@ export default async function SiteLayout({ children, params }: LayoutProps<"/[la
       <Masthead locale={lang} labels={labels} />
       <N1PageTransition>{children}</N1PageTransition>
       <Footer locale={lang} labels={labels} />
-      <RadioTrigger locale={lang} label={labels.radio.label} assistant={labels.assistant} />
+      <RadioTrigger locale={lang} label={labels.radio.label} radio={labels.radioWindow} />
       <ChromeHosts locale={lang} labels={labels} />
       <PagePassage />
     </div>

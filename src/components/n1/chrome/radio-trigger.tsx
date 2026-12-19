@@ -2,10 +2,11 @@
 
 import { useEffect, useRef, useState, type ComponentType } from "react";
 import { Icon } from "@/components/n1/kit/icon";
-import { closeAssistant, openAssistant, useAssistant } from "@/components/site/assistant/assistant-state";
-import type { AssistantPanelProps } from "@/components/site/assistant/assistant-panel";
-import type { SiteLabels } from "@/components/site/labels";
+import type { RadioLabels } from "@/components/n1/radio/labels";
+import type { RadioWindowProps } from "@/components/n1/radio/radio-window";
+import { closeRadio, openRadio, useRadio } from "@/components/n1/radio/state";
 import { SCROLLED_ATTR } from "@/lib/n1/motion/masthead";
+import type { TerminalLocale } from "@/lib/terminal/locale";
 import { useHydrated } from "./hydrated";
 import { loadPart } from "./load-part";
 import styles from "./chrome.module.css";
@@ -32,21 +33,22 @@ const scrolled = () => document.documentElement.hasAttribute(SCROLLED_ATTR);
  * the focus order and of the reader; when the form changes under the focus,
  * the focus goes along to the one that shows.
  *
- * Until group 9 builds the Rádio, it opens the assistant's panel of the site
- * before N1 (src/components/site/assistant), downloaded the first time.
+ * It opens the Rádio (src/components/n1/radio), whose window is downloaded
+ * the first time (`loadPart`): if it does not arrive, the notice says so and
+ * the next click tries again.
  */
 export function RadioTrigger({
   locale,
   label,
-  assistant,
+  radio,
 }: {
-  locale: string;
+  locale: TerminalLocale;
   label: string;
-  assistant: SiteLabels["assistant"];
+  radio: RadioLabels;
 }) {
   const hydrated = useHydrated();
-  const { open } = useAssistant();
-  const [Panel, setPanel] = useState<ComponentType<AssistantPanelProps> | null>(null);
+  const { open } = useRadio();
+  const [Panel, setPanel] = useState<ComponentType<RadioWindowProps> | null>(null);
   const loading = useRef(false);
   const full = useRef<HTMLButtonElement>(null);
   const compact = useRef<HTMLButtonElement>(null);
@@ -54,10 +56,10 @@ export function RadioTrigger({
   useEffect(() => {
     if (!open || loading.current || Panel) return;
     loading.current = true;
-    loadPart(() => import("@/components/site/assistant/assistant-panel")).then((module) => {
+    loadPart(() => import("@/components/n1/radio/radio-window")).then((module) => {
       loading.current = false;
-      if (module) setPanel(() => module.AssistantPanel);
-      else closeAssistant();
+      if (module) setPanel(() => module.RadioWindow);
+      else closeRadio();
     });
   }, [open, Panel]);
 
@@ -79,7 +81,7 @@ export function RadioTrigger({
     url.searchParams.delete(ASK);
     window.history.replaceState(window.history.state, "", `${url.pathname}${url.search}${url.hash}`);
     (scrolled() ? compact : full).current?.focus({ preventScroll: true });
-    openAssistant();
+    openRadio();
   }, [hydrated]);
 
   if (!hydrated) return null;
@@ -88,7 +90,7 @@ export function RadioTrigger({
     "aria-label": label,
     "aria-haspopup": "dialog",
     "aria-expanded": open,
-    onClick: () => openAssistant(),
+    onClick: () => openRadio(),
   } as const;
   return (
     <>
@@ -105,10 +107,10 @@ export function RadioTrigger({
       >
         <Icon name="radio" />
       </button>
-      {/* The panel before N1 has the old site's tokens only inside `.site-root`. */}
+      {/* Inside `.n1-root`: the window has N1's tokens only there. */}
       {Panel && (
-        <div className="site-root site-island">
-          <Panel open={open} onClose={closeAssistant} locale={locale} labels={assistant} />
+        <div className="n1-root n1-island">
+          <Panel open={open} onClose={closeRadio} locale={locale} labels={radio} />
         </div>
       )}
     </>
