@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { heroFrame, heroInView, heroTransforms, stillHeroFrame, type HeroInput } from "./hero";
+import { NO_FIT, raceStyles } from "../scenes/race";
+import { heroFrame, heroInView, type HeroInput } from "./hero";
 import { currentItem, isScrolled, readingProgress } from "./masthead";
-import { approach, clamp, ease, lerp, smoothing, viewportProgress } from "./math";
+import { approach, clamp, ease, lerp, smoothing } from "./math";
 import { IDLE_KMH, launched, restingSpeed, speedFrame } from "./speed";
 
 describe("the arithmetic", () => {
@@ -18,11 +19,6 @@ describe("the arithmetic", () => {
     expect(ease(7)).toBe(1);
   });
 
-  it("measures an element's way through the viewport", () => {
-    expect(viewportProgress({ top: 900, height: 600 }, 900)).toBe(0);
-    expect(viewportProgress({ top: -600, height: 600 }, 900)).toBe(1);
-    expect(viewportProgress({ top: 150, height: 600 }, 900)).toBe(0.5);
-  });
 
   it("smooths to the same place in the same time at 60 and 120 Hz", () => {
     const settle = (hz: number) => {
@@ -91,17 +87,16 @@ describe("the race", () => {
     expect(phone.x).toBe(0);
     expect(phone.copy).toBe(0);
     expect(phone.focusTag).toBe(0);
-    expect(heroTransforms(phone).copy).toBe("");
+    expect(raceStyles(phone, NO_FIT).copy).toBe("");
   });
 
   it("is on screen from the top until the projects cover it", () => {
     expect(heroInView(layout(0))).toBe(true);
     expect(heroInView(layout(2700 + 120))).toBe(false);
-    expect(stillHeroFrame().turn).toBe(0);
   });
 
-  it("writes the transforms the prototype wrote", () => {
-    const { lane, ground, car } = heroTransforms(heroFrame(layout(0, { panX: 0.5, panY: -1 })));
+  it("writes the transforms the prototype wrote, as the page writes them (raceStyles)", () => {
+    const { lane, ground, car } = raceStyles(heroFrame(layout(0, { panX: 0.5, panY: -1 })), NO_FIT);
     expect(lane).toBe("translate3d(calc(-50% + 6px), calc(-50% + -8px), 0) rotate(32deg) scale(1)");
     expect(ground).toBe("translate3d(0, 0%, 0)");
     expect(car).toBe("translate3d(0, 0%, 0)");

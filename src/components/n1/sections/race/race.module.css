@@ -557,8 +557,9 @@
 }
 .wind input {
   width: 100%;
-  height: 40px;
-  margin: 5px 0;
+  /* A 44 px touch target (spec site-home, "Celular") in the same 50 px. */
+  height: 44px;
+  margin: 3px 0;
   appearance: none;
   background: linear-gradient(90deg, var(--ice) var(--range, 44%), #ffffff3d 0) left center / 100% 3px no-repeat;
   cursor: ew-resize;
@@ -919,9 +920,17 @@
     width: 3.5px;
   }
   .foot .replay {
+    position: relative;
     width: 36px;
     height: 36px;
     font-size: 12px;
+  }
+  /* Drawn at 36 px, as the prototype; touched at 44 (spec site-home, "Celular"). */
+  .foot .replay::before {
+    content: "";
+    position: absolute;
+    inset: -5px;
+    border-radius: 50%;
   }
   /* Engineering and performance read over a darker ground, above the car. */
   .lap:not(.intro) {

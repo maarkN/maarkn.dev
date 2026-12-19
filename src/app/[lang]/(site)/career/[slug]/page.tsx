@@ -9,6 +9,7 @@ import { Trail } from "@/components/n1/pages/cover";
 import { lostMetadata } from "@/components/n1/pages/lost";
 import pageStyles from "@/components/n1/pages/page.module.css";
 import { getDictionary, hasLocale, locales } from "@/i18n/config";
+import { companyName } from "@/lib/n1/career";
 import { neighbours } from "@/lib/site/career";
 import { pageHref } from "@/lib/site/pages";
 import { pageMetadata } from "@/lib/seo";
@@ -25,7 +26,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/career/[sl
   if (!entry) return lostMetadata(lang);
   const dict = await getDictionary(lang);
   return pageMetadata(lang, `/career/${slug}`, {
-    title: dict.site.meta.experience.replace("{company}", entry.company),
+    title: dict.site.meta.experience.replace("{company}", companyName(entry.company)),
     description: dict.career.details[entry.slug as keyof typeof dict.career.details]?.tagline,
   });
 }

@@ -11,6 +11,7 @@ import { ProjectSearch } from "@/components/n1/pages/projects/search";
 import styles from "@/components/n1/pages/projects/projects.module.css";
 import { getDictionary, hasLocale } from "@/i18n/config";
 import { counted, fill } from "@/lib/admin/text";
+import { STAY } from "@/lib/n1/transition-types";
 import { langAttr } from "@/lib/project-text";
 import { getAllProjects, type RepoProject } from "@/lib/projects-repo";
 import { pageMetadata } from "@/lib/seo";
@@ -113,6 +114,7 @@ export default async function ProjectsPage({ params, searchParams }: PageProps<"
                       href={listHref(lang, { filter: entry, query })}
                       scroll={false}
                       prefetch={false}
+                      transitionTypes={[STAY]}
                       aria-current={entry === filter ? "page" : undefined}
                     >
                       {name(entry)}
@@ -142,7 +144,14 @@ export default async function ProjectsPage({ params, searchParams }: PageProps<"
           ) : (
             <div className={styles.empty}>
               <p>{query ? fill(t.none, { query }) : t.empty}</p>
-              <ButtonLink href={listHref(lang, { filter: null, query: "" })} scroll={false} prefetch={false} icon="close" iconBefore>
+              <ButtonLink
+                href={listHref(lang, { filter: null, query: "" })}
+                scroll={false}
+                prefetch={false}
+                transitionTypes={[STAY]}
+                icon="close"
+                iconBefore
+              >
                 {t.clear}
               </ButtonLink>
             </div>

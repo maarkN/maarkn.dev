@@ -16,6 +16,10 @@
   margin: 0;
   padding: 0;
   list-style: none;
+  /* Each row as tall as what it holds: in a box with a limit, an `auto` row
+     would shrink to the row's `min-height`, and a title on two lines would
+     run over the next result. */
+  grid-auto-rows: max-content;
   /* On the phone the window is shorter than the screen with the keyboard up:
      the first results stay above it. */
   max-height: min(52dvh, 430px);

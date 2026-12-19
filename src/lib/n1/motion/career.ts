@@ -44,8 +44,5 @@ export function portraitFrame(open: number): PortraitFrame {
   };
 }
 
-/** The portrait as the server draws it, and with reduced motion: the photo whole, no helmet. */
-export const STILL_PORTRAIT = portraitFrame(1);
-
 /** The hangar 14% closer while the contact's top is a screen below, at its size when it reaches the top. */
 export const hangarScale = (section: Box, vh: number) => 1 + clamp(section.top / Math.max(1, vh)) * 0.14;

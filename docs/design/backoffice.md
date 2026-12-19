@@ -46,7 +46,7 @@ Semana de segunda a sexta, com os calendários escolhidos. Compromissos do calen
 
 ![Editor](./screens/backoffice-editor-de-projeto.webp)
 
-- **Lista** com o controle "Caso na home" (três, com aviso ao tentar o quarto).
+- **Lista** com o controle "Caso de sucesso" (três, com aviso ao tentar o quarto): os casos abrem o Resumo em 1 minuto e, quando também são destaque, os destaques da lista de projetos.
 - **Editor** em PT e EN com prévia ao vivo (card, topo e entregas), galeria e texto do caso.
 - **Rascunhos:** projeto com rascunho aberto mostra a comparação com o que está no ar, e os botões publicar e descartar.
 

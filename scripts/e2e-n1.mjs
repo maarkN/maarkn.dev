@@ -317,6 +317,28 @@ async function scrolling(page, t) {
   const anchored = [...new Set(await page.evaluate("window.__n1ScrollY"))].filter((y) => y !== 0);
   t.equal(anchored.length, 1, "aberta numa seção, chega a ela sem deslizar", anchored.slice(0, 8).join(", "));
 
+  // De volta de um projeto pelo botão do navegador: a lista volta aonde estava
+  // de uma vez, e nada dela entra de novo.
+  await site(page, "/en/projects");
+  await page.waitFor(`document.documentElement.hasAttribute("data-n1-smooth")`, "a lista carregar", 5000);
+  await page.evaluate(`scrollTo({ top: 1400, behavior: "instant" })`);
+  await sleep(400);
+  await page.evaluate(`document.querySelector('#content ul a[href^="/en/projects/"]').click()`);
+  await page.waitFor(`location.pathname.startsWith("/en/projects/") && !!document.querySelector("main#content h1")`, "o projeto", 8000);
+  await sleep(600);
+  const back = await page.evaluate(`(async () => {
+    const seen = [];
+    history.back();
+    const end = performance.now() + 1500;
+    while (performance.now() < end) {
+      if (location.pathname === "/en/projects") seen.push(Math.round(scrollY));
+      await new Promise((resolve) => requestAnimationFrame(resolve));
+    }
+    return { seen: [...new Set(seen)], ready: document.querySelectorAll('#content [data-enter="ready"]').length };
+  })()`);
+  t.ok(back.seen.filter((y) => y !== 0).length <= 2, "de volta de um projeto, a lista volta à posição sem deslizar", back.seen.slice(0, 8).join(", "));
+  t.equal(back.ready, 0, "e nada da lista entra de novo");
+
   await site(page, "/en", { motion: "reduce" });
   await page.waitFor(`document.documentElement.hasAttribute("data-n1-smooth")`, "a página carregar", 5000);
   t.equal(await page.evaluate(`getComputedStyle(document.documentElement).scrollBehavior`), "auto", "com movimento reduzido, nada rola suave");

@@ -59,7 +59,12 @@ export function Footer({ locale, labels }: { locale: string; labels: N1Labels })
       data-ready={hydrated ? "" : undefined}
     >
       <div className={`frame ${styles.footRow}`}>
-        <Link className={styles.footBrand} {...n1PageLink(locale, "home")} aria-label={labels.brand.label}>
+        <Link
+          className={styles.footBrand}
+          {...n1PageLink(locale, "home")}
+          prefetch={here?.page === "home" && here.exact ? false : undefined}
+          aria-label={labels.brand.label}
+        >
           <BrandWords name={labels.brand.name} domain={labels.brand.domain} />
         </Link>
         <span className={`mono ${styles.clock}`} data-js="">

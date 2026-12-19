@@ -82,12 +82,18 @@ async function onePage(page, t) {
   t.equal(page.errors, [], "nenhum erro no console");
 }
 
-/** O não encontrado de projeto, experiência e nota: 404, um título, o caminho para a lista. */
+/**
+ * O não encontrado de projeto, experiência e nota: 404, um título, o caminho
+ * para a lista. Um endereço que não é página nenhuma do idioma (o `[...missing]`
+ * do site) tem o mesmo topo, o mesmo título e o caminho para o início.
+ */
 async function lost(page, t) {
   for (const [path, list] of [
     ["/en/projects/nope", "/en/projects"],
     ["/pt-BR/career/nope", "/pt-BR/career"],
     ["/en/blog/nope", "/en/blog"],
+    ["/pt-BR/nao-existe/mais-fundo", "/pt-BR"],
+    ["/en/nope", "/en"],
   ]) {
     const origin = await page.evaluate("location.origin");
     t.equal((await fetch(`${origin}${path}`)).status, 404, `${path}: responde 404`);
@@ -100,6 +106,8 @@ async function lost(page, t) {
     t.ok(await page.evaluate(`!!document.querySelector('main a[href="${list}"]')`), `${path}: oferece a lista`);
     const lostTitle = (path.startsWith("/pt-BR") ? pt : en).site.n1.notFound.meta;
     t.ok((await page.evaluate("document.title")).startsWith(lostTitle), `${path}: a aba diz que não achou`, await page.evaluate("document.title"));
+    t.equal(await page.evaluate("document.documentElement.lang"), path.startsWith("/pt-BR") ? "pt-BR" : "en", `${path}: no idioma do endereço`);
+    t.ok(await page.evaluate(`!!document.querySelector("header a[href='${path.startsWith("/pt-BR") ? "/pt-BR" : "/en"}']")`), `${path}: com o topo do site`);
     await noOverflow(page, t, path);
   }
 }

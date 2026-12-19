@@ -58,7 +58,9 @@
 .trail a {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   min-height: 44px;
+  min-width: 44px;
   color: var(--text-2);
   text-decoration: underline 1px transparent;
   text-underline-offset: 5px;
@@ -164,8 +166,13 @@
   .numbers dd {
     font-size: 48px;
   }
+  /* "profissionalmente" is wider than its half of a 360 px row: it breaks,
+     with a hyphen, instead of reaching the next figure. */
   .numbers dt {
+    min-width: 0;
     font-size: 14px;
+    hyphens: auto;
+    overflow-wrap: break-word;
   }
 }
 

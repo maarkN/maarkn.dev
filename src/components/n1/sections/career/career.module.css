@@ -105,6 +105,19 @@
   letter-spacing: 0;
   vertical-align: super;
 }
+/* High contrast would draw the transparent line under every filter: only the
+   chosen one keeps it, in the highlight colour, and is underlined too. */
+@media (forced-colors: active) {
+  .filters button {
+    forced-color-adjust: none;
+    color: CanvasText;
+    border-bottom-color: Canvas;
+  }
+  .filters button[aria-pressed="true"] {
+    border-bottom-color: Highlight;
+    text-decoration: underline;
+  }
+}
 
 /* Until the page answers, the controls hold their place without showing. */
 .layout:not([data-ready]) .filters,

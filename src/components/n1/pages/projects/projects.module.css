@@ -230,6 +230,7 @@
   list-style: none;
 }
 .filters a {
+  position: relative;
   display: inline-flex;
   align-items: flex-start;
   min-height: 44px;
@@ -242,6 +243,12 @@
   transition:
     color var(--dur-color),
     border-color var(--dur-color);
+}
+/* "All 19" is 35 px wide: its touch target reaches 44 px into the gap. */
+.filters a::before {
+  content: "";
+  position: absolute;
+  inset: 0 -6px;
 }
 .filters a[aria-current="page"] {
   color: var(--text);
@@ -473,12 +480,12 @@
   }
 }
 @media (max-width: 1030px) {
+  /* One column in the order of the document: the label and the pause, the
+     list, then the highlight it chooses, so the band opens with its name and
+     the focus goes the way the eye does. */
   .showcase {
     grid-template-columns: 1fr;
     gap: 34px;
-  }
-  .stage {
-    order: -1;
   }
 }
 @media (max-width: 600px) {
@@ -798,8 +805,7 @@
    not resize the window, move its arrows or make it start or stop scrolling
    (which would take the focus from it). */
 .viewerStage {
-  display: grid;
-  place-items: center;
+  position: relative;
   width: 100%;
   aspect-ratio: 16 / 10;
   max-height: calc(100dvh - 300px);
@@ -807,7 +813,13 @@
   overflow: hidden;
   background: var(--deep-0);
 }
+/* Out of the flow, the image takes the box's size whatever the box's height
+   resolves to (the screen's limit, not the ratio), and `contain` shows all of
+   it: a percentage height in a grid or flex row would fall back to the
+   image's own height and be cut at the bottom. */
 .viewerStage img {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: contain;

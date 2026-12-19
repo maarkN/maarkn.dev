@@ -3,6 +3,7 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import { measure, motionReduced, registerScene, useReducedMotion } from "@/components/n1/motion";
 import {
+  TUNNEL_FRAME_MS,
   TUNNEL_STILL,
   carTransform,
   carTravel,
@@ -96,6 +97,9 @@ export function StackArt({ children }: { children: ReactNode }) {
         pen.stroke(path);
       });
     };
+    // Woken for the next drawn frame only, about 30 times a second, and not
+    // at the display's rate: a timer, then one frame to draw in.
+    let timer = 0;
     const tick = (now: number) => {
       frame = 0;
       if (!onScreen || document.hidden || motionReduced()) return;
@@ -103,18 +107,23 @@ export function StackArt({ children }: { children: ReactNode }) {
         draw(now);
         last = now;
       }
-      frame = requestAnimationFrame(tick);
-    };
-    const run = () => {
-      if (motionReduced()) {
-        cancelAnimationFrame(frame);
-        frame = 0;
-        draw(TUNNEL_STILL);
-      } else if (!frame && onScreen && !document.hidden) frame = requestAnimationFrame(tick);
+      const wait = Math.max(0, TUNNEL_FRAME_MS - (performance.now() - last) - 8);
+      timer = window.setTimeout(() => {
+        timer = 0;
+        if (!frame) frame = requestAnimationFrame(tick);
+      }, wait);
     };
     const halt = () => {
       cancelAnimationFrame(frame);
+      window.clearTimeout(timer);
       frame = 0;
+      timer = 0;
+    };
+    const run = () => {
+      if (motionReduced()) {
+        halt();
+        draw(TUNNEL_STILL);
+      } else if (!frame && !timer && onScreen && !document.hidden) frame = requestAnimationFrame(tick);
     };
     const size = () => {
       const box = canvas.getBoundingClientRect();

@@ -58,9 +58,16 @@ async function answerChat(page, text = "Marco is a Tech Lead at Imobitech.") {
   };
 }
 
+/**
+ * O botão à vista: o completo, ou, no celular numa página interna, o compacto,
+ * que o topo mostra desde a carga.
+ */
+const SHOWN = `[...document.querySelectorAll("[data-radio]")].find((b) => b.checkVisibility({ opacityProperty: true, visibilityProperty: true }))`;
+
 async function openRadio(page) {
-  await page.waitFor(`!!${$(FULL)}`, "o botão do Rádio", 5000);
-  await page.click(FULL);
+  await page.waitFor(`!!${SHOWN}`, "o botão do Rádio", 5000);
+  await page.evaluate(`document.querySelector("[data-e2e=radio]")?.removeAttribute("data-e2e"); ${SHOWN}.setAttribute("data-e2e", "radio")`);
+  await page.click("[data-e2e=radio]");
   await page.waitFor(OPEN, "o Rádio abrir", 8000);
   await sleep(350);
 }
@@ -281,6 +288,30 @@ async function phone(page, t) {
   t.ok(Math.abs(box.left - box.right) <= 1, "centrada", JSON.stringify(box));
   t.ok(box.top >= 0 && box.field, "inteira à vista, com o campo", JSON.stringify(box));
   t.ok(box.width <= box.visible, "sem rolagem para o lado", `${box.width}`);
+
+  // Numa página interna, antes de rolar, o botão à vista não cobre texto nem link.
+  for (const path of ["/pt-BR/career", "/en/projects", "/pt-BR/summary"]) {
+    await site(page, path);
+    await sleep(400);
+    const covered = await page.evaluate(`(() => {
+      const shown = [...document.querySelectorAll("[data-radio]")].filter((b) => b.checkVisibility({ opacityProperty: true, visibilityProperty: true }));
+      const boxes = shown.map((b) => b.getBoundingClientRect());
+      const hits = [];
+      for (const el of document.querySelectorAll("#content :is(a, button, h1, h2, p, li, dd, dt)")) {
+        if (!el.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
+        const r = el.getBoundingClientRect();
+        if (r.width === 0 || r.bottom < 0 || r.top > innerHeight) continue;
+        for (const b of boxes) {
+          const x = Math.min(r.right, b.right) - Math.max(r.left, b.left);
+          const y = Math.min(r.bottom, b.bottom) - Math.max(r.top, b.top);
+          if (x > 1 && y > 1) hits.push(el.tagName + " " + (el.textContent || "").trim().slice(0, 30));
+        }
+      }
+      return { shown: shown.length, hits };
+    })()`);
+    t.equal(covered.shown, 1, `${path}: um botão do Rádio à vista`);
+    t.equal(covered.hits, [], `${path}: antes de rolar, o botão não cobre nada da página`);
+  }
   t.equal(page.errors, [], "nenhum erro no console");
 }
 

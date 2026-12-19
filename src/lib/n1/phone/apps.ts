@@ -57,8 +57,5 @@ export const PHONE_APPS: Record<AppKey, PhoneApp> = {
 /** The app the notification on the home screen opens: the one with a request waiting. */
 export const NOTIFYING_APP: AppKey = "remote-harness";
 
-export const isAppKey = (value: unknown): value is AppKey =>
-  typeof value === "string" && (APP_KEYS as readonly string[]).includes(value);
-
 /** "remoteharness.app": how the product's site is named next to its arrow. */
 export const siteHost = (url: string) => new URL(url).host;

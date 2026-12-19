@@ -14,7 +14,14 @@ const LIST = /^\s*(?:[-*•]|\d+[.)])\s+/;
 const INLINE =
   /\[([^\]\n]+)\]\(([^)\s]+)\)|\*\*([^*\n]+)\*\*|(https?:\/\/[^\s<>()]+[^\s<>().,;:!?'"])|([\w.+-]+@[\w-]+(?:\.[\w-]+)*\.[a-z]{2,})/gi;
 
-const safeHref = (href: string) => (/^(https?:\/\/|mailto:|\/(?!\/))/.test(href) ? href : null);
+/**
+ * A web address, an e-mail or a path of the site. A path starts with one
+ * slash and has no second one right after it and no backslash anywhere: the
+ * browser reads a slash and a backslash as the start of another site, which
+ * would look internal here.
+ */
+const safeHref = (href: string) =>
+  /^(https?:\/\/|mailto:)/.test(href) || /^\/(?![\/\\])[^\\]*$/.test(href) ? href : null;
 
 function link(key: string, href: string, label: string, newTab: string | undefined) {
   if (href.startsWith("/")) {

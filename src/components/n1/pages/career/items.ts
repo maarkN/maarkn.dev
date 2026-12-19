@@ -1,4 +1,5 @@
 import type { Dictionary } from "@/i18n/config";
+import { companyName } from "@/lib/n1/career";
 import { formatPeriod } from "@/lib/site/home";
 import { pageHref } from "@/lib/site/pages";
 import type { TimelineEntry } from "@/lib/timeline";
@@ -48,7 +49,8 @@ export function experienceItem(locale: string, dict: Dictionary, entry: Timeline
   return {
     slug: entry.slug,
     href: `${pageHref(locale, "career")}/${entry.slug}`,
-    company: entry.company,
+    // "Maarkn Dev Solutions · Consulting" is "Maarkn Dev Solutions": the role says the rest, in the page's language.
+    company: companyName(entry.company),
     role: roles[entry.key]?.role ?? "",
     period: formatPeriod(entry.period, locale, words.now),
     current: entry.current ?? false,

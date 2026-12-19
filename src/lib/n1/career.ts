@@ -9,7 +9,8 @@ export { CAREER_GROUPS, SHOWN, twoDigits, type CareerGroup } from "./career-grou
  * groups, their counts and their order. The page side is
  * src/components/n1/sections/career/.
  *
- * - Carreira: the experiences of the career page, `src/lib/timeline.ts`.
+ * - Carreira: the experiences of the career page, `src/lib/timeline.ts`,
+ *   with the job the opening is about first (`LEAD_EXPERIENCE`).
  * - Autorais: the personal projects, the same rule as the projects page
  *   (`isOwn`: public source and a repository).
  * - Consultoria: every other project, except the ones built as an employee in
@@ -48,13 +49,27 @@ const byYear = <P extends ProjectFacts>(projects: readonly P[]) =>
 
 export type CareerLists<E, P> = { career: E[]; consulting: P[]; own: P[] };
 
+/**
+ * The experience Carreira opens with, open: the Tech Lead job the opening and
+ * the Resumo are about. The prototype moves it to the top
+ * (`chapters.js`, `list.unshift(...list.splice(1, 1))`); the rest keep the
+ * timeline's order, newest first, so the ROOST, a volunteer contribution
+ * started after it, comes second.
+ */
+export const LEAD_EXPERIENCE: TimelineEntry["key"] = "imobitech";
+
+const leadFirst = <E extends Pick<TimelineEntry, "key">>(timeline: readonly E[]) => {
+  const lead = timeline.find((entry) => entry.key === LEAD_EXPERIENCE);
+  return lead ? [lead, ...timeline.filter((entry) => entry !== lead)] : [...timeline];
+};
+
 /** The three lists, in the order they are read. */
 export function careerLists<E extends Pick<TimelineEntry, "key">, P extends ProjectFacts>(
   timeline: readonly E[],
   projects: readonly P[],
 ): CareerLists<E, P> {
   return {
-    career: [...timeline],
+    career: leadFirst(timeline),
     consulting: byYear(projects.filter((project) => !own(project) && !(project.slug in EMPLOYER_PROJECTS))),
     own: byYear(projects.filter(own)),
   };

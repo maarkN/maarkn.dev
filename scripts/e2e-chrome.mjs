@@ -404,7 +404,8 @@ async function top(page, t, { width }) {
     await page.scroll({ to: "top" });
     await sleep(300);
     t.ok(!(await page.evaluate(`${$("header")}.hasAttribute("data-scrolled")`)), `${label}: de volta ao alto, o topo transparente`);
-    await measureContrast(page, t, `${label}, topo`, "header", 3);
+    /* No celular, numa página interna, o botão do Rádio toma o lugar do nome ao lado da marca desde a carga: sobram a marca e o idioma. */
+    await measureContrast(page, t, `${label}, topo`, "header", wide || path === "/pt-BR" ? 3 : 2);
   }
   t.equal(page.errors, [], "nenhum erro no console");
 }
@@ -532,7 +533,8 @@ async function keyboard(page, t, width) {
     [
       c.brand.label,
       ...(wide ? [c.overview, ...["engineering", "projects", "method", "career", "about"].map((key) => c.sections[key]), words("en").search.open] : []),
-      c.sound.off,
+      /* O som se chama "Sound"; ligado ou não é o estado do botão (aria-pressed). */
+      c.sound.name,
       `${c.language}, ${words("en").language.names["pt-BR"]}`,
       c.contact,
       ...(wide ? [] : [c.menu]),

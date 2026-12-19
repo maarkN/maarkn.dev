@@ -22,7 +22,6 @@ import {
   pathParts,
   printJson,
   readTalkGroups,
-  routeIds,
   sameEnds,
   signalOpacity,
   signalPath,
@@ -39,6 +38,7 @@ describe("the routes of the Talk+ documentation (D11)", () => {
   it("are the same groups and routes in both languages, in the same order", () => {
     expect(GROUPS.en.map((group) => group.id)).toEqual(["extensions", "calls", "ai", "billing", "platform"]);
     expect(GROUPS["pt-BR"].map((group) => group.id)).toEqual(GROUPS.en.map((group) => group.id));
+    const routeIds = (groups: (typeof GROUPS)["en"]) => groups.flatMap((group) => group.routes.map((route) => route.id));
     expect(routeIds(GROUPS["pt-BR"])).toEqual(routeIds(GROUPS.en));
     expect(GROUPS.en.every((group) => group.routes.length > 0)).toBe(true);
   });
@@ -94,9 +94,11 @@ describe("the routes of the Talk+ documentation (D11)", () => {
     expect(WORDS["pt-BR"].kicker).toBe("Nectar CRM · 2024");
     // The only figures of the intro are the saving and the pilot, both in the repository's case of the project.
     expect(en.projects.details["voip-platform"].description).toMatch(/4 clients.*60%/);
+    // The pilot's four clients are written out, as a number under ten in running text.
+    expect(WORDS["pt-BR"].pilot).toContain("quatro clientes");
+    expect(WORDS.en.pilot).toContain("four clients");
     for (const words of Object.values(WORDS)) {
-      const figures = `${words.body} ${words.saving.label} ${words.pilot}`.match(/\d+/g) ?? [];
-      expect(figures).toEqual(["4"]);
+      expect(`${words.body} ${words.saving.label} ${words.pilot}`.match(/\d+/g) ?? []).toEqual([]);
     }
   });
 

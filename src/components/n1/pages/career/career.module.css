@@ -102,7 +102,8 @@
   top: calc(var(--lane) * var(--lane-height) + 10px);
   left: var(--left);
   width: var(--width);
-  min-width: 44px;
+  /* The link 44 px wide at least, with the 3 px gap after it. */
+  min-width: 47px;
   height: 44px;
   padding-right: 3px;
 }
@@ -111,7 +112,7 @@
 .bars li:is(:hover, :focus-within, [data-lit]) {
   z-index: 1;
   width: max-content;
-  min-width: max(44px, var(--width));
+  min-width: max(47px, var(--width));
 }
 .bars li[data-end]:is(:hover, :focus-within, [data-lit]) {
   left: auto;
@@ -372,6 +373,17 @@
 .window .tagline {
   margin-top: -6px;
 }
+/* The window scrolls as a whole (an experience is long): its title and the way
+   out stay at the top of it, in the panel's colour, over what passes under
+   them. The panel's own padding around them, and the same room under them. */
+.window > div:first-child > div:first-child {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  margin: -28px -28px 8px;
+  padding: 28px 28px 12px;
+  background: var(--panel);
+}
 @media (max-width: 760px) {
   dialog.window {
     width: 100%;
@@ -383,6 +395,10 @@
     max-height: 100dvh;
     border-radius: 0;
     border: 0;
+  }
+  .window > div:first-child > div:first-child {
+    margin: -20px -20px 8px;
+    padding: 20px 20px 12px;
   }
 }
 .steps {

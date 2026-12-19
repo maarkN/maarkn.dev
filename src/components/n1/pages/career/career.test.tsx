@@ -137,7 +137,8 @@ describe("the window of an experience", () => {
     act(() => step("ArrowLeft").click());
     expect(title()).toBe("Nectar CRM");
     expect(window.location.pathname).toBe("/en/career/nectar-crm");
-    expect(step("ArrowLeft").textContent).toBe(`${t.window.newer}: Maarkn Dev Solutions · Consulting`);
+    // The company without the English "· Consulting": its role says it, in the page's language.
+    expect(step("ArrowLeft").textContent).toBe(`${t.window.newer}: Maarkn Dev Solutions`);
     expect(step("ArrowRight").textContent).toBe(`${t.window.older}: Sevencred`);
   });
 

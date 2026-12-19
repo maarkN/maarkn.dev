@@ -35,6 +35,25 @@ describe("smooth scrolling on an N1 page", () => {
     expect(root().hasAttribute(SMOOTH_ATTR)).toBe(true);
   });
 
+  it("leaves on going back or forward, so the browser puts the page where it was at once, and returns with the next press", () => {
+    vi.spyOn(window, "requestAnimationFrame").mockImplementation((callback) => {
+      callback(0);
+      return 0;
+    });
+    vi.spyOn(document, "readyState", "get").mockReturnValue("complete");
+    (0, eval)(smoothBootScript);
+    expect(root().hasAttribute(SMOOTH_ATTR)).toBe(true);
+    window.dispatchEvent(new PopStateEvent("popstate"));
+    expect(root().hasAttribute(SMOOTH_ATTR)).toBe(false);
+    window.dispatchEvent(new Event("scroll"));
+    expect(root().hasAttribute(SMOOTH_ATTR)).toBe(false);
+    window.dispatchEvent(new KeyboardEvent("keydown", { key: "Tab" }));
+    expect(root().hasAttribute(SMOOTH_ATTR)).toBe(true);
+    window.dispatchEvent(new PopStateEvent("popstate"));
+    window.dispatchEvent(new Event("pointerdown"));
+    expect(root().hasAttribute(SMOOTH_ATTR)).toBe(true);
+  });
+
   it("is the mark's, and reduced motion's, in the CSS: the document is never smooth from its first frame", () => {
     const n1 = uncommented("src/app/n1.css");
     expect(n1).toMatch(
@@ -44,6 +63,6 @@ describe("smooth scrolling on an N1 page", () => {
     const globals = uncommented("src/app/globals.css");
     const smooth = globals.split("}").filter((rule) => /scroll-behavior: smooth/.test(rule));
     expect(smooth).toHaveLength(1);
-    expect(smooth[0]).toMatch(/html:not\(:has\(\.n1-root:not\(\.n1-island\)\)\) \{\s*scroll-behavior: smooth;/);
+    expect(smooth[0]).toMatch(/:where\(html:not\(:has\(\.n1-root:not\(\.n1-island\)\)\)\) \{\s*scroll-behavior: smooth;/);
   });
 });

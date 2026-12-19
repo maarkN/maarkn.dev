@@ -137,9 +137,38 @@ export function Masthead({ locale, labels }: { locale: TerminalLocale; labels: N
   }, [expanded]);
 
   const close = () => setExpanded(false);
+  /**
+   * A window opened from the phone menu (the search, the Resumo): the menu
+   * closes behind it, so the button that opened the window is hidden when the
+   * window gives the focus back. The focus then goes to the menu's button,
+   * where the visitor was, and not to the page's start.
+   */
+  const fromMenu = useRef(false);
+  useEffect(() => {
+    // Lost: on the page's start, or still on what the closed window held
+    // (the browser moves it to the start only at its next frame).
+    const lost = (active: Element | null) =>
+      !active || active === document.body || !!active.closest("dialog:not([open])") || !(active.checkVisibility?.() ?? true);
+    const onClose = (event: Event) => {
+      if (!fromMenu.current || !(event.target instanceof HTMLDialogElement)) return;
+      fromMenu.current = false;
+      const back = () => {
+        if (lost(document.activeElement)) menuButton.current?.focus({ preventScroll: true });
+      };
+      back();
+      requestAnimationFrame(back);
+    };
+    // A dialog's `close` does not bubble: it is heard on its way down.
+    document.addEventListener("close", onClose, true);
+    return () => document.removeEventListener("close", onClose, true);
+  }, []);
   // A choice in the menu closes it; a tap on its empty space does not.
   const onNavClick = (event: MouseEvent<HTMLElement>) => {
-    if (event.target instanceof Element && event.target.closest("a, button")) close();
+    if (!(event.target instanceof Element)) return;
+    const choice = event.target.closest("a, button");
+    if (!choice) return;
+    if (expanded && choice.matches("button")) fromMenu.current = true;
+    close();
   };
 
   const item = (section: NavSectionKey, index: number) => {
@@ -148,7 +177,7 @@ export function Masthead({ locale, labels }: { locale: TerminalLocale; labels: N
     const link = inPage ? n1PageLink(locale, page) : n1SectionLink(locale, section);
     const ariaCurrent = inPage ? (here.exact ? "page" : "true") : home && current === index ? "location" : undefined;
     return (
-      <Link key={section} className={styles.item} {...link} aria-current={ariaCurrent}>
+      <Link key={section} className={styles.item} {...link} prefetch={home ? false : undefined} aria-current={ariaCurrent}>
         {labels.sections[section]}
       </Link>
     );
@@ -164,7 +193,13 @@ export function Masthead({ locale, labels }: { locale: TerminalLocale; labels: N
       data-ready={hydrated ? "" : undefined}
     >
       <div className={`frame ${styles.head}`}>
-        <Link className={styles.brand} {...n1PageLink(locale, "home", close)} aria-label={labels.brand.label}>
+        {/* On the home, a link to it would prefetch the page already here. */}
+        <Link
+          className={styles.brand}
+          {...n1PageLink(locale, "home", close)}
+          prefetch={home ? false : undefined}
+          aria-label={labels.brand.label}
+        >
           <BrandWords name={labels.brand.name} domain={labels.brand.domain} />
         </Link>
 
@@ -196,7 +231,7 @@ export function Masthead({ locale, labels }: { locale: TerminalLocale; labels: N
           <SearchButton label={labels.search.open} shortcut />
           <SoundButton labels={labels.sound} />
           <N1LanguageLink locale={locale} short={labels.language} name={labels.languageNames[locale === "en" ? "pt-BR" : "en"]} />
-          <Link className={styles.contact} {...n1SectionLink(locale, "contact", close)}>
+          <Link className={styles.contact} {...n1SectionLink(locale, "contact", close)} prefetch={home ? false : undefined}>
             <span>{labels.contact}</span>
             <Icon name="ne" />
           </Link>

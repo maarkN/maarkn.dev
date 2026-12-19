@@ -79,7 +79,8 @@ export function flightFrame(sweep: number): FlightFrame {
     iris,
     irisOpacity,
     deck,
-    rim: irisOpacity * (1 - ease((s - 0.3) / 0.55)) * 0.9,
+    // A hint of a cold edge, no more: the prototype's cut is clean.
+    rim: irisOpacity * (1 - ease((s - 0.3) / 0.55)) * 0.25,
     sun: 0.75 * s,
     horizon: 0.8 * s,
     horizonAngle: -36 * (1 - s),

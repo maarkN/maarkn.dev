@@ -87,36 +87,3 @@ export function heroFrame(input: HeroInput): HeroFrame {
     detailing: detail > 0.57 && exit < 0.64,
   };
 }
-
-/** The frame with reduced motion: the grid as the first paint shows it, nothing moves. */
-export function stillHeroFrame(): HeroFrame {
-  return {
-    p: 0,
-    turn: 0,
-    detail: 0,
-    exit: 0,
-    angle: 0,
-    x: 0,
-    y: 0,
-    zoom: 1,
-    car: 0,
-    ground: 0,
-    flow: 0,
-    flowShift: 0,
-    focusTag: 0,
-    copy: 0,
-    shade: 1,
-    detailing: false,
-  };
-}
-
-/** The CSS transforms of a frame, as the prototype wrote them. */
-export function heroTransforms(frame: HeroFrame) {
-  return {
-    lane: `translate3d(calc(-50% + ${frame.x}px), calc(-50% + ${frame.y}px), 0) rotate(${frame.angle}deg) scale(${frame.zoom})`,
-    ground: `translate3d(0, ${frame.ground}%, 0)`,
-    car: `translate3d(0, ${frame.car}%, 0)`,
-    flow: `translateY(${frame.flowShift}%)`,
-    copy: frame.copy ? `translate3d(0, ${frame.copy}%, 0)` : "",
-  };
-}

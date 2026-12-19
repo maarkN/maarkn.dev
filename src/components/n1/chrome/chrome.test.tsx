@@ -112,7 +112,7 @@ describe("top", () => {
       "Trajetória",
       "Sobre mim",
       "Buscar",
-      "Som off",
+      "Som",
       "EN, English",
       "Contato",
       "Menu",

@@ -11,7 +11,6 @@ import {
   PAPER_SECTIONS,
   sectionHref,
   SECTIONS,
-  TOP_PAGES,
 } from "./pages";
 
 describe("the site's map", () => {
@@ -19,11 +18,10 @@ describe("the site's map", () => {
     expect(pageHref("pt-BR", "home")).toBe("/pt-BR");
     expect(pageHref("en", "projects")).toBe("/en/projects");
     expect(sectionHref("en", "contact")).toBe("/en#contact");
-    expect(PAGES).toEqual(expect.arrayContaining([...TOP_PAGES]));
+    expect(PAGES).toEqual(expect.arrayContaining(["career", "projects", "summary", "blog"]));
   });
 
-  it("lists the 1-minute summary in the top, after the projects (docs/design/site.md)", () => {
-    expect(TOP_PAGES).toEqual(["career", "projects", "summary", "blog"]);
+  it("addresses the 1-minute summary as a page of its own", () => {
     expect(pageHref("pt-BR", "summary")).toBe("/pt-BR/summary");
     expect(currentPage("/en/summary")).toEqual({ page: "summary", exact: true });
   });

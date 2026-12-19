@@ -21,7 +21,8 @@
   --pad: max(var(--gutter), calc((100% - var(--max)) / 2));
   --lift-k: 1;
   position: sticky;
-  top: 0;
+  /* Pinned by its bottom when taller than the screen (flight.tsx writes it). */
+  top: var(--stick, 0px);
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -93,12 +94,12 @@
   transform: scale(0.625);
   transform-origin: 50% 48%;
 }
-/* The cold edge of the iris, gone once it is open. */
+/* The cold edge of the iris, thin and faint (flight.ts), gone once it is open. */
 .rim {
   position: absolute;
   inset: 0;
   border-radius: 50%;
-  background: radial-gradient(closest-side, transparent 80%, #81efdc1f 93%, #b9fff166 99%, transparent 100%);
+  background: radial-gradient(closest-side, transparent 96%, #81efdc1f 98%, #b9fff166 99.5%, transparent 100%);
   opacity: 0;
 }
 
@@ -477,7 +478,8 @@
     padding-bottom: 100px;
   }
   .title {
-    font-size: clamp(36px, min(12.8vw, 7.2vh), 80px);
+    /* The prototype's floor: 48 px at 320, where the titles break in two. */
+    font-size: clamp(48px, min(12.8vw, 7.2vh), 80px);
   }
   .languages,
   .replica {

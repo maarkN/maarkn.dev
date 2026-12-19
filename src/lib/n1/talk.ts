@@ -105,9 +105,6 @@ export function firstRoute(groups: Listed, filter: string): string | null {
   return groups.find((group) => groupShown(filter, group.id))?.routes[0]?.id ?? null;
 }
 
-/** Every route id, to check both languages list the same ones. */
-export const routeIds = (groups: Listed) => groups.flatMap((group) => group.routes.map((route) => route.id));
-
 /** The path, cut where its parameters are (`{id}`), so they can be told apart. */
 export function pathParts(path: string): { text: string; param: boolean }[] {
   return path

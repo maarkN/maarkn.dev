@@ -124,7 +124,10 @@ export function Flight({
         const stick = context.reduced ? 0 : Math.min(0, Math.round(context.vh - height));
         if (stick !== top) {
           top = stick;
-          frame.style.top = stick ? `${stick}px` : "";
+          // A custom property, as every write of a frame (AGENTS.md, "Motion");
+          // the CSS reads it as the sticky offset, and it only changes with a size.
+          if (stick) frame.style.setProperty("--stick", `${stick}px`);
+          else frame.style.removeProperty("--stick");
         }
 
         if (now.current.rest) {

@@ -59,6 +59,14 @@
   background-color: #0a0b0df5;
   backdrop-filter: blur(16px);
 }
+/* Without scripts nothing marks it scrolled: solid from the start, so its
+   words never lie on the paper sections, or on their text, as they pass. */
+@media (scripting: none) {
+  .mast {
+    background-color: #0a0b0df5;
+    backdrop-filter: blur(16px);
+  }
+}
 .mast:not([data-ready]) [data-js] {
   visibility: hidden;
 }
@@ -131,6 +139,14 @@
 .item[aria-current]::after,
 .item:hover::after {
   transform: scaleX(1);
+}
+/* High contrast paints every background as the page's: the line of the current
+   item is drawn in the text's colour. */
+@media (forced-colors: active) {
+  .item::after {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
 }
 
 /* "Resumo", with the fast lap: the orange dot runs the track. */
@@ -597,21 +613,35 @@
   border-color: var(--ice);
   background: #191d21;
 }
+/* The ping: a ring that grows 10 px past the edge and fades, twice. Only
+   `scale` and `opacity` change, so it runs off the main thread while the page
+   hydrates (a growing `box-shadow` repainted every frame for 8 s). */
 .radio::after {
+  /* 20 px over the 114 × 48 of the full button, and the 46 of the circle. */
+  --ping-x: 1.175;
+  --ping-y: 1.417;
   position: absolute;
-  inset: 0;
+  inset: -1px;
   content: "";
+  border: 2px solid #89eedb88;
   border-radius: inherit;
+  opacity: 0;
   animation: ping 4s ease-out 1.6s 2;
   pointer-events: none;
 }
+.radio.compact::after {
+  --ping-x: 1.435;
+  --ping-y: var(--ping-x);
+}
 @keyframes ping {
   0% {
-    box-shadow: 0 0 0 0 #89eedb88;
+    opacity: 1;
+    scale: 1;
   }
   45%,
   100% {
-    box-shadow: 0 0 0 10px transparent;
+    opacity: 0;
+    scale: var(--ping-x) var(--ping-y);
   }
 }
 .radio.compact {
@@ -653,6 +683,9 @@
     width: 48px;
     padding: 0;
   }
+  .radio::after {
+    --ping-x: var(--ping-y);
+  }
   .radioWords {
     display: none;
   }
@@ -677,6 +710,26 @@
     background: #16181c;
   }
   .radio.compact::after {
+    display: none;
+  }
+  /* An inner page has text from its first screen to the bottom of it, where
+     the full button would lie on a line or a link (spec site-chrome, "Botão
+     do Rádio"): there the Rádio starts in the top, as once scrolled, and the
+     mark gives it the room of its name. The home's opening leaves the corner
+     free. radio-trigger.tsx knows the same rule (`compactShown`). */
+  :global(:root:has(#content:not([data-home]))) .radio:not(.compact) {
+    opacity: 0;
+    transform: scale(0.6);
+    visibility: hidden;
+    pointer-events: none;
+  }
+  :global(:root:has(#content:not([data-home]))) .radio.compact {
+    opacity: 1;
+    transform: none;
+    visibility: visible;
+    pointer-events: auto;
+  }
+  :global(:root:has(#content:not([data-home]))) .mast .brandName {
     display: none;
   }
 }

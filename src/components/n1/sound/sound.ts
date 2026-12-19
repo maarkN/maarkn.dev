@@ -43,8 +43,6 @@ export function useSound(): SoundState {
   return useSyncExternalStore(subscribe, () => state, () => OFF);
 }
 
-export const soundState = () => state;
-
 function onVisibility() {
   if (document.hidden && state.status === "on") stopSound();
 }

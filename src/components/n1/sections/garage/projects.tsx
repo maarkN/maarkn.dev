@@ -124,7 +124,7 @@ export async function Projects({ t, lang }: { t: N1Words; lang: Locale }) {
             </div>
           </>
         }
-        wallpaper={<N1Image name="helmet" alt="" sizes="(max-width: 760px) 560px, 680px" />}
+        wallpaper={<N1Image name="helmet" alt="" sizes="(max-width: 760px) 460px, 680px" />}
       />
     </Section>
   );

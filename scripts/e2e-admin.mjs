@@ -283,8 +283,10 @@ async function change(page, t) {
     const left = await page.evaluate(`(async () => {
       const clear = (c) => c === "" || c === "none" || c === "transparent" || /, 0\\)$|\\/ 0\\)$/.test(c);
       /* A folha de papel do gerador e o monograma do projeto, as exceções escritas
-         em src/lib/admin/color-audit.ts; e o ícone do tema, que mostra o tema dele. */
-      const apart = (el) => el.closest("article, [style*=linear-gradient], dialog:not([open])") !== null || !el.checkVisibility();
+         em src/lib/admin/color-audit.ts; o ícone do tema, que mostra o tema dele;
+         e a prévia do editor, uma ilha N1 (.n1-island) nas cores do site, que
+         não tem tema (D1). */
+      const apart = (el) => el.closest("article, [style*=linear-gradient], dialog:not([open]), .n1-island") !== null || !el.checkVisibility();
       const elements = [...document.body.querySelectorAll("*")].filter((el) => !/^(SCRIPT|STYLE|NEXT-ROUTE-ANNOUNCER)$/.test(el.tagName));
       const read = () => elements.map((el) => {
         const s = getComputedStyle(el);
@@ -632,7 +634,8 @@ async function menu(page, t, { width }) {
     t.equal(bar.bottom, await page.evaluate(`innerHeight`), "na base da tela");
     await page.click("[data-more]");
     await page.waitFor(`${$("dialog[open]")} !== null`, "Mais");
-    t.equal(await page.evaluate(`${$("dialog[open]")}.querySelectorAll("a").length`), 10, "com todas as telas construídas");
+    // As telas da navegação (src/lib/admin/nav), a Agenda inclusive.
+    t.equal(await page.evaluate(`${$("dialog[open]")}.querySelectorAll("a").length`), 11, "com todas as telas construídas");
     await page.evaluate(`${$('dialog[open] a[href="/admin/audit"]')}.scrollIntoView({ block: "center" })`);
     await page.click('dialog[open] a[href="/admin/audit"]');
     await page.waitFor(`location.pathname === "/admin/audit" && !${$("dialog[open]")}`, "ir à auditoria");

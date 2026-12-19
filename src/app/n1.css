@@ -367,6 +367,10 @@
   opacity: 0;
   transform: translateY(36px);
 }
+/* Reached by the keyboard before the scroll: there at once (reveal.ts). */
+.n1-root [data-enter][data-instant] {
+  transition: none;
+}
 
 /* ── scenes away from the screen (src/components/n1/motion/scene.ts) ────── */
 /* A section registered as a scene has `data-near` only while it is near the

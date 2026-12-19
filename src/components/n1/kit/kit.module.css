@@ -265,6 +265,18 @@
 .chip:active {
   scale: 0.96;
 }
+/* 40 px tall: on a phone its touch target reaches 44 px around it, inside the
+   8 px between two rows, without moving anything (spec site-home, "Celular"). */
+@media (max-width: 760px) {
+  .chip {
+    position: relative;
+  }
+  .chip::before {
+    content: "";
+    position: absolute;
+    inset: -2px 0;
+  }
+}
 .chip[aria-pressed="true"] {
   background: var(--fill);
   border-color: var(--fill);
@@ -466,6 +478,14 @@
   justify-content: center;
   padding: 0 17px;
   pointer-events: none;
+}
+/* On the phone, above the Rádio button at the foot of the screen (44 px, 16 px
+   from the edge, chrome.module.css): a notice with an action takes the
+   pointer, and the next tap on the button would land on it. */
+@media (max-width: 760px) {
+  .noticeOutlet {
+    bottom: calc(max(16px, env(safe-area-inset-bottom)) + 44px + 12px);
+  }
 }
 .notice {
   max-width: min(100%, 560px);

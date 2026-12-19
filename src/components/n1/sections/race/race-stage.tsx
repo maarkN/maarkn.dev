@@ -258,7 +258,12 @@ export function RaceStage({ className, children }: { className?: string; childre
         put("trails", trails, "opacity", Number(next.trails.toFixed(3)));
         if (next.dial !== dial) {
           next.dial.split("").forEach((digit, i) => {
-            if (digits[i] && digits[i].textContent !== digit) digits[i].textContent = digit;
+            // The text node itself: `textContent` would put a new node in its
+            // place, and an insertion restyles far more than the digit.
+            const node = digits[i]?.firstChild;
+            if (node instanceof Text) {
+              if (node.data !== digit) node.data = digit;
+            } else if (digits[i] && digits[i].textContent !== digit) digits[i].textContent = digit;
           });
           dial = next.dial;
         }
@@ -303,7 +308,10 @@ export function RaceStage({ className, children }: { className?: string; childre
     };
     const park = () => markLaunch("parked");
     let decided = false;
+    let slow = 0;
     let settling: (() => void) | null = null;
+    // Left before the car's decode answered (a click on the top, a slow
+    // network): nothing animates the detached scene or fetches for another page.
     const decide = () => {
       if (decided) return;
       decided = true;
@@ -330,7 +338,7 @@ export function RaceStage({ className, children }: { className?: string; childre
       decided = true;
       markLaunch("late");
     } else {
-      const slow = window.setTimeout(decide, 3000);
+      slow = window.setTimeout(decide, 3000);
       (image?.decode ? image.decode() : Promise.resolve())
         .catch(() => undefined)
         .then(() => {
@@ -410,6 +418,8 @@ export function RaceStage({ className, children }: { className?: string; childre
     const unsubscribe = subscribeRace(onState);
 
     return () => {
+      decided = true;
+      window.clearTimeout(slow);
       scene();
       forget();
       unsubscribe();

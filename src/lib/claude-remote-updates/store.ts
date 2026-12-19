@@ -3,9 +3,14 @@ import { mkdir, readdir, readFile, rename, stat, writeFile } from "node:fs/promi
 import { join } from "node:path";
 import { ASSET_HASH, DEFAULT_CHANNEL, isChannel, type Platform, RUNTIME_VERSION } from "./protocol";
 
-/** A mounted volume in production (see docker-compose.prod.yml). */
+/**
+ * A mounted volume in production (see docker-compose.prod.yml). Read at run
+ * time: the `turbopackIgnore` comments here and in `UpdatesStore` keep the
+ * build from taking `<anything>/assets/<hash>` for files of the project (every
+ * image of the site) and tracing them into this route.
+ */
 export function updatesDir(): string {
-  return process.env.CLAUDE_REMOTE_UPDATES_DIR || join(process.cwd(), "claude-remote-updates");
+  return process.env.CLAUDE_REMOTE_UPDATES_DIR || join(/* turbopackIgnore: true */ process.cwd(), "claude-remote-updates");
 }
 
 export function sha256Base64Url(data: Uint8Array): string {
@@ -34,17 +39,17 @@ export class UpdatesStore {
 
   private assetPath(hash: string): string {
     assertHash(hash);
-    return join(this.dir, "assets", hash);
+    return join(/* turbopackIgnore: true */ this.dir, "assets", hash);
   }
 
   private manifestsDir(channel: string, platform: Platform, runtimeVersion: string): string {
     if (!RUNTIME_VERSION.test(runtimeVersion)) throw new Error("invalid_runtime_version");
     if (!isChannel(channel)) throw new Error("invalid_channel");
-    return join(this.dir, "manifests", channel, platform, runtimeVersion);
+    return join(/* turbopackIgnore: true */ this.dir, "manifests", channel, platform, runtimeVersion);
   }
 
   private legacyManifestsDir(platform: Platform, runtimeVersion: string): string {
-    return join(this.dir, "manifests", platform, runtimeVersion);
+    return join(/* turbopackIgnore: true */ this.dir, "manifests", platform, runtimeVersion);
   }
 
   async hasAsset(hash: string): Promise<boolean> {
@@ -68,7 +73,7 @@ export class UpdatesStore {
   async putAsset(hash: string, data: Uint8Array, contentType: string): Promise<boolean> {
     const path = this.assetPath(hash);
     if (sha256Base64Url(data) !== hash) return false;
-    await mkdir(join(this.dir, "assets"), { recursive: true });
+    await mkdir(join(/* turbopackIgnore: true */ this.dir, "assets"), { recursive: true });
     // Type first: a reader that sees the asset always finds its type.
     await writeAtomic(`${path}.type`, contentType);
     await writeAtomic(path, data);

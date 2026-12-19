@@ -149,6 +149,16 @@
 .more {
   margin-top: 16px;
 }
+/* A line of text, 21 px: its touch target reaches 44 px around it, without
+   moving anything (spec site-projects, the same 44 px as the lists). */
+.more a {
+  position: relative;
+}
+.more a::before {
+  content: "";
+  position: absolute;
+  inset: -12px 0;
+}
 .contacts {
   display: grid;
   margin: 0;

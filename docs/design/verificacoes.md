@@ -98,6 +98,7 @@ O que `scripts/e2e-site.mjs` e os scripts que ele junta cobrem, no site N1, na V
 137. Impressa antes de rolar, a página mostra todo bloco que esperava a rolagem para aparecer.
 138. A troca de página passa numa transição, com o topo e o botão do Rádio parados, em menos de 300 ms.
 162. Carregada, um link para uma seção rola suave até ela; recarregada no meio da página ou aberta numa seção, chega de uma vez; com movimento reduzido, nada rola suave (`n1:rolagem`).
+166. De volta de um projeto pelo botão do navegador, a lista volta à posição de uma vez, sem deslizar, e nada dela entra de novo (`n1:rolagem`).
 163. Em 390 px, o rótulo de cada seção tem o espaçamento e a margem do protótipo, a área aberta da Stack mostra um menos, e a janela aberta de uma seção de papel tem as cores da superfície escura (`n1:kit no celular`).
 
 **Corrida: Abertura, Engenharia e Desempenho** (`scripts/e2e-n1-race.mjs`, `--only n1:corrida:`)
@@ -137,10 +138,12 @@ O que `scripts/e2e-site.mjs` e os scripts que ele junta cobrem, no site N1, na V
 
 155. O Rádio não é baixado na carga; abre pelo botão, por `/[lang]/chat` e pela busca, nos dois idiomas, com a frase já enviada.
 156. Funciona só pelo teclado; "Ver seção" leva à seção da home, também a partir de outra página, pelo mouse e pelo `Enter`; com movimento reduzido nada anima; sem rede, o Rádio não abre e o aviso diz por quê, e com a rede de volta o clique seguinte abre; no celular, a janela assenta no pé da tela, inteira, com o campo à vista.
+168. No celular, numa página interna, o botão do Rádio fica no topo desde a carga e não cobre nada da página (`n1-rádio:celular`).
 
 **Páginas internas** (`scripts/e2e-n1-pages.mjs`, `--only n1-páginas:`)
 
 157. Nenhuma página pública traz holograma nem os tokens dos três temas; cada uma tem um `h1`; o não encontrado diz onde procurar.
+167. Um endereço que não é página do idioma (`/pt-BR/nao-existe`) responde 404 com o topo, o título e o caminho para o início, no idioma do endereço (`n1-páginas:não encontrado`).
 158. A janela da carreira e os destaques dos projetos respeitam o movimento reduzido, pelo sistema e pela escolha do rodapé, nos dois sentidos.
 159. O resumo impresso cabe numa folha.
 

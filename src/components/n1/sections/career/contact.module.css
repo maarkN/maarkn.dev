@@ -98,6 +98,15 @@
   .words {
     width: 48%;
   }
+  /* Up to here the foot lies over the bottom of the picture, not over the
+     veil's dark side: a shade under it, as tall as the foot and fading above
+     it, keeps its words at 4.5:1 and more over any part of the photo. */
+  .art::after {
+    background:
+      linear-gradient(0deg, #08090bf2, #08090bd9 var(--foot-room), transparent calc(var(--foot-room) + 90px)),
+      linear-gradient(90deg, #08090a36, transparent 32%, #08090a82 48%, #08090ad9 61%, #08090ae6 81%),
+      linear-gradient(0deg, #050609 0%, transparent 28% 84%, #08090b60);
+  }
   .title {
     font-size: 64px;
   }
@@ -134,7 +143,9 @@
     transform: translate(-27%, -83%);
   }
   .art::after {
-    background: linear-gradient(#090a0c 0 36%, #090a0cba 44%, transparent 60%, #08090b27 74%, #08090b 89%);
+    background:
+      linear-gradient(0deg, #08090bf2, #08090bd9 var(--foot-room), transparent calc(var(--foot-room) + 90px)),
+      linear-gradient(#090a0c 0 36%, #090a0cba 44%, transparent 60%, #08090b27 74%, #08090b 89%);
   }
 }
 

@@ -4,6 +4,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import en from "@/dictionaries/en.json";
 import ptBR from "@/dictionaries/pt-BR.json";
+import { companyName, LEAD_EXPERIENCE } from "@/lib/n1/career";
 import type { RepoProject } from "@/lib/projects-repo";
 import { site } from "@/lib/site";
 import { isOwn } from "@/lib/site/projects";
@@ -76,10 +77,12 @@ describe("Trajetória, in the server's HTML", () => {
       const rows = [...group.querySelectorAll("details")];
       expect(rows.map((row) => row.hasAttribute("open"))).toEqual(rows.map((_, index) => index === 0));
     }
+    // The lead job opens Carreira, as in the prototype (careerLists).
+    const lead = timeline.find((entry) => entry.key === LEAD_EXPERIENCE)!;
     const first = doc.querySelector("[data-list=career] li")!;
-    expect(text(first.querySelector("summary"))).toContain(`${timeline[0]!.company}`.split(" · ")[0]!);
+    expect(text(first.querySelector("summary"))).toContain(companyName(lead.company));
     expect(text(first.querySelector("summary"))).toContain("hoje");
-    expect(first.querySelector("a")?.getAttribute("href")).toBe(`/pt-BR/career/${timeline[0]!.slug}`);
+    expect(first.querySelector("a")?.getAttribute("href")).toBe(`/pt-BR/career/${lead.slug}`);
     const project = doc.querySelector("[data-list=own] li a")!;
     expect(project.getAttribute("href")).toMatch(/^\/pt-BR\/projects\/[a-z0-9-]+$/);
     // Technologies through TechList: a logo before the name where there is one.

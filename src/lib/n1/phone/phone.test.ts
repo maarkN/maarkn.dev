@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { APP_KEYS, NOTIFYING_APP, PHONE_APPS, isAppKey, siteHost } from "./apps";
+import { APP_KEYS, NOTIFYING_APP, PHONE_APPS, siteHost } from "./apps";
 import { phoneDate, phoneTime } from "./clock";
 import {
   DG_ACCEPTED,
@@ -43,9 +43,9 @@ describe("the three apps", () => {
     expect(NOTIFYING_APP).toBe("remote-harness");
   });
 
-  it("recognise their keys and show their site without the scheme", () => {
-    expect(isAppKey("doctorx")).toBe(true);
-    expect(isAppKey("nectar")).toBe(false);
+  it("are the three apps and show their site without the scheme", () => {
+    expect(APP_KEYS).toContain("doctorx");
+    expect(APP_KEYS).not.toContain("nectar");
     expect(siteHost("https://remoteharness.app/")).toBe("remoteharness.app");
     expect(APP_KEYS.map((key) => siteHost(PHONE_APPS[key].url))).toEqual(["remoteharness.app", "dermagenix.pro", "doctorx.tech"]);
   });

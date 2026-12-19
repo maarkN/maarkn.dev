@@ -12,19 +12,22 @@ import {
   careerLists,
   companyName,
   EMPLOYER_PROJECTS,
+  LEAD_EXPERIENCE,
   MENTEES,
   OVERVIEW_STACK,
   twoDigits,
 } from "./career";
-import { hangarScale, journey, portraitFrame, portraitOpen, STILL_PORTRAIT } from "./motion/career";
+import { hangarScale, journey, portraitFrame, portraitOpen } from "./motion/career";
 
 const slugs = (list: readonly { slug: string }[]) => list.map((item) => item.slug);
 
 describe("Trajetória's groups, from the seed (no database)", () => {
   const lists = careerLists(timeline, projects);
 
-  it("lists every experience of the career page in Carreira, newest first", () => {
-    expect(lists.career.map((entry) => entry.key)).toEqual(timeline.map((entry) => entry.key));
+  it("lists every experience of the career page in Carreira, the lead job first and then newest first", () => {
+    const keys = timeline.map((entry) => entry.key);
+    expect(lists.career.map((entry) => entry.key)).toEqual([LEAD_EXPERIENCE, ...keys.filter((key) => key !== LEAD_EXPERIENCE)]);
+    expect(lists.career[0]!.key).toBe("imobitech");
   });
 
   it("puts the projects with public code in Autorais, the same rule as the projects page", () => {
@@ -147,9 +150,9 @@ describe("the languages, one line everywhere (D24)", () => {
 describe("ROOST in Carreira (D26)", () => {
   const roost = timeline[0]!;
 
-  it("comes first, newest, as a volunteer open-source contribution still going on", () => {
+  it("is the newest of the timeline, a volunteer open-source contribution still going on, second in Carreira", () => {
     expect(roost).toMatchObject({ key: "roost", slug: "roost", company: "ROOST", period: "Sep 2026 — Now", current: true });
-    expect(careerLists(timeline, projects).career[0]!.key).toBe("roost");
+    expect(careerLists(timeline, projects).career[1]!.key).toBe("roost");
     expect(en.about.timeline.roost.role).toBe("Open-Source Contributor");
     expect(en.site.n1.career.roles.roost).toBe("Volunteer open-source contributor");
     expect(ptBR.site.n1.career.roles.roost).toBe("Colaborador voluntário de código aberto");
@@ -194,9 +197,11 @@ describe("the scroll scenes of the end of the home", () => {
     const closed = portraitFrame(0);
     expect(closed.photo).toBe(0);
     expect(closed.helmet.opacity).toBe(1);
-    expect(STILL_PORTRAIT.photo).toBe(1);
-    expect(STILL_PORTRAIT.helmet.opacity).toBe(0);
-    expect(STILL_PORTRAIT.rings).toBe(50);
+    // The portrait as the server draws it, and with reduced motion: the photo whole, no helmet.
+    const still = portraitFrame(1);
+    expect(still.photo).toBe(1);
+    expect(still.helmet.opacity).toBe(0);
+    expect(still.rings).toBe(50);
     const half = portraitFrame(0.5);
     expect(half.helmet.opacity).toBeGreaterThan(0);
     expect(half.helmet.opacity).toBeLessThan(1);

@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { IconButton } from "@/components/n1/kit/button";
 import { Field } from "@/components/n1/kit/field";
+import { STAY } from "@/lib/n1/transition-types";
 import { listHref, readQuery, type ProjectFilter } from "@/lib/site/projects";
 import styles from "./projects.module.css";
 
@@ -36,7 +37,7 @@ export function ProjectSearch({
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const typed = readQuery(new FormData(event.currentTarget).get("q"));
-    router.push(listHref(locale, { filter, query: typed }), { scroll: false });
+    router.push(listHref(locale, { filter, query: typed }), { scroll: false, transitionTypes: [STAY] });
   };
 
   return (

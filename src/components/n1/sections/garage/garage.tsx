@@ -413,7 +413,7 @@ export function Garage({ lang, apps, words, body, start, wallpaper, media }: Pro
             );
           })}
         </ul>
-        <Link className={styles.talk} {...n1SectionLink(lang, "talk")}>
+        <Link className={styles.talk} {...n1SectionLink(lang, "talk")} prefetch={false}>
           <Icon name="braces" />
           <span>{words.talk}</span>
           <Icon name="down" />
@@ -561,7 +561,13 @@ export function Garage({ lang, apps, words, body, start, wallpaper, media }: Pro
         </div>
       </div>
 
-      <aside className={styles.case} aria-live="polite" data-start={open ? undefined : ""}>
+      {/* The panel is read where it is, not announced whole: what is said
+          when an app opens is its name (the keyboard takes the focus into it,
+          and the group says the same). */}
+      <p className="sr-only" aria-live="polite">
+        {open ? label(open) : ""}
+      </p>
+      <aside className={styles.case} data-start={open ? undefined : ""}>
         <div key={open ?? "start"} className={styles.casePanel}>
           {panel ?? start}
         </div>

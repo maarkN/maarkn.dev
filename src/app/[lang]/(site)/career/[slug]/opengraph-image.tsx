@@ -1,3 +1,4 @@
+import { companyName } from "@/lib/n1/career";
 import { siteCard } from "@/lib/og-route";
 import { timelineBySlug } from "@/lib/timeline";
 
@@ -12,7 +13,7 @@ const { generateImageMetadata, Image } = siteCard(({ slug, dict }) => {
   return {
     path: `/career/${slug}`,
     label,
-    title: `${role} — ${entry.company}`,
+    title: `${role} — ${companyName(entry.company)}`,
     subtitle: detail?.tagline,
     lines: [entry.period, entry.tech.join(" · ")],
     status: entry.current ? dict.site.n1.pages.career.current : undefined,

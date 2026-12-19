@@ -18,12 +18,22 @@ const STILL_COMPACT = { viewTransitionName: "n1-radio-compact" } as const;
 /** `?ask` in the address: the old chat page sends here (`/[lang]/chat`). */
 const ASK = "ask";
 
-const scrolled = () => document.documentElement.hasAttribute(SCROLLED_ATTR);
+/**
+ * The compact form shows once the top is scrolled, and always on an inner
+ * page on a phone, where the full one would lie on the page's text
+ * (chrome.module.css, the same rule).
+ */
+const compactShown = () =>
+  document.documentElement.hasAttribute(SCROLLED_ATTR) ||
+  (window.matchMedia("(max-width: 760px)").matches && !document.querySelector("#content[data-home]"));
 
 /**
  * The Rádio button (spec `site-chrome`, "Botão do Rádio"), at the bottom
  * right of every page: the icon and the name; a circle with the icon only
- * once the top is scrolled, and up in the top, beside the mark, on the phone.
+ * once the top is scrolled, and up in the top, beside the mark, on the phone
+ * (from the first screen on an inner page, whose text reaches the corner).
+ * It comes right after the top in the document, so on the phone, where it is
+ * drawn in the top, the focus reaches it with the top's controls.
  * It pulses twice after the load. It exists only once the page answers.
  *
  * The two forms are two buttons, each with a box that never changes, and
@@ -67,7 +77,7 @@ export function RadioTrigger({
     if (!hydrated) return;
     const root = document.documentElement;
     const observer = new MutationObserver(() => {
-      const [from, to] = scrolled() ? [full.current, compact.current] : [compact.current, full.current];
+      const [from, to] = compactShown() ? [full.current, compact.current] : [compact.current, full.current];
       if (from && document.activeElement === from) to?.focus({ preventScroll: true });
     });
     observer.observe(root, { attributes: true, attributeFilter: [SCROLLED_ATTR] });
@@ -80,7 +90,7 @@ export function RadioTrigger({
     if (!url.searchParams.has(ASK)) return;
     url.searchParams.delete(ASK);
     window.history.replaceState(window.history.state, "", `${url.pathname}${url.search}${url.hash}`);
-    (scrolled() ? compact : full).current?.focus({ preventScroll: true });
+    (compactShown() ? compact : full).current?.focus({ preventScroll: true });
     openRadio();
   }, [hydrated]);
 

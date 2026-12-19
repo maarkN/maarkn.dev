@@ -45,7 +45,7 @@ export function StartLink({
   children: ReactNode;
 }) {
   return (
-    <Link className={className} {...n1SectionLink(locale, section)}>
+    <Link className={className} {...n1SectionLink(locale, section)} prefetch={false}>
       {children}
     </Link>
   );

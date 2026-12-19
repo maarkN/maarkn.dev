@@ -10,7 +10,9 @@ import { MOTION_ATTR } from "@/lib/n1/motion-preference";
  * everything is there. On the client, an element still below the screen
  * becomes `ready` (hidden, lower) and `seen` once it is 8% on screen, one
  * time; one already on screen is left alone, so nothing that was painted
- * blinks. Reaching it by keyboard shows it at once.
+ * blinks. Reaching it by keyboard shows it at once, without the fade
+ * (`data-instant`, n1.css): the focus ring never sits on content still
+ * appearing.
  */
 
 const READY = "ready";
@@ -26,6 +28,7 @@ function show(element: Element) {
 function onFocus(event: FocusEvent) {
   let node = event.target instanceof Element ? event.target.closest(`[data-enter="${READY}"]`) : null;
   while (node) {
+    node.setAttribute("data-instant", "");
     show(node);
     node = node.parentElement?.closest(`[data-enter="${READY}"]`) ?? null;
   }
@@ -72,12 +75,28 @@ export function useReveal<T extends Element>() {
 }
 
 /**
+ * When the last `popstate` was: a page reached by going back or forward was
+ * already seen, and the browser puts it where it was, so nothing of it enters
+ * again (the cards of a list would rise one by one under the position it
+ * comes back to).
+ */
+let traversedAt = -Infinity;
+const TRAVERSAL_MS = 1000;
+if (typeof window !== "undefined") {
+  window.addEventListener("popstate", () => {
+    traversedAt = performance.now();
+  });
+}
+
+/**
  * For the server's sections: every `[data-enter]` of the page, on each new
- * page. Rendered once, in the site's layout.
+ * page, except a page reached by going back or forward. Rendered once, in the
+ * site's layout.
  */
 export function RevealRoot() {
   const pathname = usePathname();
   useEffect(() => {
+    if (performance.now() - traversedAt < TRAVERSAL_MS) return;
     const stops = [...document.querySelectorAll('#content [data-enter=""]')].map(observeReveal);
     return () => stops.forEach((stop) => stop());
   }, [pathname]);

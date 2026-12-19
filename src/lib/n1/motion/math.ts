@@ -19,14 +19,6 @@ export function ease(x: number): number {
 /** A rectangle as the viewport sees it (`getBoundingClientRect`), only what the scenes read. */
 export type Box = { top: number; height: number };
 
-/**
- * How far an element has travelled through the viewport: 0 while its top is
- * still below the bottom edge, 1 once its bottom has passed the top edge.
- */
-export function viewportProgress(box: Box, viewport: number): number {
-  return clamp((viewport - box.top) / Math.max(1, viewport + box.height));
-}
-
 /** The frame the per-frame factors of the prototype were tuned at (60 Hz). */
 export const FRAME_MS = 1000 / 60;
 

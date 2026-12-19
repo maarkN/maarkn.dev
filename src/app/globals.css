@@ -248,9 +248,12 @@ html {
    the jump to the top starts animating and the router, seeing the page still
    off screen, scrolls the page segment into view instead, under the bar.
    An N1 page is not smooth until it has loaded (n1.css, `data-n1-smooth`), so
-   a reload in the middle of it is not a glide down from the top. */
+   a reload in the middle of it is not a glide down from the top. Without
+   weight (`:where`), as the plain `html` it replaced: the backoffice's
+   `:root:has(.site-root)` (site.css) still turns it off there, so the router's
+   and the focus's scrolls do not animate. */
 @media (prefers-reduced-motion: no-preference) {
-  html:not(:has(.n1-root:not(.n1-island))) {
+  :where(html:not(:has(.n1-root:not(.n1-island)))) {
     scroll-behavior: smooth;
   }
 }
@@ -293,6 +296,19 @@ body {
    choice. An N1 island in a document without that boot script (the
    backoffice's preview) keeps the system's rule. */
 @media (prefers-reduced-motion: reduce) {
+  /* The backoffice and the CLI version, in a rule of their own without
+     `:has()`: a browser without it (Firefox before 121) drops the whole
+     selector list below, and these keep the collapse. */
+  :is(.admin-root, [data-terminal-route]),
+  :is(.admin-root, [data-terminal-route]) *,
+  :is(.admin-root, [data-terminal-route]) ::before,
+  :is(.admin-root, [data-terminal-route]) ::after,
+  :is(.admin-root, [data-terminal-route])::before,
+  :is(.admin-root, [data-terminal-route])::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
   :not(:root:has(.n1-root:not(.n1-island)) :is(.n1-root, .n1-root *)),
   :not(:root:has(.n1-root:not(.n1-island)) :is(.n1-root, .n1-root *))::before,
   :not(:root:has(.n1-root:not(.n1-island)) :is(.n1-root, .n1-root *))::after {

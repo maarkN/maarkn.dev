@@ -302,8 +302,9 @@ span.entry.soon {
 .topAccount {
   display: none;
 }
-/* The mark (N1, 76×32) in the 34px square of the top. */
-.topBrand svg {
+/* The mark (N1, 76×32) in the 34px square of the top: the one svg with a view
+   box, not the frame's lines, which fill the link. */
+.topBrand svg[viewBox] {
   width: 28px;
   height: auto;
 }

@@ -23,10 +23,10 @@
     "timeline": {
       "roost": {
         "role": "Colaborador de Código Aberto",
-        "summary": "Voluntário no Coop, a ferramenta de moderação de código aberto da ROOST: tornei configurável o limite de desfoque no pacote de código aberto da Meta para o qual o Coop está migrando e levei os parâmetros das ações ao histórico dos moderadores. As duas mudanças foram aceitas."
+        "summary": "Voluntário no Coop, a ferramenta de código aberto da ROOST para moderar conteúdo. Quem revisa conteúdo sensível precisa controlar o que vê: deixei configurável o desfoque máximo das imagens, no pacote de filtros da Meta que o Coop vai adotar, e fiz os detalhes de cada ação de moderação aparecerem no histórico da equipe. As duas mudanças foram aceitas."
       },
       "imobitech": {
-        "role": "Tech Lead",
+        "role": "Líder técnico",
         "summary": "Tech Lead numa proptech brasileira. Liderei a reescrita em Go do CRM imobiliário, construí o Backoffice, a documentação e o design system, e hoje escrevo o backend do GO v2, a plataforma fiscal para corretores."
       },
       "freelance": {
@@ -97,7 +97,7 @@
       "drug-leaflet-platform": "Bulas da ANVISA estruturadas todo dia e reescritas em linguagem simples.",
       "voip-platform": "Telefonia em nuvem dentro de um CRM B2B, com gravação, transcrição por IA e cobrança por uso.",
       "municipalities-chatbot": "Chatbot de atendimento ao cidadão no WhatsApp, respondendo com o conteúdo oficial do portal de cada prefeitura.",
-      "miami-real-estate-assistant": "Um \"corretor digital\" no WhatsApp que qualifica leads de imóveis de luxo com o método do próprio corretor.",
+      "miami-real-estate-assistant": "Um “corretor digital” no WhatsApp que qualifica leads de imóveis de luxo com o método do próprio corretor.",
       "maarkn-dev": "Este site: um portfólio bilíngue em formato de terminal, com um assistente de IA baseado no meu trabalho.",
       "jobradar-ai": "Pipeline com LLM que transforma vagas em dados estruturados e as ranqueia contra um currículo.",
       "cloudscraper-go": "Cliente HTTP em Go que envia a impressão TLS de um navegador real, com crawler e servidor MCP.",
@@ -373,7 +373,7 @@
         "achievements": [
           "Reescrevi o backend do CRM de TypeScript para Go em menos de dois meses, com DDD, outbox transacional em Kafka e Connect-RPC, sem quebrar o front-end em produção.",
           "Transformei o isolamento entre clientes numa checagem que roda a cada build: a análise estática caiu de 79 achados para 0 sem exceções, e 19 testes de mutação provam que cada proteção funciona.",
-          "Reduzi a consulta \"aguardando resposta\" da caixa de entrada de 2.419 ms para 18,8 ms numa base sintética de 200 mil conversas.",
+          "Reduzi a consulta “aguardando resposta” da caixa de entrada de 2.419 ms para 18,8 ms numa base sintética de 200 mil conversas.",
           "Único autor do backend do GO v2: 16 contextos de negócio e uma API OpenAPI escrita antes do código, com 239 operações e um servidor mock para o time web adiantar o trabalho."
         ],
         "outcome": "Em andamento. O backend do GO v2 está em alpha, com go-live previsto para dezembro de 2026."
@@ -509,7 +509,7 @@
         "achievements": [
           "Escrevi a maior parte do backoffice: cadastro de usuários com análise de documentos, pedidos, produtos, pedidos de graduação e um MVP de sorteios.",
           "O dono usava o backoffice todo dia para cuidar do catálogo e responder pedidos de preço.",
-          "Construí no marketplace as páginas de produto, perfis públicos, coleções \"tenho\" e \"quero\", compras e vendas e a gestão de assinatura."
+          "Construí no marketplace as páginas de produto, perfis públicos, coleções “tenho” e “quero”, compras e vendas e a gestão de assinatura."
         ],
         "outcome": "Depois de um ano saí para uma vaga fullstack remota."
       }
@@ -925,6 +925,7 @@
         "menu": "Menu",
         "pagesLabel": "Páginas do site",
         "sound": {
+          "name": "Som",
           "off": "Som off",
           "on": "Som on",
           "unavailable": "Sem áudio"
@@ -1034,7 +1035,7 @@
           "value": "≈60%",
           "label": "de redução no custo por serviço em relação ao Twilio."
         },
-        "pilot": "Em produção num piloto fechado com 4 clientes.",
+        "pilot": "Em produção num piloto fechado com quatro clientes.",
         "product": {
           "label": "Conhecer o produto",
           "href": "https://nectarcrm.com.br/produto/telefonia-voip-no-crm"
@@ -1461,7 +1462,7 @@
           {
             "name": "Liderança",
             "title": "Uma decisão, duas conversas.",
-            "body": "Na DoctorX, explico aos sócios o risco de cada caminho e o que pode esperar. Com o time técnico, traduzo a decisão em escopo e critérios de aceite. Na Imobitech, oriento quatro devs, reviso código e ajudo a destravar entregas."
+            "body": "Na DoctorX, explico aos sócios o risco de cada caminho e o que pode ficar para depois. Com o time técnico, traduzo a decisão em escopo e critérios de aceite. Na Imobitech, oriento quatro devs, reviso código e ajudo a destravar entregas."
           },
           {
             "name": "Resiliência",
@@ -1575,7 +1576,7 @@
         "project": "Ver o projeto",
         "roles": {
           "roost": "Colaborador voluntário de código aberto",
-          "imobitech": "Tech lead",
+          "imobitech": "Líder técnico",
           "freelance": "Consultor independente e arquiteto de soluções de IA",
           "nectar": "Desenvolvedor sênior",
           "sevencred": "Engenheiro de software full stack",
@@ -2061,7 +2062,7 @@
           "figures": {
             "imobitech": {
               "value": "2.419 → 18,8 ms",
-              "label": "na contagem \"aguardando resposta\" da caixa de entrada (base sintética de 200 mil conversas)"
+              "label": "na contagem “aguardando resposta” da caixa de entrada (base sintética de 200 mil conversas)"
             },
             "freelance": {
               "value": "11.744",
@@ -2194,6 +2195,9 @@
         "note": {
           "text": "Este endereço não é uma nota. Ele pode ter mudado, ou a nota saiu do ar. Todas estão na lista.",
           "list": "Ver todas as notas"
+        },
+        "page": {
+          "text": "Este endereço não é uma página do site. Ele pode ter mudado ou ter um erro de digitação; o início leva a todas."
         }
       }
     }
@@ -3224,18 +3228,18 @@
         "open": "Revisar"
       },
       "cases": {
-        "title": "Casos na home",
-        "description": "Até três projetos abrem a home, contados como problema, trabalho e resultado. A ordem daqui é a da home.",
-        "empty": "Nenhum caso escolhido. Marque “Caso na home” em um projeto com o texto do caso nos dois idiomas.",
-        "column": "Caso na home",
-        "toggle": "Caso na home: {name}",
+        "title": "Casos de sucesso",
+        "description": "Até três projetos, nesta ordem. Eles abrem os casos do Resumo em 1 minuto, que mostra o resultado de cada um, e, quando também são destaque, abrem os destaques da lista de projetos. O problema e o trabalho ficam guardados com o caso, mas o site não os mostra hoje.",
+        "empty": "Nenhum caso escolhido. Marque “Caso de sucesso” em um projeto com o texto do caso nos dois idiomas.",
+        "column": "Caso de sucesso",
+        "toggle": "Caso de sucesso: {name}",
         "position": "{n}º caso",
         "up": "Subir {name} entre os casos",
         "down": "Descer {name} entre os casos",
-        "added": "{name} entrou nos casos da home, na posição {n}.",
-        "removed": "{name} saiu dos casos da home.",
+        "added": "{name} entrou nos casos de sucesso, na posição {n}.",
+        "removed": "{name} saiu dos casos de sucesso.",
         "moved": "Ordem dos casos salva.",
-        "full": "Já há três casos na home ({names}). Desmarque um antes de marcar {name}.",
+        "full": "Já há três casos de sucesso ({names}). Desmarque um antes de marcar {name}.",
         "missing": "Para {name} ser caso de sucesso falta o texto: {fields}. Escreva-o no editor do projeto.",
         "failed": "Não foi possível mudar os casos. Eles continuam como estavam."
       }
@@ -4252,7 +4256,7 @@
         "features": "Entregas",
         "featuresHelp": "Uma por linha.",
         "blankHelp": "Em branco, o site mostra o texto do outro idioma.",
-        "casePosition": "Posição na home",
+        "casePosition": "Posição nos casos",
         "casePositionHelp": "No máximo três. Um caso precisa de problema, trabalho e resultado nos dois idiomas.",
         "noCase": "Não é caso de sucesso",
         "position": "{n}º caso",
@@ -4260,7 +4264,7 @@
         "caseWork": "Trabalho",
         "caseResult": "Resultado",
         "cover": "Imagem de capa",
-        "coverHelp": "Opcional. Substitui o ícone nos cards. Até 8 MB.",
+        "coverHelp": "Opcional. Até 8 MB. O site atual não mostra a capa: os cards e a página do projeto usam o ícone.",
         "coverRemove": "Remover a imagem de capa",
         "coverNone": "Nenhuma imagem de capa.",
         "coverSending": "Enviando {name}…"
@@ -4321,7 +4325,7 @@
       "title": "Galeria",
       "description": "As imagens da página do projeto, na ordem daqui. Imagens públicas: nada com dado pessoal.",
       "newProject": "Salve o projeto para enviar imagens.",
-      "empty": "Nenhuma imagem. Sem imagens, a página mostra a projeção do ícone.",
+      "empty": "Nenhuma imagem. Sem imagens, a página mostra o ícone do projeto.",
       "upload": "Enviar imagens",
       "uploadHelp": "PNG, JPG, WebP, GIF ou AVIF, até 8 MB cada. Pode escolher várias.",
       "sending": "Enviando {count}…",

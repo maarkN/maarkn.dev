@@ -23,7 +23,7 @@
     "timeline": {
       "roost": {
         "role": "Open-Source Contributor",
-        "summary": "Volunteer on Coop, ROOST's open-source moderation tool: made the blur limit configurable in Meta's open-source package that Coop is moving to, and brought action parameters into the moderators' history. Both changes merged."
+        "summary": "Volunteer on Coop, ROOST's open-source content moderation tool. People who review sensitive media need control over what they see: I made the maximum image blur configurable in the Meta filter package Coop is adopting, and made the details of each moderation action show in the team's history. Both changes were merged."
       },
       "imobitech": {
         "role": "Tech Lead",
@@ -97,7 +97,7 @@
       "drug-leaflet-platform": "Brazilian drug leaflets from ANVISA, structured every day and rewritten in plain language.",
       "voip-platform": "Cloud phone system inside a B2B CRM, with recorded calls, AI transcription and pay-as-you-go billing.",
       "municipalities-chatbot": "A citizen-service chatbot on WhatsApp, answering from each city hall's official portal.",
-      "miami-real-estate-assistant": "A WhatsApp \"digital broker\" that qualifies luxury real-estate leads using the broker's own sales method.",
+      "miami-real-estate-assistant": "A WhatsApp “digital broker” that qualifies luxury real-estate leads using the broker's own sales method.",
       "maarkn-dev": "This site: a terminal-style bilingual portfolio with an AI assistant grounded in my work.",
       "jobradar-ai": "An LLM pipeline that turns job postings into structured data and ranks them against a résumé.",
       "cloudscraper-go": "A Go HTTP client that sends real browser TLS fingerprints, with a crawler and an MCP server.",
@@ -162,7 +162,7 @@
         ]
       },
       "voip-platform": {
-        "description": "Nectar CRM's in-house replacement for Twilio, built on Asterisk Realtime and NestJS. Extensions and numbers are created on the fly, calls are recorded and analysed by an LLM, and each service is billed from the account balance. It went live with a closed pilot of 4 clients at about 60% lower cost per service than Twilio.",
+        "description": "Nectar CRM's in-house replacement for Twilio, built on Asterisk Realtime and NestJS. Extensions and numbers are created on the fly, calls are recorded and analyzed by an LLM, and each service is billed from the account balance. It went live with a closed pilot of 4 clients at about 60% lower cost per service than Twilio.",
         "role": "Backend and VoIP owner; technical lead for transcription.",
         "features": [
           "Asterisk over ARI, AMI and AGI, with call events queued so the API never blocks",
@@ -232,7 +232,7 @@
         ]
       },
       "agritech-field-sales-platform": {
-        "description": "Sales reps use the app to plan and record visits to rural producers, including where there is no signal. I received the code as ZIP files, with no access to the store or domain accounts. I secured production with backups first, then documented, stabilised and migrated the platform from Oracle Cloud to AWS, validated on a production copy.",
+        "description": "Sales reps use the app to plan and record visits to rural producers, including where there is no signal. I received the code as ZIP files, with no access to the store or domain accounts. I secured production with backups first, then documented, stabilized and migrated the platform from Oracle Cloud to AWS, validated on a production copy.",
         "role": "Sole engineer after the takeover: infrastructure, migration, documentation and mobile app.",
         "features": [
           "Offline visit recording with sync",
@@ -255,7 +255,7 @@
         "description": "A regulated state lottery acquired an online-betting platform and planned to hand it to a new team. I audited six services (about 300k lines of untyped, untested JavaScript) across 16 areas, and the 15-item priority plan became the vendor's backlog. I also built the bettor onboarding: document capture, OCR and face match in the browser. The operation was put on hold before launch.",
         "role": "Code auditor and sole KYC developer.",
         "features": [
-          "16-area code audit with 21 critical and medium findings and a prioritised action plan",
+          "16-area code audit with 21 critical and medium findings and a prioritized action plan",
           "In-browser OCR (Tesseract.js) and face match (face-api.js)",
           "QR-code handoff from desktop to phone, synced over Socket.IO and Redis",
           "Mobile-first PWA"
@@ -373,7 +373,7 @@
         "achievements": [
           "Rewrote the CRM backend from TypeScript to Go in under two months, with DDD, a Kafka transactional outbox and Connect-RPC, without breaking the production front end.",
           "Turned tenant isolation into a check that runs on every build: a static analysis went from 79 findings to 0 with no exceptions, and 19 mutation tests prove each guard works.",
-          "Cut the inbox \"awaiting reply\" query from 2,419 ms to 18.8 ms on a synthetic dataset of 200k conversations.",
+          "Cut the inbox “awaiting reply” query from 2,419 ms to 18.8 ms on a synthetic dataset of 200k conversations.",
           "Sole author of the GO v2 backend: 16 business contexts and a contract-first OpenAPI with 239 operations, plus a mock server so the web team could work ahead."
         ],
         "outcome": "Ongoing. The GO v2 backend is in alpha, with go-live planned for December 2026."
@@ -926,6 +926,7 @@
         "menu": "Menu",
         "pagesLabel": "Site pages",
         "sound": {
+          "name": "Sound",
           "off": "Sound off",
           "on": "Sound on",
           "unavailable": "No audio"
@@ -1030,12 +1031,12 @@
       "talk": {
         "kicker": "Nectar CRM · 2024",
         "title": "Talk*+*",
-        "body": "I took over Nectar CRM’s in-house VoIP, now Talk+, when every new extension still meant restarting Asterisk. On NestJS and Asterisk Realtime, I put it in production in place of Twilio and led the AI call transcription.",
+        "body": "I took over Nectar CRM’s in-house VoIP, now Talk+, when every new extension still meant restarting Asterisk. Using NestJS and Asterisk Realtime, I took it to production in place of Twilio and led the AI call transcription.",
         "saving": {
           "value": "≈60%",
           "label": "lower cost per service compared with Twilio."
         },
-        "pilot": "In production with a closed pilot of 4 clients.",
+        "pilot": "In production with a closed pilot of four clients.",
         "product": {
           "label": "Visit the product",
           "href": "https://nectarcrm.com.br/produto/telefonia-voip-no-crm"
@@ -1119,7 +1120,7 @@
                   "path": "/v1/connectors",
                   "title": "Connect the SIP carrier",
                   "text": "The platform links the phone system to the SIP carrier that calls come in and go out through.",
-                  "detail": "I containerised Asterisk, with Kamailio in front as the SIP proxy, NAT, TLS and fail2ban, to test scaling it out.",
+                  "detail": "I containerized Asterisk, with Kamailio in front as the SIP proxy, NAT, TLS and fail2ban, to test scaling it out.",
                   "request": {
                     "provider": "operadora-x",
                     "host": "sip.exemplo.com",
@@ -1306,7 +1307,7 @@
                   "path": "/v1/calls/{id}/analysis",
                   "title": "Summarize next steps",
                   "text": "The rep gets a summary of the call, the customer’s sentiment and the next steps.",
-                  "detail": "A language model analyses the transcript and flags likely transcription errors. GPT-3.5 or GPT-4o is picked by token count, to keep costs down.",
+                  "detail": "A language model analyzes the transcript and flags likely transcription errors. GPT-3.5 or GPT-4o is picked by token count, to keep costs down.",
                   "params": {
                     "id": {
                       "text": "Call ID",
@@ -1410,7 +1411,7 @@
                   "method": "get",
                   "path": "/v1/reports/calls",
                   "title": "Export call reports",
-                  "text": "Managers choose between a spreadsheet to analyse the calls and a PDF report with charts.",
+                  "text": "Managers choose between a spreadsheet to analyze the calls and a PDF report with charts.",
                   "detail": "The export uses XLSX, Chart.js and PDFKit.",
                   "response": {
                     "code": 200,
@@ -1576,7 +1577,7 @@
         "project": "See the project",
         "roles": {
           "roost": "Volunteer open-source contributor",
-          "imobitech": "Tech lead",
+          "imobitech": "Tech Lead",
           "freelance": "Independent consultant and AI solutions architect",
           "nectar": "Senior developer",
           "sevencred": "Full stack software engineer",
@@ -2062,7 +2063,7 @@
           "figures": {
             "imobitech": {
               "value": "2,419 → 18.8 ms",
-              "label": "on the inbox's \"awaiting reply\" count (synthetic base of 200k conversations)"
+              "label": "on the inbox's “awaiting reply” count (synthetic base of 200k conversations)"
             },
             "freelance": {
               "value": "11,744",
@@ -2195,6 +2196,9 @@
         "note": {
           "text": "This address is not a note. It may have changed, or the note was taken down. Every one of them is on the list.",
           "list": "See every note"
+        },
+        "page": {
+          "text": "This address is not a page of the site. It may have changed, or it may have a typo; the start leads to every one of them."
         }
       }
     }
@@ -3225,18 +3229,18 @@
         "open": "Review"
       },
       "cases": {
-        "title": "Cases on the home page",
-        "description": "Up to three projects open the home page, told as problem, work and result. The order here is the home page's.",
-        "empty": "No case chosen. Turn on “Case on the home page” on a project with the case text in both languages.",
-        "column": "Case on the home page",
-        "toggle": "Case on the home page: {name}",
+        "title": "Success cases",
+        "description": "Up to three projects, in this order. They open the cases of the 1-minute summary, which shows each one's result, and, when they are also featured, they open the highlights of the projects list. The problem and the work are kept with the case, but the site does not show them today.",
+        "empty": "No case chosen. Turn on “Success case” on a project with the case text in both languages.",
+        "column": "Success case",
+        "toggle": "Success case: {name}",
         "position": "Case {n}",
         "up": "Move {name} up among the cases",
         "down": "Move {name} down among the cases",
-        "added": "{name} is now a case on the home page, in position {n}.",
-        "removed": "{name} is no longer a case on the home page.",
+        "added": "{name} is now a success case, in position {n}.",
+        "removed": "{name} is no longer a success case.",
         "moved": "Order of the cases saved.",
-        "full": "There are already three cases on the home page ({names}). Turn one off before turning on {name}.",
+        "full": "There are already three success cases ({names}). Turn one off before turning on {name}.",
         "missing": "For {name} to be a success case, its text is missing: {fields}. Write it in the project's editor.",
         "failed": "The cases could not be changed. They stay as they were."
       }
@@ -3496,7 +3500,7 @@
     },
     "audit": {
       "title": "Audit",
-      "description": "One line per call to the MCP server, including the denied ones. Arguments and results arrive here summarised and without secrets; no key in the clear is recorded.",
+      "description": "One line per call to the MCP server, including the denied ones. Arguments and results arrive here summarized and without secrets; no key in the clear is recorded.",
       "keys": "See the keys",
       "figures": {
         "calls": "Calls",
@@ -4253,7 +4257,7 @@
         "features": "Deliveries",
         "featuresHelp": "One per line.",
         "blankHelp": "Left blank, the site shows the text of the other language.",
-        "casePosition": "Position on the home page",
+        "casePosition": "Position among the cases",
         "casePositionHelp": "Three at most. A case needs problem, work and result in both languages.",
         "noCase": "Not a success case",
         "position": "Case {n}",
@@ -4261,7 +4265,7 @@
         "caseWork": "Work",
         "caseResult": "Result",
         "cover": "Cover image",
-        "coverHelp": "Optional. Replaces the icon on the cards. Up to 8 MB.",
+        "coverHelp": "Optional. Up to 8 MB. The current site does not show the cover: the cards and the project page use the icon.",
         "coverRemove": "Remove the cover image",
         "coverNone": "No cover image.",
         "coverSending": "Sending {name}…"
@@ -4322,7 +4326,7 @@
       "title": "Gallery",
       "description": "The images of the project's page, in the order here. Public images: nothing with personal data.",
       "newProject": "Save the project to send images.",
-      "empty": "No image. Without images, the page shows the projection of the icon.",
+      "empty": "No image. Without images, the page shows the project's icon.",
       "upload": "Send images",
       "uploadHelp": "PNG, JPG, WebP, GIF or AVIF, up to 8 MB each. You can choose several.",
       "sending": "Sending {count}…",
