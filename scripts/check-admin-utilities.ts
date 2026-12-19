@@ -1,5 +1,6 @@
 /**
- * Guarda contra o vazamento do vocabulário shadcn para fora do admin.
+ * Guarda contra o vazamento do vocabulário shadcn para fora do admin, e do
+ * backoffice para dentro do site (o fim deste arquivo).
  *
  *   pnpm exec tsx scripts/check-admin-utilities.ts   (roda dentro de `pnpm lint`)
  *
@@ -22,10 +23,11 @@
  * `shadcn vocabulary`. Um token novo declarado lá passa a ser vigiado sem que
  * ninguém precise lembrar deste arquivo.
  *
- * Sai 1 listando arquivo:linha:classe de cada ocorrência proibida.
+ * Sai 1 listando arquivo:linha:classe de cada ocorrência proibida, ou
+ * arquivo:linha:caminho de cada import do backoffice fora dele.
  */
 import { readFileSync, readdirSync, statSync } from "node:fs";
-import { join, relative, sep } from "node:path";
+import { dirname, join, relative, sep } from "node:path";
 
 const ROOT = process.cwd();
 const SRC = join(ROOT, "src");
@@ -35,11 +37,9 @@ const GLOBALS = join(SRC, "app", "globals.css");
  * Onde o vocabulário é legítimo, e por quê:
  *  - `src/app/admin`         — as rotas do backoffice; `.admin-root` está no
  *                              <body> desse layout, então os tokens resolvem.
- *  - `src/components/ui`     — os primitives shadcn. Hoje nenhum arquivo fora
- *                              de /admin os importa (a verificação de import
- *                              está no relatório da bko-05); se um dia o site
- *                              público importar um deles, é ESTA lista que
- *                              precisa ser revista, não a exceção ampliada.
+ *  - `src/components/ui`     — os primitives shadcn. Nenhum arquivo fora
+ *                              do backoffice os importa, e o fim deste arquivo
+ *                              reprova quem importar.
  *  - `src/components/admin`  — os componentes que só o backoffice monta.
  *  - `src/lib/admin`         — as medições do próprio vocabulário, que o citam
  *                              sem nunca pintar nada.
@@ -145,6 +145,46 @@ if (problems.length > 0) {
       "no site público a utility resolve para nada. Use os nomes da paleta\n" +
       "(bg-bg, text-fg, text-comment, border-line…) declarados em globals.css.\n" +
       problems.map((p) => `  - ${p}`).join("\n"),
+  );
+  process.exit(1);
+}
+
+/**
+ * O caminho inverso: o site não importa o backoffice. As páginas de `[lang]`
+ * carregam `src/app/lang-globals.css`, que compila o Tailwind sem varrer
+ * estes diretórios; um componente deles montado no site perderia as
+ * utilities que só ele escreve. `src/app/_actions` são as Server Actions do
+ * backoffice e podem ler os dados dele; um teste importa o que testa.
+ */
+const BACKOFFICE = [join("src", "app", "admin"), join("src", "components", "ui"), join("src", "components", "admin")];
+const IMPORT = /(?:from\s+|import\s*\(\s*|import\s+)["']([^"']+)["']/g;
+const importers = files.filter(
+  (file) => !relative(ROOT, file).startsWith(join("src", "app", "_actions") + sep) && !/\.test\.tsx?$/.test(file),
+);
+const crossings: string[] = [];
+for (const file of importers) {
+  const text = readFileSync(file, "utf8");
+  text.split("\n").forEach((line, i) => {
+    for (const [, spec] of line.matchAll(IMPORT)) {
+      const target = spec.startsWith("@/")
+        ? join("src", spec.slice(2))
+        : spec.startsWith(".")
+          ? relative(ROOT, join(dirname(file), spec))
+          : null;
+      if (target && BACKOFFICE.some((dir) => target === dir || target.startsWith(dir + sep))) {
+        crossings.push(`${relative(ROOT, file)}:${i + 1}: ${spec}`);
+      }
+    }
+  });
+}
+
+if (crossings.length > 0) {
+  console.error(
+    `check-admin-utilities: ${crossings.length} import(s) do backoffice fora dele.\n` +
+      "As páginas de `[lang]` compilam o Tailwind sem varrer src/app/admin,\n" +
+      "src/components/ui e src/components/admin (src/app/lang-globals.css):\n" +
+      "montado no site, um componente deles perde as próprias utilities.\n" +
+      crossings.map((p) => `  - ${p}`).join("\n"),
   );
   process.exit(1);
 }

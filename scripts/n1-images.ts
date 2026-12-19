@@ -32,14 +32,19 @@ type Source = {
   kind: Kind;
   /** Cut the black that touches the edges (the prototype's `cutStudio`). */
   cut?: boolean;
-  /** Fixed widths of an icon, for its sizes on screen at 1x and 2x. */
+  /**
+   * Fixed widths instead of WIDTHS: an icon's, for its sizes on screen at 1x
+   * and 2x, or art that a phone needs at other widths: the car of the
+   * opening is about 245 px wide there, so 500 covers a density of 2 and 760
+   * one of 3 (src/lib/n1/scenes/race.ts, `CAR_SIZES`).
+   */
   widths?: number[];
   /** What it is, for whoever reads the manifest. */
   note: string;
 };
 
 export const SOURCES: Source[] = [
-  { name: "top", file: "top.webp", kind: "art", cut: true, note: "The car seen from above, on the track of the opening" },
+  { name: "top", file: "top.webp", kind: "art", cut: true, widths: [500, 640, 760, 960], note: "The car seen from above, on the track of the opening" },
   { name: "tarmac", file: "tarmac.webp", kind: "art", note: "The track under the car" },
   { name: "racer", file: "racer.webp", kind: "art", cut: true, note: "The car in the wind tunnel, Stack" },
   { name: "helmet", file: "helmet.webp", kind: "art", cut: true, note: "The helmet, About me" },

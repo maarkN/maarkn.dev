@@ -25,7 +25,10 @@ export const LAUNCH_BELOW = 80;
  * phone). The first paint asks for that, the light file. Once the camera
  * comes close (a zoom of 1.49, and the inspection's 1.46 over it; 1.25 on the
  * phone) the same car needs about twice as many pixels, so the stage asks
- * again with `near` after the first scroll.
+ * again with `near` after the first scroll. The files are 500, 640, 760 and
+ * 960 px wide (scripts/n1-images.ts): a phone at a density of 2 or 3 paints
+ * the 500 or the 760 first, the bytes that hold the home's LCP, and the
+ * sharper one comes later, when the page is idle.
  */
 export const CAR_SIZES = {
   rest: "(max-width: 760px) 62vw, 40vw",

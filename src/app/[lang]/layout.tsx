@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
-import "../globals.css";
+import "../lang-globals.css";
 import { documentFontVars } from "../document-fonts";
 import { ThemeProvider } from "@/components/theme-provider";
 import { ConsoleEgg } from "@/components/dev/console-egg";

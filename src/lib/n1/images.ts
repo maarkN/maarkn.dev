@@ -8,8 +8,12 @@
  * JavaScript. A client component gets the addresses it needs through props.
  */
 import type { StaticImageData } from "next/image";
+import top500Avif from "@/assets/n1/top-500.avif";
+import top500Webp from "@/assets/n1/top-500.webp";
 import top640Avif from "@/assets/n1/top-640.avif";
 import top640Webp from "@/assets/n1/top-640.webp";
+import top760Avif from "@/assets/n1/top-760.avif";
+import top760Webp from "@/assets/n1/top-760.webp";
 import top960Avif from "@/assets/n1/top-960.avif";
 import top960Webp from "@/assets/n1/top-960.webp";
 import tarmac640Avif from "@/assets/n1/tarmac-640.avif";
@@ -100,7 +104,9 @@ export const N1_IMAGES = {
     height: 1536,
     alpha: true,
     variants: [
+      { width: 500, avif: top500Avif, webp: top500Webp },
       { width: 640, avif: top640Avif, webp: top640Webp },
+      { width: 760, avif: top760Avif, webp: top760Webp },
       { width: 960, avif: top960Avif, webp: top960Webp },
     ],
   },
