@@ -5,6 +5,7 @@ import { renderToString } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import en from "@/dictionaries/en.json";
 import ptBR from "@/dictionaries/pt-BR.json";
+import { ANCHORED_ATTR } from "@/lib/n1/anchored";
 import { MOTION_ATTR } from "@/lib/n1/motion-preference";
 import type { N1Words } from "../types";
 import { Race } from "./race";
@@ -216,6 +217,7 @@ afterEach(() => {
   root = null;
   document.body.innerHTML = "";
   html.removeAttribute(MOTION_ATTR);
+  html.removeAttribute(ANCHORED_ATTR);
   vi.unstubAllGlobals();
 });
 
@@ -272,6 +274,8 @@ describe("the race, hydrated", () => {
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
     Element.prototype.animate = vi.fn(() => ({ cancel() {} }) as unknown as Animation) as unknown as Element["animate"];
     window.history.replaceState(null, "", "#engineering");
+    // The boot script's mark (src/lib/n1/anchored.ts), which hides the art before `:target` holds.
+    html.setAttribute(ANCHORED_ATTR, "");
     try {
       await hydrate("en");
       await act(async () => {
@@ -279,6 +283,7 @@ describe("the race, hydrated", () => {
       });
       // The browser's smooth scroll to the section, after the scripts: the art waits for it.
       expect(race()!.hasAttribute("data-launch")).toBe(false);
+      expect(html.hasAttribute(ANCHORED_ATTR)).toBe(true);
       for (const y of [120, 420, 760, 900]) {
         scrollTo(y);
         act(() => vi.advanceTimersByTime(16));
@@ -287,6 +292,8 @@ describe("the race, hydrated", () => {
       expect(race()!.hasAttribute("data-launch")).toBe(false);
       act(() => vi.advanceTimersByTime(200));
       expect(race()!.getAttribute("data-launch")).toBe("parked");
+      // Decided: the mark is spent, and a later visit of the home in this document starts clean.
+      expect(html.hasAttribute(ANCHORED_ATTR)).toBe(false);
       expect(Element.prototype.animate).not.toHaveBeenCalled();
       flush();
       // The frame of the section, not the grid's.

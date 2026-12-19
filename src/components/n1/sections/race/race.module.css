@@ -199,8 +199,8 @@
    launch (from below, race-stage.tsx) or, with the page already scrolled,
    parked where the scroll puts it. Scrolled before that, the whole art waits
    (`--race-wait`, from the scroll), so a reload in the middle never shows the
-   grid first; opened at a section (an anchor), it waits until the browser's
-   scroll to it stops. Without JavaScript and with reduced motion, the car is
+   grid first; opened at a section (an anchor, `data-n1-anchored` on <html>),
+   it waits until the browser's scroll to it stops. Without JavaScript and with reduced motion, the car is
    parked from the first paint.
    Scripts that never come (a failed download) or come very late must not
    leave the opening without its car: 5 s after the first paint `--race-late`
@@ -226,7 +226,9 @@
   :root:not([data-motion="reduce"]) .race:not([data-launch]) > .art {
     opacity: max(var(--race-wait), var(--race-late));
   }
-  :root:not([data-motion="reduce"]):has(:target:not([id="start"])) .race:not([data-launch]) > .art {
+  /* Opened at a section: the boot script's mark holds from the first frame,
+     before the browser sets `:target` (src/lib/n1/anchored.ts). */
+  :root:not([data-motion="reduce"]):is([data-n1-anchored], :has(:target:not([id="start"]))) .race:not([data-launch]) > .art {
     opacity: var(--race-late);
   }
   @supports (animation-timeline: scroll()) {

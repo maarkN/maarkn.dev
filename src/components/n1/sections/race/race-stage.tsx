@@ -3,6 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, type ReactNode } from "react";
 import { motionReduced, useReducedMotion } from "@/components/n1/kit/motion-preference";
 import { measure, registerScene, requestScene } from "@/components/n1/motion";
+import { ANCHORED_ATTR, isAnchoredHash } from "@/lib/n1/anchored";
 import { launched, restingSpeed, type Speed } from "@/lib/n1/motion/speed";
 import {
   CAR_SIZES,
@@ -213,7 +214,7 @@ export function RaceStage({ className, children }: { className?: string; childre
     let dial = "080";
     let lit = -1;
     /** Opened at a section: the browser's smooth scroll to it is not the visitor's. */
-    const anchored = window.location.hash !== "" && window.location.hash !== "#start";
+    const anchored = isAnchoredHash(window.location.hash);
     /** While the anchor's scroll runs, from the first frame: the dial stays at rest, the art hidden. */
     let holding = anchored && !motionReduced() && !late;
 
@@ -266,12 +267,17 @@ export function RaceStage({ className, children }: { className?: string; childre
     });
 
     /* ── the launch ── */
+    /** What the launch became; from here the art follows `data-launch`, and the load's mark is spent. */
+    const markLaunch = (state: "go" | "parked" | "late") => {
+      root.setAttribute("data-launch", state);
+      document.documentElement.removeAttribute(ANCHORED_ATTR);
+    };
     let carRun: Animation | null = null;
     let groundRun: Animation | null = null;
     /** The car comes from below the track; `false` when it cannot (reduced motion, no Web Animations). */
     const launch = () => {
       if (motionReduced() || typeof car.animate !== "function") return false;
-      root.setAttribute("data-launch", "go");
+      markLaunch("go");
       const ease = token(root, "--ease-launch", "ease-out");
       carRun?.cancel();
       carRun = car.animate(
@@ -291,7 +297,7 @@ export function RaceStage({ className, children }: { className?: string; childre
       requestScene();
       return true;
     };
-    const park = () => root.setAttribute("data-launch", "parked");
+    const park = () => markLaunch("parked");
     let decided = false;
     let settling: (() => void) | null = null;
     const decide = () => {
@@ -318,7 +324,7 @@ export function RaceStage({ className, children }: { className?: string; childre
       park();
     } else if (late) {
       decided = true;
-      root.setAttribute("data-launch", "late");
+      markLaunch("late");
     } else {
       const slow = window.setTimeout(decide, 3000);
       (image?.decode ? image.decode() : Promise.resolve())

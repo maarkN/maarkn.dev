@@ -1,3 +1,4 @@
+import { anchoredBootScript } from "./n1/anchored";
 import { n1BootScript } from "./n1/motion-preference";
 
 /** Storage keys of the CLI version's palette and font. */
@@ -18,10 +19,11 @@ const cliBootScript = `
 
 /**
  * The single inline script of the site: the CLI version's palette and font,
- * then N1's reduced motion and the browser's bar, each in its own scope.
+ * then N1's reduced motion and the browser's bar, then the mark of a load at
+ * a section of the home (src/lib/n1/anchored.ts), each in its own scope.
  * `[lang]/layout.tsx` renders it as a plain <script> at the top of <body>,
  * which the parser runs before anything is painted. The site has one look, so
  * a theme saved by the old site is left in storage, unread here: it is the
  * backoffice's, whose layout runs `siteThemeBootScript` (src/lib/site-theme.ts).
  */
-export const themeBootScript = cliBootScript + n1BootScript;
+export const themeBootScript = cliBootScript + n1BootScript + anchoredBootScript;
