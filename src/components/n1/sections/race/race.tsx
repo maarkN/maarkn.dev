@@ -140,7 +140,7 @@ export function Race({ t, locale }: { t: N1Words; locale: string }) {
               </ButtonAnchor>
             </div>
           </div>
-          <div className={styles.foot}>
+          <div className={styles.foot} data-race="foot">
             <OverviewTrigger
               label={t.chrome.overview}
               summaryHref={pageHref(locale, "summary")}
