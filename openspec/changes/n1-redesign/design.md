@@ -284,3 +284,30 @@ O elemento de LCP é texto do HTML em todas.
 - Depois da revisão, contra `next start`, em 1440×900 e em 390×844, 8 casos e 38 asserções sem falha em cada largura: `n1:orçamento` com 19,5 kB gzip em 5 arquivos; `n1:home parada` com 0 layouts em 5 s (a volta rápida no compositor); `n1:fontes` com só Anton, Space Grotesk e Cascadia Code pré-carregadas e nenhuma requisição a Hubot Sans, Mona Sans ou DaddyTimeMono em `/pt-BR`, `/en/projects`, `/en/career` e `/pt-BR/summary`; `n1:rádio parado com movimento reduzido` (pelo sistema e pelo rodapé); `n1:rádio sem deslocar a página` (CLS 0 passando de 48 px e voltando, duas vezes); `n1:impressão antes da rolagem`; `n1:passagem entre páginas` (nenhuma animação da raiz). `identidade:` e `cli:` em 1440×900 sem falha, com os casos apontados para o rodapé e a barra do N1.
 - Topo medido em toda largura de 1031 a 1500 px, em PT e EN: nenhuma sobreposição, tudo numa linha, folga mínima de 12 px (em 1031 px).
 - Âncoras: `/pt-BR#about`, `/en#projects`, `/en#contact`, `/pt-BR#experience` (trajetória), `/en#cases` (projetos) e `/en#solve` (como trabalho) chegam à seção; `/en#tech` chega ao stack sem JavaScript; `/en#nowhere` abre no topo; sem JavaScript, a home mostra as dez cascas em ordem.
+
+### Corrida (grupo 4)
+
+Contra `pnpm build` sem `DATABASE_URL` e `next start`, com os casos `n1:corrida:*` de `scripts/e2e-n1-race.mjs` (13 casos e 110 asserções, sem falha; cada caso escolhe a viewport) e os do grupo 3 (8 casos, sem falha em 1440×900 e em 390×844).
+
+- JavaScript próprio da home com a corrida (`n1:orçamento`): 25,1 kB gzip em 5 arquivos, de 60 (19,5 kB com o grupo 3), em 1440 e em 390 px.
+- Lighthouse 12.8.2, celular, mediana de três (`scripts/lighthouse.mjs`). A máquina rodava ao mesmo tempo os servidores dos outros grupos, e as páginas que o grupo 4 não toca também mediram mais lentas que o ponto de partida (`/en/projects` em `devtools`: 2,44 s, contra 1,76 s): os números absolutos estão inflados, a relação entre eles não. `/en/career` em `devtools` ficou sem medida (a execução passou do tempo que lhe dei).
+
+| Página | Modo | Nota | LCP | FCP | TBT | CLS | Elemento LCP |
+|---|---|---|---|---|---|---|---|
+| `/en` | devtools | 77 | 4,43 s | 2,42 s | 227 ms | 0 | o carro (`img` da arte), nas três |
+| `/en` | simulate | 84 | 4,14 s | 1,28 s | 84 ms | 0 | o carro, nas três |
+| `/en/projects` | devtools | 79 | 2,44 s | 2,44 s | 618 ms | 0 | texto |
+| `/en/projects` | simulate | 97 | 2,50 s | 1,41 s | 102 ms | 0 | texto |
+| `/en/projects/remote-harness` | devtools | 82 | 3,57 s | 3,57 s | 115 ms | 0 | texto |
+| `/en/projects/remote-harness` | simulate | 91 | 3,44 s | 1,47 s | 53 ms | 0 | texto |
+| `/en/career` | simulate | 90 | 3,51 s | 1,42 s | 68 ms | 0 | texto |
+
+- **Para D23 (o carro é o elemento LCP e passa de 2,0 s).** Decomposição da execução mediana em `devtools`: TTFB 569 ms, espera para pedir 88 ms, download 1.902 ms, espera para pintar 1.867 ms. O carro (`top-640.avif`, 44,8 kB, o único com `fetchpriority="high"`) é pedido aos 652 ms junto com as três fontes e as cinco folhas de estilo e chega aos 2.553 ms; a espera para pintar é a largada: o carro fica com opacidade 0 até a hidratação e a decodificação da imagem (os scripts terminam perto de 3,9 s), como no protótipo. Sem esperar pela largada, o carro pintaria quando chega, perto de 2,55 s nesta máquina, ainda acima do limite; com o carro pintando menos área que o nome, o LCP volta ao texto (no `next dev`, o nome foi candidato aos 852 ms, com 15 mil px² contra 294 mil do carro). A escolha fica para o QA, com estes números.
+- CLS 0 nas seis execuções da home e em `n1:corrida:sem deslocamento` (carga, largada e rolagem até o fim do desempenho, em 1440 e 390 px, PT e EN).
+- O teto do velocímetro pela rolagem passou de 245 a 250 km/h (`SCROLL_KMH`, `src/lib/n1/motion/speed.ts`, do grupo 3): com 245 o número parava em 325 e a spec pede 327 só com a rolagem. A âncora rola suave (`scroll-behavior: smooth`), então abrir em `#engineering` mexe o velocímetro como qualquer rolagem; largada não há.
+- No celular, o carro se encaixa entre o apoio e as ações por `transform` (deslocamento e escala da pista), medido por `ResizeObserver` quando o texto ou a tela mudam, nunca a cada quadro. Em 390×844 o encaixe é de +2 px e escala 0,9989 sobre o protótipo.
+- Com movimento reduzido a arte continua fixa atrás das voltas, no quadro de repouso (o ângulo da grelha), sem largada, sem câmera de inspeção e sem linhas de ar.
+- As linhas de ar animam `stroke-dashoffset`, que repinta em vez de compor (vem do protótipo): só rodam com o fluxo visível (`data-flow`, na engenharia e no desempenho) e a arte perto da tela (`data-near`), e nunca com movimento reduzido.
+- Carregada já rolada (âncora ou posição devolvida pelo navegador), a arte espera escondida por uma animação ligada à rolagem (`animation-timeline: scroll(root)`, de 0 a 81 px) até o JavaScript escrever o quadro da posição, e então aparece; sem esse suporte, espera como no topo, com o carro escondido.
+- Em 390 px, a volta do desempenho mede 908 px, contra 897 no protótipo: as escolhas de operação usam o botão do kit, com 40 px de altura mínima.
+- Fica para o QA (grupo 12): leitor de tela de verdade (VoiceOver) na abertura, no túnel e no desempenho, e o Safari mais antigo disponível.
