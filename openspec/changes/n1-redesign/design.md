@@ -888,7 +888,7 @@ Na revisão, os 404 e as telas do backoffice com sessão. Os valores de antes, e
 
    Acima do celular, os botões continuam numa linha. Em 588 conferências (19 projetos nos dois idiomas, o resumo e a carreira, em 14 larguras de 600 a 1920 px), duas ainda quebram diferente nas duas fontes: `/pt-BR/projects/cloudscraper-js` a 834 px e `/en/projects/remote-harness` a 600 px. Numa varredura de 2 em 2 px aparecem faixas estreitas (de 482 a 484, 564, de 646 a 648, 698, de 750 a 774, de 786 a 788, 836, 900 e de 1346 a 1352 px) em que alguma página ainda quebra diferente. Essas faixas não foram corrigidas.
 
-   O caso novo `n1:fontes atrasadas nas páginas` segura os dois arquivos por 1,5 s na carreira, numa experiência, na lista de projetos, num projeto, no resumo e nos links, de 320 a 430 px, nos dois idiomas: 72 cargas, cerca de 3 min. Numa carga em que o texto de apoio mantém a altura, o CLS fica em até 0,001. Numa carga em que ela muda, todo deslocamento precisa ser vertical e do tamanho dessa mudança, com 1 px de folga; o rótulo cita a tarefa 2.11. Na passada final, 5 das 72 cargas tiveram o texto de apoio mudando de altura.
+   O caso novo `n1:fontes atrasadas nas páginas` segura os dois arquivos por 1,5 s na carreira, numa experiência, na lista de projetos, num projeto, no resumo e nos links, de 320 a 430 px, nos dois idiomas: 72 cargas, cerca de 3 min. Numa carga em que o texto de apoio mantém a altura, o CLS fica em até 0,001. Numa carga em que ela muda, todo deslocamento precisa ser vertical e do tamanho dessa mudança, com 1 px de folga; o rótulo cita a tarefa 2.11. Na passada final, 5 das 72 cargas tiveram o texto de apoio mudando de altura, as cinco acima, de 24 px para cima ou para baixo, e o caso passa. Contra um build de ed0b58b, o mesmo caso reprova em 6 cargas: `/en/career` a 320 px (0,0044) e a 412 (0,1209, o "1-min summary" subindo 66 px), `/pt-BR/career` a 360 (0,0077) e a 390 (0,0050), `/pt-BR/career` a 430, onde o texto de apoio muda de altura mas os números também andam para o lado, e `/pt-BR/summary` a 430 (0,0034).
 2. **A documentação dizia que a troca não move nada.** `AGENTS.md`, `fundamentos.md`, `n1.css` e `n1-fonts.ts` agora dizem o que fica no lugar: nada se corta, o nome da abertura não se move, e as linhas quase sempre quebram como na fonte. Dizem também o que ainda anda, e o que um layout não pode decidir pela largura de um texto.
 3. **`n1:fontes atrasadas`.**
    - O limite do CLS passou de 0,02 para 0,001.
@@ -910,9 +910,23 @@ Na revisão, os 404 e as telas do backoffice com sessão. Os valores de antes, e
    - `AGENTS.md` e `fundamentos.md` diziam que o carro chega quando chegava com as folhas. Pelo Lighthouse acima, ele chega cerca de 0,6 s antes.
    - O texto do requisito "Tipografia legível" não cita mais a decisão desta change.
    - Os tamanhos dos 404 estão na tabela acima.
-8. **`admin:foco`.** `listed()` esperava não haver nenhum `role="status"` no `main`. O aviso de rascunho aberto no editor de um projeto tem esse papel e não sai. Agora ela espera só o "carregando" das listas (`data-list-state="loading"`, `table-pager.tsx`).
+8. **`admin:foco`.** `listed()` esperava não haver nenhum `role="status"` no `main`. O aviso de rascunho aberto no editor de um projeto tem esse papel e não sai. Agora ela espera só o "carregando" das listas (`data-list-state="loading"`, `table-pager.tsx`). Conferido com banco (um contêiner só para isso, com o seed, o seed de demonstração e os fixtures de acessibilidade e de projetos): com a `listed()` antiga, `admin:foco` para no editor do projeto do fixture de acessibilidade, o único com rascunho aberto, depois de 65 asserções ("esperei 15s por: a lista"); com a nova, passa com 148 asserções, como na rodada anterior.
 9. **As fontes do backoffice.** A Hubot Sans e a Mona Sans continuam com `display: optional`. Com o CSS em linha, a primeira pintura do backoffice vem antes, e uma face que não chegou até ela fica na substituta até a próxima carga. Pela revisão, isso acontece numa primeira visita em 4G rápido. Não foi medido de novo aqui. É um custo do D29 no backoffice, e fica com Marco (abaixo).
 10. **O HTML do backoffice.** Está na tabela de tamanhos acima, com os valores da revisão.
+
+**Gates da revisão.**
+- `pnpm lint` (os mesmos 3 avisos), `pnpm test` (3.207 testes), `env -u DATABASE_URL pnpm build` e `openspec validate --all --strict` (41 itens) passam.
+- e2e contra `next start`, o comando completo sem `--admin`. Em 1440×900, 216 casos e 3.174 asserções, com uma falha: `n1:css em linha`, cujo passo novo até o resumo levava a troca de idioma para `/pt-BR/summary`, e o caso esperava `/pt-BR`. Corrigido em 4d75a95; de novo, o caso passa com 58 asserções. Em 390×844, 217 casos e 3.172 asserções, nenhuma falha.
+- De novo, depois de tudo: `n1:fontes atrasadas` e `n1:fontes atrasadas nas páginas`, 227 asserções, nenhuma falha; `admin:foco` com banco, acima.
+- Lighthouse 12.8.2 por `scripts/lighthouse.mjs`, celular, só `devtools`, mediana de 5, contra este build, com a carga da máquina (média de 1 minuto) em 2,74 no começo e 4,25 no fim. Durante os e2e ela ficou entre 6,4 e 6,9, e o Lighthouse esperou o fim deles.
+
+| Página | Antes (978db2f, acima) | Depois (nota · LCP · FCP) | CLS | Elemento LCP |
+|---|---|---|---|---|
+| `/en/career` | 96 · 1,74 · 0,87, CLS 0,122 | 100 · 1,74 · 0,87 | 0 | o texto de apoio, do HTML |
+| `/pt-BR/career` | não medida | 100 · 1,72 · 0,88 | 0 | o texto de apoio, do HTML |
+| `/en` | 99 · 1,72 · 1,03 | 99 · 1,72 · 1,03 | 0 | o carro, do HTML |
+
+  A carreira tem nota 100 nas 5 execuções, nos dois idiomas. A 412 px do Lighthouse, o texto de apoio da carreira não muda de número de linhas; a 390 px, sim (tarefa 2.11).
 
 **O LCP da home.** Nada do que mudou na revisão chega à home. A capa, os números e os botões são das páginas internas: `cover.tsx` e `page.module.css` não entram na rota da home, e `figures.ts` roda no servidor. O HTML de `/en` continua com 109,1 kB em gzip. Fora isso, a revisão mudou só testes e textos.
 
