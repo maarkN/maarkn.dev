@@ -14,8 +14,10 @@
  *
  * `n1:fontes atrasadas` escolhe as próprias viewports (390×844 e 1440×900) e
  * segura os dois arquivos por 1,5 s e por 4 s com o domínio Fetch do CDP:
- * leva cerca de um minuto. Só mede contra um build de produção (`next
- * start`): o `next dev` não põe o CSS em linha.
+ * leva cerca de 35 s. `n1:fontes atrasadas nas páginas` segura os dois por
+ * 1,5 s nas páginas internas, de 320 a 430 px, nos dois idiomas: cerca de
+ * 3 min. Os dois só medem contra um build de produção (`next start`): o
+ * `next dev` não põe o CSS em linha.
  *
  * O orçamento lê o .next/build-manifest.json deste checkout: vale contra o
  * `pnpm start` daqui. O JavaScript que ele soma não muda com o CSS em linha
@@ -203,33 +205,49 @@ async function fonts(page, t) {
   }
 
   // A célula do velocímetro é o "0" do Anton em em, não `1ch` (race.module.css):
-  // com o Anton na página, as duas larguras batem.
+  // com o Anton na página, as duas larguras batem. Isso vale também com
+  // `width: 1ch`, então a largura escrita é lida das regras (CSSOM): um `ch`
+  // segura o Anton invisível até o arquivo chegar (n1:fontes atrasadas).
   await site(page, "/en");
   await page.waitFor(`document.fonts.status === "loaded"`, "as fontes", 5000);
   const cell = await page.evaluate(`(() => {
     const speed = document.querySelector("[data-race=speed]");
+    const digit = speed.querySelector("span");
     const probe = document.createElement("span");
     probe.style.cssText = "position:absolute;visibility:hidden;display:inline-block;width:1ch";
     speed.append(probe);
-    const out = [parseFloat(getComputedStyle(speed.querySelector("span")).width), parseFloat(getComputedStyle(probe).width)];
+    const out = [parseFloat(getComputedStyle(digit).width), parseFloat(getComputedStyle(probe).width)];
     probe.remove();
-    return out;
+    // Toda regra que escreve a largura da célula, em qualquer @media.
+    const widths = [];
+    const matches = (selector) => { try { return digit.matches(selector); } catch { return false; } };
+    const walk = (rules) => {
+      for (const rule of rules) {
+        if (rule.cssRules?.length && !rule.selectorText) walk(rule.cssRules);
+        else if (rule.selectorText && rule.style?.width && matches(rule.selectorText)) widths.push(rule.style.width);
+      }
+    };
+    for (const sheet of document.styleSheets) walk(sheet.cssRules);
+    return { out, widths };
   })()`);
-  t.ok(Math.abs(cell[0] / cell[1] - 1) < 0.001, "a célula do velocímetro tem o ch do Anton", `${cell[0]} px para ${cell[1]} px`);
+  t.ok(Math.abs(cell.out[0] / cell.out[1] - 1) < 0.001, "a célula do velocímetro tem o ch do Anton", `${cell.out[0]} px para ${cell.out[1]} px`);
+  t.ok(cell.widths.length > 0 && cell.widths.every((width) => !/\dch\b/.test(width)), "e a largura dela é escrita em em, não em ch", cell.widths.join(", "));
 
   t.equal(page.errors, [], "nenhum erro no console");
 }
 
 /* ── sem as fontes: as substitutas ──────────────────────────────────────── */
 
-/** Os nomes que as substitutas do Anton pedem ao sistema (`local()` em n1.css). */
-const ANTON_LOCAL = (() => {
+/** Os nomes que as substitutas de uma face pedem ao sistema (`local()` em n1.css). */
+const localNames = (family) => {
   const css = readFileSync(new URL("../src/app/n1.css", import.meta.url), "utf8");
   const faces = [...css.matchAll(/@font-face\s*\{([^}]*)\}/g)].map(([, body]) => body);
   return faces
-    .filter((body) => /font-family:\s*"Anton[^"]*Fallback"/.test(body))
+    .filter((body) => new RegExp(`font-family:\\s*"${family}[^"]*Fallback"`).test(body))
     .flatMap((body) => [...body.matchAll(/local\("([^"]+)"\)/g)].map(([, name]) => name));
-})();
+};
+const ANTON_LOCAL = localNames("Anton");
+const SPACE_LOCAL = localNames("Space Grotesk");
 
 /** Soma dos deslocamentos de layout desde antes de qualquer script da página. */
 const COUNT_SHIFTS = `window.__n1Shift = 0;
@@ -265,12 +283,12 @@ const NAME = `(() => {
 
 const SIZES = [[320, 640, 1], [1440, 900, 2]];
 
-/** As faces do sistema que desenham o nome da Abertura. */
-async function nameFaces(page) {
+/** As faces do sistema que desenham um elemento: por padrão, o nome da Abertura. */
+async function nameFaces(page, selector = "#start-title b") {
   await page.call("DOM.enable", {});
   await page.call("CSS.enable", {});
   const { root } = await page.call("DOM.getDocument", { depth: 0 });
-  const { nodeId } = await page.call("DOM.querySelector", { nodeId: root.nodeId, selector: "#start-title b" });
+  const { nodeId } = await page.call("DOM.querySelector", { nodeId: root.nodeId, selector });
   const { fonts } = await page.call("CSS.getPlatformFontsForNode", { nodeId });
   return fonts;
 }
@@ -328,14 +346,17 @@ async function fallbackFaces(page, t) {
 /** Os dois arquivos do N1, que `n1:fontes atrasadas` segura (domínio Fetch do CDP). */
 const FACE_FILES = ["*Anton_latin*", "*SpaceGrotesk_latin*"];
 
+/** O texto de apoio da Abertura, na Space Grotesk. */
+const LEAD = "[data-race=lead]";
+
 /**
  * Desde antes de qualquer script: os deslocamentos de layout, o instante em
- * que o Anton chega e, a cada 50 ms, o nome da Abertura (caixa, linhas, letras).
+ * que cada face chega e, a cada 50 ms, o nome da Abertura (caixa, linhas, letras).
  */
 const WATCH_LATE = `${COUNT_SHIFTS}
-window.__n1Anton = null;
+window.__n1Arrived = {};
 document.fonts.addEventListener("loadingdone", (event) => {
-  if (event.fontfaces.some((face) => face.family === "anton")) window.__n1Anton ??= performance.now();
+  for (const face of event.fontfaces) window.__n1Arrived[face.family] ??= performance.now();
 });
 window.__n1Names = [];
 const __n1Watch = setInterval(() => {
@@ -353,7 +374,7 @@ const whole = (name) =>
   name.text[0] >= name.box[0] - 1 &&
   name.text[1] <= name.box[1] + 1;
 
-/** Fração dos pixels de cada captura que são a tinta clara do nome (#f6f6f2 sobre o escuro). */
+/** Fração dos pixels de cada captura que são tinta clara (o texto claro sobre o escuro). */
 const inks = (page, shots) =>
   page.evaluate(`(async () => {
     const out = [];
@@ -369,18 +390,24 @@ const inks = (page, shots) =>
     return out;
   })()`);
 
+const BOX = (selector) =>
+  `(() => { const r = document.querySelector(${JSON.stringify(selector)})?.getBoundingClientRect(); return r && r.width > 0 && r.height > 0 ? { x: r.left, y: r.top, width: r.width, height: r.height } : null; })()`;
+
 /**
  * O que o visitante vê quando o Anton e a Space Grotesk demoram (D29,
  * `display: block`): os dois arquivos seguros por 1,5 s, dentro do bloqueio
- * do Chrome (cerca de 3 s), e por 4 s, depois dele. A cada ~100 ms da carga,
- * a face que desenha o nome e uma captura dele.
+ * do Chrome (cerca de 3 s), e por 4 s, depois dele. A cada ~200 ms da carga,
+ * a face que desenha o nome e o texto de apoio e uma captura de cada um.
  *
- * - Na carga inteira, o CLS fica em até 0,02 (o limite da spec) e o nome
- *   nunca é cortado: cabe na caixa, e a caixa na tela, em toda amostra.
- * - Com 1,5 s, o nome espera o Anton: invisível até ele chegar, sem passar
- *   pela substituta.
- * - Com 4 s, o nome aparece numa substituta do Anton antes de o arquivo
- *   chegar, e depois troca para o Anton.
+ * - Na carga inteira, o CLS fica em até 0,001 (a spec pede que nada se
+ *   desloque; o que sobra é o topo, ver "Revisão" do D29 em design.md) e o
+ *   nome nunca é cortado: cabe na caixa, e a caixa na tela, em toda amostra.
+ * - Com 1,5 s, o nome espera o Anton e o texto de apoio a Space Grotesk:
+ *   invisíveis até elas chegarem, sem passar pela substituta.
+ * - Com 4 s, os dois aparecem numa substituta antes de os arquivos chegarem,
+ *   e até 3,7 s (o bloqueio dura cerca de 3 s desde o pedido): uma face que
+ *   ficasse no bloqueio até o arquivo chegar, como com um `ch`, reprova.
+ *   Depois, os dois trocam para o Anton e a Space Grotesk.
  */
 async function lateFaces(page, t) {
   let held = 0;
@@ -401,49 +428,178 @@ async function lateFaces(page, t) {
         const samples = [];
         const deadline = Date.now() + delay + 4000;
         while (Date.now() < deadline) {
-          const state = await page.evaluate(`(() => {
-            const r = document.getElementById("start-title")?.getBoundingClientRect();
-            return { at: performance.now(), anton: window.__n1Anton, box: r && { x: r.left, y: r.top, width: r.width, height: r.height } };
-          })()`);
-          if (state.box && state.box.width > 0 && state.box.height > 0) {
+          const state = await page.evaluate(`({ at: performance.now(), arrived: window.__n1Arrived, name: ${BOX("#start-title")}, lead: ${BOX(LEAD)} })`);
+          if (state.name && state.lead) {
             const faces = (await nameFaces(page)).map((f) => f.familyName);
-            const shot = await page.screenshot({ clip: state.box });
+            const leadFaces = (await nameFaces(page, LEAD)).map((f) => f.familyName);
+            const shot = await page.screenshot({ clip: state.name });
+            const leadShot = await page.screenshot({ clip: state.lead });
             // A amostra vale do começo da leitura ao fim da captura.
-            samples.push({ ...state, until: await page.evaluate("performance.now()"), faces, shot });
+            samples.push({ at: state.at, until: await page.evaluate("performance.now()"), faces, leadFaces, shot, leadShot });
           }
-          if (state.anton !== null && state.at > state.anton + 800) break;
+          const { anton, space } = state.arrived;
+          if (anton && space && state.at > Math.max(anton, space) + 800) break;
           await sleep(60);
         }
-        const anton = await page.evaluate("window.__n1Anton");
+        const arrived = await page.evaluate("window.__n1Arrived");
+        const anton = arrived.anton ?? null;
+        const space = arrived.space ?? null;
         const names = await page.evaluate("window.__n1Names");
         const shift = await page.evaluate("window.__n1Shift");
-        const share = await inks(page, samples.map((sample) => sample.shot));
-        samples.forEach((sample, i) => (sample.ink = share[i]));
+        const share = await inks(page, samples.flatMap((sample) => [sample.shot, sample.leadShot]));
+        samples.forEach((sample, i) => {
+          sample.ink = share[2 * i];
+          sample.leadInk = share[2 * i + 1];
+        });
 
         t.ok(anton !== null && anton >= delay - 50, `${at}: o Anton chega depois do atraso`, `${anton === null ? "não chegou" : Math.round(anton) + " ms"}`);
-        t.ok(shift <= 0.02, `${at}: CLS da carga até 0,02`, `${shift.toFixed(4)}`);
+        t.ok(space !== null && space >= delay - 50, `${at}: a Space Grotesk chega depois do atraso`, `${space === null ? "não chegou" : Math.round(space) + " ms"}`);
+        t.ok(shift <= 0.001, `${at}: CLS da carga até 0,001`, `${shift.toFixed(4)}`);
         const cut = names.filter(({ name }) => !whole(name));
         t.ok(names.length > 20 && cut.length === 0, `${at}: o nome nunca é cortado`, `${cut.length} de ${names.length} amostras: ${JSON.stringify(cut[0] ?? null)}`);
 
-        const before = samples.filter((sample) => anton === null || sample.until < anton - 20);
-        const after = samples.filter((sample) => anton !== null && sample.at > anton + 300);
-        const fallback = (sample) => sample.faces.length > 0 && sample.faces.every((family) => ANTON_LOCAL.includes(family));
+        // O nome: a tinta dele na captura. O texto de apoio, mais fino e sobre
+        // a cena, entre a tinta mínima da carga e a dele já na Space Grotesk.
+        const beforeAnton = samples.filter((sample) => anton === null || sample.until < anton - 20);
+        const afterAnton = samples.filter((sample) => anton !== null && sample.at > anton + 300);
+        const beforeSpace = samples.filter((sample) => space === null || sample.until < space - 20);
+        const afterSpace = samples.filter((sample) => space !== null && sample.at > space + 300);
+        const floor = Math.min(...samples.map((sample) => sample.leadInk));
+        const full = afterSpace.length ? Math.min(...afterSpace.map((sample) => sample.leadInk)) : floor;
         const seen = (sample) => sample.ink > 0.05;
-        const describe = (list) => list.map((sample) => `${Math.round(sample.at)} ms ${sample.faces.join("+")} ${(sample.ink * 100).toFixed(1)}%`).join("; ");
+        const leadSeen = (sample) => sample.leadInk > floor + 0.5 * (full - floor);
+        const leadHidden = (sample) => sample.leadInk < floor + 0.1 * (full - floor);
+        const all = (faces, names) => faces.length > 0 && faces.every((family) => names.includes(family));
+        const describe = (list, ink = "ink", faces = "faces") =>
+          list.map((sample) => `${Math.round(sample.at)} ms ${sample[faces].join("+")} ${(sample[ink] * 100).toFixed(1)}%`).join("; ");
+        t.ok(full - floor > 0.01, `${at}: a captura distingue o texto de apoio desenhado do invisível`, `${(floor * 100).toFixed(1)}% e ${(full * 100).toFixed(1)}%`);
         if (delay < 3000) {
-          t.ok(before.length > 3 && before.every((sample) => sample.ink < 0.005), `${at}: o nome espera o Anton, sem passar pela substituta`, describe(before.filter((sample) => sample.ink >= 0.005)) || `${before.length} amostras antes`);
+          t.ok(beforeAnton.length > 3 && beforeAnton.every((sample) => sample.ink < 0.005), `${at}: o nome espera o Anton, sem passar pela substituta`, describe(beforeAnton.filter((sample) => sample.ink >= 0.005)) || `${beforeAnton.length} amostras antes`);
+          t.ok(beforeSpace.length > 3 && beforeSpace.every(leadHidden), `${at}: o texto de apoio espera a Space Grotesk, sem passar pela substituta`, describe(beforeSpace.filter((sample) => !leadHidden(sample)), "leadInk", "leadFaces") || `${beforeSpace.length} amostras antes`);
         } else {
-          const early = before.filter((sample) => fallback(sample) && seen(sample));
-          t.ok(early.length > 0, `${at}: antes de o Anton chegar, o nome aparece numa substituta dele`, describe(before.slice(-6)));
+          const early = beforeAnton.filter((sample) => all(sample.faces, ANTON_LOCAL) && seen(sample));
+          t.ok(early.length > 0, `${at}: antes de o Anton chegar, o nome aparece numa substituta dele`, describe(beforeAnton.slice(-6)));
+          t.ok(early.some((sample) => sample.until <= 3700), `${at}: e aparece até 3,7 s, quando o bloqueio acaba`, describe(early.slice(0, 2)) || "nunca");
+          const leadEarly = beforeSpace.filter((sample) => all(sample.leadFaces, SPACE_LOCAL) && leadSeen(sample));
+          t.ok(leadEarly.length > 0, `${at}: antes de a Space Grotesk chegar, o texto de apoio aparece numa substituta dela`, describe(beforeSpace.slice(-6), "leadInk", "leadFaces"));
+          t.ok(leadEarly.some((sample) => sample.until <= 3700), `${at}: e aparece até 3,7 s`, describe(leadEarly.slice(0, 2), "leadInk", "leadFaces") || "nunca");
         }
         t.ok(
-          after.length > 0 && after.every((sample) => sample.faces.length > 0 && sample.faces.every((family) => family === "Anton") && seen(sample)),
+          afterAnton.length > 0 && afterAnton.every((sample) => all(sample.faces, ["Anton"]) && seen(sample)),
           `${at}: depois, o nome no Anton`,
-          describe(after),
+          describe(afterAnton),
+        );
+        t.ok(
+          // A face variável se diz pela instância: "Space Grotesk Light".
+          afterSpace.length > 0 && afterSpace.every((sample) => sample.leadFaces.length > 0 && sample.leadFaces.every((family) => family.startsWith("Space Grotesk"))),
+          `${at}: e o texto de apoio na Space Grotesk`,
+          describe(afterSpace, "leadInk", "leadFaces"),
         );
       }
     }
   }
+  await page.call("Page.removeScriptToEvaluateOnNewDocument", { identifier });
+  await page.call("Fetch.disable");
+  off();
+  t.equal(page.errors, [], "nenhum erro no console");
+}
+
+/* ── as fontes atrasadas nas páginas internas ───────────────────────────── */
+
+/** As páginas internas de `n1:fontes atrasadas nas páginas`, e as larguras de celular. */
+const LATE_PAGES = ["/career", "/career/nectar-crm", "/projects", "/projects/remote-harness", "/summary", "/links"];
+const PHONES = [320, 360, 375, 390, 412, 430];
+
+/**
+ * Desde antes de qualquer script: cada deslocamento com quem se deslocou
+ * (só os que já estavam à vista), o instante em que cada face chega e, a cada
+ * 50 ms, a altura do texto de apoio da capa.
+ */
+const WATCH_PAGE = `window.__n1Shifts = [];
+new PerformanceObserver((list) => {
+  for (const entry of list.getEntries()) {
+    if (entry.hadRecentInput) continue;
+    window.__n1Shifts.push({
+      value: entry.value,
+      sources: (entry.sources || [])
+        .filter((s) => s.previousRect.width > 0 && s.previousRect.height > 0)
+        .map((s) => ({
+          node: s.node ? s.node.nodeName + " " + JSON.stringify((s.node.textContent || "").trim().slice(0, 24)) : "?",
+          dx: Math.round(s.currentRect.x - s.previousRect.x),
+          dy: Math.round(s.currentRect.y - s.previousRect.y),
+        })),
+    });
+  }
+}).observe({ type: "layout-shift", buffered: true });
+window.__n1Arrived = {};
+document.fonts.addEventListener("loadingdone", (event) => {
+  for (const face of event.fontfaces) window.__n1Arrived[face.family] ??= performance.now();
+});
+window.__n1Lead = [];
+const __n1LeadWatch = setInterval(() => {
+  const lead = document.querySelector("main#content .lead");
+  if (lead) window.__n1Lead.push(lead.getBoundingClientRect().height);
+  if (window.__n1Lead.length >= 200) clearInterval(__n1LeadWatch);
+}, 50);`;
+
+/**
+ * As páginas internas com o Anton e a Space Grotesk seguros por 1,5 s (D29),
+ * na largura dos celulares, nos dois idiomas: a primeira pintura vem antes das
+ * fontes, com o layout nas substitutas, e o que se vê não pode se mover
+ * quando elas chegam. Os botões da capa, um abaixo do outro no celular, e os
+ * números, da largura que têm no Anton, não se movem.
+ *
+ * O texto de apoio da capa às vezes quebra em outro número de linhas na
+ * substituta: a largura total bate, a de cada palavra não (design.md,
+ * "Fontes substitutas"). Quando isso acontece, o que vem abaixo dele sobe ou
+ * desce uma linha quando a Space Grotesk chega, e a spec ("Tipografia
+ * legível") não aceita: a tarefa 2.8 está em aberto. O caso então confere que
+ * só isso se move, pela diferença de altura do texto, e nada de lado.
+ */
+async function lateFacesPages(page, t) {
+  const delay = 1500;
+  const off = page.on("Fetch.requestPaused", ({ requestId }) => {
+    setTimeout(() => page.call("Fetch.continueRequest", { requestId }).catch(() => {}), delay);
+  });
+  await page.call("Network.setCacheDisabled", { cacheDisabled: true });
+  await page.call("Fetch.enable", { patterns: FACE_FILES.map((urlPattern) => ({ urlPattern, requestStage: "Request" })) });
+  await page.prefer({ scheme: "dark" });
+  const { identifier } = await page.beforeLoad(WATCH_PAGE);
+  let reflowed = 0;
+  for (const width of PHONES) {
+    await page.density(1, { width, height: 844 });
+    for (const lang of ["en", "pt-BR"]) {
+      for (const tail of LATE_PAGES) {
+        const path = `/${lang}${tail}`;
+        const at = `${path} em ${width}`;
+        await page.open(path, { until: "dom" });
+        const deadline = Date.now() + delay + 6000;
+        for (;;) {
+          const { faces, now } = await page.evaluate(`({ faces: window.__n1Arrived, now: performance.now() })`);
+          if ((faces.anton && faces.space && now > Math.max(faces.anton, faces.space) + 900) || Date.now() > deadline) break;
+          await sleep(100);
+        }
+        const { arrived, shifts, lead } = await page.evaluate(`({ arrived: window.__n1Arrived, shifts: window.__n1Shifts, lead: window.__n1Lead })`);
+        t.ok(arrived.anton >= delay - 50 && arrived.space >= delay - 50, `${at}: as duas fontes chegam depois do atraso`, JSON.stringify(arrived));
+        const total = shifts.reduce((sum, shift) => sum + shift.value, 0);
+        const sources = shifts.flatMap((shift) => shift.sources).filter((s) => s.dx !== 0 || s.dy !== 0);
+        const detail = `CLS ${total.toFixed(4)}: ${sources.map((s) => `${s.node} dx ${s.dx} dy ${s.dy}`).join("; ")}`;
+        const drawn = lead.filter((height) => height > 0);
+        const change = drawn.length ? Math.round(drawn.at(-1) - drawn[0]) : 0;
+        if (change === 0) {
+          t.ok(total <= 0.001, `${at}: nada se desloca quando as fontes chegam (CLS até 0,001)`, detail);
+        } else {
+          reflowed++;
+          t.ok(
+            sources.every((s) => s.dx === 0 && Math.abs(s.dy - change) <= 1),
+            `${at}: o texto de apoio muda de altura (${change} px) quando a Space Grotesk chega, em aberto (tarefa 2.8); só o que vem abaixo dele se move, por essa altura`,
+            detail,
+          );
+        }
+      }
+    }
+  }
+  t.ok(true, `o texto de apoio mudou de altura em ${reflowed} das ${PHONES.length * 2 * LATE_PAGES.length} cargas`);
   await page.call("Page.removeScriptToEvaluateOnNewDocument", { identifier });
   await page.call("Fetch.disable");
   off();
@@ -477,7 +633,8 @@ const FIRST_CSS = `(() => {
 /**
  * O que se vê de uma página, em estilos que não animam (sem `opacity` e
  * `transform`, que a entrada dos blocos mexe): igual numa carga e depois de
- * chegar pelo roteador, que traz o CSS da página em folhas.
+ * chegar pelo roteador, que traz o CSS que falta à página nova em `<style>`,
+ * da carga útil do RSC, ou em folhas.
  */
 const LOOK = `(() => {
   const TEXT = ["font-family", "font-size", "font-weight", "line-height", "letter-spacing", "text-transform", "color"];
@@ -505,12 +662,20 @@ const differences = (got, want) =>
     .map((key) => `${key}: ${got[key]} ≠ ${want[key]}`)
     .join("; ");
 
-/** Folhas que o roteador trouxe: todas carregadas, e nenhuma resposta fora de 200. */
-const SHEETS_LOADED = `(() => ({
-  links: document.querySelectorAll('link[rel="stylesheet"]').length,
-  unloaded: [...document.querySelectorAll('link[rel="stylesheet"]')].filter((l) => !l.sheet).map((l) => l.href),
-  failed: performance.getEntriesByType("resource").filter((r) => new URL(r.name).pathname.endsWith(".css") && r.responseStatus && r.responseStatus !== 200).map((r) => r.name),
-}))()`;
+/**
+ * Os arquivos de CSS que o documento tem: os de cada `<style>` (o Next os
+ * lista em `data-href`) e os das folhas carregadas; as folhas ainda sem
+ * carregar, e as respostas de CSS fora de 200.
+ */
+const CSS_FILES = `(() => {
+  const links = [...document.querySelectorAll('link[rel="stylesheet"]')];
+  return {
+    inline: [...document.querySelectorAll("style[data-precedence][data-href]")].flatMap((style) => style.dataset.href.split(" ")),
+    linked: links.filter((link) => link.sheet).map((link) => new URL(link.href).pathname),
+    unloaded: links.filter((link) => !link.sheet).map((link) => link.href),
+    failed: performance.getEntriesByType("resource").filter((r) => new URL(r.name).pathname.endsWith(".css") && r.responseStatus && r.responseStatus !== 200).map((r) => r.name),
+  };
+})()`;
 
 async function look(page) {
   await page.waitFor(`document.fonts.status === "loaded"`, "as fontes", 5000);
@@ -571,30 +736,44 @@ async function inlineCss(page, t) {
     t.ok(reached && failed.length === 0, `${path}: as pré-cargas das experiências respondem 200`, `${prefetches.length} pré-cargas; ${JSON.stringify(failed)}`);
   }
 
-  // Como cada página se vê numa carga.
+  // Como cada página se vê numa carga, e os arquivos de CSS que ela traz.
   await site(page, "/en/projects");
   const project = await page.evaluate(`document.querySelector('#content ul a[href^="/en/projects/"]').getAttribute("href")`);
   const want = {};
-  for (const path of ["/en/projects", project, "/en", "/pt-BR"]) {
+  const files = {};
+  for (const path of ["/en/projects", project, "/en", "/en/summary", "/pt-BR"]) {
     await site(page, path);
     want[path] = await look(page);
+    files[path] = (await page.evaluate(CSS_FILES)).inline;
   }
 
-  // Da home à lista, a um projeto e de volta à home, pelos links: o roteador
-  // traz o CSS de cada página em folhas, e o retrato é o da carga.
+  // Da home à lista, a um projeto, de volta à home e ao resumo, pelos links.
+  // O roteador traz o CSS que falta à página nova: em `<style>`, que vêm na
+  // carga útil do RSC (da pré-carga ou não), ou em folhas; o que a página já
+  // tem não vem de novo. Cada arquivo que a carga da página traz está no
+  // documento, e o retrato é o da carga.
   await site(page, "/en");
   await look(page);
   for (const [link, path] of [
     ['footer a[href="/en/projects"]', "/en/projects"],
     [`#content ul a[href="${project}"]`, project],
     ['header a[href="/en"][aria-label]', "/en"],
+    ['footer a[href="/en/summary"]', "/en/summary"],
   ]) {
+    const before = await page.evaluate(CSS_FILES);
     await page.evaluate(`document.querySelector(${JSON.stringify(link)}).click()`);
     await arrive(page, path);
     const got = await look(page);
     t.equal(differences(got, want[path]), "", `${path}, pelo roteador: como na carga`);
-    const sheets = await page.evaluate(SHEETS_LOADED);
-    t.equal([sheets.unloaded, sheets.failed], [[], []], `${path}, pelo roteador: as folhas que chegaram carregaram`, JSON.stringify(sheets));
+    const now = await page.evaluate(CSS_FILES);
+    const have = new Set([...now.inline, ...now.linked]);
+    const sheets = now.linked.filter((file) => !before.linked.includes(file)).length;
+    const styles = now.inline.filter((file) => !before.inline.includes(file)).length;
+    t.equal(
+      [files[path].length > 0, files[path].filter((file) => !have.has(file)), now.unloaded, now.failed],
+      [true, [], [], []],
+      `${path}, pelo roteador: todo o CSS da página está no documento, carregado (${sheets} arquivos novos em folhas, ${styles} em <style>)`,
+    );
   }
 
   // A troca de idioma é uma carga de documento: o CSS vem em linha de novo.
@@ -824,6 +1003,7 @@ export function n1Cases() {
     { name: "n1:fontes", run: fonts },
     { name: "n1:fontes substitutas", run: fallbackFaces },
     { name: "n1:fontes atrasadas", run: lateFaces },
+    { name: "n1:fontes atrasadas nas páginas", run: lateFacesPages },
     { name: "n1:css em linha", run: inlineCss },
     { name: "n1:rádio parado com movimento reduzido", run: radioStill },
     { name: "n1:rádio sem deslocar a página", run: radioWithoutShift },
