@@ -17,13 +17,18 @@ import {
   signalOpacity,
   signalPath,
   signalSeen,
+  signalStartY,
   TALK_MOBILE_MAX,
   talkFold,
   type SignalEnds,
 } from "@/lib/n1/talk";
 import styles from "./talk.module.css";
 
-/** Where the phone of the projects is (group 5): its stage carries `data-phone-stage` and `data-app`. */
+/**
+ * Where the phone of the projects is (group 5): its stage carries
+ * `data-phone-stage` and `data-app`; the phone is its first child, and the
+ * row of the phone's tools comes after it.
+ */
 const STAGE = `#projects [${PHONE_STAGE_ATTR}]`;
 
 /** The documentation's place in the section, as laid out: its fold (a transform) is not counted. */
@@ -104,9 +109,10 @@ export function TalkSignal() {
       const at = phone.getBoundingClientRect();
       if (at.width === 0 && at.height === 0) return null;
       const open = appOpen(phone.getAttribute(PHONE_STAGE_ATTR), phone.getAttribute(PHONE_APP_ATTR));
+      const handset = phone.firstElementChild instanceof HTMLElement ? phone.firstElementChild.offsetHeight : null;
       return {
         x0: at.left + at.width / 2 - box.left,
-        y0: (open ? at.bottom + 4 : at.bottom) - box.top,
+        y0: signalStartY(at, handset, open) - box.top,
         x1: docAt.x + doc.offsetWidth * 0.35,
         y1: docAt.y,
       };

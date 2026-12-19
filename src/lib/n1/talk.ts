@@ -200,6 +200,19 @@ export const PHONE_APP_ATTR = "data-app";
 export const appOpen = (stage: string | null, app: string | null) =>
   !!app || stage === "app" || stage === "expanded";
 
+/**
+ * Where the signal leaves the phone, in px of the viewport (prototype,
+ * `wireSignal`). The stage holds the phone and, under it, the row of its
+ * tools, kept in its place but unseen on the home screen. With an app open,
+ * 4 px under the stage, below the tools that now show; on the home screen,
+ * the phone's own foot: the stage's top plus the phone's height as laid out
+ * (its tilt, a transform, is not counted). Without the phone, the stage's foot.
+ */
+export function signalStartY(stage: { top: number; bottom: number }, phoneHeight: number | null, open: boolean): number {
+  if (open) return stage.bottom + 4;
+  return phoneHeight ? stage.top + phoneHeight : stage.bottom;
+}
+
 /** From the phone (`x0`, `y0`) to the documentation (`x1`, `y1`), in px of the section; `y0` is above it, negative. */
 export type SignalEnds = { x0: number; y0: number; x1: number; y1: number };
 

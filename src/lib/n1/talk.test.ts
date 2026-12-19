@@ -27,6 +27,7 @@ import {
   signalOpacity,
   signalPath,
   signalSeen,
+  signalStartY,
   talkFold,
 } from "./talk";
 
@@ -202,6 +203,11 @@ describe("the scroll", () => {
     expect(appOpen("app", "dermagenix")).toBe(true);
     expect(appOpen("expanded", null)).toBe(true);
     expect(appOpen(null, "doctorx")).toBe(true);
+    // The stage of group 5: the phone (560 px), 14 px of gap, then its tools (38 px), unseen at home.
+    const stage = { top: 100, bottom: 100 + 560 + 14 + 38 };
+    expect(signalStartY(stage, 560, false)).toBe(660);
+    expect(signalStartY(stage, 560, true)).toBe(stage.bottom + 4);
+    expect(signalStartY(stage, null, false)).toBe(stage.bottom);
   });
 
   const ends = { x0: 1000, y0: -380, x1: 820, y1: 120 };
