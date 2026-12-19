@@ -8,15 +8,20 @@ import localFont from "next/font/local";
  * [lang] layout names without preloading it (`--font-caskaydia`,
  * document-fonts.ts): it only draws small labels (D28).
  *
- * `display: "optional"`, as the faces of the site before N1: one that misses
- * the first paint waits for the next page load, so nothing moves when it
- * arrives. Both are on the first screen (the name, the support line), so both
- * are preloaded.
+ * `display: "block"` (D29): the text in these faces waits for them, so the
+ * first paint, with the CSS inlined in the HTML (`experimental.inlineCss`,
+ * next.config.ts), is already drawn in Anton and Space Grotesk. With
+ * `optional` the stylesheets arrived before the faces and the whole page was
+ * drawn in the fallbacks for the visit. Both are on the first screen (the
+ * name, the support line), so both are preloaded.
  *
- * A page drawn without them (a slow connection, a face that arrives after the
- * first paint, a blocked file) uses the metric-matched fallbacks of n1.css
- * ("Anton Fallback" and its kin, "Space Grotesk Fallback"), so it wraps as it
- * will with them. `adjustFontFallback: false` because next/font can only scale
+ * The wait has an end: past the browser's block period (about 3 s in
+ * Chrome), and at once when a file fails, the text is drawn in the
+ * metric-matched fallbacks of n1.css ("Anton Fallback" and its kin, "Space
+ * Grotesk Fallback"), and the face takes their place when it arrives. They
+ * have its width and its line box, so the lines break where they will with
+ * it and the swap moves nothing (`n1:fontes atrasadas`, `n1:fontes
+ * substitutas`). `adjustFontFallback: false` because next/font can only scale
  * Arial, measured on lowercase: for Anton, always in capitals, its Arial came
  * out 28% wider than the face and cut the name of the opening.
  *
@@ -29,7 +34,7 @@ const anton = localFont({
   src: "./fonts/Anton-latin.woff2",
   variable: "--font-anton",
   weight: "400",
-  display: "optional",
+  display: "block",
   adjustFontFallback: false,
 });
 
@@ -38,7 +43,7 @@ const space = localFont({
   src: "./fonts/SpaceGrotesk-latin.woff2",
   variable: "--font-space",
   weight: "300 700",
-  display: "optional",
+  display: "block",
   adjustFontFallback: false,
 });
 

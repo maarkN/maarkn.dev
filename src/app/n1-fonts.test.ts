@@ -2,6 +2,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { brotliDecompressSync } from "node:zlib";
 import { describe, expect, it, vi } from "vitest";
 import { readN1Dark } from "@/lib/n1/tokens";
+import nextConfig from "../../next.config";
 
 /* next/font is a compiler transform: here it only records what each face asks for. */
 const requested = vi.hoisted(() => [] as Record<string, unknown>[]);
@@ -121,10 +122,19 @@ describe("the faces of N1", () => {
     // next/font's would come first in the variable and always win (Arial is everywhere).
     expect(requested).toHaveLength(2);
     for (const options of requested) {
-      expect(options.display).toBe("optional");
       expect(options.adjustFontFallback).toBe(false);
       expect(options.preload).not.toBe(false);
     }
+  });
+
+  it("are waited for, with the CSS in the HTML (D29)", () => {
+    // The text waits for the face, and nothing else holds the first paint: no stylesheet to fetch.
+    for (const options of requested) expect(options.display).toBe("block");
+    expect(nextConfig.experimental?.inlineCss).toBe(true);
+    // With the CSS in each segment's prefetch, the career's `[slug]` (about 2.06 kB gzip) sat at
+    // the default 2,048 bytes Next folds into a child, and the router asked for files that did
+    // not exist. Inlining stays on: without it, a link back to the first page keeps its `#hash`.
+    expect(nextConfig.experimental?.prefetchInlining).toEqual({ maxSize: 4096 });
   });
 
   it("are each followed by fallbacks that download nothing, then a generic family", () => {
@@ -170,7 +180,7 @@ describe("the faces of N1", () => {
     }
   });
 
-  it("measure text in em, not in `ch`, which follows the fallback's narrower \"0\"", () => {
+  it("measure text in em, never in `ch`, which follows the fallback's narrower \"0\" and holds the face back", () => {
     const sheets = [
       "src/app/n1.css",
       ...readdirSync("src/components/n1", { recursive: true, encoding: "utf8" })
@@ -180,9 +190,10 @@ describe("the faces of N1", () => {
     const tokens = readN1Dark();
     for (const sheet of sheets) {
       const css = readFileSync(sheet, "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
-      // A digit cell (`width: 1ch`) follows the digits of whatever face draws them, as it should.
+      // Not even a digit cell: Chrome keeps a face whose `ch` it reads in its block period until
+      // the file arrives, past the 3 s after which the fallback should draw (race.module.css, `.speed`).
       const measures = [...css.matchAll(/[\w-]+:[^;{}]*\b\d+(\.\d+)?ch\b[^;{}]*/g)].map(([declaration]) => declaration.trim());
-      expect(measures.filter((declaration) => declaration !== "width: 1ch"), sheet).toEqual([]);
+      expect(measures, sheet).toEqual([]);
       for (const [, weight] of css.matchAll(/var\(--ch-(\d+)\)/g)) expect(tokens[`--ch-${weight}`], `${sheet}: --ch-${weight}`).toMatch(/^0\.64\d+em$/);
     }
   });

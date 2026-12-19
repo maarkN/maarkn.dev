@@ -42,9 +42,13 @@ const CSP_ENFORCED = [
  *     block in the same file is *not* a blocker: CSP does not apply to
  *     non-executable script types.) The alternative, `'unsafe-inline'`, would
  *     make `script-src` decorative, so it is not used here.
- *  2. `style-src 'self'` — Radix UI (admin) and Sonner (toasts) set inline
- *     `style` attributes and inject `<style>` elements at runtime. Those need
- *     the same nonce plumbing, or `'unsafe-inline'` scoped to styles.
+ *  2. `style-src 'self'` — every page's CSS is inlined in the HTML as
+ *     `<style>` elements (`experimental.inlineCss` below, D29), and Radix UI
+ *     (admin) and Sonner (toasts) set inline `style` attributes and inject
+ *     `<style>` elements at runtime. The report-only policy reports them all.
+ *     Enforcing it needs the same nonce plumbing (Next puts the request's
+ *     nonce on the `<style>` elements it inlines), or `'unsafe-inline'`
+ *     scoped to styles.
  *
  * `img-src` keeps a broad `https:` on purpose: blog posts are raw Ghost HTML
  * (`src/app/[lang]/(site)/blog/[slug]/page.tsx`) and the Ghost host comes from
@@ -255,6 +259,31 @@ const nextConfig: NextConfig = {
     // 186 kB of render-blocking CSS on the home, against 117 kB with `graph`.
     // `node scripts/e2e-site.mjs --only "n1-páginas:sem holograma"` checks it.
     cssChunking: "graph",
+    // The CSS goes in the HTML as `<style>` elements, with no stylesheet to
+    // wait for: the home's first paint, the launch car its LCP, no longer
+    // waits for 8 render-blocking requests (D29, with `display: "block"` in
+    // n1-fonts.ts; the measures are in openspec/changes/n1-redesign/design.md,
+    // "LCP da home"). Global: the backoffice and the CLI version get it too,
+    // and only a production build does it (`next dev` keeps the links). The
+    // cost: the CSS is sent again with every HTML, never cached apart, and on
+    // a first load it goes twice, in the `<style>` elements and in the RSC
+    // payload. A client navigation fetches the CSS of the page it reaches as
+    // stylesheets, as before. `node scripts/e2e-site.mjs --only "n1:css em
+    // linha"` checks it.
+    inlineCss: true,
+    // With the CSS inlined, a segment's prefetch data carries the text of its
+    // CSS too. The `[slug]` segment of an experience (its not-found, with the
+    // inner pages' cover) is about 2.06 kB gzip, and the slug alone put it on
+    // either side of the default 2,048 bytes up to which Next folds a segment
+    // into its child's prefetch. Next decides per page, the router reuses the
+    // decision it learned from one experience for all of them, and the
+    // career's prefetches asked for files that did not exist (404 in the
+    // console). At 4,096 every experience folds it the same way; the parent
+    // segments of the site are under 0.5 kB or over 5.9 kB. Not `false`:
+    // without inlining, the route the first load learned keeps its `#hash`,
+    // and a link back to that page writes it into the address again
+    // (`career-anchor:`).
+    prefetchInlining: { maxSize: 4096 },
     serverActions: {
       // The sent document (a PDF of up to 3 MB, `SENT_DOCUMENT_MAX_BYTES`) is
       // attached from the dossier by a Server Action, and the multipart body

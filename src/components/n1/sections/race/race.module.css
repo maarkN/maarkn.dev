@@ -497,14 +497,19 @@
   margin-left: 8px;
   font-size: 10px;
 }
-/* Three cells as wide as a "0": the number never moves what is next to it. */
+/* Three cells as wide as Anton's "0" (1012 of 2048 units): the number never
+   moves what is next to it, nor when Anton takes the fallback's place. Not
+   `1ch`: Chrome keeps a face whose metrics a `ch` reads in its block period
+   until the file arrives, and with `display: block` the whole name of the
+   opening stayed invisible past the 3 s after which the fallback should draw
+   it (`n1:fontes atrasadas`). */
 .speed {
   font: 400 34px / 0.97 var(--face-display);
   letter-spacing: 0;
 }
 .speed span {
   display: inline-block;
-  width: 1ch;
+  width: 0.4941em;
   text-align: center;
 }
 .rev {

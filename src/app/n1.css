@@ -213,11 +213,12 @@
 }
 
 /* ── the fallbacks: what draws the text until Anton and Space Grotesk arrive ─
-   `display: optional` keeps the first paint's face for the whole visit, so a
-   page drawn without the files (a slow connection, a face that misses the
-   first paint, a blocked request) stays in these. Each one has the width of
-   the web face and its box: the lines break where they break with Anton and
-   Space Grotesk, the line boxes are as tall, and nothing is cut.
+   `display: block` (n1-fonts.ts, D29) keeps the text invisible while a face
+   loads, up to the browser's block period (about 3 s in Chrome); past it, and
+   at once when a file fails, the text draws in these, and the face takes
+   their place when it arrives. Each one has the width of the web face and
+   its box: the lines break where they break with Anton and Space Grotesk,
+   the line boxes are as tall, nothing is cut, and the swap moves nothing.
 
    `size-adjust` is the width of the text the pages set in the face (both
    dictionaries, every page, weighted by font size; Anton in capitals, as it
