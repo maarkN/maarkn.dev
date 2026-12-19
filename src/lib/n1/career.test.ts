@@ -1,0 +1,149 @@
+import { describe, expect, it } from "vitest";
+import en from "@/dictionaries/en.json";
+import ptBR from "@/dictionaries/pt-BR.json";
+import { projects } from "@/lib/projects";
+import { isOwn } from "@/lib/site/projects";
+import { techLogo } from "@/lib/tech/logos";
+import { timeline } from "@/lib/timeline";
+import { toolkit } from "@/lib/toolkit";
+import {
+  careerCounts,
+  careerLists,
+  companyName,
+  EMPLOYER_PROJECTS,
+  MENTEES,
+  OVERVIEW_STACK,
+  twoDigits,
+} from "./career";
+import { hangarScale, journey, portraitFrame, portraitOpen, STILL_PORTRAIT } from "./motion/career";
+
+const slugs = (list: readonly { slug: string }[]) => list.map((item) => item.slug);
+
+describe("Trajetória's groups, from the seed (no database)", () => {
+  const lists = careerLists(timeline, projects);
+
+  it("lists every experience of the career page in Carreira, newest first", () => {
+    expect(lists.career.map((entry) => entry.key)).toEqual(timeline.map((entry) => entry.key));
+  });
+
+  it("puts the projects with public code in Autorais, the same rule as the projects page", () => {
+    expect(slugs(lists.own).sort()).toEqual(slugs(projects.filter(isOwn)).sort());
+    expect(lists.own).toHaveLength(5);
+  });
+
+  it("puts the client projects in Consultoria, leaving out the ones built as an employee", () => {
+    expect(lists.consulting).toHaveLength(9);
+    for (const slug of Object.keys(EMPLOYER_PROJECTS)) expect(slugs(lists.consulting)).not.toContain(slug);
+    for (const project of lists.consulting) expect(isOwn(project)).toBe(false);
+  });
+
+  it("keeps every employer project in the seed and every experience it names in the timeline", () => {
+    for (const [slug, key] of Object.entries(EMPLOYER_PROJECTS)) {
+      expect(slugs(projects), slug).toContain(slug);
+      expect(timeline.map((entry) => entry.key), key).toContain(key);
+    }
+  });
+
+  it("orders projects by year, newest first, the curated order breaking ties", () => {
+    for (const list of [lists.consulting, lists.own]) {
+      const years = list.map((project) => project.year);
+      expect(years).toEqual([...years].sort().reverse());
+    }
+    const of2026 = slugs(lists.consulting.filter((project) => project.year === "2026"));
+    expect(of2026).toEqual(slugs(projects.filter((project) => of2026.includes(project.slug))));
+  });
+
+  it("counts each group, as the filters show it", () => {
+    expect(careerCounts(lists)).toEqual([
+      { group: "career", count: timeline.length },
+      { group: "consulting", count: 9 },
+      { group: "own", count: 5 },
+    ]);
+    expect(twoDigits(9)).toBe("09");
+    expect(twoDigits(12)).toBe("12");
+  });
+});
+
+describe("Trajetória's groups, from the database", () => {
+  const row = (slug: string, year: string, extra: object = {}) => ({ slug, year, sourceVisibility: "private", links: {}, ...extra });
+
+  it("places a project created in the backoffice by its code: public repository in Autorais, otherwise Consultoria", () => {
+    const lists = careerLists(timeline, [
+      row("new-client", "2027"),
+      row("new-own", "2027", { sourceVisibility: "public", links: { repo: "https://github.com/maarkN/new" } }),
+      row("go-v2-fiscal-backend", "2026"),
+    ]);
+    expect(slugs(lists.consulting)).toEqual(["new-client"]);
+    expect(slugs(lists.own)).toEqual(["new-own"]);
+  });
+
+  it("hides a group with nothing in it, and the others stay", () => {
+    const lists = careerLists(timeline, [row("only-client", "2025")]);
+    expect(careerCounts(lists).map(({ group }) => group)).toEqual(["career", "consulting"]);
+    expect(careerCounts(careerLists([], [])).length).toBe(0);
+  });
+});
+
+describe("the numbers and the Resumo, with their sources (D13)", () => {
+  it("takes the mentees from the Imobitech experience", () => {
+    expect(MENTEES).toBe("4");
+    expect(en.career.details.imobitech.responsibilities.join(" ")).toMatch(/four developers/);
+    expect(ptBR.career.details.imobitech.responsibilities.join(" ")).toMatch(/quatro desenvolvedores/);
+  });
+
+  it("says the years and the products of bigNumbers in the Resumo", () => {
+    const years = en.bigNumbers.items.years.value;
+    const products = en.bigNumbers.items.projects.value;
+    expect(en.site.n1.overview.reach).toContain(years);
+    expect(en.site.n1.overview.reach).toContain(products);
+    expect(ptBR.site.n1.overview.reach).toContain(`Mais de ${years.replace("+", "")} anos`);
+    expect(ptBR.site.n1.overview.reach).toContain(`mais de ${products.replace("+", "")} produtos`);
+  });
+
+  it("lists in the Resumo only technologies of the toolkit, each with its logo", () => {
+    const known = Object.values(toolkit).flat().map((tool) => tool.name);
+    for (const name of OVERVIEW_STACK) {
+      expect(known, name).toContain(name);
+      expect(techLogo(name), name).not.toBeNull();
+    }
+  });
+
+  it("titles each experience of Carreira in both languages, and only experiences of the timeline", () => {
+    const keys = timeline.map((entry) => entry.key);
+    expect(Object.keys(ptBR.site.n1.career.roles)).toEqual(keys);
+    expect(Object.keys(en.site.n1.career.roles)).toEqual(keys);
+  });
+
+  it("shows a company without the note after its name", () => {
+    expect(companyName("Maarkn Dev Solutions · Consulting")).toBe("Maarkn Dev Solutions");
+    expect(companyName("Imobitech")).toBe("Imobitech");
+  });
+});
+
+describe("the scroll scenes of the end of the home", () => {
+  it("fills Trajetória's line as the list goes up the screen", () => {
+    expect(journey({ top: 900, height: 1000 }, 900)).toBe(0);
+    expect(journey({ top: 85, height: 1000 }, 900)).toBeCloseTo(0.5);
+    expect(journey({ top: -600, height: 1000 }, 900)).toBe(1);
+  });
+
+  it("opens the portrait as it rises, and its last frame is the photo whole without the helmet", () => {
+    expect(portraitOpen({ top: 900, height: 600 }, 900)).toBe(0);
+    expect(portraitOpen({ top: 100, height: 600 }, 900)).toBe(1);
+    const closed = portraitFrame(0);
+    expect(closed.photo).toBe(0);
+    expect(closed.helmet.opacity).toBe(1);
+    expect(STILL_PORTRAIT.photo).toBe(1);
+    expect(STILL_PORTRAIT.helmet.opacity).toBe(0);
+    expect(STILL_PORTRAIT.rings).toBe(50);
+    const half = portraitFrame(0.5);
+    expect(half.helmet.opacity).toBeGreaterThan(0);
+    expect(half.helmet.opacity).toBeLessThan(1);
+  });
+
+  it("brings the hangar closer only while the contact is below the top of the screen", () => {
+    expect(hangarScale({ top: 900, height: 800 }, 900)).toBeCloseTo(1.14);
+    expect(hangarScale({ top: 450, height: 800 }, 900)).toBeCloseTo(1.07);
+    expect(hangarScale({ top: -10, height: 800 }, 900)).toBe(1);
+  });
+});

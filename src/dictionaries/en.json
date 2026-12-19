@@ -2095,20 +2095,133 @@
       },
       "career": {
         "kicker": "2020 to present",
-        "title": "Experience."
+        "title": "Experience.",
+        "numbers": {
+          "label": "The career in numbers",
+          "years": "years in software",
+          "products": "products and platforms",
+          "models": "products with language models",
+          "mentees": "developers I mentor"
+        },
+        "filters": "What the list shows",
+        "groups": {
+          "career": "Career",
+          "consulting": "Consulting",
+          "own": "Personal"
+        },
+        "shown": "{group}: {count} items.",
+        "cv": "Download CV · PDF",
+        "now": "present",
+        "all": "Show all experience ({count})",
+        "allProjects": "Show all projects ({count})",
+        "less": "Show less",
+        "experience": "See the experience",
+        "project": "See the project",
+        "roles": {
+          "imobitech": "Tech lead",
+          "freelance": "Independent consultant and AI solutions architect",
+          "nectar": "Senior developer",
+          "sevencred": "Full stack software engineer",
+          "collectprime": "Volunteer maintainer",
+          "ecto": "Senior full stack developer",
+          "vendorhub": "Frontend specialist",
+          "ecto1": "Full stack developer",
+          "collectgram1": "Frontend developer"
+        }
       },
       "about": {
         "kicker": "About me",
-        "title": "Hi, I’m Marco."
+        "title": "Hi, I’m Marco.",
+        "body": {
+          "first": "I live in Goiânia, Brazil. My favorite part of programming is tracking a problem down to where it starts. Sometimes the fix is a database query. Sometimes it’s taking a button off the screen.",
+          "second": "I watch Formula 1 for the engineering behind each lap. In aviation, I’m drawn to how crews learn from every incident. I bring both to the teams I work with."
+        },
+        "photo": "Marco Filho",
+        "links": "Profiles",
+        "newTab": "(opens in a new tab)",
+        "playlist": {
+          "open": "Playlist",
+          "title": "Playlist",
+          "lead": "While coding, I switch between electronic music and classic rock. Pick one of the two or suggest a song.",
+          "tracks": "Soundtracks",
+          "electronic": "Electronic",
+          "rock": "Classic rock",
+          "loading": "Loading the sound…",
+          "noAudio": "No audio",
+          "form": "Suggest a song",
+          "song": "Song title",
+          "artist": "Artist",
+          "add": "Add to the list",
+          "missingSong": "Write the song’s title.",
+          "missingArtist": "Write the artist.",
+          "duplicate": "That song is already in the list.",
+          "added": "Added to this browser’s list.",
+          "note": "Suggestions stay in this browser only.",
+          "list": "Suggestions",
+          "spotify": "Search on Spotify, opens in a new tab"
+        }
       },
       "contact": {
         "kicker": "Contact · Goiânia, Brazil",
-        "title": "Let’s talk."
+        "title": "Let’s talk.",
+        "body": "Tell me about your team, an open role or the product you want to get off the ground.",
+        "email": "Email",
+        "copy": "Copy email",
+        "write": "Write a message",
+        "form": "Message to Marco",
+        "name": "Your name",
+        "from": "Your email",
+        "company": "Company (optional)",
+        "message": "What’s on your mind?",
+        "send": "Send message",
+        "sending": "Sending…",
+        "errors": {
+          "name": "Write your name, with 2 to 80 characters.",
+          "email": "Write an email address like name@company.com.",
+          "company": "Shorten the company name to 120 characters.",
+          "message": "Write at least 10 characters, and at most 4,000."
+        },
+        "sent": {
+          "title": "Message sent.",
+          "body": "I read every message and reply within a couple of working days.",
+          "again": "Write another"
+        },
+        "failed": {
+          "title": "The message did not go out.",
+          "body": "What you wrote is still here. Try again, or write to {email}."
+        },
+        "retry": "Try again",
+        "wait": "Wait {seconds}s before sending another message."
       },
       "overview": {
         "title": "Marco Filho.",
-        "placeholder": "The one-minute overview lands here. Meanwhile, it is on the summary page.",
-        "page": "Open the 1-minute summary"
+        "role": "Senior Full Stack Engineer / Tech Lead",
+        "place": "Goiânia, Brazil · UTC−3",
+        "reach": "6+ years in engineering across 20+ products.",
+        "available": "Open to senior roles, remote or with relocation.",
+        "facts": "At a glance",
+        "leadership": {
+          "label": "Leadership",
+          "text": "I mentor four developers at Imobitech, where I led the CRM backend’s move from TypeScript to Go in under two months."
+        },
+        "products": {
+          "label": "Products",
+          "text": "At Nectar, I took Talk+ calling to production at about 60% lower cost per service than Twilio, and led AI call transcription."
+        },
+        "stack": {
+          "label": "Technologies"
+        },
+        "languages": {
+          "label": "Languages",
+          "text": "Native Portuguese, and English every day at work."
+        },
+        "cv": "CV · PDF",
+        "channels": "Channels",
+        "linkedin": "LinkedIn",
+        "github": "GitHub",
+        "projects": "Projects",
+        "summary": "1-minute summary",
+        "newTab": "(opens in a new tab)"
       },
       "radio": {
         "title": "Radio"

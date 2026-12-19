@@ -43,7 +43,7 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
       <Talk t={t} lang={lang} />
       <Method t={t} />
       <Stack t={t} />
-      <Career t={t} />
+      <Career t={t} locale={lang} />
       <About t={t} />
       <Contact t={t} />
     </main>

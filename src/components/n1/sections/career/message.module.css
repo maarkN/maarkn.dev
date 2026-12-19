@@ -1,0 +1,69 @@
+/* The message window (message-window.tsx). Measures of the prototype's
+   chapters.css (.form): 15px labels, 16px between fields. */
+
+.form {
+  display: block;
+}
+.send {
+  margin-top: 16px;
+}
+.send[aria-disabled="true"] {
+  cursor: progress;
+}
+.trap {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+.live:empty {
+  display: none;
+}
+.wait {
+  margin-top: 14px;
+  color: var(--ice);
+  font-size: 15px;
+  font-weight: 600;
+}
+.failed,
+.sent {
+  margin-top: 18px;
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #ffffff08;
+}
+.failed {
+  border-color: #ff5b1b66;
+}
+.failed:focus,
+.sent:focus {
+  outline: none;
+}
+.failed:focus-visible,
+.sent:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+.sent {
+  margin-top: 0;
+}
+.resultTitle {
+  font-size: 18px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+.failed :global(.fine),
+.sent :global(.fine) {
+  margin: 6px 0 14px;
+  color: var(--text-2);
+}
+.failed a {
+  color: var(--text);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.again {
+  margin-top: 2px;
+}

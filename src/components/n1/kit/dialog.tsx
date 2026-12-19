@@ -89,12 +89,21 @@ export function Dialog({
     if (!dialog) return;
     if (open) {
       dialog.removeAttribute("data-closing");
+      // Open already but not holding the page: React's development mode ran the
+      // unmount below and mounted it again (a window downloaded after the click
+      // mounts open). It holds the page again, so closing it works.
+      if (!locked.current) lockScroll();
+      locked.current = true;
       if (dialog.open) return;
       opener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
       restoreFocus.current = true;
-      if (!locked.current) lockScroll();
-      locked.current = true;
       dialog.showModal();
+      // A panel taller than the screen scrolls, and Chrome gives a scrolling box
+      // the focus before what is inside it: the close button takes it, as in any
+      // other window.
+      if (document.activeElement === panel.current) {
+        panel.current?.querySelector<HTMLElement>(`.${styles.dialogHead} button`)?.focus();
+      }
       return;
     }
     if (!locked.current) return;
