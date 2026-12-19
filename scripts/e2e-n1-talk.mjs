@@ -140,9 +140,11 @@ async function phone(page, t) {
   const sizes = await page.evaluate(`(() => {
     const doc = document.querySelector(${JSON.stringify(DOC)});
     const small = [...doc.querySelectorAll("button, summary, a")].filter((el) => el.checkVisibility() && el.getBoundingClientRect().height < 44);
-    return { width: document.documentElement.scrollWidth, small: small.map((el) => el.textContent.trim().slice(0, 30)) };
+    // Contra a largura visível: com barra de rolagem clássica (macOS com mouse), ela tem 15 px a menos que 390.
+    const root = document.documentElement;
+    return { width: root.scrollWidth, visible: root.clientWidth, small: small.map((el) => el.textContent.trim().slice(0, 30)) };
   })()`);
-  t.equal(sizes.width, 390, "sem rolagem lateral em 390 px");
+  t.ok(sizes.width === sizes.visible && sizes.visible > 370, "sem rolagem lateral em 390 px", JSON.stringify(sizes));
   t.equal(sizes.small, [], "todo controle da documentação tem 44 px de altura");
   t.equal(
     await page.evaluate(`getComputedStyle(document.querySelector("#talk [class*=intro]")).position`),

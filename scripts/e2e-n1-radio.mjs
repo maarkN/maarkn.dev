@@ -268,12 +268,19 @@ async function phone(page, t) {
   const box = await page.evaluate(`(() => {
     const panel = ${$(WINDOW)}.firstElementChild.getBoundingClientRect();
     const field = ${$(FIELD)}.getBoundingClientRect();
-    return { left: panel.left, right: innerWidth - panel.right, bottom: innerHeight - panel.bottom, top: panel.top, field: field.bottom <= innerHeight, width: document.documentElement.scrollWidth };
+    // A largura visível, a de um elemento fixo: com barra de rolagem clássica (macOS com mouse), o lugar
+    // dela fica guardado com a janela aberta (n1.css, \`scrollbar-gutter\`) e a janela se centra nos 375 px ao lado.
+    const probe = document.createElement("div");
+    probe.style.cssText = "position:fixed;inset:0;visibility:hidden;pointer-events:none";
+    document.body.append(probe);
+    const visible = probe.getBoundingClientRect().width;
+    probe.remove();
+    return { left: panel.left, right: visible - panel.right, bottom: innerHeight - panel.bottom, top: panel.top, field: field.bottom <= innerHeight, width: document.documentElement.scrollWidth, visible };
   })()`);
   t.ok(box.bottom >= 14 && box.bottom <= 16, "a janela assenta no pé da tela, a 15 px", JSON.stringify(box));
   t.ok(Math.abs(box.left - box.right) <= 1, "centrada", JSON.stringify(box));
   t.ok(box.top >= 0 && box.field, "inteira à vista, com o campo", JSON.stringify(box));
-  t.ok(box.width <= 390, "sem rolagem para o lado", `${box.width}`);
+  t.ok(box.width <= box.visible, "sem rolagem para o lado", `${box.width}`);
   t.equal(page.errors, [], "nenhum erro no console");
 }
 
