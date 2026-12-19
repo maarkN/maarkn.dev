@@ -4,14 +4,17 @@
  * "Executar exemplo" e "Limpar resultado"), o celular sem rolagem lateral e
  * com alvos de 44 px, a introdução fixada ao lado da documentação (não em tela
  * baixa), a dobra e o sinal do telefone nos dois sentidos da rolagem, e nada
- * disso com movimento reduzido.
+ * disso com movimento reduzido. Também: a home aberta por uma âncora abaixo do
+ * Talk+, ou recarregada abaixo dele, para no lugar (o HTML do servidor já tem
+ * a altura da página que responde), e a documentação sem JavaScript.
  *
  * O telefone dos projetos (grupo 5) é posto à mão quando ainda não existe:
- * um elemento com `data-phone-stage` dentro de `#projects`, o contrato que o
- * sinal lê.
+ * um palco com `data-phone-stage` dentro de `#projects`, feito como o do
+ * grupo 5 (o telefone, e abaixo dele a fileira das ferramentas, que na tela
+ * inicial guarda o lugar sem aparecer), o contrato que o sinal lê.
  */
 import { readFileSync } from "node:fs";
-import { site } from "./e2e-chrome.mjs";
+import { scrollStopped, site } from "./e2e-chrome.mjs";
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const pt = JSON.parse(readFileSync(new URL("../src/dictionaries/pt-BR.json", import.meta.url), "utf8")).site.n1.talk;
@@ -32,14 +35,37 @@ const placeTalk = async (page, join) => {
   await sleep(400);
 };
 
-/** O telefone dos projetos, ou um no lugar dele. */
+/** O telefone dos projetos, ou um no lugar dele: o telefone, 14 px, e a fileira de 38 px das ferramentas. */
 const PHONE = `(() => {
   const projects = document.getElementById("projects");
   if (!projects || projects.querySelector("[data-phone-stage]")) return;
   const stage = document.createElement("div");
   stage.setAttribute("data-phone-stage", "home");
-  stage.style.cssText = "position:absolute;left:55%;bottom:90px;width:290px;height:560px";
+  stage.style.cssText = "position:absolute;left:55%;bottom:90px;width:290px;display:grid;gap:14px";
+  const phone = document.createElement("div");
+  phone.style.cssText = "height:560px";
+  const tools = document.createElement("div");
+  tools.style.cssText = "height:38px;display:flex;gap:8px";
+  for (let i = 0; i < 2; i++) {
+    const button = document.createElement("button");
+    button.disabled = true;
+    button.style.cssText = "visibility:hidden;width:120px";
+    tools.appendChild(button);
+  }
+  stage.append(phone, tools);
   projects.appendChild(stage);
+})()`;
+
+/** Onde a linha do meio sai, e onde ficam o pé do telefone e o do palco, em px da tela. */
+const START = `(() => {
+  const d = document.querySelector("#talk [data-scene] path:nth-of-type(2)").getAttribute("d");
+  const y0 = Number(d.split(" ")[1]);
+  const stage = document.querySelector("#projects [data-phone-stage]");
+  return {
+    line: Math.round((document.getElementById("talk").getBoundingClientRect().top + y0) * 10) / 10,
+    foot: Math.round((stage.getBoundingClientRect().top + stage.firstElementChild.offsetHeight) * 10) / 10,
+    stage: Math.round(stage.getBoundingClientRect().bottom * 10) / 10,
+  };
 })()`;
 
 const SIGNAL = `(() => {
@@ -160,6 +186,15 @@ async function scrollScenes(page, t) {
   await placeTalk(page, 450);
   const half = await page.evaluate(SIGNAL);
   t.ok(half.live && half.opacity > 0.9, "o sinal aparece com a seção", JSON.stringify(half));
+  const home = await page.evaluate(START);
+  t.ok(Math.abs(home.line - home.foot) <= 1 && home.stage - home.foot > 40, "na tela inicial, as linhas saem do pé do telefone, não do das ferramentas", JSON.stringify(home));
+  await page.evaluate(`document.querySelector("#projects [data-phone-stage]").setAttribute("data-app", "dermagenix")`);
+  await sleep(250);
+  const app = await page.evaluate(START);
+  t.ok(Math.abs(app.line - (app.stage + 4)) <= 1, "com um app aberto, elas saem 4 px abaixo das ferramentas", JSON.stringify(app));
+  await page.evaluate(`document.querySelector("#projects [data-phone-stage]").removeAttribute("data-app")`);
+  await sleep(250);
+  t.ok(Math.abs((await page.evaluate(START)).line - home.foot) <= 1, "e voltam ao pé do telefone quando ele volta à tela inicial");
   await placeTalk(page, 120);
   t.equal((await page.evaluate(SIGNAL)).fold, "", "no lugar, a documentação fica reta, sem transform");
   await placeTalk(page, 700);
@@ -185,6 +220,65 @@ async function reduced(page, t) {
   );
 }
 
+/** Onde a seção da âncora para, e onde devia parar (a margem do topo, ou o fim da página). */
+const LANDED = (id) => `(() => {
+  const el = document.getElementById(${JSON.stringify(id)});
+  const want = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) + (parseFloat(getComputedStyle(el).scrollMarginTop) || 0);
+  const top = el.getBoundingClientRect().top;
+  const bottom = Math.ceil(scrollY + innerHeight) >= document.documentElement.scrollHeight - 1;
+  return { top: Math.round(top), want: Math.round(want), ok: Math.abs(top - want) <= 2 || (bottom && top >= want - 2) };
+})()`;
+
+/**
+ * Endereços abaixo do Talk+: os da N1 e os antigos (spec site-home, "Endereços
+ * antigos da home"). Os idiomas se alternam, para que cada um seja uma carga de
+ * verdade: só trocar a âncora não carregaria a página de novo.
+ */
+const BELOW = ["/pt-BR#career", "/en#solve", "/pt-BR#about", "/en#tech"];
+
+async function anchorsBelow(page, t, { width, height }) {
+  await page.density(1, { width, height });
+  for (const path of BELOW) {
+    await site(page, path);
+    await scrollStopped(page);
+    const at = await page.evaluate(LANDED(path.split("#")[1]));
+    t.ok(at.ok, `${path} em ${width}×${height}: a seção para sob o topo`, JSON.stringify(at));
+  }
+  // Recarregar abaixo do Talk+: a página volta ao mesmo ponto.
+  await site(page, "/pt-BR");
+  await page.evaluate(`(() => {
+    document.documentElement.style.scrollBehavior = "auto";
+    scrollTo(0, document.getElementById("career").getBoundingClientRect().top + scrollY - 100);
+  })()`);
+  await sleep(400);
+  await page.reload();
+  await page.waitFor(`!!document.querySelector(${JSON.stringify(`${DOC}[data-ready]`)})`, "a página responder de novo");
+  await scrollStopped(page);
+  const top = await page.evaluate(`Math.round(document.getElementById("career").getBoundingClientRect().top)`);
+  t.ok(Math.abs(top - 100) <= 2, `recarregada em ${width}×${height}, a Trajetória fica onde estava`, `${top} px`);
+  t.equal(page.errors, [], "nenhum erro no console");
+}
+
+async function withoutScript(page, t) {
+  await page.call("Emulation.setScriptExecutionDisabled", { value: true });
+  await page.prefer({ scheme: "dark" });
+  await page.open("/pt-BR");
+  const doc = await page.evaluate(`(() => {
+    const doc = document.querySelector(${JSON.stringify(DOC)});
+    const shown = (el) => el.checkVisibility() && el.getBoundingClientRect().height > 1;
+    return {
+      routes: [...doc.querySelectorAll("details")].filter(shown).length,
+      titles: [...doc.querySelectorAll("h3")].filter(shown).map((h) => h.textContent),
+      room: [...doc.querySelectorAll("[data-js]")].reduce((sum, el) => sum + el.getBoundingClientRect().height, 0),
+      open: [...doc.querySelectorAll("details[open] summary code")].map((c) => c.textContent),
+    };
+  })()`);
+  t.equal(doc.routes, 17, "sem JavaScript, as 17 rotas à vista");
+  t.equal(doc.titles, Object.values(pt.doc.groups).map((group) => group.label), "cada grupo sob o seu título");
+  t.equal(doc.room, 0, "e nenhum espaço guardado para os filtros e a Executar exemplo");
+  t.equal(doc.open, ["/v1/extensions"], "a primeira rota vem aberta");
+}
+
 export function talkCases() {
   return [
     { name: "n1-talk:documentação", run: documentation },
@@ -193,5 +287,8 @@ export function talkCases() {
     { name: "n1-talk:introdução fixada", run: pinned },
     { name: "n1-talk:dobra e sinal", run: scrollScenes },
     { name: "n1-talk:movimento reduzido", run: reduced },
+    { name: "n1-talk:âncoras abaixo 1440", run: (page, t) => anchorsBelow(page, t, { width: 1440, height: 900 }) },
+    { name: "n1-talk:âncoras abaixo 390", run: (page, t) => anchorsBelow(page, t, { width: 390, height: 844 }) },
+    { name: "n1-talk:sem JavaScript", run: withoutScript },
   ];
 }
