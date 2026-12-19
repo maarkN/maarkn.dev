@@ -648,7 +648,16 @@ Medido contra `next start` (build sem `DATABASE_URL`, 127.0.0.1, HTTP/1.1) com a
 - **A meta local da home (nota ≥ 95 e LCP ≤ 2,0 s no devtools) fica pela metade.** A nota chega a 95 nos dois idiomas, e o LCP fica em 2,31 e 2,33 s. Os achados que seguram o resto:
   - **Fontes contra folhas.** Anton e Space Grotesk são pré-carregadas com `display: optional` (T5). Medido no harness, o navegador só as usa se terminarem antes da última folha que bloqueia a pintura. Anton chegando 10 a 38 ms depois dela já ficou de fora, e a página inteira se desenhou em Arial ("MARCO FILH" cortado no título). Hoje as fontes terminam perto de 1,42 e 1,51 s e as folhas perto de 2,04 s: o harness viu as duas fontes em 8 de 8 cargas (a66779f, 6 de 6). Toda mudança que adiantou as folhas trocou a fonte da página, e é isso que impede o LCP de cair.
   - **O script de boot segura o parser.** `<script id="theme-boot">` é inline no começo do `<body>`, e um script inline espera as folhas carregadas antes dele. O traço mostrou o parser parado na linha 20 dos 613 ms até a chegada do CSS, e o FCP vem 160 a 200 ms depois da última folha. O React escreve as folhas antes de qualquer script do `<head>`, então o script não tem como vir antes delas. Levá-lo para o `<head>` sozinho não mudou nada (95 · 2,32 s).
-  - **HTTP/1.1 com 6 conexões.** As fontes, primeiras no `<head>`, ficam com as primeiras conexões. As folhas (prioridade mais alta) passam o carro na fila, e com 8 folhas o carro só ganha conexão na segunda rodada: é pedido aos 596 ms e termina aos 2.236 ms, dividindo a banda. Fontes, folhas e carro (cerca de 109 kB) começam a chegar perto de 1,19 s e, com essa banda, não terminam antes de cerca de 1,77 s. Com o atraso do parser, o LCP fica perto de 1,95 s mesmo com a ordem perfeita, mantendo as fontes.
+  - **A banda do devtools, não as 6 conexões.** A fila de 6 conexões do HTTP/1.1 (as 8 folhas passando o carro) não se confirmou: na cascata, folhas, fontes e carro são enviados juntos, perto dos 635 ms. Medido de novo em HTTP/2, com um proxy `http2` do Node na frente do `next start` (Lighthouse 12.8.2 no modo devtools, mediana de 3, 412 px a DPR 1,75):
+
+| Página | devtools: nota · LCP (HTTP/1.1) | simulate: nota · LCP (HTTP/1.1) |
+|---|---|---|
+| `/en` | 95 · 2,57 s (2,37 s) | 93 · 3,16 s (85 · 4,16 s) |
+| `/pt-BR` | 95 · 2,58 s (2,34 s) | 94 · 3,08 s |
+| `/en/projects` | 99 · 1,67 s (2,09 s) | 98 · 2,41 s |
+
+  No HTTP/2, o LCP da home piora no devtools. O devtools divide a banda emulada (1,47 Mbps) por igual entre as requisições abertas, sem olhar a prioridade. No HTTP/2, os 13 scripts de prioridade baixa (cerca de 171 KiB) saem perto dos 615 ms, junto com o carro: são 472 KiB em trânsito. No HTTP/1.1 são 300 KiB, porque o Chrome segura esses scripts até perto de 1,9 s. A lista de projetos, cujo LCP é texto, melhora.
+  - **As fontes no HTTP/2.** Anton termina aos 2,10 s e Space Grotesk aos 2,44 s, as duas depois do FCP (2,01 s). Nas 3 execuções o `display: optional` fica com a substituta: o `h1` em "anton Fallback", a Arial do `next/font`. Em toda execução em que a substituta ganhou, nos dois protocolos, o `h1` saiu cortado em "MARCO FILH". As substitutas novas estão em "Fontes substitutas", abaixo.
   - **Fora do caminho crítico.** O HTML termina aos 0,86 s, antes de os dados das outras requisições começarem a chegar, então menos HTML não adianta o LCP. O sprite dos logos (79,7 kB) e a Cascadia (41,6 kB, sem pré-carga) chegam depois do LCP. A espera para pintar o carro já é de 60 a 110 ms.
 - **Tentado e desfeito.** Mesma medida, `/en`, devtools:
 
@@ -669,6 +678,36 @@ Medido contra `next start` (build sem `DATABASE_URL`, 127.0.0.1, HTTP/1.1) com a
 **Para Marco (D23).** O LCP de 2,0 s na home local só vem com uma mudança no que já foi decidido. As opções:
 - mudar o T5: fontes com `display: block` ou embutidas no CSS, e o CSS em linha. A medida deu 99 · 1,75 s, mas o texto espera a fonte e o CLS vai a 0,003;
 - o que o D23 propõe: atrasar a entrada do carro ou reduzir a arte;
-- aceitar 2,3 s locais e medir em produção, onde o HTTP/2 usa uma conexão só e não tem a fila de 6 conexões que segura o carro aqui. Aqui, o carro de 500 px já é a arte reduzida.
+- aceitar 2,3 s locais e medir em produção. O HTTP/2 local não baixa o LCP da home no devtools (2,57 s, porque os scripts dividem a banda com o carro), mas baixa no simulate (de 4,16 para 3,16 s). Só a medida em produção diz quanto vale lá. Aqui, o carro de 500 px já é a arte reduzida.
 
 Também fica com ele aceitar o segundo download do carro no celular (32 ou 58 kB, ocioso) em troca do primeiro mais leve.
+
+### Fontes substitutas (2026-12-19)
+
+Quando Anton e Space Grotesk não terminam antes da primeira pintura, o `display: optional` (T5, que não muda) desenha a página inteira na substituta. Foi assim nas 3 execuções em HTTP/2 do Lighthouse. A substituta era a do `next/font` (`adjustFontFallback: "Arial"`): Arial com `size-adjust` de 91,94%, calculado sobre texto em minúsculas. O Anton é todo em maiúsculas condensadas, e o nome saía 30% mais largo que no Anton, cortado em "MARCO FILH" a 320 e 390 px.
+
+**O que mudou.**
+- `n1-fonts.ts` passa `adjustFontFallback: false`. As substitutas são `@font-face` com `local()` em `n1.css`, nomeadas por `--face-display` e `--face-text`. Cada uma tem `size-adjust` e as métricas verticais (`ascent-override`, `descent-override`, `line-gap-override`) que devolvem a caixa da linha do Anton ou da Space Grotesk. O `size-adjust` vem de um corpus com todo texto que as páginas desenham nas duas fontes, nos dois idiomas, medido com HarfBuzz (o Chrome bate com ele em 0,01%).
+  - Anton: Impact (macOS e Windows, 94,48%). Sem ela, uma condensada em negrito (Arial Narrow, Liberation Sans Narrow, Nimbus Sans Narrow, Roboto Condensed ou Helvetica Neue Condensed, 86,06%). Por último, Arial, Liberation Sans, Helvetica ou Roboto, reduzidas à largura do Anton (71,51%).
+  - Space Grotesk até o peso 579: Verdana ou DejaVu Sans (95%). Do 580 ao 700: Arial Bold e as gêmeas (100,29%). Sem Verdana nem DejaVu (Android, ChromeOS), o texto passa para Arial ou Roboto (108,18%). No Chrome, uma face sem fonte local é pulada, e o texto não cai na face negrita da mesma família. Com a Arial, 27 parágrafos quebram de outro jeito; com a Verdana, 18.
+  - `src/app/n1-fonts.test.ts` lê as métricas dos `.woff2` e confere as faces, as pilhas e as faixas de peso de `n1.css`.
+- **Medidas em `ch` viraram `em`.** O `ch` é a largura do "0" da primeira face disponível. O "0" das substitutas é 6 a 14% mais estreito que o da Space Grotesk, então os parágrafos medidos em `ch` estreitavam junto e quebravam mais. As 30 medidas em `ch` das seções e páginas agora são `calc(N * var(--ch-450))`. `--ch-440`, `--ch-450`, `--ch-500` e `--ch-550` são o `ch` da Space Grotesk em cada peso, em `em`, e `n1:fontes` confere cada um com o `ch` do navegador (diferença até 0,0002). O teste reprova `ch` em CSS do N1, fora a célula de um dígito do velocímetro (`width: 1ch`).
+- **O nome da abertura.** A linha corta só na vertical (`overflow-y: clip`), e no celular os dois nomes quebram linha antes de passar da tela.
+
+**Medido.** Build de produção e Chrome headless, com as duas fontes bloqueadas por `Network.setBlockedURLs`, contra a mesma captura com elas. Cobre a abertura e cada seção da home, a lista de projetos, um projeto, a carreira, o resumo, as notas, os links e o 404, em 320×640, 390×844, 768×1024, 1031×710, 1440×900 e 1920×1080, nos dois idiomas: 96 páginas.
+
+| Sem as fontes, contra com elas | Antes | Depois |
+|---|---|---|
+| Blocos de texto com outro número de linhas | 202 | 54 |
+| Diferença de altura das páginas, somada | 4.151 px | 801 px |
+| Texto cortado ou fora da tela | 10 | 0 |
+| Largura do nome, no Anton = 100% | 130% | 100,4 a 101,4% |
+
+- Antes, os cortes eram o nome a 320 e 390 px, "Vamos conversar?" do contato de 768 a 1920 px, e o parágrafo do método em inglês, alargado pela largura mínima de um título em Arial, a 320 e 390 px. A contagem deixa de fora um rótulo só para leitores de tela, fora da tela de propósito. O que resta são parágrafos de 15 e 16 px com uma linha a mais ou a menos (a largura total bate, a de cada palavra não) e dois números em Anton que cabem numa linha onde o Anton usa duas.
+- `CSS.getPlatformFontsForNode` nas 8 páginas: o Anton desenhado em Impact, a Space Grotesk em Verdana e, do 580 em diante, em Arial Bold.
+- Cada nível das substitutas do Anton, forçado no Chrome desta máquina, deixa o nome entre 99,8 e 101,5% da largura do Anton (Arial Narrow 101,5%, Arial 101,1% a 320 px), com as mesmas linhas e a mesma altura do `h1` e do texto de apoio a 320, 390 e 1440 px. Linux e Android não foram abertos: lá, as medidas vêm dos arquivos (Liberation 2.1.5, DejaVu, Roboto e Roboto Condensed).
+- CLS 0 em toda página e tamanho, com e sem as fontes, fora o 404. O 404 já se deslocava antes, nos dois modos (0,0016 a 0,0186): o `body` sai de 3 px do canto para 0 entre 120 e 300 ms.
+- Com as fontes, nada mudou. Contra o build anterior, 0 linhas e 0 px de diferença nas 96 páginas. Nas capturas de 390 e 1440 px, 106 de 156 são idênticas, e o SSIM mínimo é 0,983, só no relógio da demo do telefone. O mesmo build, capturado duas vezes, dá 0,993.
+- `n1:fontes substitutas` bloqueia as duas fontes a 320 e 1440 px, nos dois idiomas. Confere que o nome é desenhado por uma substituta do Anton, que cabe na caixa e a caixa na tela, que tem as linhas e a largura (até 3%) do Anton, e que o CLS é 0. No build anterior, 8 asserções falham: o nome passa da caixa a 320 px e tem 130% da largura do Anton nos dois tamanhos.
+- Lighthouse em `/en` (devtools, mediana de 3, HTTP/1.1) com outro agente rodando na máquina (carga perto de 8): 92 · 2,43 s, CLS 0. As fontes terminam entre 1,47 e 1,56 s, antes do FCP (2,22 a 2,33 s), e a página se desenha no Anton e na Space Grotesk. O número só serve de comparação nessa carga.
+- e2e contra `next start`, o comando completo sem `--admin`: 213 casos em 1440×900 e 214 em 390×844, nenhuma falha. Gates: `pnpm lint` (os mesmos 3 avisos), `pnpm test` (3.205 testes), `env -u DATABASE_URL pnpm build` e `openspec validate --all --strict` (41 itens) passam.
