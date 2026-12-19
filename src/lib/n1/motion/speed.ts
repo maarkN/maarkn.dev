@@ -22,6 +22,12 @@ export type Speed = {
 export const IDLE_KMH = 80;
 export const MAX_KMH = 327;
 export const REV_BARS = 14;
+/**
+ * The scroll's share of the dial at most. The prototype's 245 stopped the dial
+ * at 325 without a launch; 250 lets a fast scroll alone reach the ceiling the
+ * spec names (`MAX_KMH`), and the dial still never shows more.
+ */
+export const SCROLL_KMH = 250;
 const LAUNCH_MS = 1300;
 const TRAIL_MS = 1130;
 
@@ -47,7 +53,7 @@ export type SpeedFrame = {
 
 export function speedFrame(previous: Speed, y: number, now: number): SpeedFrame {
   const dt = Math.max(1, now - previous.at);
-  const scrolling = clamp((Math.abs(y - previous.y) / dt) * 54, 0, 245);
+  const scrolling = clamp((Math.abs(y - previous.y) / dt) * 54, 0, SCROLL_KMH);
   const velocity = lerp(previous.velocity, scrolling, smoothing(dt, 85));
   const launched = clamp((now - previous.launch) / LAUNCH_MS);
   const target = IDLE_KMH + velocity + (launched < 1 ? Math.sin(launched * Math.PI) * 118 : 0);
