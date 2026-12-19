@@ -150,6 +150,7 @@ function Sessions({
         <Icon name="search" />
         <input
           type="search"
+          name="search"
           aria-label="Search sessions"
           placeholder="Search by name or folder…"
           maxLength={45}

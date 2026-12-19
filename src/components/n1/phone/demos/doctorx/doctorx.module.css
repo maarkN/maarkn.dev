@@ -232,3 +232,31 @@
 [data-expanded] .dx::before {
   height: 5cqw;
 }
+
+/* The window filling a phone, where every control is a 44 px target
+   (kit.module.css): the head keeps its height, the avatar its circle, and
+   "Filtrar" and a card's two icons reach past their row instead of growing it. */
+@media (max-width: 480px) {
+  [data-expanded] .head {
+    padding-block: max(0px, (14.4cqw - 44px) / 2);
+  }
+  [data-expanded] .head > button {
+    margin-inline: min(0px, (9.4cqw - 44px) / 2);
+  }
+  [data-expanded] .head > .avatar {
+    padding: max(0px, (44px - 9.4cqw) / 2);
+    background-clip: content-box;
+  }
+  [data-expanded] .heading button {
+    margin-block: min(0px, (5.35cqw * 1.35 - 44px) / 2);
+  }
+  [data-expanded] .top button {
+    margin-block: min(0px, (9.4cqw - 44px) / 2);
+  }
+  [data-expanded] .top button + button {
+    margin-left: -2.4cqw;
+  }
+  [data-expanded] .top button:last-child {
+    margin-right: -2cqw;
+  }
+}

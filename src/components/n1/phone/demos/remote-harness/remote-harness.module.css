@@ -380,3 +380,21 @@
   background: var(--amber);
   color: #0a0907;
 }
+
+/* The window filling a phone, where every control is a 44 px target
+   (kit.module.css): the groups and the waiting task take the room they
+   need without the space around them, and the settings icon stays put. */
+@media (max-width: 480px) {
+  [data-expanded] .filters {
+    padding-block: 0.6cqw;
+  }
+  [data-expanded] .task {
+    margin-block: 0;
+  }
+  [data-expanded] .head > button {
+    margin-right: min(0px, (8cqw - 44px) / 2);
+  }
+  [data-expanded] .detail button {
+    margin: min(0px, (8cqw - 44px) / 2) min(0px, (7cqw - 44px) / 2);
+  }
+}

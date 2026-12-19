@@ -256,6 +256,7 @@ function Screen({
             <div className={styles.suggestion}>
               {state.edit ? (
                 <textarea
+                  name="suggestion"
                   aria-label="Editar sugestão"
                   rows={3}
                   value={state.draft}
@@ -326,7 +327,7 @@ function Manual({ dispatch, back }: { dispatch: Dispatch; back: () => void }) {
       <form className={clsx(styles.card, styles.padded)} onSubmit={save}>
         <label>
           Anotações
-          <textarea ref={notes} required rows={5} maxLength={400} placeholder="Use apenas dados fictícios" />
+          <textarea ref={notes} name="notes" required rows={5} maxLength={400} placeholder="Use apenas dados fictícios" />
         </label>
         <button type="submit" className={kit.primary}>
           Salvar rascunho

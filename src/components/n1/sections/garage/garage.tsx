@@ -144,7 +144,10 @@ export function Garage({ lang, apps, words, body, start, wallpaper, media }: Pro
   const focusDemo = useRef(false);
   const focusIcon = useRef<AppKey | null>(null);
   const swipe = useRef<number | null>(null);
+  const expandButton = useRef<HTMLButtonElement>(null);
   const tilt = useRef({ x: 0, y: 0, target: { x: 0, y: 0 } });
+  /** The phone's box as laid out, before its turn: read once per pointer visit, again after a scroll. */
+  const tiltBox = useRef<{ left: number; top: number; width: number; height: number } | null>(null);
 
   const phoneStage: PhoneStage = expanded ? "expanded" : open ? "app" : "home";
   const showing = open ?? shown;
@@ -263,6 +266,10 @@ export function Garage({ lang, apps, words, body, start, wallpaper, media }: Pro
         if (part) setViewer(() => part.default);
       });
     }
+    // The window gives the focus back to what had it when it opened. A click
+    // does not focus a button in Safari or Firefox on macOS, so the focus
+    // could still be in the demo, which goes into the window and back.
+    expandButton.current?.focus({ preventScroll: true });
     setExpanded(true);
   };
 
@@ -299,12 +306,31 @@ export function Garage({ lang, apps, words, body, start, wallpaper, media }: Pro
     if (from !== null && from - event.clientY > SWIPE) goHome(false);
   };
 
+  /**
+   * The tilt follows the pointer over the phone as it is laid out, not as it
+   * is turned: the stage is never transformed, and the phone's offsets in it
+   * ignore its own transform. Read on the first move over the phone and again
+   * after a scroll (the stage is sticky between 761 and 1030 px, so the
+   * engine's cached `measure` would not follow it), never per move or frame.
+   */
+  const forgetTiltBox = useCallback(() => {
+    tiltBox.current = null;
+  }, []);
+  useEffect(() => () => window.removeEventListener("scroll", forgetTiltBox), [forgetTiltBox]);
   const onPointerMove = (event: PointerEvent<HTMLDivElement>) => {
-    if (event.pointerType !== "mouse" || !hoverPointer() || !wrap.current) return;
-    tilt.current.target = pointerTilt(event.clientX, event.clientY, wrap.current.getBoundingClientRect());
+    const phone = wrap.current;
+    if (event.pointerType !== "mouse" || !hoverPointer() || !phone || !stage.current) return;
+    if (!tiltBox.current) {
+      const box = stage.current.getBoundingClientRect();
+      tiltBox.current = { left: box.left + phone.offsetLeft, top: box.top + phone.offsetTop, width: phone.offsetWidth, height: phone.offsetHeight };
+      window.addEventListener("scroll", forgetTiltBox, { passive: true });
+    }
+    tilt.current.target = pointerTilt(event.clientX, event.clientY, tiltBox.current);
     requestScene();
   };
   const onPointerLeave = () => {
+    window.removeEventListener("scroll", forgetTiltBox);
+    tiltBox.current = null;
     tilt.current.target = { x: 0, y: 0 };
     requestScene();
   };
@@ -532,7 +558,7 @@ export function Garage({ lang, apps, words, body, start, wallpaper, media }: Pro
             <Icon name="home" />
             <span>{words.homeScreen}</span>
           </button>
-          <button type="button" disabled={!open} aria-haspopup="dialog" onClick={() => void expand()}>
+          <button ref={expandButton} type="button" disabled={!open} aria-haspopup="dialog" onClick={() => void expand()}>
             <Icon name="zoom" />
             <span>{words.expand}</span>
           </button>

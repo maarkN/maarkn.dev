@@ -289,11 +289,11 @@ function Bid({ state, dispatch, now }: { state: DxState; dispatch: Dispatch; now
         </p>
         <label>
           Valor da proposta (R$)
-          <input ref={amount} type="number" required min={1} max={99999} step={0.01} defaultValue={shift.amount} inputMode="decimal" />
+          <input ref={amount} name="amount" type="number" required min={1} max={99999} step={0.01} defaultValue={shift.amount} inputMode="decimal" />
         </label>
         <label>
           Mensagem (opcional)
-          <textarea ref={note} maxLength={120} rows={2} />
+          <textarea ref={note} name="note" maxLength={120} rows={2} />
         </label>
         <button type="submit" className={clsx(kit.primary, styles.primary)}>
           Enviar proposta
@@ -332,7 +332,7 @@ function Chat({ state, dispatch, now }: { state: DxState; dispatch: Dispatch; no
         </div>
         <label>
           Mensagem
-          <input ref={field} required maxLength={90} placeholder="Simulação local" autoComplete="off" />
+          <input ref={field} name="message" required maxLength={90} placeholder="Simulação local" autoComplete="off" />
         </label>
         <button type="submit" className={clsx(kit.primary, styles.primary)}>
           Enviar

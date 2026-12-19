@@ -400,8 +400,12 @@ button.listItem:hover > svg[data-icon] {
   .case {
     grid-area: auto;
   }
+  /* The kicker of the prototype's phone widths: tighter, so the garage's
+     fits one line at 320 px, and nearer the title. */
   .showcase > p {
     margin-top: 0;
+    margin-bottom: 19px;
+    letter-spacing: 0.065em;
   }
   .showcase > h2 {
     font-size: var(--size-h2);
@@ -465,13 +469,15 @@ button.listItem:hover > svg[data-icon] {
     position: relative;
     top: auto;
     align-self: auto;
-    gap: 5px;
+    gap: 3px;
   }
   .tools {
     gap: 17px;
   }
+  /* Controls outside the phone are 44 px targets on a phone (spec "Seções da
+     home", "Celular"); the words stay where the prototype's 40 px put them. */
   .tools button {
-    min-height: 40px;
+    min-height: 44px;
   }
   .case .role {
     margin-top: 0;

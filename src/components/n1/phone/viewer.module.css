@@ -55,6 +55,11 @@ dialog.viewer > div:first-child > div:first-child > button {
     border: 0;
     border-radius: 0;
   }
+  /* The kit's own size: a 44 px target. */
+  dialog.viewer > div:first-child > div:first-child > button {
+    width: 44px;
+    height: 44px;
+  }
   dialog.viewer > div:first-child > div:first-child {
     height: calc(56px + env(safe-area-inset-top));
     padding-top: env(safe-area-inset-top);

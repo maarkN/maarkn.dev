@@ -165,6 +165,17 @@
   [data-expanded] .page {
     padding-bottom: max(4.5cqw, env(safe-area-inset-bottom));
   }
+  /* The window fills a phone: every control is at least a 44 px target
+     (spec "Demonstração ampliada", "Celular"). Where a 44 px box would
+     change a demo's look, the demo's own file keeps it: a circle painted on
+     the content box, a box that reaches past its row. */
+  [data-expanded] .page :is(button, a[href], input, textarea, select, summary) {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  [data-expanded] .title button {
+    margin: min(0px, (9cqw - 44px) / 2) min(0px, (8cqw - 44px) / 2);
+  }
 }
 /* A touch on a field, held at its height (`keepFieldsStill`): 16 px of text,
    so the phone does not zoom the page into it. */
