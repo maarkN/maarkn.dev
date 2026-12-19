@@ -3,8 +3,11 @@
  * n1-redesign, grupo 7): o voo fixado pela rolagem nos dois sentidos, sem
  * anunciar nada; a escolha de uma cena, que desliga a coreografia; as setas
  * que dão a volta; a falha simulada pelo teclado; o voo com movimento
- * reduzido, sem JavaScript e no celular; as áreas da Stack, o feixe e o túnel
- * de vento a até 30 quadros por segundo, só na tela e com a aba visível.
+ * reduzido, sem JavaScript, no celular e no celular baixo (o título nunca sob
+ * o topo); o sol e as luzes da cabine, que andam só com o voo perto da tela;
+ * as áreas da Stack, legíveis sem JavaScript e no papel antes da rolagem, o
+ * feixe e o túnel de vento a até 30 quadros por segundo, só na tela e com a
+ * aba visível.
  *
  * As posições valem para qualquer tamanho de tela: tudo é medido da seção.
  */
@@ -94,6 +97,17 @@ async function byScroll(page, t) {
 async function byChoice(page, t) {
   const m = PT.method;
   await site(page, "/pt-BR");
+  const { root } = await page.call("DOM.getDocument", { depth: 0 });
+  const { nodeIds } = await page.call("DOM.querySelectorAll", {
+    nodeId: root.nodeId,
+    selector: `#method [role=group][aria-label="${m.scenesLabel}"] button`,
+  });
+  const names = [];
+  for (const nodeId of nodeIds) {
+    const { nodes } = await page.call("Accessibility.getPartialAXTree", { nodeId, fetchRelatives: false });
+    names.push(nodes[0]?.name?.value);
+  }
+  t.equal(names, m.scenes.map((s) => s.name), "cada passo se chama pelo nome da cena, sem o número colado");
   const { top, pin } = await page.evaluate(PIN);
   await scrollTo(page, top + pin * 0.3);
   await page.click(`#method [aria-label="${m.scenesLabel}"] button:nth-child(3)`);
@@ -218,6 +232,88 @@ async function withoutScript(page, t) {
     [true, false, false, false],
     "a Stack abre com Backend",
   );
+  await sleep(600);
+  t.equal(await page.evaluate(OPEN_AREA), { opacity: "1", transform: "none" }, "e a área aberta se lê inteira, sem esperar o motor");
+}
+
+/** A área aberta da Stack: a revelação do acordeão terminada. */
+const OPEN_AREA = `(() => {
+  const { opacity, transform } = getComputedStyle(document.querySelector("#stack details[open] > div"));
+  return { opacity, transform };
+})()`;
+
+/** No papel, antes de rolar até a Stack: a área aberta inteira, como na tela. */
+async function stackOnPaper(page, t) {
+  await site(page, "/pt-BR");
+  await sleep(600);
+  t.ok(!(await page.evaluate(`document.getElementById("stack").hasAttribute("data-near")`)), "a Stack longe da tela");
+  await page.call("Emulation.setEmulatedMedia", { media: "print" });
+  t.equal(await page.evaluate(OPEN_AREA), { opacity: "1", transform: "none" }, "no papel, a área aberta da Stack aparece inteira");
+  await page.call("Emulation.setEmulatedMedia", { media: "" });
+  t.equal(page.errors, [], "nenhum erro no console");
+}
+
+/* ── o sol e as luzes da cabine ─────────────────────────────────────────── */
+
+/** O sol (5º) e as luzes (6º) do fundo do voo, em CSS. */
+const SUN = `getComputedStyle(${METHOD}.querySelector("[data-mode] > div:nth-child(5)")).transform`;
+const LOOPS = `[...${METHOD}.querySelectorAll("[data-mode] > div:nth-child(5), [data-mode] > div:nth-child(6)")].map((el) => el.getAnimations().map((a) => a.playState).join() || "nenhuma")`;
+
+async function loops(page, t) {
+  await site(page, "/pt-BR");
+  t.equal(await page.evaluate(LOOPS), ["paused", "paused"], "longe da tela, o sol e as luzes param");
+  const { top, pin } = await page.evaluate(PIN);
+  await scrollTo(page, top + pin * 0.5);
+  t.equal(await page.evaluate(LOOPS), ["running", "running"], "com o voo na tela, andam");
+  const before = await page.evaluate(SUN);
+  await sleep(800);
+  t.ok(before !== (await page.evaluate(SUN)), "e o sol se move", before);
+  await scrollTo(page, 0);
+  t.equal(await page.evaluate(LOOPS), ["paused", "paused"], "de volta ao topo, param de novo");
+  t.equal(page.errors, [], "nenhum erro no console");
+}
+
+/* ── o celular baixo ────────────────────────────────────────────────────── */
+
+/** Onde ficam, na tela, a borda do topo, o título da seção, o texto mais alto das cenas e os passos. */
+const PLACES = `(() => {
+  const nav = ${METHOD}.querySelector('[role=group][aria-label=${JSON.stringify(PT.method.scenesLabel)}], [role=group][aria-label=${JSON.stringify(EN.method.scenesLabel)}]');
+  const panels = ${METHOD}.querySelector("h3").parentElement.parentElement;
+  return {
+    head: Math.round(document.querySelector("header").getBoundingClientRect().bottom),
+    title: Math.round(${METHOD}.querySelector("h2").getBoundingClientRect().top),
+    words: Math.round(panels.getBoundingClientRect().bottom),
+    steps: Math.round(nav.getBoundingClientRect().top),
+    base: Math.round(nav.getBoundingClientRect().bottom),
+    screen: innerHeight,
+  };
+})()`;
+
+async function shortPhone(page, t) {
+  for (const [width, height] of [[320, 568], [375, 667]]) {
+    await page.density(2, { width, height, mobile: true });
+    for (const locale of ["pt-BR", "en"]) {
+      await site(page, `/${locale}`);
+      const { top, pin } = await page.evaluate(PIN);
+      const seen = [];
+      for (const share of [0, 0.5, 1]) {
+        await scrollTo(page, top + pin * share);
+        seen.push(await page.evaluate(PLACES));
+      }
+      const label = `${width} × ${height}, ${locale}`;
+      t.ok(seen.every((p) => p.title >= p.head), `${label}: o título da seção nunca fica sob o topo`, JSON.stringify(seen.map((p) => p.title)));
+      t.ok(seen.every((p) => p.words <= p.steps && p.base <= p.screen), `${label}: o texto mais alto cabe acima dos passos, e os passos na tela`, JSON.stringify(seen[1]));
+    }
+  }
+  await page.density(2, { width: 390, height: 844, mobile: true });
+  await site(page, "/en");
+  const { top } = await page.evaluate(PIN);
+  await scrollTo(page, top);
+  await page.click(`#method [aria-label="${EN.method.scenesLabel}"] button:nth-child(4)`);
+  await sleep(900);
+  const outage = await page.evaluate(`Math.round([...${METHOD}.querySelectorAll("[data-shown] button")].find((b) => b.textContent === ${JSON.stringify(EN.method.failover.simulate)}).getBoundingClientRect().height)`);
+  t.ok(outage >= 44, `"${EN.method.failover.simulate}" tem 44 px de altura para o dedo`, `${outage} px`);
+  t.equal(page.errors, [], "nenhum erro no console");
 }
 
 async function phone(page, t) {
@@ -324,7 +420,10 @@ export function flightCases() {
     { name: "voo:movimento reduzido", run: reduced },
     { name: "voo:sem JavaScript", run: withoutScript },
     { name: "voo:celular", run: phone },
+    { name: "voo:celular baixo", run: shortPhone },
+    { name: "voo:sol e luzes", run: loops },
     { name: "stack:áreas", run: areas },
+    { name: "stack:no papel antes da rolagem", run: stackOnPaper },
     { name: "stack:túnel de vento", run: tunnel },
   ];
 }
