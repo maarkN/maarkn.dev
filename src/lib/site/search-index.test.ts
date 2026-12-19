@@ -17,7 +17,7 @@ const DICTIONARIES = [
 ] as const;
 
 describe.each(DICTIONARIES)("search index in %s", (locale, dict) => {
-  it("has sections, pages, projects, experiences, language, CV and the CLI version, and no theme", async () => {
+  it("has sections, pages, projects, experiences, language, CV and the CLI version", async () => {
     const index = await buildSearchIndex(dict, locale);
     const count = (kind: string) => index.filter((item) => item.kind === kind).length;
     expect(Object.fromEntries(SEARCH_KINDS.map((kind) => [kind, count(kind)]))).toEqual({
@@ -26,7 +26,6 @@ describe.each(DICTIONARIES)("search index in %s", (locale, dict) => {
       cli: 1,
       project: projects.length,
       experience: timeline.length,
-      theme: 0,
       language: 1,
       cv: 1,
     });
@@ -98,7 +97,7 @@ describe("what people call things", () => {
       ["en", "dark theme"],
     ] as const) {
       const found = search(await buildSearchIndex(locale === "en" ? en : (ptBR as typeof en), locale), query);
-      expect(found.some(({ target }) => target.type === "theme")).toBe(false);
+      expect(found.map(({ kind }) => kind)).not.toContain("theme");
     }
   });
 });

@@ -2,8 +2,6 @@
  * Matching of the search, the site's and the backoffice's. Pure: the site's
  * index is built on the server (search-index.ts) and the window only filters it.
  */
-import type { SiteTheme } from "@/lib/site-theme";
-
 /** In the order the results of equal weight are listed. */
 export const SEARCH_KINDS = [
   "section",
@@ -11,7 +9,6 @@ export const SEARCH_KINDS = [
   "cli",
   "project",
   "experience",
-  "theme",
   "language",
   "cv",
 ] as const;
@@ -20,7 +17,6 @@ export type SearchKind = (typeof SEARCH_KINDS)[number];
 export type SearchTarget =
   | { type: "page"; href: string }
   | { type: "file"; href: string }
-  | { type: "theme"; theme: SiteTheme }
   | { type: "language" };
 
 /** What the matching looks at. */
@@ -89,7 +85,7 @@ function score(tokens: string[], item: Searchable): number {
 }
 
 /** With nothing typed: where one can go and what one can change, not the whole catalogue. */
-const SUGGESTED = new Set<SearchKind>(["section", "page", "cli", "theme", "language", "cv"]);
+const SUGGESTED = new Set<SearchKind>(["section", "page", "cli", "language", "cv"]);
 
 /**
  * A section of the home that has a page's name ("Projects") is listed right
