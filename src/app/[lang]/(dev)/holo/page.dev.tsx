@@ -9,8 +9,8 @@ export const metadata: Metadata = {
 };
 
 /**
- * The hologram reference: every primitive, every state, one page, dressed as
- * the backoffice and the old site are. Not a public screen.
+ * The hologram reference: every primitive of the backoffice, every state, one
+ * page, dressed as the backoffice is. Not a public screen.
  */
 export default async function HoloPage({ params }: PageProps<"/[lang]">) {
   const { lang } = await params;
