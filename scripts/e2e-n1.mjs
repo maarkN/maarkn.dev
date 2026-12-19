@@ -553,7 +553,7 @@ const __n1LeadWatch = setInterval(() => {
  * substituta: a largura total bate, a de cada palavra não (design.md,
  * "Fontes substitutas"). Quando isso acontece, o que vem abaixo dele sobe ou
  * desce uma linha quando a Space Grotesk chega, e a spec ("Tipografia
- * legível") não aceita: a tarefa 2.8 está em aberto. O caso então confere que
+ * legível") não aceita: a tarefa 2.11 está em aberto. O caso então confere que
  * só isso se move, pela diferença de altura do texto, e nada de lado.
  */
 async function lateFacesPages(page, t) {
@@ -592,7 +592,7 @@ async function lateFacesPages(page, t) {
           reflowed++;
           t.ok(
             sources.every((s) => s.dx === 0 && Math.abs(s.dy - change) <= 1),
-            `${at}: o texto de apoio muda de altura (${change} px) quando a Space Grotesk chega, em aberto (tarefa 2.8); só o que vem abaixo dele se move, por essa altura`,
+            `${at}: o texto de apoio muda de altura (${change} px) quando a Space Grotesk chega, em aberto (tarefa 2.11); só o que vem abaixo dele se move, por essa altura`,
             detail,
           );
         }
@@ -741,7 +741,7 @@ async function inlineCss(page, t) {
   const project = await page.evaluate(`document.querySelector('#content ul a[href^="/en/projects/"]').getAttribute("href")`);
   const want = {};
   const files = {};
-  for (const path of ["/en/projects", project, "/en", "/en/summary", "/pt-BR"]) {
+  for (const path of ["/en/projects", project, "/en", "/en/summary", "/pt-BR/summary"]) {
     await site(page, path);
     want[path] = await look(page);
     files[path] = (await page.evaluate(CSS_FILES)).inline;
@@ -776,14 +776,14 @@ async function inlineCss(page, t) {
     );
   }
 
-  // A troca de idioma é uma carga de documento: o CSS vem em linha de novo.
+  // A troca de idioma, do resumo, é uma carga de documento: o CSS vem em linha de novo.
   await page.evaluate(`document.querySelector('header a[hreflang="pt-BR"]').click()`);
-  await page.waitFor(`location.pathname === "/pt-BR"`, "a home em português", 8000);
+  await page.waitFor(`location.pathname === "/pt-BR/summary"`, "o resumo em português", 8000);
   await ready(page);
   const got = await look(page);
-  t.equal(differences(got, want["/pt-BR"]), "", "/pt-BR, pela troca de idioma: como na carga");
+  t.equal(differences(got, want["/pt-BR/summary"]), "", "/pt-BR/summary, pela troca de idioma: como na carga");
   const first = await page.evaluate(FIRST_CSS);
-  t.equal([first.links, first.blocking, first.inline > 0], [0, [], true], "/pt-BR, pela troca de idioma: o CSS em <style>, sem folha");
+  t.equal([first.links, first.blocking, first.inline > 0], [0, [], true], "/pt-BR/summary, pela troca de idioma: o CSS em <style>, sem folha");
   t.equal(page.errors, [], "nenhum erro no console");
 }
 
