@@ -1595,7 +1595,6 @@
             "copy": "Copy link",
             "copied": "Link copied."
           },
-          "screen": "Cover of {name}",
           "sections": {
             "gallery": "Gallery",
             "questions": "Quick questions"
@@ -1774,7 +1773,6 @@
             "en": "In English",
             "pt-BR": "In Portuguese"
           },
-          "read": "Read the note",
           "back": "Every note",
           "empty": "No notes yet. Check back soon."
         },

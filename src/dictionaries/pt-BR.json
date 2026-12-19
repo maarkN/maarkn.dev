@@ -1594,7 +1594,6 @@
             "copy": "Copiar link",
             "copied": "Link copiado."
           },
-          "screen": "Capa de {name}",
           "sections": {
             "gallery": "Galeria",
             "questions": "Perguntas rápidas"
@@ -1773,7 +1772,6 @@
             "en": "Em inglês",
             "pt-BR": "Em português"
           },
-          "read": "Ler a nota",
           "back": "Todas as notas",
           "empty": "Nenhuma nota ainda. Volte em breve."
         },
