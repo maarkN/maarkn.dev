@@ -21,9 +21,13 @@ import { previewLabels, projectSeed } from "../../editor-labels";
 
 export const dynamic = "force-dynamic";
 
-export async function generateMetadata() {
-  const { projectEditor, meta } = await getAdminLabels();
-  return { title: `${projectEditor.newTitle} · ${meta.title}`, robots: { index: false, follow: false } };
+/** The tab says which project is being edited, as the heading does; its name only to a session (A1). */
+export async function generateMetadata({ params }: PageProps<"/admin/projects/[id]/edit">) {
+  const [{ projectEditor, meta }, session, { id }] = await Promise.all([getAdminLabels(), auth(), params]);
+  const project =
+    session?.user && dbConfigured ? await db.project.findUnique({ where: { id }, select: { name: true } }) : null;
+  const title = project ? fill(projectEditor.editTitle, { name: project.name }) : projectEditor.newTitle;
+  return { title: `${title} · ${meta.title}`, robots: { index: false, follow: false } };
 }
 
 /**

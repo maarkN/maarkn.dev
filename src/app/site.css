@@ -201,18 +201,21 @@
 .site-root.site-island {
   min-height: 0;
 }
-.site-root :is(h1, h2, h3) {
+/* Not inside an N1 island (the project's preview, in the backoffice), whose
+   headings and bold are N1's: these rules would win over its classes. In a
+   `:where()`, so they weigh what they weighed before. */
+.site-root :is(h1, h2, h3):where(:not(.n1-island *)) {
   font-family: var(--type-title);
   font-weight: 560;
   line-height: 1.1;
   text-wrap: balance;
 }
-.site-root :is(strong, b) {
+.site-root :is(strong, b):where(:not(.n1-island *)) {
   font-weight: 600;
 }
-.site-root h1 { font-stretch: 112%; }
-.site-root h2 { font-stretch: 108%; }
-.site-root h3 { font-stretch: 104%; }
+.site-root h1:where(:not(.n1-island *)) { font-stretch: 112%; }
+.site-root h2:where(:not(.n1-island *)) { font-stretch: 108%; }
+.site-root h3:where(:not(.n1-island *)) { font-stretch: 104%; }
 
 .site-root ::selection {
   background: var(--beam);

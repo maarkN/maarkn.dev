@@ -399,8 +399,10 @@ span.entry.soon {
   outline: none;
 }
 /* The headings of the screens too, the paper of the generator among them: the
-   site's rule is outside of every layer, and would win over their utilities. */
-.main :is(h1, h2, h3) {
+   site's rule is outside of every layer, and would win over their utilities.
+   Not those of an N1 island (the project's preview), which are the site's own;
+   in a `:where()`, so the rule weighs what it weighed before. */
+.main :is(h1, h2, h3):where(:not(:global(.n1-island) *)) {
   font-family: revert-layer;
   font-stretch: revert-layer;
   font-weight: revert-layer;
