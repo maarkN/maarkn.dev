@@ -10,8 +10,10 @@
  *
  * O telefone dos projetos (grupo 5) é posto à mão quando ainda não existe:
  * um palco com `data-phone-stage` dentro de `#projects`, feito como o do
- * grupo 5 (o telefone, e abaixo dele a fileira das ferramentas, que na tela
- * inicial guarda o lugar sem aparecer), o contrato que o sinal lê.
+ * grupo 5 (o telefone, `data-phone`, e abaixo dele a fileira das
+ * ferramentas, que na tela inicial guarda o lugar sem aparecer), o contrato
+ * que o sinal lê. Com a garagem de verdade, o sinal também é lido com um app
+ * aberto por um clique.
  */
 import { readFileSync } from "node:fs";
 import { scrollStopped, site } from "./e2e-chrome.mjs";
@@ -43,6 +45,7 @@ const PHONE = `(() => {
   stage.setAttribute("data-phone-stage", "home");
   stage.style.cssText = "position:absolute;left:55%;bottom:90px;width:290px;display:grid;gap:14px";
   const phone = document.createElement("div");
+  phone.setAttribute("data-phone", "");
   phone.style.cssText = "height:560px";
   const tools = document.createElement("div");
   tools.style.cssText = "height:38px;display:flex;gap:8px";
@@ -63,7 +66,7 @@ const START = `(() => {
   const stage = document.querySelector("#projects [data-phone-stage]");
   return {
     line: Math.round((document.getElementById("talk").getBoundingClientRect().top + y0) * 10) / 10,
-    foot: Math.round((stage.getBoundingClientRect().top + stage.firstElementChild.offsetHeight) * 10) / 10,
+    foot: Math.round((stage.getBoundingClientRect().top + stage.querySelector("[data-phone]").offsetHeight) * 10) / 10,
     stage: Math.round(stage.getBoundingClientRect().bottom * 10) / 10,
   };
 })()`;
@@ -195,6 +198,20 @@ async function scrollScenes(page, t) {
   await page.evaluate(`document.querySelector("#projects [data-phone-stage]").removeAttribute("data-app")`);
   await sleep(250);
   t.ok(Math.abs((await page.evaluate(START)).line - home.foot) <= 1, "e voltam ao pé do telefone quando ele volta à tela inicial");
+  if (await page.evaluate(`!!document.querySelector("#projects ul > li:nth-child(2) button")`)) {
+    // A garagem de verdade (grupo 5): um app aberto por um clique, e o sinal lido de novo.
+    await page.evaluate(`(() => {
+      const top = document.getElementById("projects").getBoundingClientRect().top + scrollY;
+      window.scrollTo({ top, behavior: "instant" });
+    })()`);
+    await sleep(700);
+    await page.click("#projects ul > li:nth-child(2) button");
+    await page.waitFor(`document.querySelector("#projects [data-phone-stage]").dataset.phoneStage === "app"`, "abrir um app da garagem", 8000);
+    await placeTalk(page, 450);
+    const real = await page.evaluate(SIGNAL);
+    const opened = await page.evaluate(START);
+    t.ok(real.live && real.lines === 3 && Math.abs(opened.line - (opened.stage + 4)) <= 1, "com um app aberto na garagem, o sinal sai 4 px abaixo das ferramentas", JSON.stringify({ real, opened }));
+  }
   await placeTalk(page, 120);
   t.equal((await page.evaluate(SIGNAL)).fold, "", "no lugar, a documentação fica reta, sem transform");
   await placeTalk(page, 700);

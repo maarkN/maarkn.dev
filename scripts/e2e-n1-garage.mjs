@@ -160,7 +160,7 @@ async function narrow(page, t) {
   t.ok(await page.evaluate("document.documentElement.scrollWidth <= innerWidth"), "nada transborda em 390 px");
   const box = await page.evaluate(`(() => {
     const head = document.querySelector("header.n1-island").getBoundingClientRect().bottom;
-    const phone = ${STAGE}.firstElementChild.getBoundingClientRect();
+    const phone = ${STAGE}.querySelector("[data-phone]").getBoundingClientRect();
     const tools = ${STAGE}.lastElementChild.getBoundingClientRect();
     return { head, top: phone.top, bottom: tools.bottom, height: innerHeight };
   })()`);
@@ -280,7 +280,7 @@ async function reduced(page, t) {
   await site(page, "/en", { motion: "reduce" });
   await page.evaluate(`window.scrollTo({ top: document.getElementById("projects").getBoundingClientRect().top + scrollY - innerHeight * 0.6, behavior: "instant" })`);
   await sleep(600);
-  t.equal(await page.evaluate(`${STAGE}.firstElementChild.style.transform`), "", "o telefone não gira com a rolagem");
+  t.equal(await page.evaluate(`${STAGE}.querySelector("[data-phone]").style.transform`), "", "o telefone não gira com a rolagem");
   await toGarage(page);
   await page.click(ITEM(1));
   await opened(page, "remote-harness");

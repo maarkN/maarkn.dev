@@ -195,6 +195,8 @@ export function signalOpacity(join: number, vh: number, reduced = false): number
 export type PhoneStage = "home" | "app" | "expanded";
 export const PHONE_STAGE_ATTR = "data-phone-stage";
 export const PHONE_APP_ATTR = "data-app";
+/** The phone itself, inside the stage; the row of its tools comes after it. */
+export const PHONE_ATTR = "data-phone";
 
 /** With an app open, the signal leaves from under the phone's tools; on the home screen, from the phone's foot. */
 export const appOpen = (stage: string | null, app: string | null) =>

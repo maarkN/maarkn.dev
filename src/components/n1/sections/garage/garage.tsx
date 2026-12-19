@@ -46,7 +46,8 @@ import styles from "./garage.module.css";
  * garage/projects.tsx); here they answer.
  *
  * - The phone's stage says what it shows to the rest of the page, Talk+'s
- *   signal included: `data-phone-stage` (home | app | expanded) and `data-app`.
+ *   signal included: `data-phone-stage` (home | app | expanded) and `data-app`,
+ *   and the phone inside it is `data-phone` (the row of its tools comes after).
  * - A demo is downloaded when the projects near the screen, when an app is
  *   pointed at, touched or focused, and at the latest when it is opened
  *   (`loadPart`: a failure says so, and the phone stays on its home screen).
@@ -429,6 +430,7 @@ export function Garage({ lang, apps, words, body, start, wallpaper, media }: Pro
         <div
           ref={wrap}
           className={device.wrap}
+          data-phone=""
           onKeyDown={onPhoneKey}
           onPointerMove={onPointerMove}
           onPointerLeave={onPointerLeave}

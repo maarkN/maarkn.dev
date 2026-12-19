@@ -10,6 +10,7 @@ import {
   packetTrip,
   packetVars,
   PHONE_APP_ATTR,
+  PHONE_ATTR,
   PHONE_STAGE_ATTR,
   sameEnds,
   SIGNAL_LINES,
@@ -26,10 +27,11 @@ import styles from "./talk.module.css";
 
 /**
  * Where the phone of the projects is (group 5): its stage carries
- * `data-phone-stage` and `data-app`; the phone is its first child, and the
- * row of the phone's tools comes after it.
+ * `data-phone-stage` and `data-app`; the phone inside it is `data-phone`,
+ * and the row of the phone's tools comes after it.
  */
 const STAGE = `#projects [${PHONE_STAGE_ATTR}]`;
+const PHONE = `[${PHONE_ATTR}]`;
 
 /** The documentation's place in the section, as laid out: its fold (a transform) is not counted. */
 function offsetIn(element: HTMLElement, section: Element) {
@@ -101,15 +103,15 @@ export function TalkSignal() {
     };
 
     const readEnds = (): SignalEnds | null => {
-      const phone = findStage();
-      if (!phone) return null;
+      const phoneStage = findStage();
+      if (!phoneStage) return null;
       docAt ??= offsetIn(doc, section);
       if (!docAt) return null;
       const box = section.getBoundingClientRect();
-      const at = phone.getBoundingClientRect();
+      const at = phoneStage.getBoundingClientRect();
       if (at.width === 0 && at.height === 0) return null;
-      const open = appOpen(phone.getAttribute(PHONE_STAGE_ATTR), phone.getAttribute(PHONE_APP_ATTR));
-      const handset = phone.firstElementChild instanceof HTMLElement ? phone.firstElementChild.offsetHeight : null;
+      const open = appOpen(phoneStage.getAttribute(PHONE_STAGE_ATTR), phoneStage.getAttribute(PHONE_APP_ATTR));
+      const handset = phoneStage.querySelector<HTMLElement>(PHONE)?.offsetHeight ?? null;
       return {
         x0: at.left + at.width / 2 - box.left,
         y0: signalStartY(at, handset, open) - box.top,

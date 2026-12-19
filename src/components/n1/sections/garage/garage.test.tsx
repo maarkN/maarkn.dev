@@ -64,6 +64,9 @@ describe("the garage on the server", () => {
     const stage = page.querySelector("[data-phone-stage]")!;
     expect(stage.getAttribute("data-phone-stage")).toBe("home");
     expect(stage.hasAttribute("data-app")).toBe(false);
+    // Talk+'s signal leaves from the phone's foot: the phone is marked, the row of its tools comes after it.
+    expect(stage.firstElementChild?.hasAttribute("data-phone")).toBe(true);
+    expect(stage.querySelectorAll("[data-phone]")).toHaveLength(1);
     expect(stage.querySelector("[data-demo-root]")).toBeNull();
     expect(stage.textContent).not.toMatch(/\d\d:\d\d/);
     expect(stage.querySelectorAll("button:not([disabled])")).toHaveLength(0);
