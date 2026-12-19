@@ -1,20 +1,29 @@
 /**
  * Casos do N1 em scripts/e2e-site.mjs (change n1-redesign): o orçamento de
  * JavaScript da home, o som baixado só no clique, a home parada sem quadro do
- * motor nem recálculo de layout, as fontes de cada página e as substitutas
- * quando elas não chegam (o nome da Abertura inteiro), o botão do Rádio
+ * motor nem recálculo de layout, as fontes de cada página, as substitutas
+ * quando elas não chegam e quando chegam tarde (o nome da Abertura inteiro),
+ * o CSS em linha na carga e depois das navegações (D29), o botão do Rádio
  * (parado com movimento reduzido e sem deslocar a página ao rolar), a
  * impressão antes da rolagem, a passagem entre páginas, a rolagem (de uma vez
  * na carga, suave nos links) e o kit no celular (rótulos, o menos da Stack, a
  * janela aberta do papel).
  *
+ *   node scripts/e2e-site.mjs --only "n1:fontes atrasadas"
+ *   node scripts/e2e-site.mjs --only "n1:css em linha"
+ *
+ * `n1:fontes atrasadas` escolhe as próprias viewports (390×844 e 1440×900) e
+ * segura os dois arquivos por 1,5 s e por 4 s com o domínio Fetch do CDP:
+ * leva cerca de um minuto. Só mede contra um build de produção (`next
+ * start`): o `next dev` não põe o CSS em linha.
+ *
  * O orçamento lê o .next/build-manifest.json deste checkout: vale contra o
- * `pnpm start` daqui. Convive com `projeção:orçamento` até o grupo 11, que
- * tira a projeção.
+ * `pnpm start` daqui. O JavaScript que ele soma não muda com o CSS em linha
+ * (o CSS vai no HTML e no payload RSC, que é HTML, não arquivo de script).
  */
 import { existsSync, readFileSync } from "node:fs";
 import { gzipSync } from "node:zlib";
-import { site } from "./e2e-chrome.mjs";
+import { arrive, ready, site } from "./e2e-chrome.mjs";
 
 const BUDGET_KB = 60;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -193,6 +202,21 @@ async function fonts(page, t) {
     t.ok(Math.abs(token / ch - 1) < 0.0002, `--ch-${weight} é o ch da Space Grotesk ${weight}`, `${token} px para ${ch} px`);
   }
 
+  // A célula do velocímetro é o "0" do Anton em em, não `1ch` (race.module.css):
+  // com o Anton na página, as duas larguras batem.
+  await site(page, "/en");
+  await page.waitFor(`document.fonts.status === "loaded"`, "as fontes", 5000);
+  const cell = await page.evaluate(`(() => {
+    const speed = document.querySelector("[data-race=speed]");
+    const probe = document.createElement("span");
+    probe.style.cssText = "position:absolute;visibility:hidden;display:inline-block;width:1ch";
+    speed.append(probe);
+    const out = [parseFloat(getComputedStyle(speed.querySelector("span")).width), parseFloat(getComputedStyle(probe).width)];
+    probe.remove();
+    return out;
+  })()`);
+  t.ok(Math.abs(cell[0] / cell[1] - 1) < 0.001, "a célula do velocímetro tem o ch do Anton", `${cell[0]} px para ${cell[1]} px`);
+
   t.equal(page.errors, [], "nenhum erro no console");
 }
 
@@ -265,8 +289,8 @@ async function fallbackFaces(page, t) {
       anton[`${path} ${width}`] = name.text[1] - name.text[0];
     }
   }
-  // Depois sem elas, o que o Chrome faz quando a fonte não chega a tempo da
-  // primeira pintura (`display: optional`): a página inteira na substituta.
+  // Depois sem elas: um arquivo que falha encerra na hora o bloqueio do
+  // `display: block`, e a página inteira se desenha na substituta.
   await page.call("Network.setBlockedURLs", { urls: ["*Anton*", "*SpaceGrotesk*"] });
   for (const [width, height, rows] of SIZES) {
     await page.density(1, { width, height });
@@ -297,6 +321,291 @@ async function fallbackFaces(page, t) {
     }
   }
   t.equal(page.errors.filter((error) => !/\.woff2|ERR_BLOCKED_BY_CLIENT/.test(error)), [], "nenhum erro no console além das fontes bloqueadas");
+}
+
+/* ── as fontes atrasadas ────────────────────────────────────────────────── */
+
+/** Os dois arquivos do N1, que `n1:fontes atrasadas` segura (domínio Fetch do CDP). */
+const FACE_FILES = ["*Anton_latin*", "*SpaceGrotesk_latin*"];
+
+/**
+ * Desde antes de qualquer script: os deslocamentos de layout, o instante em
+ * que o Anton chega e, a cada 50 ms, o nome da Abertura (caixa, linhas, letras).
+ */
+const WATCH_LATE = `${COUNT_SHIFTS}
+window.__n1Anton = null;
+document.fonts.addEventListener("loadingdone", (event) => {
+  if (event.fontfaces.some((face) => face.family === "anton")) window.__n1Anton ??= performance.now();
+});
+window.__n1Names = [];
+const __n1Watch = setInterval(() => {
+  if (!document.getElementById("start-title")) return;
+  window.__n1Names.push({ at: performance.now(), name: ${NAME} });
+  if (window.__n1Names.length >= 240) clearInterval(__n1Watch);
+}, 50);`;
+
+/** O nome inteiro: nada passa da caixa, a caixa está na tela e as letras na caixa. */
+const whole = (name) =>
+  name.scroll <= name.client &&
+  name.lines.every(([scroll, client]) => scroll <= client + 1) &&
+  name.box[0] >= 0 &&
+  name.box[1] <= name.view &&
+  name.text[0] >= name.box[0] - 1 &&
+  name.text[1] <= name.box[1] + 1;
+
+/** Fração dos pixels de cada captura que são a tinta clara do nome (#f6f6f2 sobre o escuro). */
+const inks = (page, shots) =>
+  page.evaluate(`(async () => {
+    const out = [];
+    for (const data of ${JSON.stringify(shots.map((shot) => shot.toString("base64")))}) {
+      const img = await createImageBitmap(await (await fetch("data:image/png;base64," + data)).blob());
+      const g = new OffscreenCanvas(img.width, img.height).getContext("2d");
+      g.drawImage(img, 0, 0);
+      const px = g.getImageData(0, 0, img.width, img.height).data;
+      let ink = 0;
+      for (let i = 0; i < px.length; i += 4) if (Math.min(px[i], px[i + 1], px[i + 2]) > 150) ink++;
+      out.push(ink / (px.length / 4));
+    }
+    return out;
+  })()`);
+
+/**
+ * O que o visitante vê quando o Anton e a Space Grotesk demoram (D29,
+ * `display: block`): os dois arquivos seguros por 1,5 s, dentro do bloqueio
+ * do Chrome (cerca de 3 s), e por 4 s, depois dele. A cada ~100 ms da carga,
+ * a face que desenha o nome e uma captura dele.
+ *
+ * - Na carga inteira, o CLS fica em até 0,02 (o limite da spec) e o nome
+ *   nunca é cortado: cabe na caixa, e a caixa na tela, em toda amostra.
+ * - Com 1,5 s, o nome espera o Anton: invisível até ele chegar, sem passar
+ *   pela substituta.
+ * - Com 4 s, o nome aparece numa substituta do Anton antes de o arquivo
+ *   chegar, e depois troca para o Anton.
+ */
+async function lateFaces(page, t) {
+  let held = 0;
+  const off = page.on("Fetch.requestPaused", ({ requestId }) => {
+    setTimeout(() => page.call("Fetch.continueRequest", { requestId }).catch(() => {}), held);
+  });
+  await page.call("Network.setCacheDisabled", { cacheDisabled: true });
+  await page.call("Fetch.enable", { patterns: FACE_FILES.map((urlPattern) => ({ urlPattern, requestStage: "Request" })) });
+  await page.prefer({ scheme: "dark" });
+  const { identifier } = await page.beforeLoad(WATCH_LATE);
+  for (const delay of [1500, 4000]) {
+    for (const [width, height] of [[390, 844], [1440, 900]]) {
+      await page.density(1, { width, height });
+      for (const path of ["/en", "/pt-BR"]) {
+        const at = `${path} em ${width}, fontes com ${delay / 1000} s`.replace(".", ",");
+        held = delay;
+        await page.open(path, { until: "dom" });
+        const samples = [];
+        const deadline = Date.now() + delay + 4000;
+        while (Date.now() < deadline) {
+          const state = await page.evaluate(`(() => {
+            const r = document.getElementById("start-title")?.getBoundingClientRect();
+            return { at: performance.now(), anton: window.__n1Anton, box: r && { x: r.left, y: r.top, width: r.width, height: r.height } };
+          })()`);
+          if (state.box && state.box.width > 0 && state.box.height > 0) {
+            const faces = (await nameFaces(page)).map((f) => f.familyName);
+            const shot = await page.screenshot({ clip: state.box });
+            // A amostra vale do começo da leitura ao fim da captura.
+            samples.push({ ...state, until: await page.evaluate("performance.now()"), faces, shot });
+          }
+          if (state.anton !== null && state.at > state.anton + 800) break;
+          await sleep(60);
+        }
+        const anton = await page.evaluate("window.__n1Anton");
+        const names = await page.evaluate("window.__n1Names");
+        const shift = await page.evaluate("window.__n1Shift");
+        const share = await inks(page, samples.map((sample) => sample.shot));
+        samples.forEach((sample, i) => (sample.ink = share[i]));
+
+        t.ok(anton !== null && anton >= delay - 50, `${at}: o Anton chega depois do atraso`, `${anton === null ? "não chegou" : Math.round(anton) + " ms"}`);
+        t.ok(shift <= 0.02, `${at}: CLS da carga até 0,02`, `${shift.toFixed(4)}`);
+        const cut = names.filter(({ name }) => !whole(name));
+        t.ok(names.length > 20 && cut.length === 0, `${at}: o nome nunca é cortado`, `${cut.length} de ${names.length} amostras: ${JSON.stringify(cut[0] ?? null)}`);
+
+        const before = samples.filter((sample) => anton === null || sample.until < anton - 20);
+        const after = samples.filter((sample) => anton !== null && sample.at > anton + 300);
+        const fallback = (sample) => sample.faces.length > 0 && sample.faces.every((family) => ANTON_LOCAL.includes(family));
+        const seen = (sample) => sample.ink > 0.05;
+        const describe = (list) => list.map((sample) => `${Math.round(sample.at)} ms ${sample.faces.join("+")} ${(sample.ink * 100).toFixed(1)}%`).join("; ");
+        if (delay < 3000) {
+          t.ok(before.length > 3 && before.every((sample) => sample.ink < 0.005), `${at}: o nome espera o Anton, sem passar pela substituta`, describe(before.filter((sample) => sample.ink >= 0.005)) || `${before.length} amostras antes`);
+        } else {
+          const early = before.filter((sample) => fallback(sample) && seen(sample));
+          t.ok(early.length > 0, `${at}: antes de o Anton chegar, o nome aparece numa substituta dele`, describe(before.slice(-6)));
+        }
+        t.ok(
+          after.length > 0 && after.every((sample) => sample.faces.length > 0 && sample.faces.every((family) => family === "Anton") && seen(sample)),
+          `${at}: depois, o nome no Anton`,
+          describe(after),
+        );
+      }
+    }
+  }
+  await page.call("Page.removeScriptToEvaluateOnNewDocument", { identifier });
+  await page.call("Fetch.disable");
+  off();
+  t.equal(page.errors, [], "nenhum erro no console");
+}
+
+/* ── o CSS em linha ─────────────────────────────────────────────────────── */
+
+/**
+ * O CSS de um documento recém-carregado (D29, `experimental.inlineCss`):
+ * nenhuma folha que segure a primeira pintura (`renderBlockingStatus`, que o
+ * Chrome anota em cada recurso), o CSS do Next em `<style>` e os tokens do N1
+ * em vigor no `.n1-root` da página.
+ */
+const FIRST_CSS = `(() => {
+  const root = document.querySelector(".n1-root:not(.n1-island)");
+  const inline = [...document.querySelectorAll("style[data-precedence]")];
+  const tokens = root && getComputedStyle(root);
+  return {
+    links: document.querySelectorAll('link[rel="stylesheet"]').length,
+    blocking: performance.getEntriesByType("resource").filter((r) => r.renderBlockingStatus === "blocking").map((r) => new URL(r.name).pathname),
+    inline: inline.length,
+    bytes: inline.reduce((n, style) => n + style.textContent.length, 0),
+    face: tokens ? tokens.getPropertyValue("--face-display").trim() : null,
+    text: tokens ? tokens.getPropertyValue("--text").trim() : null,
+    title: document.querySelector("main#content h1") && getComputedStyle(document.querySelector("main#content h1")).fontFamily,
+    body: getComputedStyle(document.body).backgroundColor,
+  };
+})()`;
+
+/**
+ * O que se vê de uma página, em estilos que não animam (sem `opacity` e
+ * `transform`, que a entrada dos blocos mexe): igual numa carga e depois de
+ * chegar pelo roteador, que traz o CSS da página em folhas.
+ */
+const LOOK = `(() => {
+  const TEXT = ["font-family", "font-size", "font-weight", "line-height", "letter-spacing", "text-transform", "color"];
+  const BOX = ["display", "position", "background-color", "padding-top", "padding-left", "border-top-width", "grid-template-columns", "column-gap"];
+  const read = (el, props) => (el ? props.map((p) => getComputedStyle(el).getPropertyValue(p).trim()).join(" | ") : null);
+  const main = document.querySelector("main#content");
+  return {
+    page: read(main, [...TEXT, ...BOX, "--face-display", "--text", "--head"]),
+    title: read(main?.querySelector("h1"), [...TEXT, ...BOX]),
+    section: read(main?.querySelector("section"), BOX),
+    paragraph: read(main?.querySelector("p"), TEXT),
+    link: read(main?.querySelector("a"), [...TEXT, "display"]),
+    list: read(main?.querySelector("ul"), BOX),
+    item: read(main?.querySelector("li"), [...TEXT, ...BOX]),
+    top: read(document.querySelector("header"), BOX),
+    foot: read(document.querySelector("footer"), [...BOX, "color"]),
+    document: read(document.body, ["background-color", "color"]),
+  };
+})()`;
+
+/** As chaves de dois retratos que diferem, com os dois valores. */
+const differences = (got, want) =>
+  Object.keys(want)
+    .filter((key) => got[key] !== want[key])
+    .map((key) => `${key}: ${got[key]} ≠ ${want[key]}`)
+    .join("; ");
+
+/** Folhas que o roteador trouxe: todas carregadas, e nenhuma resposta fora de 200. */
+const SHEETS_LOADED = `(() => ({
+  links: document.querySelectorAll('link[rel="stylesheet"]').length,
+  unloaded: [...document.querySelectorAll('link[rel="stylesheet"]')].filter((l) => !l.sheet).map((l) => l.href),
+  failed: performance.getEntriesByType("resource").filter((r) => new URL(r.name).pathname.endsWith(".css") && r.responseStatus && r.responseStatus !== 200).map((r) => r.name),
+}))()`;
+
+async function look(page) {
+  await page.waitFor(`document.fonts.status === "loaded"`, "as fontes", 5000);
+  await sleep(400);
+  return page.evaluate(LOOK);
+}
+
+async function inlineCss(page, t) {
+  // Uma carga de cada tipo de página do site, nos dois idiomas.
+  for (const path of ["/en", "/pt-BR/projects", "/en/projects/remote-harness", "/pt-BR/career", "/en/career/nectar-crm", "/en/summary", "/pt-BR/blog", "/en/links"]) {
+    await site(page, path);
+    const first = await page.evaluate(FIRST_CSS);
+    const html = await (await fetch(new URL(path, await page.evaluate("location.origin")))).text();
+    t.equal((html.match(/<link[^>]*rel="stylesheet"/g) ?? []).length, 0, `${path}: o HTML não traz folha de estilo`);
+    t.ok(/<style data-precedence="next"/.test(html), `${path}: traz o CSS em <style>`);
+    t.equal([first.links, first.blocking], [0, []], `${path}: nada segura a primeira pintura`);
+    t.ok(first.inline > 0 && first.bytes > 20000, `${path}: o CSS da página está no documento`, `${first.inline} <style>, ${first.bytes} caracteres`);
+    t.ok(
+      /Anton Fallback/.test(first.face ?? "") && first.text === "#f6f6f2" && first.body === "rgb(9, 10, 12)" && /Anton Fallback/.test(first.title ?? ""),
+      `${path}: os tokens do N1 valem`,
+      JSON.stringify(first),
+    );
+  }
+
+  // A Versão CLI e o backoffice também: `inlineCss` vale para o app inteiro.
+  for (const path of ["/en/terminal", "/admin/login"]) {
+    await page.open(path);
+    const first = await page.evaluate(FIRST_CSS);
+    t.equal([first.links, first.blocking], [0, []], `${path}: nada segura a primeira pintura`);
+    t.ok(first.inline > 0, `${path}: o CSS em <style>`, `${first.inline} <style>, ${first.bytes} caracteres`);
+  }
+  await page.open("/en/terminal");
+  t.equal(await page.evaluate(`getComputedStyle(document.body).backgroundColor`), "rgb(40, 42, 54)", "/en/terminal: com o fundo da Versão CLI");
+
+  // As pré-cargas das experiências, que a carreira pede todas: com o CSS em
+  // cada segmento, o `[slug]` ficou no limite do que o Next dobra no filho, e
+  // o roteador pedia arquivos que não existiam (`prefetchInlining`, next.config.ts).
+  const PREFETCHES = `performance.getEntriesByType("resource")
+    .filter((e) => e.name.includes("_rsc="))
+    .map((e) => [new URL(e.name).pathname, e.responseStatus])`;
+  for (const path of ["/en/career", "/pt-BR/career"]) {
+    await site(page, path);
+    // O roteador pede uma experiência quando o link dela entra na tela: a
+    // carreira inteira passa por ela, e a contagem para por 1 s.
+    for (let i = 0; i < 30; i++) {
+      await page.evaluate("window.scrollBy(0, innerHeight * 0.6)");
+      await sleep(150);
+    }
+    let prefetches = [];
+    for (let still = 0, i = 0; still < 4 && i < 40; i++) {
+      await sleep(250);
+      const now = await page.evaluate(PREFETCHES);
+      still = now.length > 0 && now.length === prefetches.length ? still + 1 : 0;
+      prefetches = now;
+    }
+    const failed = prefetches.filter(([, status]) => status !== 200);
+    const reached = prefetches.some(([url]) => url.startsWith(`${path}/`));
+    t.ok(reached && failed.length === 0, `${path}: as pré-cargas das experiências respondem 200`, `${prefetches.length} pré-cargas; ${JSON.stringify(failed)}`);
+  }
+
+  // Como cada página se vê numa carga.
+  await site(page, "/en/projects");
+  const project = await page.evaluate(`document.querySelector('#content ul a[href^="/en/projects/"]').getAttribute("href")`);
+  const want = {};
+  for (const path of ["/en/projects", project, "/en", "/pt-BR"]) {
+    await site(page, path);
+    want[path] = await look(page);
+  }
+
+  // Da home à lista, a um projeto e de volta à home, pelos links: o roteador
+  // traz o CSS de cada página em folhas, e o retrato é o da carga.
+  await site(page, "/en");
+  await look(page);
+  for (const [link, path] of [
+    ['footer a[href="/en/projects"]', "/en/projects"],
+    [`#content ul a[href="${project}"]`, project],
+    ['header a[href="/en"][aria-label]', "/en"],
+  ]) {
+    await page.evaluate(`document.querySelector(${JSON.stringify(link)}).click()`);
+    await arrive(page, path);
+    const got = await look(page);
+    t.equal(differences(got, want[path]), "", `${path}, pelo roteador: como na carga`);
+    const sheets = await page.evaluate(SHEETS_LOADED);
+    t.equal([sheets.unloaded, sheets.failed], [[], []], `${path}, pelo roteador: as folhas que chegaram carregaram`, JSON.stringify(sheets));
+  }
+
+  // A troca de idioma é uma carga de documento: o CSS vem em linha de novo.
+  await page.evaluate(`document.querySelector('header a[hreflang="pt-BR"]').click()`);
+  await page.waitFor(`location.pathname === "/pt-BR"`, "a home em português", 8000);
+  await ready(page);
+  const got = await look(page);
+  t.equal(differences(got, want["/pt-BR"]), "", "/pt-BR, pela troca de idioma: como na carga");
+  const first = await page.evaluate(FIRST_CSS);
+  t.equal([first.links, first.blocking, first.inline > 0], [0, [], true], "/pt-BR, pela troca de idioma: o CSS em <style>, sem folha");
+  t.equal(page.errors, [], "nenhum erro no console");
 }
 
 /* ── o botão do Rádio ───────────────────────────────────────────────────── */
@@ -514,6 +823,8 @@ export function n1Cases() {
     { name: "n1:home parada", run: still },
     { name: "n1:fontes", run: fonts },
     { name: "n1:fontes substitutas", run: fallbackFaces },
+    { name: "n1:fontes atrasadas", run: lateFaces },
+    { name: "n1:css em linha", run: inlineCss },
     { name: "n1:rádio parado com movimento reduzido", run: radioStill },
     { name: "n1:rádio sem deslocar a página", run: radioWithoutShift },
     { name: "n1:impressão antes da rolagem", run: print },

@@ -11,10 +11,13 @@
  * título e nenhuma rolagem horizontal, a janela da carreira sem passagem de
  * página, os destaques que param e o resumo numa folha A4.
  *
- * `sem holograma` olha todas as folhas que a página baixou: com a junção
- * padrão do Turbopack, um módulo de CSS que o backoffice e o site importam
- * levava a folha do backoffice, holo incluído, a toda página do site
- * (`cssChunking: "graph"`, next.config.ts).
+ * `sem holograma` olha todo o CSS que a página tem: o que veio no HTML, em
+ * `<style>` (`experimental.inlineCss`, D29), e as folhas que ela baixou
+ * depois, numa navegação ou numa pré-busca. Com a junção padrão do
+ * Turbopack, um módulo de CSS que o backoffice e o site importam levava a
+ * folha do backoffice, holo incluído, a toda página do site (`cssChunking:
+ * "graph"`, next.config.ts). Para não passar sem ter lido nada, o caso
+ * confere também que o CSS lido tem os tokens do N1.
  */
 import { readFileSync } from "node:fs";
 import { address, noOverflow, site } from "./e2e-chrome.mjs";
@@ -44,8 +47,14 @@ const STYLESHEETS = `[...new Set(performance.getEntriesByType("resource")
   .filter((u) => u.pathname.endsWith(".css"))
   .map((u) => u.pathname))]`;
 
+/** O CSS que veio no HTML: os `<style>` do Next (`data-precedence`) e os de `<noscript>`. */
+const INLINE_CSS = `[...document.querySelectorAll("style")].map((s) => s.textContent).join("\\n")`;
+
 /** Uma propriedade que só a folha do holograma declara (holo.module.css). */
 const HOLO_MARK = "--bridge:";
+
+/** E uma que só o N1 declara (n1.css): o CSS lido é o da página. */
+const N1_MARK = "--face-display:";
 
 /* ── F11: nenhuma página pede a folha do holograma ──────────────────────── */
 
@@ -55,11 +64,15 @@ async function withoutHolo(page, t) {
     // A pré-busca dos links do topo e do rodapé acontece com a página parada.
     await sleep(1500);
     const origin = await page.evaluate("location.origin");
-    const holo = [];
+    const inline = await page.evaluate(INLINE_CSS);
+    const holo = inline.includes(HOLO_MARK) ? ["<style>"] : [];
+    let n1 = inline.includes(N1_MARK);
     for (const sheet of await page.evaluate(STYLESHEETS)) {
       const body = await (await fetch(new URL(sheet, origin))).text();
       if (body.includes(HOLO_MARK)) holo.push(sheet);
+      n1 ||= body.includes(N1_MARK);
     }
+    t.ok(n1, `${path}: o CSS lido é o do N1`, `${inline.length} caracteres em <style>`);
     t.equal(holo, [], `${path}: nenhuma folha do holograma`);
   }
 }
