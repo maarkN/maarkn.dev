@@ -21,13 +21,22 @@ export type BenchRow = {
   ratio: number;
 };
 
+/** A duration token in ms ("320ms", "0.32s"), or the fallback. */
+const ms = (value: string, fallback: number) => {
+  const n = parseFloat(value);
+  if (Number.isNaN(n)) return fallback;
+  return value.trim().endsWith("ms") ? n : n * 1000;
+};
+
 /**
  * The benchmark of the performance lap: three operations of the inbox, the
  * first chosen. Choosing one says the new result (a polite live region),
- * shrinks the bar of the "after" from the whole "before" and, from 761 px,
- * moves the inspection camera to another part of the car (race-stage.tsx).
- * The chips are the same buttons all along, so the focus stays on the one
- * pressed. Without JavaScript the server's list shows the three instead.
+ * brings the result line in again, shrinks the bar of the "after" from the
+ * whole "before" and, from 761 px, moves the inspection camera to another
+ * part of the car (race-stage.tsx). The chips are the same buttons all
+ * along, so the focus stays on the one pressed. Before the scripts the first
+ * result is already there and only the chips wait (they would not answer);
+ * without JavaScript the server's list shows the three instead.
  */
 export function Bench({
   label,
@@ -44,6 +53,7 @@ export function Bench({
 }) {
   const measure = useRace((state) => state.measure);
   const fill = useRef<HTMLElement>(null);
+  const result = useRef<HTMLParagraphElement>(null);
   const shown = useRef(measure);
   const row = rows[measure] ?? rows[0]!;
 
@@ -51,21 +61,36 @@ export function Bench({
     if (shown.current === measure) return;
     shown.current = measure;
     const bar = fill.current;
-    if (!bar || motionReduced() || typeof bar.animate !== "function") return;
-    const easing = getComputedStyle(bar).getPropertyValue("--ease-bench").trim() || "ease-out";
+    const line = result.current;
+    if (!bar || !line || motionReduced() || typeof bar.animate !== "function") return;
+    const tokens = getComputedStyle(bar);
+    const easing = tokens.getPropertyValue("--ease-bench").trim() || "ease-out";
     bar.animate([{ transform: "scaleX(1)" }, { transform: scale(row.ratio) }], { duration: 620, easing });
+    // The new numbers rise into place as the bar shrinks (the prototype's `reveal`).
+    line.animate(
+      [
+        { opacity: 0.1, transform: "translateY(10px)" },
+        { opacity: 1, transform: "none" },
+      ],
+      {
+        duration: ms(tokens.getPropertyValue("--dur-reveal"), 320),
+        easing: tokens.getPropertyValue("--ease").trim() || "ease-out",
+      },
+    );
   }, [measure, row.ratio]);
 
   return (
-    <div className={clsx(styles.bench, className)} data-js="" data-enter="">
-      <ChipGroup
-        label={label}
-        className={styles.options}
-        value={row.key}
-        options={rows.map(({ key, name }) => ({ value: key, label: name }))}
-        onChange={(key) => setMeasure(Math.max(0, rows.findIndex((option) => option.key === key)))}
-      />
-      <p className={styles.result} aria-live="polite" aria-atomic="true">
+    <div className={clsx(styles.bench, className)} data-enter="">
+      <div data-js="">
+        <ChipGroup
+          label={label}
+          className={styles.options}
+          value={row.key}
+          options={rows.map(({ key, name }) => ({ value: key, label: name }))}
+          onChange={(key) => setMeasure(Math.max(0, rows.findIndex((option) => option.key === key)))}
+        />
+      </div>
+      <p ref={result} className={styles.result} aria-live="polite" aria-atomic="true">
         <span className="sr-only">
           {row.name}, {beforeWord}{" "}
         </span>

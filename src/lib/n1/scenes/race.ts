@@ -19,6 +19,19 @@ export const INSPECT_MIN = 761;
 /** The car launches on load only while the page is this close to the top. */
 export const LAUNCH_BELOW = 80;
 
+/**
+ * How wide the car shows, as `sizes` (race.module.css): at rest it is two
+ * thirds of the lane, `min(59vw, 91svh)` wide (about 40vw; 62vw on the
+ * phone). The first paint asks for that, the light file. Once the camera
+ * comes close (a zoom of 1.49, and the inspection's 1.46 over it; 1.25 on the
+ * phone) the same car needs about twice as many pixels, so the stage asks
+ * again with `near` after the first scroll.
+ */
+export const CAR_SIZES = {
+  rest: "(max-width: 760px) 62vw, 40vw",
+  near: "(max-width: 760px) 78vw, 82vw",
+} as const;
+
 /* ── the car fitted on the phone ───────────────────────────────────────── */
 
 export type PhoneFit = { y: number; scale: number };

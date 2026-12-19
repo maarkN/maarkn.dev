@@ -5,7 +5,7 @@ import { ButtonAnchor } from "@/components/n1/kit/button";
 import { Icon } from "@/components/n1/kit/icon";
 import { N1_IMAGES } from "@/lib/n1/images";
 import { REV_BARS } from "@/lib/n1/motion/speed";
-import { BENCH, benchRatio, flowPaths, formatMs, restDial, windStyle, WIND } from "@/lib/n1/scenes/race";
+import { BENCH, benchRatio, CAR_SIZES, flowPaths, formatMs, restDial, windStyle, WIND } from "@/lib/n1/scenes/race";
 import { site } from "@/lib/site";
 import { pageHref } from "@/lib/site/pages";
 import { Section } from "../shell";
@@ -60,13 +60,7 @@ export function Race({ t, locale }: { t: N1Words; locale: string }) {
           <div className={styles.carPosition} data-race="car-position">
             <div className={styles.inspection} data-race="inspection">
               <div className={styles.car} data-race="car">
-                <N1Image
-                  name="top"
-                  alt=""
-                  priority
-                  sizes="(max-width: 760px) 62vw, 40vw"
-                  className={styles.carImage}
-                />
+                <N1Image name="top" alt="" priority sizes={CAR_SIZES.rest} className={styles.carImage} />
                 <i className={styles.rear} />
               </div>
             </div>

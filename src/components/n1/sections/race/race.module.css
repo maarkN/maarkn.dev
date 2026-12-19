@@ -143,8 +143,11 @@
   stroke-linecap: round;
   animation: stream var(--wind, 1.4s) linear infinite;
 }
-/* Invisible airflow does not run (the scene sets `data-flow` while it shows). */
-.flow:not([data-flow]) path {
+/* Invisible airflow does not run (the scene sets `data-flow` while it shows),
+   nor does it while the visitor stands still (`data-still`, race-stage.tsx):
+   the dashes repaint every frame. */
+.flow:not([data-flow]) path,
+.flow[data-still] path {
   animation-play-state: paused;
 }
 @keyframes stream {
@@ -194,12 +197,37 @@
 /* ── the launch ─────────────────────────────────────────────────────────── */
 /* With JavaScript the car waits off the track until the stage decides: the
    launch (from below, race-stage.tsx) or, with the page already scrolled,
-   parked where the scroll puts it. Scrolled before that, the whole art waits,
-   so a reload in the middle never shows the grid first. Without JavaScript
-   and with reduced motion, the car is parked from the first paint. */
+   parked where the scroll puts it. Scrolled before that, the whole art waits
+   (`--race-wait`, from the scroll), so a reload in the middle never shows the
+   grid first; opened at a section (an anchor), it waits until the browser's
+   scroll to it stops. Without JavaScript and with reduced motion, the car is
+   parked from the first paint.
+   Scripts that never come (a failed download) or come very late must not
+   leave the opening without its car: 5 s after the first paint `--race-late`
+   shows the car and the art where the CSS put them, parked. It runs on the
+   race, not inside the art, whose loops wait for `data-near` (n1.css). */
+@property --race-late {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+@property --race-wait {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 1;
+}
 @media (scripting: enabled) {
+  :root:not([data-motion="reduce"]) .race:not([data-ready]) {
+    animation: race-late var(--dur-reveal) var(--ease) 5s both;
+  }
   :root:not([data-motion="reduce"]) .race:not([data-launch]) .car {
-    opacity: 0;
+    opacity: var(--race-late);
+  }
+  :root:not([data-motion="reduce"]) .race:not([data-launch]) > .art {
+    opacity: max(var(--race-wait), var(--race-late));
+  }
+  :root:not([data-motion="reduce"]):has(:target:not([id="start"])) .race:not([data-launch]) > .art {
+    opacity: var(--race-late);
   }
   @supports (animation-timeline: scroll()) {
     :root:not([data-motion="reduce"]) .race:not([data-launch]) > .art {
@@ -213,13 +241,18 @@
 .race[data-launch="parked"] .car {
   animation: race-park var(--dur-reveal) var(--ease) both;
 }
+@keyframes race-late {
+  to {
+    --race-late: 1;
+  }
+}
 @keyframes race-wait {
   0%,
   98% {
-    opacity: 1;
+    --race-wait: 1;
   }
   100% {
-    opacity: 0;
+    --race-wait: 0;
   }
 }
 @keyframes race-park {
@@ -594,6 +627,31 @@
   .benchList {
     display: none;
   }
+  /* Scripts that never come: after 5 s the three operations, instead of chips
+     that would not answer. Until then the list is there but hidden and out of
+     the flow (an element with `display: none` never starts an animation). */
+  .race:not([data-ready]) .benchList {
+    position: absolute;
+    display: grid;
+    visibility: hidden;
+    animation: race-list 1ms 5s forwards;
+  }
+  .race:not([data-ready]) .bench {
+    animation: race-gone 1ms 5s forwards;
+  }
+}
+@keyframes race-list {
+  from,
+  to {
+    position: static;
+    visibility: visible;
+  }
+}
+@keyframes race-gone {
+  from,
+  to {
+    display: none;
+  }
 }
 .race[data-ready] .benchList {
   display: none;
@@ -610,6 +668,12 @@
 :root[data-motion="reduce"] .replay,
 :root[data-motion="reduce"] .flow {
   display: none;
+}
+/* The art stays behind the laps only to animate: still, it is the opening's
+   picture and leaves with it (spec site-motion), so on the phone the tunnel
+   and its control never sit over the car. */
+:root[data-motion="reduce"] .art {
+  position: relative;
 }
 
 /* ── wide screens ───────────────────────────────────────────────────────── */
@@ -847,6 +911,24 @@
   .result {
     gap: 12px;
     font-size: 9vw;
+  }
+}
+/* The Resumo of the foot, smaller on small phones (the prototype's responsive.css). */
+@media (max-width: 605px) {
+  .foot .overview {
+    gap: 6px;
+    font-size: 13px;
+  }
+  .foot .overview > [aria-hidden] {
+    width: 34px;
+  }
+}
+@media (max-width: 350px) {
+  .foot .overview {
+    font-size: 12px;
+  }
+  .foot .overview > [aria-hidden] {
+    width: 27px;
   }
 }
 @media (max-width: 390px) {

@@ -8,6 +8,7 @@ import ptBR from "@/dictionaries/pt-BR.json";
 import { MOTION_ATTR } from "@/lib/n1/motion-preference";
 import type { N1Words } from "../types";
 import { Race } from "./race";
+import { STILL_MS } from "./race-stage";
 
 /**
  * The race as the server sends it (both languages, readable without
@@ -121,6 +122,9 @@ describe("the race, as the server sends it", () => {
       const result = performance.querySelector("[aria-live=polite]")!;
       const numbers = locale === "pt-BR" ? ["2.419 ms", "18,8 ms"] : ["2,419 ms", "18.8 ms"];
       expect(shown(result)).toEqual(numbers);
+      // Before the scripts only the chips wait (they would not answer); the result is already there.
+      expect(performance.querySelector("[role=group]")!.closest("[data-js]")).not.toBeNull();
+      expect(result.closest("[data-js]")).toBeNull();
       // Without JavaScript the list shows all three, each with its before and after.
       const list = [...performance.querySelectorAll("dl > div")].map(
         (row) => `${text(row.querySelector("dt"))} ${text(strip(row.querySelector("dd")!))}`,
@@ -190,7 +194,13 @@ async function hydrate(locale: "en" | "pt-BR") {
   flush();
 }
 
+/** What race.module.css does on the first paint with JavaScript: the car waits for the stage. */
+let firstPaint: HTMLStyleElement;
+
 beforeEach(() => {
+  firstPaint = document.createElement("style");
+  firstPaint.textContent = "[data-race=car] { opacity: 0 }";
+  document.head.append(firstPaint);
   frames = [];
   vi.stubGlobal("requestAnimationFrame", (callback: FrameRequestCallback) => frames.push(callback));
   vi.stubGlobal("cancelAnimationFrame", () => {});
@@ -201,6 +211,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  firstPaint.remove();
   act(() => root?.unmount());
   root = null;
   document.body.innerHTML = "";
@@ -257,7 +268,8 @@ describe("the race, hydrated", () => {
     }
   });
 
-  it("parks the car when the home opens at an anchor", async () => {
+  it("opened at an anchor: no launch, the dial ignores the anchor's scroll, and the car parks once it stops", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
     Element.prototype.animate = vi.fn(() => ({ cancel() {} }) as unknown as Animation) as unknown as Element["animate"];
     window.history.replaceState(null, "", "#engineering");
     try {
@@ -265,11 +277,56 @@ describe("the race, hydrated", () => {
       await act(async () => {
         await Promise.resolve();
       });
+      // The browser's smooth scroll to the section, after the scripts: the art waits for it.
+      expect(race()!.hasAttribute("data-launch")).toBe(false);
+      for (const y of [120, 420, 760, 900]) {
+        scrollTo(y);
+        act(() => vi.advanceTimersByTime(16));
+        expect(text(document.querySelector("[data-race=speed]"))).toBe("080");
+      }
+      expect(race()!.hasAttribute("data-launch")).toBe(false);
+      act(() => vi.advanceTimersByTime(200));
       expect(race()!.getAttribute("data-launch")).toBe("parked");
       expect(Element.prototype.animate).not.toHaveBeenCalled();
+      flush();
+      // The frame of the section, not the grid's.
+      expect(lane().style.transform).not.toMatch(/rotate\(32deg\)/);
+      expect(text(document.querySelector("[data-race=speed]"))).toBe("080");
     } finally {
       window.history.replaceState(null, "", "#");
       delete (Element.prototype as { animate?: unknown }).animate;
+      vi.useRealTimers();
+    }
+  });
+
+  it("leaves a car the CSS already showed (scripts later than 5 s) where it is", async () => {
+    const late = document.createElement("style");
+    late.textContent = "[data-race=car] { opacity: 1 }";
+    document.head.append(late);
+    Element.prototype.animate = vi.fn(() => ({ cancel() {} }) as unknown as Animation) as unknown as Element["animate"];
+    try {
+      await hydrate("en");
+      expect(race()!.getAttribute("data-launch")).toBe("late");
+      expect(Element.prototype.animate).not.toHaveBeenCalled();
+    } finally {
+      late.remove();
+      delete (Element.prototype as { animate?: unknown }).animate;
+    }
+  });
+
+  it("stops the airflow after a while with no input, and runs it again at the next one", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "performance"] });
+    try {
+      await hydrate("en");
+      const flow = document.querySelector<SVGElement>("[data-race=flow]")!;
+      act(() => vi.advanceTimersByTime(STILL_MS - 100));
+      expect(flow.hasAttribute("data-still")).toBe(false);
+      act(() => vi.advanceTimersByTime(200));
+      expect(flow.hasAttribute("data-still")).toBe(true);
+      window.dispatchEvent(new Event("pointermove"));
+      expect(flow.hasAttribute("data-still")).toBe(false);
+    } finally {
+      vi.useRealTimers();
     }
   });
 
@@ -306,5 +363,28 @@ describe("the race, hydrated", () => {
     const result = document.querySelector("#performance [aria-live=polite]")!;
     expect(text(result)).toBe("Tempo de espera, antes 3.416 ms depois 0,2 ms");
     expect(shown(result)).toEqual(["3.416 ms", "0,2 ms"]);
+  });
+
+  it("brings the result line in again as the bar shrinks, and animates nothing with reduced motion", async () => {
+    const targets: Element[] = [];
+    Element.prototype.animate = vi.fn(function (this: Element) {
+      targets.push(this);
+      return { cancel() {} } as unknown as Animation;
+    }) as unknown as Element["animate"];
+    try {
+      await hydrate("en");
+      targets.length = 0; // the launch
+      const chips = () => [...document.querySelectorAll<HTMLButtonElement>("#performance [role=group] button")];
+      act(() => chips()[1]!.click());
+      const result = document.querySelector("#performance [aria-live=polite]")!;
+      expect(targets).toContain(result);
+      expect(targets.some((target) => target.tagName === "I")).toBe(true);
+      html.setAttribute(MOTION_ATTR, "reduce");
+      targets.length = 0;
+      act(() => chips()[2]!.click());
+      expect(targets).toEqual([]);
+    } finally {
+      delete (Element.prototype as { animate?: unknown }).animate;
+    }
   });
 });
