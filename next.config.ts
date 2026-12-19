@@ -247,6 +247,13 @@ const nextConfig: NextConfig = {
   experimental: {
     // Tree-shake barrel imports from these heavy packages (smaller client JS).
     optimizePackageImports: ["lucide-react"],
+    // CSS by route, not one sheet for everything. With the default merging,
+    // a CSS module that the backoffice and the site both import (N1's card in
+    // the project preview, the technology logos) pulled the backoffice's
+    // sheet, the old holo primitives included, into every page of the site:
+    // 186 kB of render-blocking CSS on the home, against 117 kB with `graph`.
+    // `node scripts/e2e-site.mjs --only "n1-páginas:sem holograma"` checks it.
+    cssChunking: "graph",
     serverActions: {
       // The sent document (a PDF of up to 3 MB, `SENT_DOCUMENT_MAX_BYTES`) is
       // attached from the dossier by a Server Action, and the multipart body
