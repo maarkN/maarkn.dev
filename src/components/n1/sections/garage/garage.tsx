@@ -13,7 +13,7 @@ import {
   type PointerEvent,
   type ReactNode,
 } from "react";
-import { createPortal, flushSync } from "react-dom";
+import { createPortal } from "react-dom";
 import { n1SectionLink } from "@/components/n1/chrome/links";
 import { loadPart } from "@/components/n1/chrome/load-part";
 import { useHydrated } from "@/components/n1/chrome/hydrated";
@@ -129,8 +129,6 @@ export function Garage({ lang, apps, words, body, start, wallpaper, media }: Pro
   const [run, setRun] = useState(0);
   const [expanded, setExpanded] = useState(false);
   const [Viewer, setViewer] = useState<ComponentType<ViewerProps> | null>(null);
-  /** Where the window is rendered: the page's root, outside the paper. */
-  const [page, setPage] = useState<HTMLElement | null>(null);
 
   const demoElement = useDemoElement();
   const stage = useRef<HTMLDivElement>(null);
@@ -254,18 +252,14 @@ export function Garage({ lang, apps, words, body, start, wallpaper, media }: Pro
 
   const expand = async () => {
     if (!open) return;
-    if (!Viewer || !page) {
+    if (!Viewer) {
       const serial = request.current;
-      const part = Viewer ? null : await loadPart(loadViewer);
-      if ((!Viewer && !part) || serial !== request.current) return;
-      // The window mounts closed and opens on the next commit: one born open
-      // loses its hold on the page when React mounts it twice (StrictMode, kit
-      // Dialog). It belongs to the page, not to the paper of this section: its
-      // colours are the dark surface's, as every other window's.
-      flushSync(() => {
-        setPage(stage.current?.closest<HTMLElement>(".n1-root") ?? document.body);
-        if (part) setViewer(() => part.default);
-      });
+      const part = await loadPart(loadViewer);
+      if (!part || serial !== request.current) return;
+      // Born open, as a window downloaded after the click is (kit Dialog). On
+      // the paper of this section its colours are still the dark surface's
+      // (n1.css, a window on paper).
+      setViewer(() => part.default);
     }
     // The window gives the focus back to what had it when it opened. A click
     // does not focus a button in Safari or Firefox on macOS, so the focus
@@ -573,21 +567,16 @@ export function Garage({ lang, apps, words, body, start, wallpaper, media }: Pro
         </div>
       </aside>
 
-      {Viewer &&
-        demoElement &&
-        showing &&
-        page &&
-        createPortal(
-          <Viewer
-            open={expanded}
-            onClose={() => setExpanded(false)}
-            title={PHONE_APPS[showing].name}
-            closeLabel={words.close}
-            demo={demoElement}
-            phone={screen}
-          />,
-          page,
-        )}
+      {Viewer && demoElement && showing && (
+        <Viewer
+          open={expanded}
+          onClose={() => setExpanded(false)}
+          title={PHONE_APPS[showing].name}
+          closeLabel={words.close}
+          demo={demoElement}
+          phone={screen}
+        />
+      )}
     </>
   );
 }

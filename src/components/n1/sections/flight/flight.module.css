@@ -653,17 +653,10 @@
 .tool > summary [data-icon] {
   width: 15px;
   height: 15px;
-  clip-path: inset(0);
-  transition:
-    clip-path var(--dur-icon) var(--ease),
-    color var(--dur-color);
 }
-/* Open, the plus closes to a minus, as in the prototype. */
+/* Open, the kit's minus (`openIcon="minus"`), in orange as in the prototype. */
 .toolkit .tool[open] > summary [data-icon="plus"] {
   color: var(--orange);
-  transform: none;
-  /* Only the band of the horizontal stroke (1.8 of 24, at 46–54%) is left. */
-  clip-path: inset(46% 0);
 }
 .tool > div {
   padding: 0 0 23px;

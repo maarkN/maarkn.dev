@@ -246,9 +246,11 @@ html {
 /* Both root layouts put `data-scroll-behavior="smooth"` on <html>, so the
    router turns this off while it scrolls a new page to the top: without it,
    the jump to the top starts animating and the router, seeing the page still
-   off screen, scrolls the page segment into view instead, under the bar. */
+   off screen, scrolls the page segment into view instead, under the bar.
+   An N1 page is not smooth until it has loaded (n1.css, `data-n1-smooth`), so
+   a reload in the middle of it is not a glide down from the top. */
 @media (prefers-reduced-motion: no-preference) {
-  html {
+  html:not(:has(.n1-root:not(.n1-island))) {
     scroll-behavior: smooth;
   }
 }

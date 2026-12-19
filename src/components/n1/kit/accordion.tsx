@@ -14,6 +14,7 @@ export function Accordion({
   open,
   name,
   onToggle,
+  openIcon = "close",
   className,
   summaryClassName,
   children,
@@ -24,13 +25,15 @@ export function Accordion({
   /** Rows of one group, of which only one stays open. */
   name?: string;
   onToggle?: (open: boolean) => void;
+  /** What the plus becomes when the row is open: a cross (it turns) or a minus (the prototype's stack). */
+  openIcon?: "close" | "minus";
   className?: string;
   summaryClassName?: string;
   children: ReactNode;
 }) {
   return (
     <details
-      className={clsx(styles.accordion, className)}
+      className={clsx(styles.accordion, openIcon === "minus" && styles.minus, className)}
       open={open}
       name={name}
       onToggle={onToggle && ((event) => onToggle(event.currentTarget.open))}

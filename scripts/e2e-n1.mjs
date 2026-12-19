@@ -3,7 +3,9 @@
  * JavaScript da home, o som baixado só no clique, a home parada sem quadro do
  * motor nem recálculo de layout, as fontes de cada página, o botão do Rádio
  * (parado com movimento reduzido e sem deslocar a página ao rolar), a
- * impressão antes da rolagem e a passagem entre páginas.
+ * impressão antes da rolagem, a passagem entre páginas, a rolagem (de uma vez
+ * na carga, suave nos links) e o kit no celular (rótulos, o menos da Stack, a
+ * janela aberta do papel).
  *
  * O orçamento lê o .next/build-manifest.json deste checkout: vale contra o
  * `pnpm start` daqui. Convive com `projeção:orçamento` até o grupo 11, que
@@ -269,6 +271,96 @@ async function passage(page, t) {
   t.equal(page.errors, [], "nenhum erro no console");
 }
 
+/* ── a rolagem: de uma vez na carga, suave nos links ────────────────────── */
+
+/** Anota `scrollY` a cada quadro, desde antes dos scripts da página. */
+const SAMPLE_SCROLL = `(() => {
+  window.__n1ScrollY = [];
+  const tick = () => {
+    window.__n1ScrollY.push(Math.round(scrollY));
+    if (window.__n1ScrollY.length < 300) requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+})();`;
+
+/** As posições por que a página passa até 1,5 s depois de clicar no link. */
+const glide = (href) => `(async () => {
+  const seen = [];
+  document.querySelector(${JSON.stringify(`header a[href="${href}"]`)}).click();
+  const end = performance.now() + 1500;
+  while (performance.now() < end) {
+    seen.push(Math.round(scrollY));
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+  }
+  return [...new Set(seen)];
+})()`;
+
+async function scrolling(page, t) {
+  await site(page, "/en");
+  await page.waitFor(`document.documentElement.hasAttribute("data-n1-smooth")`, "a página carregar", 5000);
+  const passed = await page.evaluate(glide("/en#method"));
+  t.ok(passed.length > 10 && passed.at(-1) > 2000, "carregada, um link para uma seção rola suave até ela", `${passed.length} posições`);
+
+  // Recarregada no meio da página, o navegador a devolve onde estava, de uma vez.
+  await page.evaluate(`history.replaceState(null, "", "/en"); scrollTo({ top: 2400, behavior: "instant" })`);
+  await sleep(300);
+  await page.beforeLoad(SAMPLE_SCROLL);
+  await page.reload();
+  await sleep(1200);
+  const reloaded = [...new Set(await page.evaluate("window.__n1ScrollY"))];
+  t.equal(reloaded.filter((y) => y !== 0), [2400], "recarregada no meio, volta à posição sem deslizar do topo", reloaded.slice(0, 8).join(", "));
+
+  // Aberta numa seção, chega a ela de uma vez.
+  await page.evaluate(`history.replaceState(null, "", "/en#method")`);
+  await page.reload();
+  await sleep(1200);
+  const anchored = [...new Set(await page.evaluate("window.__n1ScrollY"))].filter((y) => y !== 0);
+  t.equal(anchored.length, 1, "aberta numa seção, chega a ela sem deslizar", anchored.slice(0, 8).join(", "));
+
+  await site(page, "/en", { motion: "reduce" });
+  await page.waitFor(`document.documentElement.hasAttribute("data-n1-smooth")`, "a página carregar", 5000);
+  t.equal(await page.evaluate(`getComputedStyle(document.documentElement).scrollBehavior`), "auto", "com movimento reduzido, nada rola suave");
+  const still = await page.evaluate(glide("/en#method"));
+  t.ok(still.filter((y) => y !== 0).length === 1, "e o link chega à seção de uma vez", still.join(", "));
+  t.equal(page.errors, [], "nenhum erro no console");
+}
+
+/* ── o kit no celular e as janelas no papel ─────────────────────────────── */
+
+async function kitOnPhone(page, t) {
+  await page.density(1, { width: 390, height: 844 });
+  await site(page, "/en");
+  // O rótulo das seções, como no protótipo até 760 px: 10 px, 0,065em, 19 px até o título.
+  const kickers = await page.evaluate(`[...document.querySelectorAll("#content section > div > p:first-child, #content section > p:first-child")]
+    .filter((p) => p.nextElementSibling?.matches("h2"))
+    .map((p) => { const s = getComputedStyle(p); return [p.closest("section").id, s.letterSpacing, s.marginBottom].join(" "); })`);
+  t.ok(kickers.length >= 3, "os rótulos das seções", kickers.join("; "));
+  t.equal(kickers.filter((k) => !k.endsWith(" 0.65px 19px")), [], "todos com o espaçamento e a margem do protótipo");
+
+  // A Stack: a área aberta mostra um menos; as fechadas, o mais.
+  const icons = await page.evaluate(`[...document.querySelectorAll("#stack summary [data-icon=plus]")].map((icon) => {
+    const s = getComputedStyle(icon);
+    return [icon.closest("details").open, s.clipPath, s.transform].join(" ");
+  })`);
+  t.equal(icons, ["true inset(46% 0px) none", "false inset(0px) none", "false inset(0px) none", "false inset(0px) none"], "a Stack com um menos na área aberta");
+
+  // A janela do visor ampliado, aberta da garagem, que é papel: a superfície escura.
+  await page.evaluate(`document.getElementById("projects").scrollIntoView({ behavior: "instant" })`);
+  await sleep(800);
+  await page.click("#projects ul > li:nth-child(1) button");
+  await page.waitFor(`!!document.querySelector("#projects [data-demo-root]")`, "o app abrir", 8000);
+  await sleep(600);
+  await page.click('#projects [aria-haspopup="dialog"]');
+  await page.waitFor(`!!document.querySelector("dialog[open] [data-demo-root]")`, "a janela abrir", 8000);
+  const window = await page.evaluate(`(() => {
+    const dialog = document.querySelector("dialog[open]");
+    const s = getComputedStyle(dialog);
+    return { paper: !!dialog.closest('[data-surface="paper"]'), text: s.getPropertyValue("--text"), focus: s.getPropertyValue("--focus"), scheme: s.colorScheme, color: s.color };
+  })()`);
+  t.equal(window, { paper: true, text: "#f6f6f2", focus: "#3bcdb3", scheme: "dark", color: "rgb(246, 246, 242)" }, "a janela aberta do papel tem as cores da superfície escura");
+  t.equal(page.errors, [], "nenhum erro no console");
+}
+
 export function n1Cases() {
   return [
     { name: "n1:orçamento", run: budget },
@@ -279,5 +371,7 @@ export function n1Cases() {
     { name: "n1:rádio sem deslocar a página", run: radioWithoutShift },
     { name: "n1:impressão antes da rolagem", run: print },
     { name: "n1:passagem entre páginas", run: passage },
+    { name: "n1:rolagem", run: scrolling },
+    { name: "n1:kit no celular", run: kitOnPhone },
   ];
 }

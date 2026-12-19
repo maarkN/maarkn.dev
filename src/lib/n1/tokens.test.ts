@@ -102,6 +102,39 @@ describe("the N1 tokens", () => {
     expect(print).toMatch(/\.n1-root \[data-enter\] \{\s*opacity: 1 !important;\s*transform: none !important;/);
   });
 
+  it("make a window the dark surface, also one opened from a paper section", () => {
+    const blocks = readN1Blocks();
+    const onPaper = blocks.find((block) => block.at.length === 0 && block.selector === `${PAPER_SELECTOR} dialog`);
+    expect(onPaper, "a window on paper").toBeDefined();
+    const dark = readN1Dark(blocks);
+    const tokens = Object.fromEntries(Object.entries(onPaper!.declarations).filter(([name]) => name.startsWith("--")));
+    // Every token the paper declares again, back to its dark value.
+    expect(Object.keys(tokens).sort()).toEqual(Object.keys(readN1PaperOverrides(blocks)).sort());
+    for (const [name, value] of Object.entries(tokens)) expect(value, name).toBe(dark[name]);
+    expect(onPaper!.declarations["color-scheme"]).toBe("dark");
+  });
+
+  it("hold a scene's animations away from the screen only where scripts set `data-near`, never on paper", () => {
+    const paused = readN1Blocks().filter((block) => /animation-play-state/.test(Object.keys(block.declarations).join()));
+    expect(paused.length).toBeGreaterThan(0);
+    for (const block of paused) {
+      if (block.selector.includes("[data-scene]")) expect(block.at, block.selector).toEqual(["@media screen and (scripting: enabled)"]);
+    }
+    const print = readN1Blocks().filter((block) => block.at.includes("@media print"));
+    const still = print.find((block) => block.declarations.animation === "none !important");
+    expect(still?.selector.split(", ")).toEqual([".n1-root", ".n1-root *", ".n1-root *::before", ".n1-root *::after"]);
+  });
+
+  it("change pages with their transitions only on an N1 page, not in the backoffice's preview", () => {
+    const transitions = readN1Blocks().filter((block) => block.selector.includes("::view-transition"));
+    expect(transitions.length).toBeGreaterThan(10);
+    for (const { selector } of transitions) {
+      for (const alternative of selector.split(", ")) {
+        expect(alternative).toMatch(/^:root(\[data-motion="reduce"\])?:has\(\.n1-root:not\(\.n1-island\)\)::view-transition/);
+      }
+    }
+  });
+
   it("are what the TypeScript side paints with (the bar, the share cards)", () => {
     const dark = readN1Dark();
     for (const [key, token] of Object.entries(N1_COLOR_TOKENS)) {

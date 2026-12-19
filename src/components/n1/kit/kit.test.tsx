@@ -92,11 +92,28 @@ describe("buttons", () => {
   });
 });
 
+/** The rules of a CSS file for one selector, inside a media query or not. */
+function rulesFor(file: string, selector: string, media?: string): string[] {
+  const css = readFileSync(file, "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+  const scope = media ? css.split(`@media ${media}`).slice(1).map((part) => part.slice(0, part.indexOf("\n}"))) : [css];
+  const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return scope.flatMap((part) => [...part.matchAll(new RegExp(`(?:^|[}\\s])${escaped}\\s*\\{([^}]*)\\}`, "g"))].map((m) => m[1]!));
+}
+
 describe("Kicker", () => {
   it("is text, never a control", () => {
     render(<Kicker>Trajetória</Kicker>);
     expect($("p").textContent).toBe("Trajetória");
     expect(document.querySelector("button, a")).toBeNull();
+  });
+
+  it("at phone widths, has the prototype's spacing itself: no section sets it again", () => {
+    const phone = rulesFor("src/components/n1/kit/kit.module.css", ".kicker", "(max-width: 760px)").join(";");
+    expect(phone).toMatch(/margin-bottom: 19px/);
+    expect(phone).toMatch(/letter-spacing: 0\.065em/);
+    for (const file of ["src/components/n1/sections/garage/garage.module.css", "src/components/n1/sections/flight/flight.module.css"]) {
+      expect(readFileSync(file, "utf8"), file).not.toMatch(/0\.065em/);
+    }
   });
 });
 
@@ -172,6 +189,27 @@ describe("Accordion", () => {
       first.dispatchEvent(new Event("toggle"));
     });
     expect(onToggle).toHaveBeenLastCalledWith(false);
+  });
+
+  it("opened, turns its plus into a cross, or into a minus when asked (the prototype's stack)", () => {
+    render(
+      <>
+        <Accordion summary="A">a</Accordion>
+        <Accordion summary="B" openIcon="minus">
+          b
+        </Accordion>
+      </>,
+    );
+    const [cross, minus] = $$("details");
+    expect(cross.className).not.toMatch(/minus/);
+    expect(minus.className).toMatch(/minus/);
+    const kit = "src/components/n1/kit/kit.module.css";
+    expect(rulesFor(kit, '.accordion[open] > .summary [data-icon="plus"]').join()).toMatch(/transform: rotate\(45deg\)/);
+    const open = rulesFor(kit, '.minus[open] > .summary [data-icon="plus"]').join();
+    expect(open).toMatch(/transform: none/);
+    expect(open).toMatch(/clip-path: inset\(46% 0\)/);
+    // The stack only colours it: the shape is the kit's.
+    expect(readFileSync("src/components/n1/sections/flight/flight.module.css", "utf8")).not.toMatch(/clip-path: inset\(46%/);
   });
 });
 
