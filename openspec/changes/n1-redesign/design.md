@@ -66,6 +66,11 @@ Respostas às perguntas abertas da especificação e dos grupos 2 e 3.
 
 - **D29. LCP da home: fontes que esperam e CSS em linha.** Anton e Space Grotesk passam de `display: optional` para `display: block`, e o CSS vai em linha no HTML (`experimental.inlineCss`). Isso substitui, para essas duas fontes, o `display` do T5. O texto espera a fonte, e as substitutas de métrica ajustada desenham se ela não chegar. A Cascadia Code e as fontes do backoffice continuam como estão. Pergunta: "Qual opção você quer para o LCP da home: (a), (b) ou (c)?", com (a) descrita como "fontes com `display: block` e CSS inline: mediu nota 99 e 1,75 s, mas o texto espera a fonte para aparecer". Resposta: "Vai de fontes com display block e CSS inline".
 
+### De Marco depois da revisão do D29 (2026-12-21)
+
+- **D30. O texto de apoio das páginas internas pode mudar de altura.** Numa página interna, quando o texto de apoio da capa quebra em outro número de linhas na fonte substituta, ele muda de altura quando a Space Grotesk chega, e o que vem abaixo dele anda essa diferença, só na vertical. A spec `site-theme` ("Tipografia legível") passa a aceitar isso, e só isso: a home e o resto das páginas internas continuam sem se mover. Fecha a tarefa 2.11 sem mudar o site, e `n1:fontes atrasadas nas páginas` já confere esse limite. Pergunta: "Você aprova ajustar a spec para aceitar a mudança de altura da linha de apoio nas páginas internas (tarefa 2.11) e manter as fontes do backoffice como estão?". Resposta: "eu aprovo os ajustes solicitados".
+- **D31. As fontes do backoffice continuam com `display: optional`.** Com o CSS em linha (D29), a primeira pintura do backoffice vem antes, e numa primeira visita sem cache a Hubot Sans e a Mona Sans podem ficar na substituta até a próxima carga. Fica assim: só Marco usa o backoffice, e com `block` de 2 a 4% dos textos dos dicionários quebrariam em outro número de linhas na substituta e se moveriam quando a fonte chegasse. Mesma pergunta e resposta do D30.
+
 <!-- Os agentes de especificação acrescentam abaixo as decisões técnicas (alternativas, migração, desempenho), sem alterar esta seção. -->
 
 ### Técnicas (da especificação)
@@ -938,4 +943,5 @@ Na revisão, os 404 e as telas do backoffice com sessão. Os valores de antes, e
   - pôr as faces no CSS em linha: os dois arquivos têm 41 kB, cerca de 55 kB em base64, e o CSS em linha vai duas vezes no HTML (no `<style>` e na carga útil do RSC);
   - uma capa que reserve as linhas do texto de apoio.
 - **As fontes do backoffice** (item 9). Elas podem ficar na substituta durante toda uma primeira visita. Com `block`, como no site, o texto esperaria por elas, mas 2 a 4% dos textos dos dicionários quebram em outro número de linhas na substituta no celular (`site-fonts.ts`), e esses textos se moveriam quando a fonte chegasse.
+- **Decidido em 2026-12-21**, como recomendado: o D30 aceita a mudança de altura do texto de apoio, e o D31 mantém as fontes do backoffice. Os botões da capa que ainda quebram diferente acima do celular (item 1, "Acima do celular") não entram no D30: são a tarefa 2.12.
 - **A requisição de CSS desperdiçada** de `/en` para `/en/projects` vem do roteador do Next: ele pede uma folha que a home já trouxe em linha.

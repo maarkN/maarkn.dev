@@ -552,8 +552,8 @@ const __n1LeadWatch = setInterval(() => {
  * O texto de apoio da capa às vezes quebra em outro número de linhas na
  * substituta: a largura total bate, a de cada palavra não (design.md,
  * "Fontes substitutas"). Quando isso acontece, o que vem abaixo dele sobe ou
- * desce uma linha quando a Space Grotesk chega, e a spec ("Tipografia
- * legível") não aceita: a tarefa 2.11 está em aberto. O caso então confere que
+ * desce uma linha quando a Space Grotesk chega, o que a spec ("Tipografia
+ * legível") aceita só para ele (D30 da n1-redesign). O caso então confere que
  * só isso se move, pela diferença de altura do texto, e nada de lado.
  */
 async function lateFacesPages(page, t) {
@@ -592,7 +592,7 @@ async function lateFacesPages(page, t) {
           reflowed++;
           t.ok(
             sources.every((s) => s.dx === 0 && Math.abs(s.dy - change) <= 1),
-            `${at}: o texto de apoio muda de altura (${change} px) quando a Space Grotesk chega, em aberto (tarefa 2.11); só o que vem abaixo dele se move, por essa altura`,
+            `${at}: o texto de apoio muda de altura (${change} px) quando a Space Grotesk chega, como a spec aceita (D30); só o que vem abaixo dele se move, por essa altura`,
             detail,
           );
         }

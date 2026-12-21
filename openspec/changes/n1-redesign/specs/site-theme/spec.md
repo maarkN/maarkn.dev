@@ -95,11 +95,15 @@ Todo texto MUST atingir 4.5:1 sobre a superfície em que aparece, ou 3:1 a parti
 - **THEN** ele mantém o contraste mínimo
 
 ### Requirement: Tipografia legível
-O site SHALL usar fontes proporcionais para títulos e textos, e monoespaçada só para rótulos e dados. As fontes MUST cobrir os acentos do português e MUST NOT mover o conteúdo ao carregar. O texto nas fontes de títulos e de texto do site MAY esperar por elas até o fim do bloqueio do navegador.
+O site SHALL usar fontes proporcionais para títulos e textos, e monoespaçada só para rótulos e dados. As fontes MUST cobrir os acentos do português e MUST NOT mover o conteúdo ao carregar, com uma exceção: numa página interna, o texto de apoio da capa MAY quebrar em outro número de linhas na fonte substituta e mudar de altura quando a fonte chega. O texto nas fontes de títulos e de texto do site MAY esperar por elas até o fim do bloqueio do navegador.
 
 #### Scenario: Rede lenta
 - **WHEN** as fontes de títulos e de texto demoram a chegar
-- **THEN** o texto nelas espera até o fim do bloqueio do navegador, aparece depois numa fonte substituta com a largura e a altura de linha delas, sem nada cortado, e nada se desloca quando elas chegam
+- **THEN** o texto nelas espera até o fim do bloqueio do navegador, aparece depois numa fonte substituta com a largura e a altura de linha delas, sem nada cortado, e nada se desloca quando elas chegam, salvo o texto de apoio de uma página interna (cenário abaixo)
+
+#### Scenario: Texto de apoio de uma página interna
+- **WHEN** uma página interna carrega com as fontes atrasadas, numa largura em que o texto de apoio da capa quebra em outro número de linhas na substituta
+- **THEN** quando a Space Grotesk chega, o texto de apoio muda de altura, e o que vem abaixo dele anda só essa diferença, na vertical; nada mais se desloca
 
 #### Scenario: Fonte que não chega
 - **WHEN** o arquivo de uma dessas fontes falha
