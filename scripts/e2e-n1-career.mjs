@@ -2,7 +2,9 @@
  * Casos do fim da home do N1 em scripts/e2e-site.mjs (n1-redesign, grupo 8):
  * Trajetória (#career), o piloto (#about), o hangar (#contact) e a janela
  * Resumo. Os filtros e a lista pelo teclado, o movimento reduzido (linha
- * cheia, título parado, foto aberta sem capacete, hangar sem escala), as
+ * cheia, título parado, foto aberta sem capacete, nada preso, hangar sem
+ * escala), o capacete parado até o retrato estar inteiro na tela e tirado
+ * pela rolagem com ele inteiro, nos dois sentidos (D34, D38), as
  * janelas (foco preso e devolvido, um link fecha), os alvos de toque de
  * 44 px em 390 (seções e janelas) e a página sem JavaScript
  * (todo grupo com seu nome, o e-mail à vista, nenhum controle que não
@@ -19,7 +21,10 @@ const shown = (selector) =>
   `[...document.querySelectorAll(${JSON.stringify(selector)})].filter((el) => el.checkVisibility({ visibilityProperty: true }) && el.getBoundingClientRect().height > 0).length`;
 const focused = `(() => { const el = document.activeElement; return el.tagName + ": " + (el.getAttribute("aria-label") || el.textContent.trim()).slice(0, 40) })()`;
 const OPEN = `[...document.querySelectorAll("dialog")].find((d) => d.open)`;
-const chip = (label) => `[...document.querySelectorAll("#career [role=group] button")].find((b) => b.textContent.startsWith(${JSON.stringify(label)}))`;
+/** Quantos elementos dentro de `scope` ficam presos na rolagem. */
+const STICKY = (scope) =>
+  `[...document.querySelectorAll(${JSON.stringify(`${scope} *`)})].filter((el) => getComputedStyle(el).position === "sticky").length`;
+const chip = (label) =>`[...document.querySelectorAll("#career [role=group] button")].find((b) => b.textContent.startsWith(${JSON.stringify(label)}))`;
 
 /** Rola até a seção e espera o motor desenhar. */
 async function reach(page, id, offset = 0) {
@@ -75,8 +80,97 @@ async function reduced(page, t) {
   await reach(page, "about", -300);
   t.equal(await page.evaluate(`document.querySelectorAll("#about img").length`), 1, "a foto, sem capacete");
   t.equal(await page.evaluate(`${$("#about [class*=window]")}.style.transform`), "", "aberta inteira");
+  t.equal(await page.evaluate(STICKY("#about")), 0, "e nada de Sobre mim fica preso");
   await reach(page, "contact", -400);
   t.equal(await page.evaluate(`${$("#contact [class*=art]")}.style.transform`), "", "o hangar sem escala");
+  t.equal(page.errors, [], "nenhum erro no console");
+}
+
+/* ── o capacete até o retrato inteiro (D34, D38) ────────────────────────── */
+
+/**
+ * O retrato a cada posição: onde está (inteiro abaixo do topo e acima do fim
+ * da tela?), o capacete (opacidade e transform) e a janela da foto. O
+ * capacete em repouso é o `portraitFrame(0)`.
+ */
+const PILOT = `(() => {
+  const section = document.getElementById("about");
+  const portrait = section.querySelector("[class*=portrait]").getBoundingClientRect();
+  const hat = section.querySelector("[class*=helmet]");
+  const head = document.querySelector("header").getBoundingClientRect().bottom;
+  return {
+    section: Math.round(section.getBoundingClientRect().top),
+    top: Math.round(portrait.top), bottom: Math.round(portrait.bottom),
+    whole: portrait.top >= head - 1 && portrait.bottom <= innerHeight + 1,
+    opacity: hat ? Number(hat.style.opacity) : null,
+    transform: hat?.style.transform ?? null,
+    photo: section.querySelector("[class*=window]").style.transform,
+  };
+})()`;
+const AT_REST = "translateY(0%) rotate(0deg) scale(1)";
+
+/** Põe o topo de Sobre mim em `top` da tela, sem rolagem suave, e espera o motor desenhar. */
+async function pilotAt(page, top) {
+  await page.evaluate(`(() => { const s = document.getElementById("about");
+    window.scrollTo({ top: s.getBoundingClientRect().top + scrollY - ${top}, behavior: "instant" }); })()`);
+  await page.evaluate("new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))");
+  await sleep(40);
+  return page.evaluate(PILOT);
+}
+
+async function helmet(page, t, { width, height, mobile = false }) {
+  const screen = `${width}×${height}`;
+  await page.density(mobile ? 2 : 1, { width, height, mobile });
+  await site(page, "/pt-BR");
+  await reach(page, "about", -height);
+  await page.waitFor(`!!document.querySelector("#about [class*=helmet] img")`, "o capacete chegar", 8000);
+  const { sectionHeight, vh } = await page.evaluate(`({ sectionHeight: document.getElementById("about").offsetHeight, vh: innerHeight })`);
+
+  /* Descendo, de quando a seção entra até ela sair por cima, de 16 em 16 px. */
+  const tops = [];
+  for (let top = vh; top > -sectionHeight; top -= 16) tops.push(top);
+  const down = [];
+  for (const top of tops) down.push(await pilotAt(page, top));
+
+  const resting = (s) => s.opacity === 1 && s.transform === AT_REST;
+  const started = down.findIndex((s) => !resting(s));
+  const gone = down.findIndex((s) => s.opacity === 0);
+  t.ok(started > 0, `${screen}: o capacete começa parado sobre a foto`, `parado até a seção a ${down[Math.max(0, started - 1)]?.section} px`);
+  t.ok(
+    down.slice(0, started).every((s) => s.photo === "scale(0.02)"),
+    `${screen}: com a foto fechada enquanto o capacete está parado`,
+  );
+  t.ok(
+    down.slice(0, started).some((s) => !s.whole),
+    `${screen}: parado também enquanto o retrato ainda não está inteiro na tela`,
+  );
+  const moving = down.slice(started, gone + 1);
+  t.ok(gone > started, `${screen}: e a rolagem o tira até sumir`);
+  t.equal(
+    moving.filter((s) => !s.whole).map((s) => `${s.section}: ${s.top}–${s.bottom}`),
+    [],
+    `${screen}: o retrato inteiro na tela do primeiro movimento do capacete até ele sumir`,
+  );
+  /* O capacete some a 80% do caminho, que leva de 0,45 a 0,7 tela. */
+  const removal = started > 0 && gone > started ? down[started - 1].section - down[gone].section : 0;
+  t.ok(removal >= vh * 0.3, `${screen}: a retirada dura um bom trecho de rolagem`, `${removal} px (${(removal / vh).toFixed(2)} tela)`);
+  t.ok(
+    down.slice(gone).every((s) => s.opacity === 0),
+    `${screen}: e não volta enquanto a página desce`,
+  );
+  t.equal(down.at(-1).photo, "", `${screen}: com a foto inteira quando a seção sai`);
+
+  /* Subindo pelas mesmas posições: o mesmo quadro, e o capacete volta pelo mesmo caminho. */
+  const differ = [];
+  for (let i = tops.length - 1; i >= 0; i--) {
+    const up = await pilotAt(page, tops[i]);
+    const was = down[i];
+    if (Math.abs((up.opacity ?? 0) - (was.opacity ?? 0)) > 0.002 || up.transform !== was.transform || up.photo !== was.photo) {
+      differ.push(`${tops[i]}: ${was.opacity} ${was.transform} / ${up.opacity} ${up.transform}`);
+    }
+  }
+  t.equal(differ, [], `${screen}: subindo, cada posição desenha o mesmo quadro`);
+  t.ok(resting(await pilotAt(page, vh)), `${screen}: e o capacete volta inteiro sobre a foto`);
   t.equal(page.errors, [], "nenhum erro no console");
 }
 
@@ -213,6 +307,11 @@ async function withoutScript(page, t) {
   t.equal(await page.evaluate(shown("#career [role=group]")), 0, "sem filtros");
   t.equal(await page.evaluate(shown("#career button[aria-controls]")), 0, "sem ver todas");
   t.equal(await page.evaluate(shown("#about button, #contact button")), 0, "sem Playlist, copiar nem escrever");
+  t.equal(
+    await page.evaluate(`[document.querySelectorAll("#about img").length, ${$("#about [class*=window]")}.style.transform, ${STICKY("#about")}]`),
+    [1, "", 0],
+    "a foto inteira, sem capacete, e nada de Sobre mim preso",
+  );
   t.equal(await page.evaluate(shown(`#contact a[href^="mailto:"]`)), 1, "o e-mail à vista");
   /* Abaixo de 1031 px o item do topo dá lugar ao menu, mas continua no HTML. */
   t.equal(
@@ -227,6 +326,10 @@ export function n1CareerCases() {
   return [
     { name: "n1-career:filtros pelo teclado", run: filters },
     { name: "n1-career:movimento reduzido", run: reduced },
+    { name: "n1-career:capacete 1440", run: (page, t) => helmet(page, t, { width: 1440, height: 900 }) },
+    { name: "n1-career:capacete 1440 × 700", run: (page, t) => helmet(page, t, { width: 1440, height: 700 }) },
+    { name: "n1-career:capacete 900", run: (page, t) => helmet(page, t, { width: 900, height: 900 }) },
+    { name: "n1-career:capacete 390", run: (page, t) => helmet(page, t, { width: 390, height: 844, mobile: true }) },
     { name: "n1-career:janelas", run: windows },
     { name: "n1-career:alvos de toque em 390", run: touchTargets },
     { name: "n1-career:sem JavaScript", run: withoutScript },

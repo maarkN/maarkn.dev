@@ -2,6 +2,8 @@
    chapters.css and responsive.css. */
 
 .pilot {
+  /* Room above the portrait for the helmet rising as it comes off. */
+  --pilot-room: clamp(24px, 4svh, 48px);
   overflow: clip;
   background: var(--deep-2);
 }
@@ -16,6 +18,21 @@
 
 /* ── the portrait ───────────────────────────────────────────────────────── */
 
+/* The portrait's column. Below 761 px it is also the portrait's track. */
+.stage {
+  position: relative;
+}
+/* The band of the small viewport the portrait must be inside to be whole,
+   below the top bar and the helmet's room: portrait.tsx measures it. */
+.probe {
+  position: absolute;
+  top: calc(var(--head) + var(--pilot-room));
+  left: 0;
+  width: 1px;
+  height: calc(100svh - var(--head) - var(--pilot-room));
+  visibility: hidden;
+  pointer-events: none;
+}
 .portrait {
   position: relative;
   display: grid;
@@ -158,6 +175,53 @@
   }
   .playlist {
     padding: 0 12px;
+  }
+}
+
+/* ── the hold (portrait.tsx; D34, D38) ──────────────────────────────────── */
+
+/* With scripts and motion, something holds still while the helmet comes off,
+   with the portrait whole and a fifth of its side free above it, where the
+   helmet rises as it fades (portraitFrame): the portrait is at most 1/1.4 of
+   the screen under the top bar. From 761 px the frame sticks for 50svh, the
+   portrait centred under the top bar (by its bottom when the words make it
+   taller than the screen: portrait.tsx writes `--stick`). Below, the portrait
+   sticks in its column for 15svh, that fifth under the top bar, and the words
+   come up under it. Reduced motion, no JavaScript and paper keep the layout
+   above. */
+@media screen and (scripting: enabled) and (min-width: 761px) {
+  :global(html:not([data-motion="reduce"])) .pilot::after {
+    content: "";
+    display: block;
+    height: 50svh;
+  }
+  :global(html:not([data-motion="reduce"])) .split {
+    position: sticky;
+    top: var(--stick, 0px);
+    min-height: 100svh;
+    padding: calc(var(--head) + var(--pilot-room)) 0 var(--pilot-room);
+  }
+  :global(html:not([data-motion="reduce"])) .portrait {
+    width: min(100%, calc((100svh - var(--head)) / 1.4));
+    margin-inline: auto;
+  }
+}
+@media screen and (scripting: enabled) and (max-width: 760px) {
+  /* 92% of the frame, as below 761 px without the hold, in units the sticky
+     offset can read. */
+  :global(html:not([data-motion="reduce"])) .pilot {
+    --pilot-size: min(0.92 * (100vw - 2 * var(--gutter)), 420px, (100svh - var(--head)) / 1.4);
+    --pilot-room: calc(0.2 * var(--pilot-size));
+  }
+  :global(html:not([data-motion="reduce"])) .stage::after {
+    content: "";
+    display: block;
+    height: 15svh;
+  }
+  :global(html:not([data-motion="reduce"])) .portrait {
+    position: sticky;
+    top: calc(var(--head) + var(--pilot-room));
+    width: var(--pilot-size);
   }
 }
 

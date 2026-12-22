@@ -17,7 +17,16 @@ import {
   OVERVIEW_STACK,
   twoDigits,
 } from "./career";
-import { hangarScale, journey, portraitFrame, portraitOpen } from "./motion/career";
+import {
+  hangarScale,
+  helmetSpan,
+  journey,
+  pilotTop,
+  portraitFrame,
+  portraitOpen,
+  REMOVAL,
+  type PilotStage,
+} from "./motion/career";
 
 const slugs = (list: readonly { slug: string }[]) => list.map((item) => item.slug);
 
@@ -191,9 +200,7 @@ describe("the scroll scenes of the end of the home", () => {
     expect(journey({ top: -600, height: 1000 }, 900)).toBe(1);
   });
 
-  it("opens the portrait as it rises, and its last frame is the photo whole without the helmet", () => {
-    expect(portraitOpen({ top: 900, height: 600 }, 900)).toBe(0);
-    expect(portraitOpen({ top: 100, height: 600 }, 900)).toBe(1);
+  it("draws the helmet coming off, and its last frame is the photo whole without the helmet", () => {
     const closed = portraitFrame(0);
     expect(closed.photo).toBe(0);
     expect(closed.helmet.opacity).toBe(1);
@@ -205,6 +212,85 @@ describe("the scroll scenes of the end of the home", () => {
     const half = portraitFrame(0.5);
     expect(half.helmet.opacity).toBeGreaterThan(0);
     expect(half.helmet.opacity).toBeLessThan(1);
+    // Gone before its rise takes it a fifth of the portrait above it, the room under the top bar.
+    expect(portraitFrame(0.8).helmet.opacity).toBe(0);
+    expect(portraitFrame(0.7).helmet.opacity).toBeLessThan(0.08);
+  });
+
+  describe("the helmet stays on until the portrait is whole (D34, D38)", () => {
+    /* As the page lays them out: from 761 px the frame sticks at the top for
+       50svh with the portrait centred under the top bar; below, the portrait
+       sticks in its own column for 15svh, a fifth of its side under the top
+       bar. `top` is the top bar plus that room (4svh from 761 px). */
+    const stages: Record<string, PilotStage> = {
+      "1440 × 900": { from: 0, stick: 0, track: 450, offset: 198, size: 585, top: 117, bottom: 900 },
+      "1440 × 700": { from: 0, stick: 0, track: 350, offset: 158.5, size: 451, top: 96, bottom: 700 },
+      "900 × 900": { from: 0, stick: 0, track: 450, offset: 320, size: 332, top: 108, bottom: 900 },
+      "390 × 844": { from: 64, stick: 129, track: 127, offset: 0, size: 323, top: 129, bottom: 844 },
+    };
+    const whole = (section: number, stage: PilotStage) => {
+      const top = pilotTop(section, stage);
+      return top >= stage.top - 0.5 && top + stage.size <= stage.bottom + 0.5;
+    };
+
+    for (const [screen, stage] of Object.entries(stages)) {
+      it(`${screen}: still until whole, then off within half to three quarters of a screen, whole all along`, () => {
+        const { start, length } = helmetSpan(stage);
+        expect(length).toBeGreaterThanOrEqual(REMOVAL.min * stage.bottom);
+        expect(length).toBeLessThanOrEqual(REMOVAL.max * stage.bottom);
+        // Not whole a pixel before the start: the helmet waits for exactly that.
+        expect(whole(start + 1, stage)).toBe(false);
+        for (let section = start + stage.bottom; section > start; section -= 7) {
+          expect(portraitOpen(section, stage)).toBe(0);
+        }
+        for (let section = start; section >= start - length; section -= 7) {
+          expect(whole(section, stage)).toBe(true);
+        }
+        expect(whole(start - length, stage)).toBe(true);
+        expect(portraitOpen(start - length, stage)).toBe(1);
+        expect(portraitOpen(start - length - stage.bottom, stage)).toBe(1);
+        // Down or up, a position is one frame, and the way off only goes one way.
+        let last = 0;
+        for (let section = start; section >= start - length; section -= 13) {
+          const open = portraitOpen(section, stage);
+          expect(open).toBeGreaterThanOrEqual(last);
+          expect(portraitOpen(section, stage)).toBe(open);
+          last = open;
+        }
+      });
+    }
+
+    it("follows the sticky box: before, during and after the pin", () => {
+      const stage = stages["1440 × 900"];
+      expect(pilotTop(300, stage)).toBe(498);
+      expect(pilotTop(0, stage)).toBe(198);
+      expect(pilotTop(-450, stage)).toBe(198);
+      expect(pilotTop(-500, stage)).toBe(148);
+      // On a phone the portrait sticks a fifth of its side under the top bar, then leaves with its column.
+      const phone = stages["390 × 844"];
+      expect(pilotTop(200, phone)).toBe(264);
+      expect(pilotTop(0, phone)).toBe(129);
+      expect(pilotTop(-200, phone)).toBe(-9);
+    });
+
+    it("starts once whole when the pin comes before that, as on a low screen", () => {
+      // Pinned with its bottom still below the screen: whole only after the pin lets go.
+      const stage: PilotStage = { from: 0, stick: 0, track: 300, offset: 700, size: 400, top: 80, bottom: 1000 };
+      const { start } = helmetSpan(stage);
+      expect(start).toBe(-400);
+      expect(whole(start, stage)).toBe(true);
+      expect(whole(start + 1, stage)).toBe(false);
+    });
+
+    it("centres a removal of the shortest length where a portrait cannot be whole long enough", () => {
+      // A landscape phone: the portrait never fits under the top bar.
+      const stage: PilotStage = { from: 0, stick: -440, track: 200, offset: 308, size: 340, top: 100, bottom: 390 };
+      const { start, length } = helmetSpan(stage);
+      expect(length).toBeCloseTo(REMOVAL.min * 390);
+      expect(portraitOpen(start, stage)).toBe(0);
+      expect(portraitOpen(start - length, stage)).toBe(1);
+      expect(portraitOpen(start - length / 2, stage)).toBeCloseTo(0.5);
+    });
   });
 
   it("brings the hangar closer only while the contact is below the top of the screen", () => {
