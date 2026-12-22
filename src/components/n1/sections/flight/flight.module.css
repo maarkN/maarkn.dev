@@ -11,11 +11,12 @@
 /* The pin: the frame stays on screen while the section scrolls this much more,
    80 svh for each of the four scenes (flight.ts cuts it in four equal parts),
    as a length after the frame, so a frame that grows never shortens the
-   flight. */
+   flight. The visitor who takes the scenes ends it: `--rest: 0px`, with the
+   page put back by the scroll spent in it (sections/pass-rest.ts). */
 .flight::after {
   content: "";
   display: block;
-  height: 320svh;
+  height: var(--rest, 320svh);
 }
 .flightFrame {
   /* The frame is the whole width (the pictures are), its text keeps to the column. */
@@ -430,7 +431,7 @@
 @media (max-width: 760px) {
   /* A phone's flick goes further: 70 svh a scene. */
   .flight::after {
-    height: 280svh;
+    height: var(--rest, 280svh);
   }
   .flightFrame {
     --lift-k: 0;

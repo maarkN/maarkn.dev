@@ -1,12 +1,12 @@
 "use client";
 
 import clsx from "clsx";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type HTMLAttributes, type PointerEvent, type ReactNode } from "react";
 import { useHydrated } from "@/components/n1/chrome/hydrated";
 import { IconButton } from "@/components/n1/kit/button";
 import { Chip } from "@/components/n1/kit/chip";
 import { Icon } from "@/components/n1/kit/icon";
-import { measure, registerScene, requestScene, useReducedMotion } from "@/components/n1/motion";
+import { measure, motionReduced, registerScene, requestScene, useReducedMotion } from "@/components/n1/motion";
 import { approach } from "@/lib/n1/motion/math";
 import {
   IRIS_OPEN,
@@ -18,6 +18,7 @@ import {
   stepScene,
 } from "@/lib/n1/scenes/flight";
 import { PassLine } from "../pass-line";
+import { restPass } from "../pass-rest";
 import styles from "./flight.module.css";
 
 export type FlightScene = { name: string; title: string; body: string };
@@ -59,8 +60,13 @@ const SETTLE = 0.11;
  * The first choice of a step or an arrow ends that until the page is
  * reloaded: from then on each scene is a still picture that fades in, the
  * chosen step's line is full, and the panel the visitor chose is read out.
- * With reduced motion the section is not pinned (flight.module.css) and it is
- * that way from the start.
+ * The focus coming into the steps or the outage, or a pointer on the outage,
+ * ends it too, on the scene shown and with nothing said: the scroll must
+ * never hide the panel that holds the focus, nor change the state of the
+ * step that has it (D37, as the garage). Ended, the pin lets go where the
+ * visitor is (`restPass`). With reduced motion the section is not pinned
+ * (flight.module.css) and it is that way from the start, also when it is
+ * chosen during the visit (back to Process, as a load with it).
  *
  * The frames only write `transform`, `opacity` and `--pass`, through the
  * motion engine, and only near the screen; the pictures come from the server
@@ -94,6 +100,9 @@ export function Flight({
   const horizon = useRef<HTMLDivElement>(null);
   const panels = useRef<HTMLDivElement>(null);
   const lines = useRef<(HTMLElement | null)[]>([]);
+  /** The pass ended (the visitor's choice, focus or pointer), ahead of React's render. */
+  const ended = useRef(false);
+  const touch = useRef<number | null>(null);
 
   /* What the scene reads from React without registering again. */
   const now = useRef({ index: 0, rest: false });
@@ -230,8 +239,45 @@ export function Flight({
     return () => sizes.disconnect();
   }, [index]);
 
-  const choose = (next: number) => {
+  /** The visitor takes the scenes: the scroll stops changing them, on the scene shown, and the pin lets go here. */
+  const takeOver = () => {
+    if (ended.current) return;
+    ended.current = true;
+    // The scene stops following the scroll from its next frame, ahead of React's render.
+    now.current.rest = true;
     setManual(true);
+    const frame = sight.current?.parentElement;
+    const section = frame?.closest("section");
+    if (frame && section && !motionReduced()) restPass(section, frame);
+  };
+
+  /** Where the visitor takes over without choosing: the focus, a key, a pointer on the outage (a tap, on touch). */
+  const takers = {
+    onFocusCapture: takeOver,
+    onKeyDownCapture: takeOver,
+    onPointerDownCapture: (event: PointerEvent<HTMLElement>) => {
+      if (event.pointerType === "touch") touch.current = event.pointerId;
+      else takeOver();
+    },
+    onPointerUpCapture: (event: PointerEvent<HTMLElement>) => {
+      if (event.pointerType === "touch" && touch.current === event.pointerId) takeOver();
+      touch.current = null;
+    },
+    onPointerCancelCapture: () => {
+      touch.current = null;
+    },
+  };
+
+  // Reduced motion chosen during the visit, before any choice: the still
+  // frame of a load with it, Process.
+  useEffect(() => {
+    if (!reduced || ended.current) return;
+    now.current.index = 0;
+    setIndex(0);
+  }, [reduced]);
+
+  const choose = (next: number) => {
+    takeOver();
     if (next === index) return;
     now.current.index = next;
     setIndex(next);
@@ -282,12 +328,12 @@ export function Flight({
             <h3 className={clsx("display", styles.title)}>{scene.title}</h3>
             <p className={clsx("body", styles.body)}>{scene.body}</p>
             {i === 2 && <Languages labels={labels.languages} />}
-            {i === 3 && <Failover labels={labels.failover} ready={hydrated} />}
+            {i === 3 && <Failover labels={labels.failover} ready={hydrated} takers={takers} />}
           </div>
         ))}
       </div>
 
-      <div className={styles.nav} data-ready={hydrated ? "" : undefined} data-mode={mode}>
+      <div className={styles.nav} data-ready={hydrated ? "" : undefined} data-mode={mode} onFocusCapture={takeOver}>
         <div role="group" aria-label={labels.scenes} className={styles.steps}>
           {scenes.map((scene, i) => (
             <Chip key={scene.name} className={styles.step} pressed={i === index} onClick={() => choose(i)}>
@@ -333,11 +379,22 @@ function Languages({ labels }: { labels: FlightLabels["languages"] }) {
   );
 }
 
-/** The resilience scene's outage: the primary goes off and the replica takes over, until it is restored. */
-function Failover({ labels, ready }: { labels: FlightLabels["failover"]; ready: boolean }) {
+/**
+ * The resilience scene's outage: the primary goes off and the replica takes
+ * over, until it is restored. Touching it ends the pass (`takers`).
+ */
+function Failover({
+  labels,
+  ready,
+  takers,
+}: {
+  labels: FlightLabels["failover"];
+  ready: boolean;
+  takers: HTMLAttributes<HTMLDivElement>;
+}) {
   const [failing, setFailing] = useState(false);
   return (
-    <div role="group" aria-label={labels.label} className={styles.failover} data-ready={ready ? "" : undefined}>
+    <div role="group" aria-label={labels.label} className={styles.failover} data-ready={ready ? "" : undefined} {...takers}>
       <p role="status" className={styles.replica} data-failing={failing ? "" : undefined}>
         <span>
           {labels.primary} · {failing ? labels.off : labels.on}

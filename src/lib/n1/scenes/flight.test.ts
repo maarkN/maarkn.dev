@@ -79,16 +79,27 @@ describe("the four scenes by the scroll", () => {
     expect(up).toEqual(down);
   });
 
-  it("changes each picture around the change of panel, the picture a little ahead", () => {
+  it("changes the panel in the middle of each change of picture, with both pictures on the screen", () => {
     for (const [from, to] of [DIVE, TO_INTERCOM, TO_CABIN]) {
       expect(from).toBeLessThan(Math.round(to));
-      expect(to).toBeGreaterThan(Math.round(to) - 0.01);
+      expect(to).toBeGreaterThan(Math.round(to));
     }
-    // When the panel changes, the new picture is about three quarters in.
-    expect(flightShot(1).dive.sweep).toBeGreaterThan(0.7);
-    expect(flightShot(2).intercom.opacity).toBe(1);
-    expect(flightShot(2).deck.opacity).toBeLessThan(0.35);
-    expect(flightShot(3).cabin.opacity).toBe(1);
+    expect((TO_INTERCOM[0] + TO_INTERCOM[1]) / 2).toBeCloseTo(2);
+    expect((TO_CABIN[0] + TO_CABIN[1]) / 2).toBeCloseTo(3);
+    expect((1 - DIVE[0]) / (DIVE[1] - DIVE[0])).toBeCloseTo(0.6);
+    // When the panel changes, the picture before is still there and the next one well in.
+    const toAgents = flightShot(1);
+    expect(toAgents.cockpit).toBe(1);
+    expect(toAgents.dive.irisOpacity).toBe(1);
+    expect(toAgents.dive.iris).toBeLessThan(Math.hypot(1, 1.04));
+    const toLeadership = flightShot(2);
+    expect(toLeadership.deck.opacity).toBeGreaterThan(0.25);
+    expect(toLeadership.intercom.opacity).toBeGreaterThan(0.75);
+    expect(toLeadership.intercom.opacity).toBeLessThan(1);
+    const toResilience = flightShot(3);
+    expect(toResilience.intercom.opacity).toBeGreaterThan(0.4);
+    expect(toResilience.cabin.opacity).toBeGreaterThan(0.8);
+    expect(toResilience.cabin.opacity).toBeLessThan(1);
   });
 
   it("starts on the F1 cockpit, with the flight deck still closed", () => {
@@ -112,7 +123,7 @@ describe("the four scenes by the scroll", () => {
   });
 
   it("turns from the deck to the intercom, which slides in from the right as the deck goes dark", () => {
-    const xs = [1.6, 1.8, 2, 2.2].map((travel) => flightShot(travel));
+    const xs = [1.7, 1.9, 2.1, 2.3].map((travel) => flightShot(travel));
     for (let i = 1; i < xs.length; i++) {
       expect(xs[i].deck.x).toBeLessThan(xs[i - 1].deck.x);
       expect(xs[i].deck.opacity).toBeLessThan(xs[i - 1].deck.opacity);
@@ -129,7 +140,7 @@ describe("the four scenes by the scroll", () => {
   });
 
   it("moves the intercom aside while the cabin opens behind it, first, with no dark between", () => {
-    for (const travel of [2.6, 2.8, 3, 3.2]) {
+    for (const travel of [2.7, 2.9, 3.1, 3.3]) {
       const { intercom, cabin } = flightShot(travel);
       // The cabin is under the intercom: it is in before the intercom leaves.
       expect(cabin.opacity).toBeGreaterThanOrEqual(1 - intercom.opacity - 1e-9);
@@ -175,7 +186,7 @@ describe("the dive into the cockpit", () => {
   });
 
   it("keeps the flight deck the same size on screen while the iris scales", () => {
-    for (const travel of [0.6, 0.8, 1, 1.3]) {
+    for (const travel of [0.7, 0.9, 1.1, 1.35]) {
       const shot = flightShot(travel);
       const { iris, deck } = flightTransforms(shot);
       expect(scale(iris) * scale(deck)).toBeCloseTo(shot.dive.deck, 3);

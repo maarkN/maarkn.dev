@@ -13,8 +13,8 @@ import { passLines } from "../motion/pass";
  *
  * The pin is cut in four equal parts, one per scene, and a line per scene
  * fills as the scroll goes through its part (the indicator, D36). Each change
- * of picture starts a little before the end of its part and finishes a little
- * after, so the picture leads and the panel follows when the line is full.
+ * of picture runs across the end of its part, so the panel and the pressed
+ * step change, as the line fills, while both pictures share the screen.
  *
  * Pure: what the stage paints is a function of where the section is, so the
  * same position paints the same frame, scrolling down or up. The page side is
@@ -26,13 +26,15 @@ export const SCENES = 4;
 
 /**
  * Where each change of picture runs, in scenes of travel (0 at the start of
- * the pin, `SCENES` at its end). The panel changes at each whole number, when
- * the new picture is about three quarters in: the dive at 0.78 of its way,
- * the two turns at 0.7.
+ * the pin, `SCENES` at its end). The panel changes at each whole number, in
+ * the middle of the change: the two turns halfway, the dive (whose iris
+ * starts small) at 0.6 of its way. Earlier, the new picture was about three
+ * quarters in while the words still told the scene before (the review of
+ * group 14).
  */
-export const DIVE = [0.3, 1.3] as const;
-export const TO_INTERCOM = [1.55, 2.25] as const;
-export const TO_CABIN = [2.55, 3.25] as const;
+export const DIVE = [0.4, 1.4] as const;
+export const TO_INTERCOM = [1.65, 2.35] as const;
+export const TO_CABIN = [2.65, 3.35] as const;
 
 /** How far the flight deck turns away (and the intercom comes from), in % of the screen's width. */
 const TURN = 14;
