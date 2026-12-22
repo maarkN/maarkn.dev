@@ -146,6 +146,18 @@ const PASS = `(() => {
   };
 })()`;
 
+/** Os deslocamentos de layout sem toque, clique ou tecla recente, com o que se moveu. */
+const WATCH_SHIFTS = `(() => {
+  window.__garageShifts = [];
+  new PerformanceObserver((list) => {
+    for (const entry of list.getEntries()) {
+      if (entry.hadRecentInput) continue;
+      const moved = entry.sources.map((source) => source.node?.nodeName + "." + String(source.node?.className ?? "").slice(0, 24));
+      window.__garageShifts.push(Math.round(entry.value * 10000) / 10000 + " " + moved.join(" "));
+    }
+  }).observe({ type: "layout-shift", buffered: true });
+})();`;
+
 const APPS = ["remote-harness", "dermagenix", "doctorx"];
 const NAMES = ["Remote Harness", "Dermagenix", "DoctorX"];
 
@@ -179,9 +191,10 @@ const near = (a, b) => a.length === b.length && a.every((x, i) => x !== null && 
 async function byScroll(page, t, { width, height, mobile = false, density = 1 }) {
   const size = `${width}×${height}`;
   await page.density(density, { width, height, mobile });
-  await site(page, "/en");
+  await site(page, "/en", { before: WATCH_SHIFTS });
   const pin = await page.evaluate(PIN);
   t.equal(pin.sticky, "sticky", `${size}: a garagem fica presa`);
+  const loaded = (await page.evaluate("window.__garageShifts")).length;
   t.ok(pin.L > height * 2, `${size}: por mais de duas telas de rolagem`, String(pin.L));
   const tall = await page.evaluate(`document.getElementById("projects").offsetHeight`);
   const stops = [0.02, 0.2, 0.5, 0.8, 1];
@@ -207,6 +220,8 @@ async function byScroll(page, t, { width, height, mobile = false, density = 1 })
     if (again) t.equal({ ...now, y: 0 }, { ...again, y: 0 }, `${label}: subindo, o mesmo quadro que descendo`);
     seen[p] = now;
   }
+  // Descendo e subindo, trocar o app, a lista e o caso não desloca nada que estava na tela.
+  t.equal((await page.evaluate("window.__garageShifts")).slice(loaded), [], `${size}: a passagem não desloca o layout`);
   // A roda ou o dedo sobre o telefone, com um app aberto pela rolagem, rolam a página, não o app.
   await passAt(page, 0.5);
   const over = await page.evaluate(`(() => {
