@@ -6,7 +6,8 @@
  * o CSS em linha na carga e depois das navegações (D29), o botão do Rádio
  * (parado com movimento reduzido e sem deslocar a página ao rolar), a
  * impressão antes da rolagem, a passagem entre páginas, a rolagem (de uma vez
- * na carga, suave nos links) e o kit no celular (rótulos, o menos da Stack, a
+ * na carga, suave nos links), a linha da passagem, a mesma na garagem e em
+ * Como trabalho (D36), e o kit no celular (rótulos, o menos da Stack, a
  * janela aberta do papel).
  *
  *   node scripts/e2e-site.mjs --only "n1:fontes atrasadas"
@@ -959,6 +960,90 @@ async function scrolling(page, t) {
   t.equal(page.errors, [], "nenhum erro no console");
 }
 
+/* ── a linha da passagem (D36) ──────────────────────────────────────────── */
+
+/**
+ * As linhas de uma seção: a forma (altura, posição, origem e transição do
+ * enchimento), a cor da trilha e a do enchimento, e quanto cada uma está
+ * cheia, pelo que se vê (a escala, 0 a 1).
+ */
+const PASS_LINES = (id) => `[...document.querySelectorAll("#${id} [data-pass-line]")].map((line) => {
+  const own = getComputedStyle(line);
+  const fill = getComputedStyle(line, "::after");
+  return {
+    look: [own.height, own.position, fill.transformOrigin, fill.transitionProperty, fill.transitionDuration, fill.transitionTimingFunction].join(" "),
+    track: own.backgroundColor,
+    color: fill.backgroundColor,
+    full: fill.transform === "none" ? 1 : Math.round(new DOMMatrixReadOnly(fill.transform).a * 100) / 100,
+  };
+})`;
+
+/** A cor que um token tem na superfície da seção (o papel da garagem, o escuro do voo). */
+const TOKEN = (id, name) => `(() => {
+  const probe = document.createElement("i");
+  probe.style.color = "var(${name})";
+  document.getElementById("${id}").append(probe);
+  const color = getComputedStyle(probe).color;
+  probe.remove();
+  return color;
+})()`;
+
+/** A rolagem a `p` do trecho em que o quadro da seção fica preso. */
+const INTO = (id, p) => `(() => {
+  const s = document.getElementById("${id}");
+  const f = s.querySelector("h2").parentElement;
+  const top = parseFloat(getComputedStyle(f).top) || 0;
+  const start = s.getBoundingClientRect().top + scrollY - top;
+  window.scrollTo({ top: Math.round(start + ${p} * (s.offsetHeight - f.offsetHeight)), behavior: "instant" });
+})()`;
+
+/** Cheias as que passaram, uma em parte, vazias as seguintes. */
+const passing = (fills) => {
+  const k = fills.findIndex((full) => full < 1);
+  return k > 0 && fills[k] > 0 && fills.slice(k + 1).every((full) => full === 0);
+};
+
+/**
+ * A garagem e Como trabalho mostram a passagem com a mesma linha (D36): a
+ * mesma forma, a trilha da linha da superfície e o laranja da superfície,
+ * cheia nos passos que passaram, em parte no atual, vazia nos seguintes, sem
+ * transição enquanto a rolagem conduz; depois da escolha do visitante, só a
+ * linha escolhida cheia, com a mesma transição nas duas.
+ */
+async function passLine(page, t) {
+  await site(page, "/en");
+  await page.evaluate(INTO("projects", 0.5));
+  await sleep(1100);
+  const garage = await page.evaluate(PASS_LINES("projects"));
+  await page.evaluate(INTO("method", 0.6));
+  await sleep(400);
+  const flight = await page.evaluate(PASS_LINES("method"));
+  t.equal([garage.length, flight.length], [3, 4], "uma linha por app e uma por cena");
+  const looks = new Set([...garage, ...flight].map((line) => line.look));
+  t.equal(looks.size, 1, "a mesma forma nas duas seções enquanto a rolagem conduz", [...looks].join(" | "));
+  t.ok([...looks][0].startsWith("2px absolute") && [...looks][0].includes(" 0s "), "2 px, do começo, sem transição", [...looks][0]);
+  for (const [id, lines] of [["projects", garage], ["method", flight]]) {
+    const [track, orange] = [await page.evaluate(TOKEN(id, "--line")), await page.evaluate(TOKEN(id, "--accent-2"))];
+    t.ok(lines.every((line) => line.track === track && line.color === orange), `#${id}: a trilha é --line e o enchimento --accent-2 da superfície`, JSON.stringify({ track, orange, lines: lines.map((line) => [line.track, line.color]) }));
+    t.ok(passing(lines.map((line) => line.full)), `#${id}: cheia no que passou, em parte no atual, vazia no seguinte`, JSON.stringify(lines.map((line) => line.full)));
+  }
+
+  await page.click(`#method [role=group][aria-label=${JSON.stringify(en.site.n1.method.scenesLabel)}] button:nth-child(2)`);
+  await sleep(700);
+  const flightRest = await page.evaluate(PASS_LINES("method"));
+  await page.evaluate(INTO("projects", 0.5));
+  await sleep(1100);
+  await page.click("#projects ul > li:nth-child(3) button");
+  await sleep(900);
+  const garageRest = await page.evaluate(PASS_LINES("projects"));
+  t.equal(flightRest.map((line) => line.full), [0, 1, 0, 0], "escolhida uma cena, só a linha dela cheia");
+  t.equal(garageRest.map((line) => line.full), [0, 0, 1], "escolhido um app, só a linha dele cheia");
+  const rested = new Set([...garageRest, ...flightRest].map((line) => line.look));
+  t.equal(rested.size, 1, "e a mesma transição nas duas", [...rested].join(" | "));
+  t.ok(!rested.has([...looks][0]), "uma transição curta, que a rolagem não tinha", [...rested][0]);
+  t.equal(page.errors, [], "nenhum erro no console");
+}
+
 /* ── o kit no celular e as janelas no papel ─────────────────────────────── */
 
 async function kitOnPhone(page, t) {
@@ -1010,6 +1095,7 @@ export function n1Cases() {
     { name: "n1:impressão antes da rolagem", run: print },
     { name: "n1:passagem entre páginas", run: passage },
     { name: "n1:rolagem", run: scrolling },
+    { name: "n1:linha da passagem", run: passLine },
     { name: "n1:kit no celular", run: kitOnPhone },
   ];
 }

@@ -31,9 +31,9 @@ const PRESSED = (label) => `${steps(label)}.findIndex((b) => b.getAttribute("ari
 const ARROWS = `${METHOD}.querySelector('[aria-label="${PT.method.next}"], [aria-label="${EN.method.next}"]').checkVisibility()`;
 const layer = (name) => `${METHOD}.querySelector('[data-layer="${name}"]')`;
 const IRIS = `getComputedStyle(${layer("iris")}).opacity`;
-/** O indicador: o quanto a linha de cada passo está cheia, pelo que se vê (a escala da linha, 0 a 1). */
+/** O indicador: o quanto a linha de cada passo está cheia, pelo que se vê (a escala da linha, 0 a 1; a mesma linha da garagem). */
 const LINES = (label) => `${steps(label)}.map((b) => {
-  const t = getComputedStyle(b, "::after").transform;
+  const t = getComputedStyle(b.querySelector("[data-pass-line]"), "::after").transform;
   return t === "none" ? 1 : Math.round(new DOMMatrix(t).a * 100) / 100;
 })`;
 /** O que a cena pinta: a transformação e a opacidade escritas em cada camada. */
@@ -187,7 +187,7 @@ async function byChoice(page, t) {
     t.ok(true, "no celular, sem as setas: os passos bastam");
     await site(page, "/en");
     t.equal(
-      await page.evaluate(`${steps(EN.method.scenesLabel)}.map((b) => b.lastChild.textContent)`),
+      await page.evaluate(`${steps(EN.method.scenesLabel)}.map((b) => [...b.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join("").trim())`),
       ["Process", "Agents", "Leadership", "Resilience"],
       "em inglês, Process, Agents, Leadership e Resilience",
     );
@@ -208,7 +208,7 @@ async function byChoice(page, t) {
 
   await site(page, "/en");
   t.equal(
-    await page.evaluate(`${steps(EN.method.scenesLabel)}.map((b) => b.lastChild.textContent)`),
+    await page.evaluate(`${steps(EN.method.scenesLabel)}.map((b) => [...b.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join("").trim())`),
     ["Process", "Agents", "Leadership", "Resilience"],
     "em inglês, Process, Agents, Leadership e Resilience",
   );

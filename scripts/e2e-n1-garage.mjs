@@ -139,7 +139,7 @@ const PASS = `(() => {
       return aside.hasAttribute("data-start") ? "start" : (aside.querySelector("h3")?.textContent ?? null);
     })(),
     height: s.offsetHeight,
-    meters: [...s.querySelectorAll("ul > li > i")].map((m) => (m.checkVisibility() ? fill(m) : null)),
+    meters: [...s.querySelectorAll("ul > li > [data-pass-line]")].map((m) => (m.checkVisibility() ? fill(m) : null)),
     said: s.querySelector("[aria-live]").textContent,
     focus: document.activeElement === document.body,
     whole: { head: Math.round(head), list: Math.round(list.top), phone: Math.round(phone.bottom), view: innerHeight },
