@@ -1,38 +1,69 @@
 /* Projects, on paper (the prototype's phone.css, "Projects and device", and
-   responsive.css): the text and the list of the apps, the phone, the case.
-   The section's frame is the grid; the kicker and the title the shell puts
-   in it (sections/shell.tsx) take the first column with the text under
-   them. The phone itself is src/components/n1/phone/phone.module.css. */
+   responsive.css): the text and the list of the apps, the phone, the case,
+   and the links out. The section's frame is the grid; the kicker and the
+   title the shell puts in it (sections/shell.tsx) take the first column with
+   the text under them. The phone itself is
+   src/components/n1/phone/phone.module.css. */
 
 .garage {
+  /* The pass (D32): after the frame, a track the frame stays pinned over
+     while the scroll opens the three apps, a short lead on the home screen
+     and one step per app (`PASS_LEAD`, `PASS_STEP` in
+     src/lib/n1/phone/motion.ts). */
+  --lead: 12svh;
+  --step: 80svh;
   overflow: clip;
   isolation: isolate;
+  /* The case grows the pinned frame under the phone on a narrow screen; the
+     browser must not scroll the page to keep something in it in place. */
+  overflow-anchor: none;
 }
-/* Above the plain paper of the surface (n1.css). */
+/* Under the frame, the paper at the edge of its light. */
 .garage.garage[data-surface] {
-  background: radial-gradient(ellipse at 55% 40%, #fafbf9 0%, #e8e9e5 75%);
+  background: #e8e9e5;
 }
-/* The faint grid behind the phone. */
-.garage::before {
+/* The track. The visitor who takes the phone ends it where they are
+   (`--rest`, written once by garage.tsx). */
+.garage::after {
   content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background-image:
-    linear-gradient(90deg, #0001 1px, transparent 1px),
-    linear-gradient(#0001 1px, transparent 1px);
-  background-size: 52px 52px;
-  mask-image: linear-gradient(90deg, transparent 25%, #0009 48%, transparent 81%);
+  display: block;
+  height: var(--rest, calc(var(--lead) + 3 * var(--step)));
 }
 
 .showcase {
   display: grid;
   grid-template-columns: 31% 38% 24%;
-  grid-template-rows: 1fr auto auto auto 1fr;
+  grid-template-rows: 1fr auto auto auto auto 1fr;
   justify-content: space-between;
   align-items: center;
+  /* Pinned under the top, or by the foot of the part that must stay on the
+     screen when that part is taller (`--pin`, from garage.tsx). */
+  position: sticky;
+  top: min(var(--head), calc(100svh - var(--pin, 0px)));
   min-height: calc(100svh - var(--head));
   padding: clamp(30px, 4.5svh, 76px) 0;
+}
+/* The light and the faint grid behind the phone, on the frame: pinned with
+   it, they stay still while the scroll goes through the apps. The grid goes
+   on under a frame shorter than the screen. */
+.showcase::before,
+.showcase::after {
+  content: "";
+  position: absolute;
+  inset: 0 calc(50% - 50vw);
+  z-index: -1;
+  pointer-events: none;
+}
+.showcase::before {
+  background: radial-gradient(ellipse at 55% 40%, #fafbf9 0%, #e8e9e5 75%);
+}
+.showcase::after {
+  bottom: -100svh;
+  background-image:
+    linear-gradient(90deg, #0001 1px, transparent 1px),
+    linear-gradient(#0001 1px, transparent 1px);
+  background-size: 52px 52px;
+  mask-image: linear-gradient(90deg, transparent 25%, #0009 48%, transparent 81%);
 }
 .showcase > * {
   min-width: 0;
@@ -47,6 +78,10 @@
 }
 .copy {
   grid-area: 4 / 1;
+  align-self: start;
+}
+.more {
+  grid-area: 5 / 1;
   align-self: start;
 }
 .stage {
@@ -173,16 +208,62 @@ button.listItem:hover > svg[data-icon] {
   text-transform: uppercase;
 }
 
+/* ── the pass's line (D36) ─────────────────────────────────────────────── */
+
+/* One per app, on the line above it (under each card in one column): the
+   surface's line, and the orange that fills it as the scroll goes through the
+   app (`--meter`, 0 to 1, written by the scene). Once the visitor chose, the
+   app open has it full; with reduced motion, and without JavaScript, there is
+   none. */
+.list > li {
+  position: relative;
+}
+.meter {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 2px;
+  background: var(--line);
+  pointer-events: none;
+}
+.meter::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--orange);
+  transform: scaleX(var(--meter, 0));
+  transform-origin: 0 50%;
+}
+.list[data-pass="rest"] .meter::after {
+  transition: transform var(--dur-reveal) var(--ease);
+}
+:global(html[data-motion="reduce"]) .meter {
+  display: none;
+}
+
+/* ── out: every project, Talk+ ───────────────────────────────────────────── */
+
+.more {
+  display: grid;
+  justify-items: start;
+}
+.more > a {
+  gap: 12px;
+}
+.more svg[data-icon="list"],
+.more svg[data-icon="braces"] {
+  color: var(--accent-2);
+  font-size: 20px;
+}
+.all {
+  font-weight: 650;
+}
 .talk {
   display: inline-flex;
   align-items: center;
-  gap: 12px;
   min-height: 44px;
   font-weight: 600;
-}
-.talk > svg[data-icon="braces"] {
-  color: var(--accent);
-  font-size: 20px;
 }
 .talk:hover {
   color: var(--accent);
@@ -337,14 +418,40 @@ button.listItem:hover > svg[data-icon] {
   }
 }
 
-/* Two columns: the text, the list and the case on the left, the phone held on the right. */
+/* A wide screen under 800 px tall (1440 × 700): the frame pinned under the
+   top must fit the screen, title included, so the title, the rows and the
+   links are tighter. */
+@media (min-width: 1031px) and (max-height: 800px) {
+  .showcase > h2 {
+    font-size: clamp(70px, min(7.7vw, 13.5svh), 145px);
+  }
+  .copy > p {
+    margin-top: 14px;
+  }
+  .list {
+    margin: 24px 0 12px;
+  }
+  .listItem {
+    padding: 11px 0;
+  }
+  .more > a {
+    min-height: 40px;
+  }
+}
+
+/* Two columns: the text, the list, the links and the case on the left, the
+   phone on the right, at the top, where the case coming under the links
+   does not move it. The case opens with the visitor's choice, not with the
+   scroll's: below the pinned part, it would make the section grow by its
+   height (about 400 px at 390 px wide) while the page passes, and move every
+   section after it. */
 @media (max-width: 1030px) {
   .wedge {
     display: none;
   }
   .showcase {
     grid-template-columns: 46% 48%;
-    grid-template-rows: auto auto auto 1fr;
+    grid-template-rows: auto auto auto auto 1fr;
     align-items: start;
     min-height: 0;
     padding: 72px 0;
@@ -359,16 +466,18 @@ button.listItem:hover > svg[data-icon] {
   .copy {
     grid-area: 3 / 1;
   }
-  .case {
+  .more {
     grid-area: 4 / 1;
   }
-  .stage {
-    position: sticky;
-    top: 84px;
-    grid-area: 1 / 2 / span 4;
-    align-self: center;
+  .case {
+    grid-area: 5 / 1;
   }
-  .case[data-start] {
+  .stage {
+    grid-area: 1 / 2 / -1;
+    align-self: start;
+  }
+  .case[data-start],
+  .case[data-pass="scroll"] {
     display: none;
   }
   .case h3 {
@@ -386,7 +495,8 @@ button.listItem:hover > svg[data-icon] {
 }
 
 /* One column: three cards side by side, the phone under them, the case
-   only while an app is open. */
+   only while an app is open, then the links. Pinned, the cards and the whole
+   phone stay on the screen (garage.tsx, `pinnedPart`). */
 @media (max-width: 760px) {
   .showcase {
     grid-template-columns: 100%;
@@ -397,7 +507,8 @@ button.listItem:hover > svg[data-icon] {
   .showcase > h2,
   .copy,
   .stage,
-  .case {
+  .case,
+  .more {
     grid-area: auto;
   }
   /* The kicker's spacing at phone widths is the kit's (kit.module.css). */
@@ -410,15 +521,28 @@ button.listItem:hover > svg[data-icon] {
   .copy > p {
     max-width: calc(40 * var(--ch-450));
   }
-  .stage,
+  .stage {
+    margin-top: 18px;
+  }
   .case {
     margin-top: 22px;
+  }
+  .more {
+    margin-top: 18px;
   }
   .list {
     display: flex;
     gap: 7px;
     max-width: none;
-    margin: 22px 0 10px;
+    margin: 22px 0 0;
+  }
+  /* Under each card, a segment of one bar across the three. */
+  .meter {
+    top: calc(100% + 7px);
+    border-radius: 2px;
+  }
+  .meter::after {
+    border-radius: inherit;
   }
   .list > li {
     flex: 1;
@@ -457,14 +581,12 @@ button.listItem:hover > svg[data-icon] {
   .listIcon img {
     width: 35px;
   }
-  .talk {
+  .more > a {
     min-height: 44px;
     gap: 8px;
     font-size: 14px;
   }
   .stage {
-    position: relative;
-    top: auto;
     align-self: auto;
     gap: 3px;
   }
@@ -515,9 +637,35 @@ button.listItem:hover > svg[data-icon] {
   display: none;
 }
 
+/* ── still: reduced motion, no JavaScript, paper ────────────────────────── */
+
+/* Nothing pinned and no track: the section is read in the flow, as it was
+   (`top` too, which a relative box would otherwise take as an offset). */
+:global(html[data-motion="reduce"]) .garage::after {
+  display: none;
+}
+:global(html[data-motion="reduce"]) .showcase {
+  position: relative;
+  top: auto;
+}
+@media (scripting: none) {
+  .garage::after {
+    display: none;
+  }
+  .showcase {
+    position: relative;
+    top: auto;
+  }
+}
+
 @media print {
   .wedge,
-  .stage {
+  .stage,
+  .garage::after {
     display: none;
+  }
+  .showcase {
+    position: relative;
+    top: auto;
   }
 }

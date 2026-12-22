@@ -13,7 +13,22 @@ import {
   type DgAction,
 } from "./dermagenix";
 import { DX_SHIFTS, dxMoney, dxOffers, dxReduce, dxShareText, dxShiftDate, dxStart, dxVisible, type DxAction } from "./doctorx";
-import { STILL_POSE, garageFrame, phonePose, phoneTransform, pointerTilt, wedgeDepth, WEDGE_MIN_WIDTH } from "./motion";
+import {
+  PASS_LEAD,
+  PASS_STEP,
+  PIN_AIR,
+  STILL_POSE,
+  garageFrame,
+  garagePass,
+  passMeters,
+  phonePose,
+  phoneTransform,
+  pinnedPart,
+  pointerTilt,
+  restMeters,
+  wedgeDepth,
+  WEDGE_MIN_WIDTH,
+} from "./motion";
 import {
   RH_DENIED,
   RH_PASSED,
@@ -202,5 +217,55 @@ describe("the phone's motion", () => {
     expect(slideDirection("main", "main", "main")).toBe(0);
     expect(slideDirection("main", "detail", "main")).toBe(1);
     expect(slideDirection("detail", "main", "main")).toBe(-1);
+  });
+});
+
+describe("the pass through the three apps (D32, D36)", () => {
+  /* The track of 1440 × 900: 12 + 3 × 80 svh of 900 px. */
+  const length = ((PASS_LEAD + 3 * PASS_STEP) * 900) / 100;
+  const lead = (PASS_LEAD * 900) / 100;
+  const step = (PASS_STEP * 900) / 100;
+
+  it("stays on the home screen through the lead, then opens one app per step, in the list's order", () => {
+    expect(garagePass(-200, length, 3)).toEqual({ progress: 0, step: null });
+    expect(garagePass(0, length, 3)).toEqual({ progress: 0, step: null });
+    // A link lands the section under the top (about 81 px of travel): still the home screen.
+    expect(garagePass(81, length, 3).step).toBeNull();
+    expect(garagePass(lead, length, 3).step).toBeNull();
+    expect(garagePass(lead + 1, length, 3).step).toBe(0);
+    expect(garagePass(lead + step * 0.5, length, 3)).toEqual({ progress: 0.5, step: 0 });
+    expect(garagePass(lead + step * 1.25, length, 3)).toEqual({ progress: 1.25, step: 1 });
+    expect(garagePass(lead + step * 2.9, length, 3).step).toBe(2);
+    expect(garagePass(length, length, 3)).toEqual({ progress: 3, step: 2 });
+    // Past the pin, the last app stays and the pass is complete.
+    expect(garagePass(length + 900, length, 3)).toEqual({ progress: 3, step: 2 });
+  });
+
+  it("paints the same frame at the same place, coming down or going up", () => {
+    const down = [100, 500, 1200, 1900].map((travel) => garagePass(travel, length, 3));
+    const up = [1900, 1200, 500, 100].map((travel) => garagePass(travel, length, 3)).reverse();
+    expect(up).toEqual(down);
+  });
+
+  it("does nothing without a track", () => {
+    expect(garagePass(500, 0, 3)).toEqual({ progress: 0, step: null });
+    expect(garagePass(500, Number.NaN, 3)).toEqual({ progress: 0, step: null });
+  });
+
+  it("fills the line of each step: the passed ones full, the current one in part, the next ones empty", () => {
+    expect(passMeters(0, 3)).toEqual([0, 0, 0]);
+    expect(passMeters(0.4, 3)).toEqual([0.4, 0, 0]);
+    expect(passMeters(1.25, 3)).toEqual([1, 0.25, 0]);
+    expect(passMeters(3, 3)).toEqual([1, 1, 1]);
+    // Once the visitor chose, the line of the app open is full and the others empty.
+    expect(restMeters(1, 3)).toEqual([0, 1, 0]);
+    expect(restMeters(null, 3)).toEqual([0, 0, 0]);
+  });
+
+  it("keeps on the screen the whole frame wide, the columns without the case in two, the cards and the phone in one", () => {
+    const layout = { frame: 1066, padBottom: 72, copy: 610, more: 701, stage: 778, phone: 731 };
+    expect(pinnedPart({ ...layout, width: 1440 })).toBe(1066);
+    expect(pinnedPart({ ...layout, width: 900 })).toBe(778 + 72);
+    expect(pinnedPart({ ...layout, width: 390 })).toBe(731 + PIN_AIR);
   });
 });

@@ -15,11 +15,12 @@ import styles from "./garage.module.css";
 
 /*
  * Projects, on paper (spec "Garagem de projetos", T7): the phone with the
- * three apps, the list of them beside it and the case of the one open. The
- * server renders everything readable and still: without JavaScript the list
- * leads to each project's page and says what each one was, and the phone
- * shows its home screen. The demos themselves are not here: the phone
- * downloads them (src/components/n1/phone/).
+ * three apps, the list of them beside it, the case of the one open, and the
+ * way to every project and to Talk+. The server renders everything readable
+ * and still: without JavaScript the list leads to each project's page and
+ * says what each one was, the phone shows its home screen, nothing is
+ * pinned and the link to every project is there. The demos themselves are
+ * not here: the phone downloads them (src/components/n1/phone/).
  */
 
 const ICONS: Record<AppKey, N1ImageName> = {
@@ -36,7 +37,8 @@ function smallest(name: N1ImageName) {
 
 export async function Projects({ t, lang }: { t: N1Words; lang: Locale }) {
   const words = t.projects;
-  const published = new Set((await getAllProjects(lang)).map((project) => project.slug));
+  const projects = await getAllProjects(lang);
+  const published = new Set(projects.map((project) => project.slug));
   const projectsPage = pageHref(lang, "projects");
 
   const apps: GarageApp[] = APP_KEYS.map((key) => {
@@ -98,6 +100,8 @@ export async function Projects({ t, lang }: { t: N1Words; lang: Locale }) {
         media={media}
         words={{
           list: words.list,
+          // The words that end the career's list of projects (D39), with every project of the site.
+          allProjects: t.career.allProjects.replace("{count}", String(projects.length)),
           phone: words.phone,
           homeScreen: words.homeScreen,
           expand: words.expand,

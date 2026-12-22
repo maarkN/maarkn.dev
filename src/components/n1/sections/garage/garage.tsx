@@ -14,9 +14,10 @@ import {
   type ReactNode,
 } from "react";
 import { createPortal } from "react-dom";
-import { n1SectionLink } from "@/components/n1/chrome/links";
+import { n1PageLink, n1SectionLink } from "@/components/n1/chrome/links";
 import { loadPart } from "@/components/n1/chrome/load-part";
 import { useHydrated } from "@/components/n1/chrome/hydrated";
+import { ButtonLink } from "@/components/n1/kit/button";
 import { Icon } from "@/components/n1/kit/icon";
 import { motionReduced, useReducedMotion } from "@/components/n1/kit/motion-preference";
 import { measure, requestScene, useScene } from "@/components/n1/motion";
@@ -27,9 +28,13 @@ import {
   WEDGE_DEPTH,
   WEDGE_LIFT,
   garageFrame,
+  garagePass,
+  passMeters,
   phonePose,
   phoneTransform,
+  pinnedPart,
   pointerTilt,
+  restMeters,
   wedgeDepth,
 } from "@/lib/n1/phone/motion";
 import type { DemoMedia } from "@/components/n1/phone/demos/types";
@@ -56,6 +61,17 @@ import styles from "./garage.module.css";
  *   the visitor did; opening an app again starts it over.
  * - One scene paints the section's diagonal, the lift of the text beside it
  *   and the phone's turn, from the scroll and the pointer, only `transform`.
+ * - The pass (D32, D36, D37; spec "Garagem pela rolagem"): the frame is pinned
+ *   (garage.module.css) while the scroll opens Remote Harness, Dermagenix and
+ *   DoctorX one after the other, the list and the case following (under two
+ *   columns the case, below the pinned part, waits for the visitor's choice),
+ *   and a line on each app fills as the scroll goes through it. An opening by the
+ *   scroll never moves the focus, is never announced and never scrolls the
+ *   page. The visitor's first pointer, key or focus in the list, the phone,
+ *   its tools or the case ends it until the page reloads: from then on only
+ *   the visitor changes the app, and the pin lets go where the visitor is,
+ *   so what comes under the frame (the case on a phone) is one scroll away.
+ *   With reduced motion nothing is pinned and nothing opens by itself.
  */
 
 export type GarageApp = {
@@ -74,6 +90,8 @@ export type GarageApp = {
 
 export type GarageWords = {
   list: string;
+  /** "Show all projects ({count})", the count filled in. */
+  allProjects: string;
   phone: string;
   homeScreen: string;
   expand: string;
@@ -99,6 +117,8 @@ type Props = {
 };
 
 const CLOSE_MS = 340;
+/** An app the scroll leaves closes into its icon before the next one grows out of its own. */
+const SWITCH_MS = CLOSE_MS;
 const SWIPE = 24;
 const PHONE_WIDTH = 760;
 const FOCUSABLE = "a[href], :is(button, input, select, textarea):not(:disabled), summary, [tabindex]";
@@ -123,6 +143,12 @@ export function Garage({ lang, apps, words, body, start, wallpaper, media }: Pro
 
   /** The app open, or none: the home screen. */
   const [open, setOpen] = useState<AppKey | null>(null);
+  /** The app the list and the case are on: the one open, or the one the scroll is opening. */
+  const [chosen, setChosen] = useState<AppKey | null>(null);
+  /** The scroll drives the phone until the visitor takes it (D37). */
+  const [driven, setDriven] = useState(true);
+  /** What the live region says: only the visitor's own openings. */
+  const [said, setSaid] = useState("");
   /** The demo on the screen, which stays while the screen closes over it. */
   const [shown, setShown] = useState<AppKey | null>(null);
   /** Each opening starts the demo over. */
@@ -145,6 +171,19 @@ export function Garage({ lang, apps, words, body, start, wallpaper, media }: Pro
   const swipe = useRef<number | null>(null);
   const expandButton = useRef<HTMLButtonElement>(null);
   const tilt = useRef({ x: 0, y: 0, target: { x: 0, y: 0 } });
+  const copy = useRef<HTMLDivElement>(null);
+  const more = useRef<HTMLDivElement>(null);
+  const meters = useRef<(HTMLElement | null)[]>([]);
+  /** The app on the phone's screen now, ahead of React's render (the pass reads it between frames). */
+  const onScreen = useRef<AppKey | null>(null);
+  const steering = useRef(true);
+  /** The app the scroll last led to (`undefined`: none yet). */
+  const aim = useRef<AppKey | null | undefined>(undefined);
+  const switching = useRef<ReturnType<typeof setTimeout>>(undefined);
+  /** Where the pin starts (the frame's sticky top) and how long it lasts, read when a size changes. */
+  const pin = useRef<{ top: number; length: number } | null>(null);
+  const painted = useRef<string>("");
+  const touch = useRef<number | null>(null);
   /** The phone's box as laid out, before its turn: read once per pointer visit, again after a scroll. */
   const tiltBox = useRef<{ left: number; top: number; width: number; height: number } | null>(null);
 
@@ -187,7 +226,61 @@ export function Garage({ lang, apps, words, body, start, wallpaper, media }: Pro
     return () => observer.disconnect();
   }, [apps]);
 
-  useEffect(() => () => clearTimeout(closing.current), []);
+  useEffect(
+    () => () => {
+      clearTimeout(closing.current);
+      clearTimeout(switching.current);
+    },
+    [],
+  );
+
+  /*
+   * The pinned part and the pin's length, read when a size changes (never per
+   * frame): the frame is pinned at `min(--head, 100svh - --pin)`, so the part
+   * of it that must stay on the screen is `--pin` px from its top.
+   */
+  useEffect(() => {
+    const frameElement = stage.current?.parentElement;
+    const sectionElement = section.current;
+    if (!frameElement || !sectionElement || typeof ResizeObserver === "undefined") return;
+    let written = "";
+    const read = () => {
+      const stageElement = stage.current;
+      const phone = wrap.current;
+      if (!stageElement || !phone) return;
+      const bottom = (element: HTMLElement | null) => (element ? element.offsetTop + element.offsetHeight : 0);
+      const part = pinnedPart({
+        width: window.innerWidth,
+        frame: frameElement.offsetHeight,
+        padBottom: parseFloat(getComputedStyle(frameElement).paddingBottom) || 0,
+        copy: bottom(copy.current),
+        more: bottom(more.current),
+        stage: bottom(stageElement),
+        phone: stageElement.offsetTop + phone.offsetTop + phone.offsetHeight,
+      });
+      // A custom property, read by the CSS as the sticky offset; it changes only with a size.
+      const value = `${part}px`;
+      if (value !== written) {
+        frameElement.style.setProperty("--pin", value);
+        written = value;
+      }
+      pin.current = {
+        top: parseFloat(getComputedStyle(frameElement).top) || 0,
+        length: sectionElement.offsetHeight - frameElement.offsetHeight,
+      };
+      requestScene();
+    };
+    const sizes = new ResizeObserver(read);
+    for (const element of [frameElement, sectionElement, stage.current, copy.current, more.current]) {
+      if (element) sizes.observe(element);
+    }
+    window.addEventListener("resize", read, { passive: true });
+    read();
+    return () => {
+      sizes.disconnect();
+      window.removeEventListener("resize", read);
+    };
+  }, []);
 
   // The focus after the screen changed: into the app opened by the keyboard,
   // or back to the icon of the app that closed.
@@ -219,31 +312,113 @@ export function Garage({ lang, apps, words, body, start, wallpaper, media }: Pro
     window.scrollTo({ top, behavior: motionReduced() ? "instant" : "smooth" });
   };
 
+  /** Puts an app on the screen; `null` closes it into its icon. Nothing about the focus or what is said. */
+  const show = (key: AppKey | null) => {
+    clearTimeout(closing.current);
+    onScreen.current = key;
+    setOpen(key);
+    if (key) {
+      setShown(key);
+      setRun((count) => count + 1);
+    } else closing.current = setTimeout(() => setShown(null), motionReduced() ? 0 : CLOSE_MS);
+  };
+
+  /**
+   * The visitor takes the phone (D37): the scroll stops changing the app until
+   * the page reloads, and the pin ends where the visitor is (`--rest`, the
+   * track left after the frame), so the rest of the page, and the case under
+   * the phone on a narrow screen, come with the next scroll.
+   */
+  const takeOver = () => {
+    if (!steering.current) return;
+    steering.current = false;
+    setDriven(false);
+    clearTimeout(switching.current);
+    request.current++;
+    setChosen(onScreen.current);
+    const element = section.current;
+    const at = pin.current;
+    if (element && at && !motionReduced()) {
+      const travel = at.top - element.getBoundingClientRect().top;
+      if (travel < at.length) element.style.setProperty("--rest", `${Math.max(0, Math.round(travel))}px`);
+    }
+    requestScene();
+  };
+
+  /*
+   * Where the visitor takes over: a pointer pressed, a key, the focus coming
+   * in, on the list, the phone, the case and the links under them. A finger
+   * that scrolls the page over the phone is not taking it: on touch, only a
+   * tap does (the browser cancels the pointer of a scroll). The links are
+   * there for the focus: the browser brings a focused link into view before
+   * the frame lets go of the screen, so one below the pinned part (in one
+   * column) would stay under it; taken over, the track ends where the page
+   * is, and the frame scrolls with it.
+   */
+  const takers = {
+    onPointerDownCapture: (event: PointerEvent<HTMLElement>) => {
+      if (event.pointerType === "touch") touch.current = event.pointerId;
+      else takeOver();
+    },
+    onPointerUpCapture: (event: PointerEvent<HTMLElement>) => {
+      if (event.pointerType === "touch" && touch.current === event.pointerId) takeOver();
+      touch.current = null;
+    },
+    onPointerCancelCapture: () => {
+      touch.current = null;
+    },
+    onKeyDownCapture: takeOver,
+    onFocusCapture: takeOver,
+  };
+
+  /**
+   * The scroll leads to an app, or back to the home screen (`null`). The list
+   * and the case follow at once; the phone closes the app it shows into its
+   * icon and opens the next from its own. A newer request drops an older one,
+   * so a fast scroll never leaves the wrong demo. Never a focus, a word or a
+   * scroll of the page.
+   */
+  const follow = (key: AppKey | null) => {
+    if (aim.current === key) return;
+    aim.current = key;
+    setChosen(key);
+    const serial = ++request.current;
+    clearTimeout(switching.current);
+    const current = onScreen.current;
+    if (current === key) return;
+    const arrive = async () => {
+      if (!key || !(await loadDemo(key)) || serial !== request.current) return;
+      show(key);
+    };
+    if (current) {
+      show(null);
+      if (key) switching.current = setTimeout(() => void arrive(), SWITCH_MS);
+    } else void arrive();
+  };
+
   const openApp = async (key: AppKey, keyboard: boolean) => {
+    takeOver();
     const serial = ++request.current;
     if (!(await loadDemo(key))) return;
     if (serial !== request.current) return;
-    clearTimeout(closing.current);
     focusDemo.current = keyboard;
-    setOpen(key);
-    setShown(key);
-    setRun((count) => count + 1);
+    show(key);
+    setChosen(key);
+    setSaid(label(key));
     bringIntoView();
   };
 
-  const goHome = useCallback(
-    (keyboard: boolean) => {
-      if (!open) return;
-      request.current++;
-      const active = document.activeElement;
-      const inside = !!active && (!!stage.current?.contains(active) || !!demoElement?.contains(active));
-      if (keyboard || inside || active === document.body) focusIcon.current = open;
-      setOpen(null);
-      clearTimeout(closing.current);
-      closing.current = setTimeout(() => setShown(null), motionReduced() ? 0 : CLOSE_MS);
-    },
-    [open, demoElement],
-  );
+  const goHome = (keyboard: boolean) => {
+    if (!open) return;
+    takeOver();
+    request.current++;
+    const active = document.activeElement;
+    const inside = !!active && (!!stage.current?.contains(active) || !!demoElement?.contains(active));
+    if (keyboard || inside || active === document.body) focusIcon.current = open;
+    show(null);
+    setChosen(null);
+    setSaid("");
+  };
 
   const restart = useCallback(() => {
     focusDemo.current = !!root.current?.contains(document.activeElement);
@@ -252,6 +427,7 @@ export function Garage({ lang, apps, words, body, start, wallpaper, media }: Pro
 
   const expand = async () => {
     if (!open) return;
+    takeOver();
     if (!Viewer) {
       const serial = request.current;
       const part = await loadPart(loadViewer);
@@ -305,8 +481,8 @@ export function Garage({ lang, apps, words, body, start, wallpaper, media }: Pro
    * The tilt follows the pointer over the phone as it is laid out, not as it
    * is turned: the stage is never transformed, and the phone's offsets in it
    * ignore its own transform. Read on the first move over the phone and again
-   * after a scroll (the stage is sticky between 761 and 1030 px, so the
-   * engine's cached `measure` would not follow it), never per move or frame.
+   * after a scroll (the frame is sticky, so the engine's cached `measure`
+   * would not follow it), never per move or frame.
    */
   const forgetTiltBox = useCallback(() => {
     tiltBox.current = null;
@@ -354,17 +530,41 @@ export function Garage({ lang, apps, words, body, start, wallpaper, media }: Pro
       }
       const pose = frame.reduced ? STILL_POSE : phonePose(passage);
       if (wrap.current) wrap.current.style.transform = phoneTransform(pose, frame.reduced ? undefined : state);
+
+      // The pass: the app the scroll is on and the line of each one. Its own
+      // track only exists with motion (garage.module.css), so with reduced
+      // motion the scroll leads nowhere.
+      const steps = apps.length;
+      let fills: number[];
+      if (steering.current && !frame.reduced && pin.current) {
+        const pass = garagePass(pin.current.top - box.top, pin.current.length, steps);
+        fills = passMeters(pass.progress, steps);
+        follow(pass.step === null ? null : apps[pass.step].key);
+      } else {
+        const index = apps.findIndex((app) => app.key === chosen);
+        fills = restMeters(index < 0 ? null : index, steps);
+      }
+      const key = fills.join(" ");
+      if (key !== painted.current) {
+        painted.current = key;
+        fills.forEach((fill, i) => meters.current[i]?.style.setProperty("--meter", String(fill)));
+      }
       return !settled;
     },
   });
 
-  // Opening or closing an app changes the phone's tilt: one more frame.
-  useEffect(() => requestScene(), [open, reduced]);
+  // Opening or closing an app changes the phone's tilt, and a choice the lines: one more frame.
+  useEffect(() => requestScene(), [open, chosen, driven, reduced]);
+  // The lines come with hydration: the next frame paints them where the scroll is.
+  useEffect(() => {
+    painted.current = "";
+    requestScene();
+  }, [hydrated]);
 
   const Demo = showing ? demos[showing] : undefined;
   const showingApp = showing ? PHONE_APPS[showing] : null;
   const label = (key: AppKey) => words.demo.replace("{name}", PHONE_APPS[key].name);
-  const panel = apps.find((app) => app.key === open)?.panel;
+  const panel = apps.find((app) => app.key === chosen)?.panel;
 
   return (
     <>
@@ -373,10 +573,10 @@ export function Garage({ lang, apps, words, body, start, wallpaper, media }: Pro
         <i />
       </div>
 
-      <div className={styles.copy} data-lift="">
+      <div ref={copy} className={styles.copy} data-lift="">
         {body}
-        <ul className={styles.list} aria-label={words.list}>
-          {apps.map((app) => {
+        <ul className={styles.list} aria-label={words.list} data-pass={driven ? "scroll" : "rest"} {...takers}>
+          {apps.map((app, index) => {
             const content = (
               <>
                 <span className={styles.listIcon}>{app.icon}</span>
@@ -393,7 +593,7 @@ export function Garage({ lang, apps, words, body, start, wallpaper, media }: Pro
                   <button
                     type="button"
                     className={styles.listItem}
-                    aria-pressed={open === app.key}
+                    aria-pressed={chosen === app.key}
                     onClick={(event) => void openApp(app.key, event.detail === 0)}
                     onPointerEnter={() => prefetchDemo(app.key)}
                     onPointerDown={() => prefetchDemo(app.key)}
@@ -409,18 +609,30 @@ export function Garage({ lang, apps, words, body, start, wallpaper, media }: Pro
                   <span className={styles.listItem}>{content}</span>
                 )}
                 <noscript>{app.details}</noscript>
+                {/* The pass's line under the app (D36): how far the scroll went through it. */}
+                {hydrated && (
+                  <i
+                    ref={(element) => {
+                      meters.current[index] = element;
+                    }}
+                    className={styles.meter}
+                    aria-hidden="true"
+                  />
+                )}
               </li>
             );
           })}
         </ul>
-        <Link className={styles.talk} {...n1SectionLink(lang, "talk")} prefetch={false}>
-          <Icon name="braces" />
-          <span>{words.talk}</span>
-          <Icon name="down" />
-        </Link>
       </div>
 
-      <div ref={stage} className={styles.stage} data-phone-stage={phoneStage} data-app={open ?? undefined}>
+      <div
+        ref={stage}
+        className={styles.stage}
+        data-phone-stage={phoneStage}
+        data-app={open ?? undefined}
+        data-pass={driven ? "scroll" : "rest"}
+        {...takers}
+      >
         <div
           ref={wrap}
           className={device.wrap}
@@ -565,13 +777,26 @@ export function Garage({ lang, apps, words, body, start, wallpaper, media }: Pro
           when an app opens is its name (the keyboard takes the focus into it,
           and the group says the same). */}
       <p className="sr-only" aria-live="polite">
-        {open ? label(open) : ""}
+        {said}
       </p>
-      <aside className={styles.case} data-start={open ? undefined : ""}>
-        <div key={open ?? "start"} className={styles.casePanel}>
+      <aside className={styles.case} data-start={chosen ? undefined : ""} data-pass={driven ? "scroll" : "rest"} {...takers}>
+        <div key={chosen ?? "start"} className={styles.casePanel}>
           {panel ?? start}
         </div>
       </aside>
+
+      {/* Where to go from here: every project, then Talk+ (D35, D39). Without JavaScript too. */}
+      <div ref={more} className={styles.more} data-lift="" {...takers}>
+        <ButtonLink variant="text" icon="right" className={styles.all} {...n1PageLink(lang, "projects")} prefetch={false}>
+          <Icon name="list" />
+          {words.allProjects}
+        </ButtonLink>
+        <Link className={styles.talk} {...n1SectionLink(lang, "talk")} prefetch={false}>
+          <Icon name="braces" />
+          <span>{words.talk}</span>
+          <Icon name="down" />
+        </Link>
+      </div>
 
       {Viewer && demoElement && showing && (
         <Viewer

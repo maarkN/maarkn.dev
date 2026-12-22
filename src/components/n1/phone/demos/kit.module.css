@@ -52,6 +52,15 @@
 .scroll::-webkit-scrollbar {
   display: none;
 }
+/* While the page's scroll leads the garage's phone through the apps
+   (`data-pass="scroll"` on its stage, sections/garage), a wheel or a finger
+   on the phone moves the page, not the app, which would hold the scroll
+   (`contain`) and stop the pass under the pointer. The visitor's first touch
+   gives the phone back, and its scroll with it. */
+:global([data-pass="scroll"]) .scroll {
+  overflow: hidden;
+  overscroll-behavior: auto;
+}
 
 .title {
   display: flex;
