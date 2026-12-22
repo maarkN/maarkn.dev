@@ -1,9 +1,12 @@
 /**
- * Casos da garagem em scripts/e2e-site.mjs (change n1-redesign, grupo 5): o
- * código das demos fora da carga da home, abrir e fechar pelo teclado e pelo
- * clique, o visor ampliado (foco preso e devolvido, o texto digitado que
- * volta), 390 px sem transbordar, o movimento reduzido e o axe da garagem em
- * cada estado.
+ * Casos da garagem em scripts/e2e-site.mjs (change n1-redesign, grupos 5 e
+ * 14): o código das demos fora da carga da home, abrir e fechar pelo teclado
+ * e pelo clique, o visor ampliado (foco preso e devolvido, o texto digitado
+ * que volta), 390 px sem transbordar, a passagem pela rolagem (a garagem
+ * presa, os três apps um depois do outro, a linha de cada um, nos dois
+ * sentidos, em 1440, 1440 × 700, 900 e 390 px), o toque que a encerra, o link
+ * para todos os projetos, o movimento reduzido e o axe da garagem em cada
+ * estado.
  *
  *   node scripts/e2e-site.mjs --only garagem:
  */
@@ -91,6 +94,209 @@ async function openAndClose(page, t) {
   await opened(page, "remote-harness");
   t.equal(await page.evaluate(`!!document.querySelector("#projects [data-result]")`), false, "reabrir recomeça a demo");
   t.ok(await page.evaluate(`document.activeElement.matches("[data-demo-root]")`), "aberto pelo teclado, o foco entra no app");
+  t.equal(page.errors, [], "nenhum erro no console");
+}
+
+/* ── a passagem pela rolagem (D32, D36, D37) ─────────────────────────────── */
+
+/**
+ * Onde fica a garagem presa: o topo do quadro fixado (`T`), quanto ele fica
+ * preso (`L`) e a rolagem em que isso começa. `at(p)` é a rolagem a `p` do
+ * trecho preso (0 no começo, 1 no fim).
+ */
+const PIN = `(() => {
+  const s = document.getElementById("projects");
+  const f = s.querySelector(".frame");
+  const T = parseFloat(getComputedStyle(f).top);
+  return {
+    T,
+    L: s.offsetHeight - f.offsetHeight,
+    start: s.getBoundingClientRect().top + scrollY - T,
+    sticky: getComputedStyle(f).position,
+    offset: Math.round(f.getBoundingClientRect().top - s.getBoundingClientRect().top),
+  };
+})()`;
+
+/** O que a garagem mostra: o app no telefone, o item apertado, o caso, a linha de cada app, o foco e o que foi dito. */
+const PASS = `(() => {
+  const s = document.getElementById("projects");
+  const stage = s.querySelector("[data-phone-stage]");
+  const fill = (meter) => {
+    const t = getComputedStyle(meter, "::after").transform;
+    return t === "none" ? 1 : Math.round(new DOMMatrixReadOnly(t).a * 100) / 100;
+  };
+  const head = document.querySelector("header.n1-island").getBoundingClientRect().bottom;
+  const phone = stage.querySelector("[data-phone]").getBoundingClientRect();
+  const list = s.querySelector("ul").getBoundingClientRect();
+  return {
+    y: Math.round(scrollY),
+    frame: Math.round(s.querySelector(".frame").getBoundingClientRect().top),
+    app: stage.dataset.app ?? null,
+    pressed: [...s.querySelectorAll("ul > li button")].findIndex((b) => b.getAttribute("aria-pressed") === "true"),
+    case: (() => {
+      const aside = s.querySelector("aside");
+      if (!aside.checkVisibility()) return null;
+      return aside.hasAttribute("data-start") ? "start" : (aside.querySelector("h3")?.textContent ?? null);
+    })(),
+    height: s.offsetHeight,
+    meters: [...s.querySelectorAll("ul > li > i")].map((m) => (m.checkVisibility() ? fill(m) : null)),
+    said: s.querySelector("[aria-live]").textContent,
+    focus: document.activeElement === document.body,
+    whole: { head: Math.round(head), list: Math.round(list.top), phone: Math.round(phone.bottom), view: innerHeight },
+  };
+})()`;
+
+const APPS = ["remote-harness", "dermagenix", "doctorx"];
+const NAMES = ["Remote Harness", "Dermagenix", "DoctorX"];
+
+/**
+ * A rolagem a `p` do trecho preso, de uma vez, e o que a garagem mostra depois
+ * que o app assenta (abrir pela rolagem fecha o anterior antes, 340 ms).
+ */
+async function passAt(page, p) {
+  const pin = await page.evaluate(PIN);
+  await page.evaluate(`window.scrollTo({ top: ${Math.round(pin.start + p * pin.L)}, behavior: "instant" })`);
+  await sleep(1100);
+  return page.evaluate(PASS);
+}
+
+/** O app e as linhas esperados em `p`: 12 svh na tela inicial, depois 80 svh por app (PASS_LEAD, PASS_STEP). */
+function expected(p) {
+  const lead = 12 / 252;
+  const progress = Math.max(0, Math.min(1, (p - lead) / (1 - lead))) * 3;
+  const step = progress > 0 ? Math.min(2, Math.floor(progress)) : null;
+  return { app: step === null ? null : APPS[step], meters: [0, 1, 2].map((i) => Math.max(0, Math.min(1, progress - i))) };
+}
+
+const near = (a, b) => a.length === b.length && a.every((x, i) => x !== null && Math.abs(x - b[i]) <= 0.02);
+
+/**
+ * Descendo pela garagem, a rolagem abre o Remote Harness, o Dermagenix e o
+ * DoctorX, com a lista, o caso e a linha de cada app; subindo, o caminho se
+ * desfaz até a tela inicial, com o mesmo quadro em cada posição. Nada é dito,
+ * o foco fica onde estava e a página não rola sozinha.
+ */
+async function byScroll(page, t, { width, height, mobile = false, density = 1 }) {
+  const size = `${width}×${height}`;
+  await page.density(density, { width, height, mobile });
+  await site(page, "/en");
+  const pin = await page.evaluate(PIN);
+  t.equal(pin.sticky, "sticky", `${size}: a garagem fica presa`);
+  t.ok(pin.L > height * 2, `${size}: por mais de duas telas de rolagem`, String(pin.L));
+  const tall = await page.evaluate(`document.getElementById("projects").offsetHeight`);
+  const stops = [0.02, 0.2, 0.5, 0.8, 1];
+  const seen = {};
+  for (const p of [...stops, ...stops.slice(0, -1).reverse()]) {
+    const now = await passAt(page, p);
+    const want = expected(p);
+    const label = `${size}, ${Math.round(p * 100)}% da passagem`;
+    t.equal(now.frame, Math.round(pin.T), `${label}: o quadro fica parado`);
+    t.equal(now.app, want.app, `${label}: o telefone mostra ${want.app ?? "a tela inicial"}`);
+    const index = want.app ? APPS.indexOf(want.app) : -1;
+    // Em duas colunas e em uma, o caso fica abaixo do trecho preso e só abre com a escolha do visitante.
+    const shown = width <= 1030 ? null : index < 0 ? "start" : NAMES[index];
+    t.equal([now.pressed, now.case], [index, shown], `${label}: a lista e o caso acompanham`);
+    t.equal(now.height, tall, `${label}: a seção mantém a altura, nada abaixo dela se move`);
+    t.ok(near(now.meters, want.meters), `${label}: a linha de cada app`, JSON.stringify({ got: now.meters, want: want.meters }));
+    t.equal([now.said, now.focus], ["", true], `${label}: nada dito, o foco parado`);
+    const target = Math.round(pin.start + p * pin.L);
+    t.ok(Math.abs(now.y - target) <= 1, `${label}: a página não rolou sozinha`, `${now.y} e ${target}`);
+    const w = now.whole;
+    t.ok(w.list >= w.head && w.phone <= w.view, `${label}: a lista e o telefone inteiros na tela`, JSON.stringify(w));
+    const again = seen[p];
+    if (again) t.equal({ ...now, y: 0 }, { ...again, y: 0 }, `${label}: subindo, o mesmo quadro que descendo`);
+    seen[p] = now;
+  }
+  // A roda ou o dedo sobre o telefone, com um app aberto pela rolagem, rolam a página, não o app.
+  await passAt(page, 0.5);
+  const over = await page.evaluate(`(() => {
+    const box = document.querySelector("#projects [data-phone]").getBoundingClientRect();
+    return { x: Math.round(box.left + box.width / 2), py: Math.round(box.top + box.height * 0.6), y0: Math.round(scrollY) };
+  })()`);
+  if (mobile) {
+    await page.call("Input.synthesizeScrollGesture", { x: over.x, y: over.py, yDistance: -240, gestureSourceType: "touch", speed: 1200 });
+  } else {
+    await page.call("Input.dispatchMouseEvent", { type: "mouseWheel", x: over.x, y: over.py, deltaX: 0, deltaY: 240 });
+  }
+  await sleep(700);
+  const after = await page.evaluate(`({ y: Math.round(scrollY), app: Math.max(0, ...[...document.querySelectorAll("#projects [data-scroll]")].map((e) => e.scrollTop)) })`);
+  t.ok(after.y - over.y0 > 100 && after.app === 0, `${size}: ${mobile ? "o dedo" : "a roda"} sobre o telefone rola a página, não o app`, JSON.stringify({ ...over, ...after }));
+  const before = await passAt(page, -0.15);
+  t.equal(before.app, null, `${size}: antes da passagem, a tela inicial`);
+  t.equal(page.errors, [], "nenhum erro no console");
+}
+
+/**
+ * O visitante toma o telefone no meio da passagem: o app que ele escolhe
+ * fica, a rolagem não troca mais nada até a página recarregar, e a garagem
+ * solta onde ele está. O foco que entra na lista também encerra a rolagem.
+ */
+async function takeOver(page, t) {
+  await site(page, "/en");
+  const middle = await passAt(page, 0.5);
+  t.equal(middle.app, "dermagenix", "no meio, a rolagem abriu o Dermagenix");
+  await page.click(ITEM(1));
+  await opened(page, "remote-harness");
+  const chosen = await page.evaluate(PASS);
+  t.equal([chosen.pressed, chosen.case, chosen.said], [0, "Remote Harness", "Remote Harness demo"], "o toque abre o Remote Harness e o diz");
+  t.ok(near(chosen.meters, [1, 0, 0]), "a linha do app escolhido cheia, as outras vazias", JSON.stringify(chosen.meters));
+  const frame = chosen.frame;
+  await page.evaluate(`window.scrollBy({ top: 300, behavior: "instant" })`);
+  await sleep(1100);
+  const later = await page.evaluate(PASS);
+  t.equal(later.app, "remote-harness", "rolando depois do toque, o telefone fica no Remote Harness");
+  t.ok(Math.abs(later.frame - (frame - 300)) <= 1, "e a garagem sai com a rolagem, sem o resto do trecho preso", `${frame} e ${later.frame}`);
+  await page.evaluate(`window.scrollBy({ top: -1200, behavior: "instant" })`);
+  await sleep(1100);
+  t.equal((await page.evaluate(PASS)).app, "remote-harness", "nem subindo a rolagem troca o app");
+
+  await site(page, "/en");
+  t.equal((await passAt(page, 0.2)).app, "remote-harness", "recarregada, a rolagem volta a abrir os apps");
+  await page.evaluate(`document.querySelector(${JSON.stringify(ITEM(3))}).focus()`);
+  const focused = await passAt(page, 0.8);
+  t.equal(focused.app, "remote-harness", "o foco na lista encerra a rolagem: o telefone fica no Remote Harness");
+  t.equal(focused.said, "", "e nada é dito, porque o visitante não abriu nada");
+  t.equal(page.errors, [], "nenhum erro no console");
+}
+
+/* ── todos os projetos (D35, D39) ────────────────────────────────────────── */
+
+const ALL = (lang) => `#projects a[href="/${lang}/projects"]`;
+
+async function allProjects(page, t) {
+  await page.call("Emulation.setScriptExecutionDisabled", { value: true });
+  await page.prefer({ scheme: "dark" });
+  await page.open("/pt-BR");
+  const bare = await page.evaluate(`(() => {
+    const link = document.querySelector(${JSON.stringify(ALL("pt-BR"))});
+    const list = document.querySelector("#projects ul");
+    const talk = document.querySelector('#projects a[href="/pt-BR#talk"]');
+    return link && { text: link.textContent, seen: link.checkVisibility(), order: !!(list.compareDocumentPosition(link) & 4) && !!(link.compareDocumentPosition(talk) & 4) };
+  })()`);
+  t.ok(bare && /^Ver todos os projetos \(\d+\)$/.test(bare.text) && bare.seen, "sem JavaScript, o link para todos os projetos aparece", JSON.stringify(bare));
+  t.ok(bare?.order, "abaixo da lista e acima do Talk+");
+  await page.call("Emulation.setScriptExecutionDisabled", { value: false });
+
+  for (const [width, height, mobile] of [[1440, 900, false], [390, 844, true]]) {
+    await page.density(mobile ? 2 : 1, { width, height, mobile });
+    await site(page, "/en");
+    const text = await page.evaluate(`document.querySelector(${JSON.stringify(ALL("en"))})?.textContent ?? ""`);
+    const count = Number(/^Show all projects \((\d+)\)$/.exec(text)?.[1]);
+    t.ok(count > 0, `${width} px: "Show all projects (N)"`, text);
+    // Pelo teclado: o link focado aparece na tela, mesmo abaixo do trecho preso (em uma coluna).
+    await page.evaluate(`document.querySelector(${JSON.stringify(ALL("en"))}).focus()`);
+    await sleep(700);
+    const seen = await page.evaluate(`(() => {
+      const box = document.querySelector(${JSON.stringify(ALL("en"))}).getBoundingClientRect();
+      return { top: Math.round(box.top), bottom: Math.round(box.bottom), view: innerHeight };
+    })()`);
+    t.ok(seen.top >= 0 && seen.bottom <= seen.view, `${width} px: o link focado fica na tela`, JSON.stringify(seen));
+    await page.click(ALL("en"));
+    await page.waitFor(`location.pathname === "/en/projects"`, "chegar à lista de projetos", 8000);
+    await page.waitFor(`/Portfolio · \\d+ projects/.test(document.querySelector("main")?.textContent ?? "")`, "a capa da lista", 8000);
+    const listed = await page.evaluate(`Number(/Portfolio · (\\d+) projects/.exec(document.querySelector("main").textContent)[1])`);
+    t.equal(count, listed, `${width} px: N é o número de projetos da lista`);
+  }
   t.equal(page.errors, [], "nenhum erro no console");
 }
 
@@ -281,6 +487,17 @@ async function reduced(page, t) {
   await page.evaluate(`window.scrollTo({ top: document.getElementById("projects").getBoundingClientRect().top + scrollY - innerHeight * 0.6, behavior: "instant" })`);
   await sleep(600);
   t.equal(await page.evaluate(`${STAGE}.querySelector("[data-phone]").style.transform`), "", "o telefone não gira com a rolagem");
+  const pin = await page.evaluate(PIN);
+  t.equal([pin.sticky, pin.L, pin.offset], ["relative", 0, 0], "a garagem não fica presa, sem trecho a percorrer, no lugar");
+  for (const into of [0.2, 0.5, 0.9]) {
+    await page.evaluate(`(() => {
+      const s = document.getElementById("projects");
+      window.scrollTo({ top: s.getBoundingClientRect().top + scrollY + s.offsetHeight * ${into} - innerHeight / 2, behavior: "instant" });
+    })()`);
+    await sleep(700);
+    const now = await page.evaluate(PASS);
+    t.equal([now.app, now.meters.filter((m) => m !== null)], [null, []], `a ${Math.round(into * 100)}% da seção, nenhum app aberto e nenhuma linha`);
+  }
   await toGarage(page);
   await page.click(ITEM(1));
   await opened(page, "remote-harness");
@@ -320,6 +537,12 @@ async function accessible(page, t) {
 
 export function garageCases() {
   return [
+    { name: "garagem:pela rolagem", run: (page, t) => byScroll(page, t, { width: 1440, height: 900 }) },
+    { name: "garagem:pela rolagem em 1440 × 700", run: (page, t) => byScroll(page, t, { width: 1440, height: 700 }) },
+    { name: "garagem:pela rolagem em 900 px", run: (page, t) => byScroll(page, t, { width: 900, height: 900 }) },
+    { name: "garagem:pela rolagem em 390 px", run: (page, t) => byScroll(page, t, { width: 390, height: 844, mobile: true, density: 2 }) },
+    { name: "garagem:o toque encerra a rolagem", run: takeOver },
+    { name: "garagem:todos os projetos", run: allProjects },
     { name: "garagem:nenhuma demo na carga", run: noDemoOnLoad },
     { name: "garagem:abrir e fechar", run: openAndClose },
     { name: "garagem:visor ampliado", run: expanded },
