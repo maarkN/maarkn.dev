@@ -182,6 +182,10 @@ _Avoid_: Intro, launch, abertura (é a seção)
 O fundo em imagens de uma seção, movido pela rolagem ou por uma escolha do visitante: o carro da largada (Abertura a Desempenho), o voo (Como trabalho), o carro no túnel de vento (Stack), o capacete (Sobre mim) e o hangar (Contato). Decoração: não é lida por leitor de tela nem recebe o ponteiro, e com movimento reduzido mostra o último quadro, parado.
 _Avoid_: Background, hero image
 
+**Passagem pela rolagem** (`garagePass`, `flightTravel`):
+O trecho em que uma seção fica presa e a rolagem passa pelos passos dela, um depois do outro, até o visitante escolher um: os três apps da garagem e as quatro cenas do voo. A **linha da passagem** (`PassLine`, `passLines`), uma por passo, mostra o progresso: cheia nos que passaram, em parte no atual, vazia nos seguintes. É a mesma nas duas seções.
+_Avoid_: Passagem (sozinha: é a troca de página), carrossel, slider, barra de progresso (é a linha de leitura do topo)
+
 **Motor de movimento** (`src/lib/n1/motion`, `src/components/n1/motion`):
 O código que calcula cada quadro das cenas a partir da rolagem, só quando algo pede, escrevendo só `transform` e `opacity`. Próprio, sem biblioteca (ADR 0006).
 _Avoid_: Engine (sozinho), GSAP, animação (sozinha)
@@ -211,7 +215,7 @@ Um método e um caminho da documentação ilustrativa do Talk+, com explicação
 _Avoid_: Rota (sozinha: é a de patrocínio), endpoint (em texto em português)
 
 **Voo**:
-A coreografia de Como trabalho: do cockpit de um carro de F1 à cabine de comando de um avião, guiada pela rolagem até o visitante escolher uma cena pela primeira vez.
+A coreografia de Como trabalho: do cockpit de um carro de F1 à cabine de comando de um avião, ao interfone da cabine e aos passageiros, uma imagem por cena, guiada pela rolagem pelas quatro cenas até o visitante escolher uma pela primeira vez.
 _Avoid_: Tour, slides, carrossel
 
 **Trajetória** (`#career`):

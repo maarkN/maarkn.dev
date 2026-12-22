@@ -104,6 +104,7 @@ O que `scripts/e2e-site.mjs` e os scripts que ele junta cobrem, no site N1, na V
 170. Com as duas fontes atrasadas 1,5 s, o nome e o texto de apoio da Abertura esperam por elas, invisíveis; com 4 s, aparecem nas substitutas até 3,7 s e trocam para as fontes quando elas chegam; o nome nunca é cortado e o CLS fica em até 0,001 (`n1:fontes atrasadas`).
 171. Nas páginas internas, de 320 a 430 px e nos dois idiomas, com as fontes atrasadas 1,5 s, nada se desloca quando elas chegam; quando o texto de apoio da capa quebra em outro número de linhas na substituta, só o que vem abaixo dele se move, na vertical e pela diferença de altura, o que a spec aceita só para ele (D30 da `n1-redesign`; `n1:fontes atrasadas nas páginas`).
 172. Numa carga, nenhuma folha segura a primeira pintura: o CSS vai em `<style>` no HTML, no site, na Versão CLI e no backoffice; depois de uma navegação pelo roteador, todo arquivo de CSS da página está no documento, e a página se vê como na carga (`n1:css em linha`).
+178. A garagem e Como trabalho mostram a passagem com a mesma linha: 2 px, a trilha `--line` e o enchimento `--accent-2` da superfície de cada uma, enchendo da esquerda, sem transição enquanto a rolagem conduz; cheia no passo que passou, em parte no atual e vazia no seguinte; depois da escolha do visitante, só a linha escolhida fica cheia, com a mesma transição curta nas duas, em 1440 e 390 px (`n1:linha da passagem`).
 
 **Corrida: Abertura, Engenharia e Desempenho** (`scripts/e2e-n1-race.mjs`, `--only n1:corrida:`)
 
@@ -120,6 +121,9 @@ O que `scripts/e2e-site.mjs` e os scripts que ele junta cobrem, no site N1, na V
 144. Nenhuma demonstração é baixada na carga; cada app abre e fecha no telefone, no idioma do produto, e devolve o foco ao ícone sem pôr foco num clique.
 145. "Ampliar" leva o app, no mesmo estado, para a janela, também em 390 px; o rótulo cabe em 320 px.
 146. Com movimento reduzido, nem diagonal nem inclinação; axe sem violação.
+173. Pela rolagem, a garagem fica presa e o telefone abre Remote Harness, Dermagenix e DoctorX, um depois do outro, com o item da lista, o caso (a partir de 1031 px) e a linha de cada app acompanhando; subindo, cada posição mostra o mesmo quadro que descendo, até a tela inicial; nada é dito, o foco fica onde estava, a página não rola sozinha, a altura da seção não muda e nada na tela se desloca quando o app, a lista e o caso trocam; a lista e o telefone ficam inteiros na tela em 1440 × 900, 1440 × 700, 900 × 900 e 390 × 844, e a roda ou o dedo sobre o telefone rolam a página. Com movimento reduzido, nada fica preso, nenhum app abre sozinho e não há linha (`garagem:pela rolagem` nos quatro tamanhos e `garagem:movimento reduzido`).
+174. O primeiro clique, toque, tecla ou foco do visitante na lista, no telefone, no caso ou nos links abaixo deles encerra a passagem até a recarga: o app escolhido fica e é dito, com a linha dele cheia, e a garagem solta onde a página está, sem trecho preso sobrando; o foco que entra na lista encerra a passagem sem dizer nada (`garagem:o toque encerra a rolagem`).
+175. "Ver todos os projetos (N)" | "Show all projects (N)" fica abaixo da lista e acima de "Explorar a API do Talk+" e leva à lista de projetos no idioma da página, com o número dela, também sem JavaScript e em 390 px (`garagem:todos os projetos`).
 
 **Talk+** (`scripts/e2e-n1-talk.mjs`, `--only n1-talk:`)
 
@@ -129,7 +133,7 @@ O que `scripts/e2e-site.mjs` e os scripts que ele junta cobrem, no site N1, na V
 
 **Como trabalho e Stack** (`scripts/e2e-n1-flight.mjs`, `--only voo:` e `--only stack:`)
 
-150. A rolagem leva o voo da primeira cena à segunda; a escolha do visitante, pelos passos ou pelas setas, para a coreografia; "Simular falha" e "Restaurar serviço" mostram a réplica assumindo.
+176. A rolagem leva o voo, preso, pelas quatro cenas, Processo, Agentes, Liderança e Resiliência, cada uma com a sua imagem (o mergulho no cockpit e a íris da cabine, o interfone, os passageiros), e a linha de cada passo fica cheia nas cenas que passaram, em parte na atual e vazia nas seguintes; subindo, o caminho se desfaz até Processo, com o mesmo quadro em cada posição, e nada é anunciado; a escolha do visitante, pelos passos ou pelas setas, para a coreografia e deixa cheia só a linha escolhida; "Simular falha" e "Restaurar serviço" mostram a réplica assumindo (`voo:rolagem`, `voo:escolha`, `voo:falha simulada`, em 1440 e 390 px).
 151. Com movimento reduzido e sem JavaScript, o voo não fixa e cada cena é lida pelos passos; no celular, também em telas baixas.
 152. As áreas da Stack são legíveis sem JavaScript e impressas antes da rolagem; o túnel de vento desenha no máximo 30 quadros por segundo, só na tela e com a aba visível.
 
@@ -137,6 +141,7 @@ O que `scripts/e2e-site.mjs` e os scripts que ele junta cobrem, no site N1, na V
 
 153. Os filtros da Trajetória respondem ao teclado, e a lista mostra três itens e cresce em "Ver todas"; a mensagem e a Playlist abrem em janela, prendem o foco e o devolvem ao fechar.
 154. Com movimento reduzido e sem JavaScript, a linha da Trajetória está cheia, a foto inteira e sem capacete e o hangar parado; em 390 px, todo alvo das três seções tem 44 px.
+177. Em Sobre mim, o capacete fica parado sobre a foto até o retrato estar inteiro na tela, e só então a rolagem o tira, com o retrato inteiro na tela até o capacete sumir; subindo, ele volta pelo mesmo caminho, com o mesmo quadro em cada posição; com movimento reduzido e sem JavaScript, nada fica preso e a foto está inteira, sem capacete (`n1-career:capacete` em 1440 × 900, 1440 × 700, 900 × 900 e 390 × 844, `n1-career:movimento reduzido` e `n1-career:sem JavaScript`).
 
 **Rádio** (`scripts/e2e-n1-radio.mjs`, `--only n1-rádio:`)
 
@@ -235,4 +240,5 @@ Não valem mais e o número não volta:
 - **21** (o tema troca pela busca), **34** (o tema do site antes da primeira pintura) e **49** (o topo com tema e entalhe): o site tem um visual só; o tema antes da primeira pintura, no backoffice, é a 69.
 - **39** (cartão parado e tela projetada): o cartão e a tela do holograma saíram com a home antiga.
 - **54** (44 px em todo alvo do topo) e **55** (contraste do topo nos três temas): substituídas por 160 e 161.
+- **150** (a rolagem leva o voo só da primeira cena à segunda): a rolagem passa pelas quatro cenas (D33 da `n1-redesign`); substituída por 176.
 - **82 a 84** e **88 a 90** (a home de oito seções: processo, dores, destinos, menu da base, trilho): a home é outra; o que dela continua é 85, 86 e 87.
