@@ -60,7 +60,10 @@ describe.each(Object.entries(WORDS))("How I work and the stack on the server (%s
   });
 
   it("starts the indicator empty: the scene writes each step's line, the server none", () => {
-    expect(method).not.toContain("--progress");
+    expect(method).not.toContain("--pass");
+    // One line per step, the garage's (sections/pass-line.tsx), none of them chosen in rest yet.
+    expect(method.match(/<i [^>]*data-pass-line=""[^>]*aria-hidden="true"/g)).toHaveLength(4);
+    expect(method).not.toMatch(/data-pass-line=""[^>]*data-rest/);
     expect(method.match(/<div[^>]*data-mode="flight"[^>]*><div role="group"/g)).toHaveLength(1);
   });
 

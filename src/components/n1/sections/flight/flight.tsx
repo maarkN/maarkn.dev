@@ -17,6 +17,7 @@ import {
   kickerLift,
   stepScene,
 } from "@/lib/n1/scenes/flight";
+import { PassLine } from "../pass-line";
 import styles from "./flight.module.css";
 
 export type FlightScene = { name: string; title: string; body: string };
@@ -53,14 +54,15 @@ const SETTLE = 0.11;
  * horizon; it turns to the intercom, which slides in over the darkening deck;
  * and the intercom moves aside as the cabin opens behind it. The panel follows
  * the scene shown (and goes back, scrolling up) without being announced, and
- * each step's line fills with the scroll through its scene (`--progress`).
+ * each step's line fills with the scroll through its scene (`PassLine`, the
+ * garage's line too, through `--pass`).
  * The first choice of a step or an arrow ends that until the page is
  * reloaded: from then on each scene is a still picture that fades in, the
  * chosen step's line is full, and the panel the visitor chose is read out.
  * With reduced motion the section is not pinned (flight.module.css) and it is
  * that way from the start.
  *
- * The frames only write `transform`, `opacity` and `--progress`, through the
+ * The frames only write `transform`, `opacity` and `--pass`, through the
  * motion engine, and only near the screen; the pictures come from the server
  * (`pictures`).
  */
@@ -91,7 +93,7 @@ export function Flight({
   const intercom = useRef<HTMLDivElement>(null);
   const horizon = useRef<HTMLDivElement>(null);
   const panels = useRef<HTMLDivElement>(null);
-  const steps = useRef<HTMLDivElement>(null);
+  const lines = useRef<(HTMLElement | null)[]>([]);
 
   /* What the scene reads from React without registering again. */
   const now = useRef({ index: 0, rest: false });
@@ -114,7 +116,6 @@ export function Flight({
       cabin: cabin.current,
       intercom: intercom.current,
       horizon: horizon.current,
-      steps: steps.current,
     };
     if (!frame || !section || Object.values(layers).some((layer) => !layer)) return;
     const {
@@ -127,10 +128,9 @@ export function Flight({
       cabin: aisle,
       intercom: phone,
       horizon: level,
-      steps: bar,
     } = layers as { [K in keyof typeof layers]: HTMLDivElement };
-    const lines = [...bar.children] as HTMLElement[];
     let painted: number | null = null;
+    let filled = "";
     let top = 0;
     /* The iris as last painted, so the visitor's choice opens it the rest of the way. */
     const open = { iris: IRIS_OPEN, deck: 1 };
@@ -194,7 +194,11 @@ export function Flight({
         phone.style.opacity = `${shot.intercom.opacity}`;
         aisle.style.transform = transforms.cabin;
         aisle.style.opacity = `${shot.cabin.opacity}`;
-        shot.progress.forEach((full, i) => lines[i]?.style.setProperty("--progress", `${Math.round(full * 1000) / 1000}`));
+        const fills = shot.progress.join(" ");
+        if (fills !== filled) {
+          filled = fills;
+          shot.progress.forEach((full, i) => lines.current[i]?.style.setProperty("--pass", String(full)));
+        }
         open.iris = shot.dive.iris;
         open.deck = shot.dive.deck;
         if (shot.step !== now.current.index) {
@@ -284,12 +288,21 @@ export function Flight({
       </div>
 
       <div className={styles.nav} data-ready={hydrated ? "" : undefined} data-mode={mode}>
-        <div ref={steps} role="group" aria-label={labels.scenes} className={styles.steps}>
+        <div role="group" aria-label={labels.scenes} className={styles.steps}>
           {scenes.map((scene, i) => (
             <Chip key={scene.name} className={styles.step} pressed={i === index} onClick={() => choose(i)}>
               {/* The number is the order the group already gives: the name is the scene's alone. */}
               <small aria-hidden="true">{String(i + 1).padStart(2, "0")}</small>
               {scene.name}
+              {/* The pass's line over the step (D36), the garage's too. */}
+              <PassLine
+                ref={(element) => {
+                  lines.current[i] = element;
+                }}
+                className={styles.line}
+                rest={rest}
+                chosen={i === index}
+              />
             </Chip>
           ))}
         </div>

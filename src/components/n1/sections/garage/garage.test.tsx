@@ -62,7 +62,7 @@ describe("the garage on the server", () => {
     // What each app was, for whoever has no JavaScript: inside <noscript>.
     expect(page.querySelectorAll("section#projects noscript")).toHaveLength(3);
     // The pass's lines come with the script: the server's list has none.
-    expect(page.querySelectorAll("section#projects ul > li > i")).toHaveLength(0);
+    expect(page.querySelectorAll("section#projects [data-pass-line]")).toHaveLength(0);
   });
 
   it.each(["en", "pt-BR"] as const)("leads to every project under the list, above Talk+, in the career's words (%s)", async (lang) => {

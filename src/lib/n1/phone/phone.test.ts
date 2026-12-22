@@ -20,12 +20,10 @@ import {
   STILL_POSE,
   garageFrame,
   garagePass,
-  passMeters,
   phonePose,
   phoneTransform,
   pinnedPart,
   pointerTilt,
-  restMeters,
   wedgeDepth,
   WEDGE_MIN_WIDTH,
 } from "./motion";
@@ -250,16 +248,6 @@ describe("the pass through the three apps (D32, D36)", () => {
   it("does nothing without a track", () => {
     expect(garagePass(500, 0, 3)).toEqual({ progress: 0, step: null });
     expect(garagePass(500, Number.NaN, 3)).toEqual({ progress: 0, step: null });
-  });
-
-  it("fills the line of each step: the passed ones full, the current one in part, the next ones empty", () => {
-    expect(passMeters(0, 3)).toEqual([0, 0, 0]);
-    expect(passMeters(0.4, 3)).toEqual([0.4, 0, 0]);
-    expect(passMeters(1.25, 3)).toEqual([1, 0.25, 0]);
-    expect(passMeters(3, 3)).toEqual([1, 1, 1]);
-    // Once the visitor chose, the line of the app open is full and the others empty.
-    expect(restMeters(1, 3)).toEqual([0, 1, 0]);
-    expect(restMeters(null, 3)).toEqual([0, 0, 0]);
   });
 
   it("keeps on the screen the whole frame wide, the columns without the case in two, the cards and the phone in one", () => {

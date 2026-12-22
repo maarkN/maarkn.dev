@@ -102,7 +102,9 @@ const fine = (x: number) => Math.round(x * 10000) / 10000;
 /**
  * Where the scroll is in the pass: `travel` px past the start of the pin, out
  * of the `length` the frame stays pinned for. Linear, as a progress bar is:
- * the same scroll moves the line by the same length in every step.
+ * the same scroll moves the line by the same length in every step. The lines
+ * are `passLines(progress, steps)` (src/lib/n1/motion/pass.ts), as How I
+ * work's.
  */
 export function garagePass(travel: number, length: number, steps: number): GaragePass {
   if (!(length > 0) || steps < 1) return { progress: 0, step: null };
@@ -110,17 +112,6 @@ export function garagePass(travel: number, length: number, steps: number): Garag
   const progress = fine(clamp((travel - lead) / (length - lead)) * steps);
   return { progress, step: progress > 0 ? Math.min(steps - 1, Math.floor(progress)) : null };
 }
-
-/**
- * How full each step's line is, 0–1: the steps passed full, the current one
- * as far as the scroll went through it, the next ones empty.
- */
-export const passMeters = (progress: number, steps: number): number[] =>
-  Array.from({ length: steps }, (_, i) => fine(clamp(progress - i)));
-
-/** Once the visitor chose (D37): the line of the app open is full, the others empty. */
-export const restMeters = (step: number | null, steps: number): number[] =>
-  Array.from({ length: steps }, (_, i) => (i === step ? 1 : 0));
 
 /** Above this width the case is a column beside the phone; below it, under the list (and under the phone at 760). */
 export const CASE_BESIDE_MIN_WIDTH = 1031;

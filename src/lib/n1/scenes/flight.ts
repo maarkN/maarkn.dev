@@ -1,4 +1,5 @@
 import { clamp, ease, type Box } from "../motion/math";
+import { passLines } from "../motion/pass";
 
 /**
  * How I work, the flight (spec `site-home`, "Como trabalho" and "Como trabalho
@@ -75,7 +76,7 @@ export const flightStep = (travel: number) => Math.min(SCENES - 1, Math.max(0, M
  * one fills with the scroll through its part, the next ones are empty; all
  * four are full at the end of the pin.
  */
-export const flightProgress = (travel: number) => Array.from({ length: SCENES }, (_, i) => clamp(travel - i));
+export const flightProgress = (travel: number) => passLines(travel, SCENES);
 
 /** How far a change of picture has gone at a point of the travel, 0–1 (eased). */
 const through = ([from, to]: readonly [number, number], travel: number) => ease((travel - from) / (to - from));

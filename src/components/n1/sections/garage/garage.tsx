@@ -22,6 +22,7 @@ import { Icon } from "@/components/n1/kit/icon";
 import { motionReduced, useReducedMotion } from "@/components/n1/kit/motion-preference";
 import { measure, requestScene, useScene } from "@/components/n1/motion";
 import { approach } from "@/lib/n1/motion/math";
+import { passLines } from "@/lib/n1/motion/pass";
 import { NOTIFYING_APP, PHONE_APPS, type AppKey, type PhoneStage } from "@/lib/n1/phone/apps";
 import {
   STILL_POSE,
@@ -29,12 +30,10 @@ import {
   WEDGE_LIFT,
   garageFrame,
   garagePass,
-  passMeters,
   phonePose,
   phoneTransform,
   pinnedPart,
   pointerTilt,
-  restMeters,
   wedgeDepth,
 } from "@/lib/n1/phone/motion";
 import type { DemoMedia } from "@/components/n1/phone/demos/types";
@@ -42,6 +41,7 @@ import { demos, keepFieldsStill, keepScroll, loadDemo, loadViewer, prefetchDemo,
 import device from "@/components/n1/phone/phone.module.css";
 import { usePhoneClock } from "@/components/n1/phone/use-phone-clock";
 import type { ViewerProps } from "@/components/n1/phone/viewer";
+import { PassLine } from "../pass-line";
 import styles from "./garage.module.css";
 
 /*
@@ -531,23 +531,20 @@ export function Garage({ lang, apps, words, body, start, wallpaper, media }: Pro
       const pose = frame.reduced ? STILL_POSE : phonePose(passage);
       if (wrap.current) wrap.current.style.transform = phoneTransform(pose, frame.reduced ? undefined : state);
 
-      // The pass: the app the scroll is on and the line of each one. Its own
-      // track only exists with motion (garage.module.css), so with reduced
-      // motion the scroll leads nowhere.
+      // The pass: the app the scroll is on and the line of each one, as How
+      // I work's (`PassLine`). Its own track only exists with motion
+      // (garage.module.css), so with reduced motion the scroll leads nowhere;
+      // once the visitor chose, the lines are the choice's (pass-line.module.css).
       const steps = apps.length;
-      let fills: number[];
       if (steering.current && !frame.reduced && pin.current) {
         const pass = garagePass(pin.current.top - box.top, pin.current.length, steps);
-        fills = passMeters(pass.progress, steps);
         follow(pass.step === null ? null : apps[pass.step].key);
-      } else {
-        const index = apps.findIndex((app) => app.key === chosen);
-        fills = restMeters(index < 0 ? null : index, steps);
-      }
-      const key = fills.join(" ");
-      if (key !== painted.current) {
-        painted.current = key;
-        fills.forEach((fill, i) => meters.current[i]?.style.setProperty("--meter", String(fill)));
+        const fills = passLines(pass.progress, steps);
+        const key = fills.join(" ");
+        if (key !== painted.current) {
+          painted.current = key;
+          fills.forEach((fill, i) => meters.current[i]?.style.setProperty("--pass", String(fill)));
+        }
       }
       return !settled;
     },
@@ -609,14 +606,15 @@ export function Garage({ lang, apps, words, body, start, wallpaper, media }: Pro
                   <span className={styles.listItem}>{content}</span>
                 )}
                 <noscript>{app.details}</noscript>
-                {/* The pass's line under the app (D36): how far the scroll went through it. */}
+                {/* The pass's line over the app (D36): how far the scroll went through it. */}
                 {hydrated && (
-                  <i
+                  <PassLine
                     ref={(element) => {
                       meters.current[index] = element;
                     }}
                     className={styles.meter}
-                    aria-hidden="true"
+                    rest={!driven}
+                    chosen={chosen === app.key}
                   />
                 )}
               </li>

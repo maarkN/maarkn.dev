@@ -354,7 +354,8 @@
   min-height: 0;
   padding: 16px 0;
   border: 0;
-  border-top: 2px solid var(--line);
+  /* The room of the line over the step, which draws its track. */
+  border-top: 2px solid transparent;
   border-radius: 0;
   background: none;
   color: var(--text-2);
@@ -369,51 +370,31 @@
   font: 500 12px var(--face-mono);
   transition: color var(--dur-color);
 }
+/* Pressed or pointed at, the kit's chip would fill its border; the line is the mark. */
 .steps .step[aria-pressed="true"] {
+  border-color: transparent;
   background: none;
   color: var(--white);
 }
-/* The indicator (D36): over each step's track, a line that fills from its
-   start. While the scroll drives the flight, the scene writes how full it is
-   (`--progress`, 0–1: the scenes passed full, the current one as far as the
-   scroll through it, the next ones empty). Once the visitor chose a scene,
-   and with reduced motion, the chosen one's line is full and the others
-   empty. */
-.steps .step::after {
-  content: "";
-  position: absolute;
+/* The indicator (D36): the line over each step (sections/pass-line.tsx, the
+   garage's too), in the room of its border. While the scroll drives the
+   flight it fills with the scroll through each scene; once the visitor chose
+   a scene, and with reduced motion, the chosen one's line is full and the
+   others empty. */
+.steps .line {
   top: -2px;
-  right: 0;
-  left: 0;
-  height: 2px;
-  background: var(--orange);
-  transform: scaleX(var(--progress, 0));
-  transform-origin: left;
-  pointer-events: none;
-}
-.nav[data-mode="rest"] .step::after {
-  transform: scaleX(0);
-  transition: transform 0.5s var(--ease);
-}
-.nav[data-mode="rest"] .step[aria-pressed="true"]::after {
-  transform: none;
-}
-@media (forced-colors: active) {
-  .steps .step::after {
-    background: Highlight;
-    forced-color-adjust: none;
-  }
 }
 .steps .step[aria-pressed="true"] small {
   color: var(--orange);
 }
 @media (hover: hover) {
   .steps .step:hover {
+    border-color: transparent;
     background: none;
     color: var(--white);
   }
-  .steps .step:not([aria-pressed="true"]):hover {
-    border-color: #ffffffb0;
+  .steps .step:not([aria-pressed="true"]):hover > .line {
+    background: #ffffffb0;
   }
 }
 .arrows {

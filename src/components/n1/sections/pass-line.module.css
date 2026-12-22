@@ -1,0 +1,41 @@
+/* The line of a pass (D36, sections/pass-line.tsx), the same in the garage
+   and in How I work: 2 px of the surface's line, and the surface's orange
+   filling it from its start (`--accent-2`: the brand orange on the dark, the
+   orange of an icon on paper, which keeps 3:1 there). The owner gives it its
+   `top`; the rest is here. */
+.line {
+  position: absolute;
+  right: 0;
+  left: 0;
+  height: 2px;
+  background: var(--line);
+  pointer-events: none;
+}
+.line::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--accent-2);
+  transform: scaleX(var(--pass, 0));
+  transform-origin: 0 50%;
+}
+/* The visitor chose: the chosen step full, the others empty, in a short
+   transition (none with reduced motion, n1.css). While the scroll drives
+   there is none, so the line keeps up with the scroll. */
+.line[data-rest]::after {
+  transform: scaleX(0);
+  transition: transform var(--dur-reveal) var(--ease);
+}
+.line[data-rest][data-chosen]::after {
+  transform: none;
+}
+@media (forced-colors: active) {
+  .line {
+    background: GrayText;
+    forced-color-adjust: none;
+  }
+  .line::after {
+    background: Highlight;
+  }
+}
