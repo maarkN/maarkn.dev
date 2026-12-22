@@ -4,7 +4,7 @@ import { useEffect, useRef, type ReactNode } from "react";
 import { useHydrated } from "@/components/n1/chrome/hydrated";
 import { useReducedMotion } from "@/components/n1/kit/motion-preference";
 import { measure, requestScene, useScene } from "@/components/n1/motion";
-import { MIN_PHOTO, portraitFrame, portraitOpen, type PilotStage } from "@/lib/n1/motion/career";
+import { MIN_PHOTO, arrivedOpen, pilotTop, portraitFrame, portraitOpen, type PilotStage } from "@/lib/n1/motion/career";
 import styles from "./about.module.css";
 
 /**
@@ -26,7 +26,11 @@ import styles from "./about.module.css";
  * The server draws the last frame: the photo whole and no helmet, which is
  * also what reduced motion and a page without JavaScript see, and nothing
  * sticks then. The helmet is only rendered once the page answers, and never
- * with reduced motion, so it is not even downloaded then.
+ * with reduced motion, so it is not even downloaded then. A page that comes
+ * with the portrait already on the screen (a link to #about, a reload there)
+ * keeps the photo the server drew, with no helmet, until the portrait leaves
+ * the screen or the scroll opens it all the way (`arrivedOpen`): the helmet
+ * never snaps on over a photo the visitor already sees.
  */
 export function Portrait({ photo, helmet }: { photo: ReactNode; helmet: ReactNode }) {
   const hydrated = useHydrated();
@@ -40,6 +44,8 @@ export function Portrait({ photo, helmet }: { photo: ReactNode; helmet: ReactNod
   const rings = useRef<HTMLDivElement>(null);
   /** The frame's sticky offset as last written (`--stick`). */
   const stuck = useRef(0);
+  /** Whether the scene's first frame found the portrait on the screen and kept it open (`undefined`: no frame yet). */
+  const arrived = useRef<boolean | undefined>(undefined);
 
   useScene(stage, {
     read: (frame) => {
@@ -65,7 +71,7 @@ export function Portrait({ photo, helmet }: { photo: ReactNode; helmet: ReactNod
           : { from: 0, stick, track: Math.max(0, s.height - f.height), offset: g.top - f.top, size, top, bottom };
       return { section: s.top, place, stick: own > 1 ? 0 : stick };
     },
-    write: (measured) => {
+    write: (measured, context) => {
       /* A frame taller than the screen stays stuck by its bottom (as the flight's). */
       const frameBox = stage.current?.parentElement;
       const stick = measured?.stick ?? 0;
@@ -75,7 +81,14 @@ export function Portrait({ photo, helmet }: { photo: ReactNode; helmet: ReactNod
         else frameBox.style.removeProperty("--stick");
       }
 
-      const frame = portraitFrame(measured ? portraitOpen(measured.section, measured.place) : 1);
+      let open = 1;
+      if (measured) {
+        const scrolled = portraitOpen(measured.section, measured.place);
+        const top = pilotTop(measured.section, measured.place);
+        arrived.current = arrivedOpen(arrived.current, { open: scrolled, top, size: measured.place.size, vh: context.vh });
+        open = arrived.current ? 1 : scrolled;
+      }
+      const frame = portraitFrame(open);
       const scale = Math.max(MIN_PHOTO, frame.photo);
       if (round.current && inner.current) {
         round.current.style.transform = scale >= 1 ? "" : `scale(${scale.toFixed(4)})`;

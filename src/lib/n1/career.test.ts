@@ -18,6 +18,7 @@ import {
   twoDigits,
 } from "./career";
 import {
+  arrivedOpen,
   hangarScale,
   helmetSpan,
   journey,
@@ -290,6 +291,28 @@ describe("the scroll scenes of the end of the home", () => {
       expect(portraitOpen(start, stage)).toBe(0);
       expect(portraitOpen(start - length, stage)).toBe(1);
       expect(portraitOpen(start - length / 2, stage)).toBeCloseTo(0.5);
+    });
+  });
+
+  describe("a page that comes with the portrait on the screen", () => {
+    const vh = 900;
+    const size = 585;
+
+    it("keeps the photo open, as the server drew it, when the first frame finds the portrait on the screen", () => {
+      expect(arrivedOpen(undefined, { open: 0, top: 197, size, vh })).toBe(true);
+      expect(arrivedOpen(undefined, { open: 0.4, top: 600, size, vh })).toBe(true);
+      // Below the screen, or above it, the helmet is put on unseen.
+      expect(arrivedOpen(undefined, { open: 0, top: vh + 10, size, vh })).toBe(false);
+      expect(arrivedOpen(undefined, { open: 0.5, top: -size - 1, size, vh })).toBe(false);
+      // Open all the way by the scroll: both frames are the same, the scroll decides.
+      expect(arrivedOpen(undefined, { open: 1, top: 100, size, vh })).toBe(false);
+    });
+
+    it("lets the scroll decide once the portrait leaves the screen or opens all the way, and never goes back", () => {
+      expect(arrivedOpen(true, { open: 0.2, top: 300, size, vh })).toBe(true);
+      expect(arrivedOpen(true, { open: 0, top: vh, size, vh })).toBe(false);
+      expect(arrivedOpen(true, { open: 1, top: 0, size, vh })).toBe(false);
+      expect(arrivedOpen(false, { open: 0, top: 200, size, vh })).toBe(false);
     });
   });
 

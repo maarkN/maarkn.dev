@@ -79,6 +79,28 @@ export function portraitOpen(section: number, stage: PilotStage) {
   return ease((start - section) / length);
 }
 
+/**
+ * Whether the portrait stays open as the server drew it, the photo whole and
+ * no helmet, for a page that came with it already on the screen (a link to
+ * #about, a reload there, a slow page that answered late): the helmet is put
+ * on only where the visitor does not see it. `was` is the last frame's answer
+ * (`undefined` before the scene's first frame), `open` what the scroll gives
+ * (`portraitOpen`), `top` the portrait's top on the screen and `size` its side.
+ *
+ * The first frame keeps it open when the portrait is on the screen and the
+ * scroll would close it any bit. It stays so until the portrait is off the
+ * screen, where the helmet comes back unseen, or the scroll opens it all the
+ * way, where both frames are the same; from then on the scroll alone decides.
+ */
+export function arrivedOpen(
+  was: boolean | undefined,
+  { open, top, size, vh }: { open: number; top: number; size: number; vh: number },
+): boolean {
+  const seen = top < vh && top + size > 0;
+  if (was === undefined) return seen && open < 1;
+  return was && seen && open < 1;
+}
+
 export type PortraitFrame = {
   /** The round window of the photo, as a scale (1: the whole photo). */
   photo: number;
