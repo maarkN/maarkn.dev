@@ -160,7 +160,7 @@ Desempenho SHALL contar, em português e inglês, o caso da caixa de entrada do 
 - **THEN** as três operações aparecem, cada uma com o antes e o depois
 
 ### Requirement: Garagem de projetos
-Projetos SHALL mostrar, em português e inglês, um telefone com só três apps instalados, Remote Harness, Dermagenix e DoctorX, e ao lado a lista deles, com nome e tipo. Um painel SHALL acompanhar o app aberto: a função de Marco, o que ele fez, as tecnologias, como testar, o site do produto e a página do projeto. A seção SHALL levar também ao Talk+. O texto em volta do telefone fica no idioma da página.
+Projetos SHALL mostrar, em português e inglês, um telefone com só três apps instalados, Remote Harness, Dermagenix e DoctorX, e ao lado a lista deles, com nome e tipo. Um painel SHALL acompanhar o app aberto: a função de Marco, o que ele fez, as tecnologias, como testar, o site do produto e a página do projeto. A seção SHALL levar também ao Talk+ e à lista de todos os projetos. O texto em volta do telefone fica no idioma da página.
 
 #### Scenario: Lista em inglês
 - **WHEN** o visitante lê Projetos em inglês
@@ -169,6 +169,10 @@ Projetos SHALL mostrar, em português e inglês, um telefone com só três apps 
 #### Scenario: Nenhum app aberto
 - **WHEN** nenhum app está aberto
 - **THEN** o painel convida a abrir um ("Toque para abrir." | "Tap to open.") e diz o que dá para testar em cada um
+
+#### Scenario: Todos os projetos
+- **WHEN** o visitante escolhe "Ver todos os projetos (N)" | "Show all projects (N)"
+- **THEN** vai à lista de projetos no idioma da página, com N o número de projetos dela
 
 #### Scenario: Painel acompanha o app
 - **WHEN** o visitante abre o DoctorX
@@ -184,11 +188,38 @@ Projetos SHALL mostrar, em português e inglês, um telefone com só três apps 
 
 #### Scenario: Sem JavaScript
 - **WHEN** a home abre sem JavaScript
-- **THEN** a lista mostra os três apps, cada um com a função de Marco, o que ele fez e as tecnologias, e cada um leva à página do projeto; o telefone mostra a tela inicial, parado
+- **THEN** a lista mostra os três apps, cada um com a função de Marco, o que ele fez e as tecnologias, e cada um leva à página do projeto; o telefone mostra a tela inicial, parado, nada fica preso, e o link para todos os projetos aparece
 
 #### Scenario: Celular
 - **WHEN** Projetos é aberta em 390 px
 - **THEN** a lista vira três cartões lado a lado acima do telefone, e o painel só aparece com um app aberto
+
+### Requirement: Garagem pela rolagem
+Até o visitante tocar num app, na lista ou no telefone, Projetos SHALL ficar presa na tela enquanto a rolagem abre no telefone, um depois do outro, Remote Harness, Dermagenix e DoctorX, com a lista e o painel acompanhando, e SHALL mostrar o progresso dessa passagem. Depois do toque, só o visitante SHALL trocar o app, até recarregar a página.
+
+#### Scenario: Pela rolagem
+- **WHEN** o visitante rola por Projetos sem tocar no telefone nem na lista
+- **THEN** a seção fica presa, o telefone abre Remote Harness, depois Dermagenix, depois DoctorX, e a lista e o painel acompanham; rolando de volta, o caminho se desfaz até a tela inicial
+
+#### Scenario: Progresso da rolagem
+- **WHEN** a rolagem passa pelos três apps
+- **THEN** um indicador mostra em qual deles o visitante está e quanto da passagem por ele já foi, e fica completo no fim
+
+#### Scenario: Rolagem não toma o foco
+- **WHEN** a rolagem troca o app
+- **THEN** nada é anunciado, o foco não se move e a página não rola sozinha
+
+#### Scenario: Toque do visitante
+- **WHEN** o visitante toca num app, num item da lista ou numa demonstração
+- **THEN** o telefone fica no que ele escolheu, e a rolagem deixa de trocar o app até a página ser recarregada
+
+#### Scenario: Movimento reduzido na garagem
+- **WHEN** o visitante usa movimento reduzido
+- **THEN** a seção não fica presa, nenhum app abre sozinho, e não há indicador de progresso
+
+#### Scenario: Celular pela rolagem
+- **WHEN** o visitante rola por Projetos em 390 px
+- **THEN** os apps abrem um depois do outro da mesma forma, com os cartões e o telefone inteiros na tela enquanto a seção está presa
 
 ### Requirement: Demonstrações no telefone
 Cada app do telefone SHALL ser uma demonstração interativa com dados fictícios, no idioma do próprio app (Remote Harness em inglês; Dermagenix e DoctorX em português) e marcada com esse idioma. Um app SHALL abrir pela lista, pela tela inicial do telefone ou pela notificação, e voltar à tela inicial pela barra inferior, por "Tela de início" | "Home screen", por `Esc` ou deslizando a barra para cima. As demonstrações MUST NOT executar nada real nem enviar nada para fora do navegador.
@@ -312,11 +343,7 @@ Talk+ SHALL contar, em português e inglês, o projeto da Nectar CRM: a empresa 
 - **THEN** a documentação já aparece reta, e as linhas entre o telefone e a documentação não aparecem
 
 ### Requirement: Como trabalho
-Como trabalho SHALL apresentar, em português e inglês, quatro cenas, Processo, Agentes, Liderança e Resiliência, com título e texto, sobre o cockpit de um carro de Fórmula 1, a cabine de comando de um avião, o interfone da cabine e os passageiros. Liderança SHALL mostrar os idiomas de Marco, e Resiliência, uma simulação de falha. Até o visitante escolher uma cena, a rolagem SHALL levar de Processo a Agentes; depois, só ele SHALL trocar de cena, até recarregar a página.
-
-#### Scenario: Pela rolagem
-- **WHEN** o visitante rola por Como trabalho sem tocar nos controles
-- **THEN** a imagem mergulha no cockpit, a cabine de comando se abre a partir do centro, e a cena passa de Processo a Agentes; rolando de volta, volta a Processo
+Como trabalho SHALL apresentar, em português e inglês, quatro cenas, Processo, Agentes, Liderança e Resiliência, com título e texto, sobre o cockpit de um carro de Fórmula 1, a cabine de comando de um avião, o interfone da cabine e os passageiros. Liderança SHALL mostrar os idiomas de Marco, e Resiliência, uma simulação de falha. Depois que o visitante escolhe uma cena, só ele SHALL trocar de cena, até recarregar a página.
 
 #### Scenario: Escolha manual
 - **WHEN** o visitante escolhe Liderança
@@ -349,6 +376,17 @@ Como trabalho SHALL apresentar, em português e inglês, quatro cenas, Processo,
 #### Scenario: Sem JavaScript
 - **WHEN** a home abre sem JavaScript
 - **THEN** o título e o texto das quatro cenas aparecem um depois do outro, com os idiomas
+
+### Requirement: Como trabalho pela rolagem
+Até o visitante escolher uma cena, a rolagem SHALL passar pelas quatro cenas de Como trabalho, de Processo a Resiliência, e SHALL mostrar o progresso dessa passagem com o mesmo indicador da garagem.
+
+#### Scenario: Pela rolagem
+- **WHEN** o visitante rola por Como trabalho sem tocar nos controles
+- **THEN** a imagem mergulha no cockpit, a cabine de comando se abre a partir do centro, e a cena passa por Processo, Agentes, Liderança e Resiliência, cada uma com a sua imagem; rolando de volta, o caminho se desfaz até Processo
+
+#### Scenario: Progresso das cenas
+- **WHEN** a rolagem passa pelas cenas
+- **THEN** o indicador mostra em qual delas o visitante está e quanto da passagem por ela já foi, e fica completo em Resiliência
 
 ### Requirement: Stack
 Stack SHALL mostrar, em português e inglês, quatro áreas, Backend, Web & mobile, IA e dados e Infraestrutura, cada uma com as tecnologias e um exemplo de onde Marco as usou, ao lado de um carro de corrida num túnel de vento, sem nota de proficiência. A primeira área SHALL vir aberta, e só uma fica aberta por vez. Um feixe SHALL andar sobre o carro até a posição da área escolhida, e o carro SHALL atravessar a cena com a rolagem.
@@ -437,11 +475,15 @@ Trajetória SHALL mostrar, em português e inglês, quatro números da carreira,
 - **THEN** os números ficam em duas colunas, e o título fica acima da lista, sem acompanhar a rolagem
 
 ### Requirement: Sobre mim
-Sobre mim SHALL mostrar, em português e inglês, a foto de Marco, a apresentação ("Prazer, Marco." | "Hi, I’m Marco.") em dois parágrafos, os links para GitHub e LinkedIn, que abrem em nova aba, e a Playlist. Com a rolagem, a foto SHALL se abrir em círculo enquanto um capacete sobe, gira e some, como se Marco o tirasse.
+Sobre mim SHALL mostrar, em português e inglês, a foto de Marco, a apresentação ("Prazer, Marco." | "Hi, I’m Marco.") em dois parágrafos, os links para GitHub e LinkedIn, que abrem em nova aba, e a Playlist. Um capacete SHALL cobrir a foto, parado, até o retrato aparecer inteiro na tela; só então a rolagem SHALL tirá-lo: a foto se abre em círculo enquanto o capacete sobe, gira e some, como se Marco o tirasse, e o retrato SHALL continuar inteiro na tela até o capacete sumir.
 
 #### Scenario: Tirar o capacete
 - **WHEN** o retrato entra na tela
-- **THEN** o capacete aparece sobre a foto e some à medida que a foto se abre
+- **THEN** o capacete cobre a foto e fica parado até o retrato aparecer inteiro; depois, a rolagem o tira à medida que a foto se abre, sem o retrato sair da tela
+
+#### Scenario: Rolando de volta
+- **WHEN** o visitante rola de volta por Sobre mim
+- **THEN** o capacete volta sobre a foto pelo mesmo caminho
 
 #### Scenario: Foto indisponível
 - **WHEN** a foto não carrega

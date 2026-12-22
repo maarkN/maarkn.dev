@@ -71,6 +71,22 @@ Respostas às perguntas abertas da especificação e dos grupos 2 e 3.
 - **D30. O texto de apoio das páginas internas pode mudar de altura.** Numa página interna, quando o texto de apoio da capa quebra em outro número de linhas na fonte substituta, ele muda de altura quando a Space Grotesk chega, e o que vem abaixo dele anda essa diferença, só na vertical. A spec `site-theme` ("Tipografia legível") passa a aceitar isso, e só isso: a home e o resto das páginas internas continuam sem se mover. Fecha a tarefa 2.11 sem mudar o site, e `n1:fontes atrasadas nas páginas` já confere esse limite. Pergunta: "Você aprova ajustar a spec para aceitar a mudança de altura da linha de apoio nas páginas internas (tarefa 2.11) e manter as fontes do backoffice como estão?". Resposta: "eu aprovo os ajustes solicitados".
 - **D31. As fontes do backoffice continuam com `display: optional`.** Com o CSS em linha (D29), a primeira pintura do backoffice vem antes, e numa primeira visita sem cache a Hubot Sans e a Mona Sans podem ficar na substituta até a próxima carga. Fica assim: só Marco usa o backoffice, e com `block` de 2 a 4% dos textos dos dicionários quebrariam em outro número de linhas na substituta e se moveriam quando a fonte chegasse. Mesma pergunta e resposta do D30.
 
+### De Marco (2026-12-22)
+
+Pedido de Marco depois de ver o site local, com três capturas em inglês a 1440 px (Projetos, Como trabalho e Sobre mim):
+
+- **D32. Projetos pela rolagem.** "quando chegar na parte dos projetos o scroll deve passar pelos 3 projetos em destaque mostrando eles no celular, e ter algum feedback do scroll durante isso". A garagem fica presa na tela enquanto a rolagem abre no telefone, um depois do outro, Remote Harness, Dermagenix e DoctorX, com a lista e o painel acompanhando, e um indicador mostra o progresso.
+- **D33. Como trabalho pela rolagem.** "na parte de How I Work, o scroll deve passar entre as 4 partes do processo e ter um feedback igual a anterior". A rolagem passa pelas quatro cenas, e não só de Processo a Agentes, com o indicador do D32. Nesse ponto, substitui o requisito que limitava a rolagem às duas primeiras cenas.
+- **D34. O capacete até o retrato aparecer inteiro.** "aqui na parte de about Me, deve ficar o capacete até que ele apareça por inteiro na tela e depois ele é removido com o scroll". O capacete cobre a foto, parado, até o retrato estar inteiro na tela; só então a rolagem o tira.
+- **D35. Todos os projetos na garagem.** "Adicionar um botão para ver todos os projetos na parte dos projetos".
+
+### Propostas da sessão principal para o pedido de 2026-12-22 (a revisar com Marco)
+
+- **D36. Um indicador para as duas passagens.** A linha que já marca a cena atual de Como trabalho vira o indicador: cheia nas cenas que passaram, enchendo-se na atual conforme a rolagem, vazia nas seguintes. Na garagem, a mesma linha corre em cada item da lista (nos cartões, no celular). As duas leem um progresso puro, calculado como as cenas (`src/lib/n1/`).
+- **D37. A escolha do visitante vence a rolagem.** Como já acontece em Como trabalho, o primeiro toque do visitante num app, na lista, no telefone ou numa demonstração faz a rolagem deixar de trocar o app, até recarregar a página: uma demonstração não some debaixo da mão de quem a usa. A rolagem nunca move o foco, não anuncia nada e não rola a página sozinha.
+- **D38. No celular também.** As duas passagens e o capacete valem também a 390 px, com o telefone e os cartões inteiros na tela enquanto a garagem está presa. Com movimento reduzido, nada fica preso, nenhum app abre sozinho e o retrato aparece inteiro, como hoje.
+- **D39. O botão.** "Ver todos os projetos ({count})" | "Show all projects ({count})", o mesmo texto do fim da Trajetória, abaixo da lista da garagem e acima do link do Talk+. Leva à lista de projetos no idioma da página, também sem JavaScript.
+
 <!-- Os agentes de especificação acrescentam abaixo as decisões técnicas (alternativas, migração, desempenho), sem alterar esta seção. -->
 
 ### Técnicas (da especificação)

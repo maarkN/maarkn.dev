@@ -159,3 +159,12 @@ Cada remoção espera uma busca por importadores voltar vazia, e os gates rodam 
 ## 13. Gates
 
 - [x] 13.1 Gates: `pnpm lint`, `pnpm test` e `pnpm build` (sem `DATABASE_URL`) passam; `openspec validate --all --strict` passa; verificar colando a saída em "Resultados" quando algo falhar (2026-12-19: os quatro passam; números em "QA (grupo 12)")
+
+## 14. Rolagem pelos projetos, pelo voo e pelo piloto (pedido de Marco, 2026-12-22)
+
+- [ ] 14.1 Garagem pela rolagem (D32, D36 a D38; spec `site-home`, "Garagem de projetos"): a seção presa enquanto a rolagem abre Remote Harness, Dermagenix e DoctorX no telefone, com a lista, o painel e o indicador acompanhando, nos dois sentidos; o toque do visitante encerra a troca pela rolagem; nada anunciado, foco parado, nenhuma rolagem automática; sem prender com movimento reduzido. Verificar com testes puros do progresso, os casos `garagem:` e `home:fixação` atualizados, em 1440, 900 e 390 px, e capturas olhadas a cada passo
+- [ ] 14.2 Todos os projetos na garagem (D35, D39): "Ver todos os projetos ({count})" | "Show all projects ({count})" abaixo da lista, para a lista de projetos no idioma da página, também sem JavaScript. Verificar com um caso e2e e o teste da seção
+- [ ] 14.3 Como trabalho pela rolagem (D33, D36, D37; spec `site-home`, "Como trabalho"): as quatro cenas pela rolagem, com as imagens de Liderança e Resiliência entrando pela rolagem, só `transform` e `opacity`, e o indicador na barra das cenas; a escolha manual continua encerrando a rolagem. Verificar com `src/lib/n1/scenes/flight.test.ts` e os casos `voo:` atualizados, nos dois sentidos, em 1440 e 390 px
+- [ ] 14.4 O capacete até o retrato aparecer inteiro (D34, D38; spec `site-home`, "Sobre mim"): parado sobre a foto até o retrato estar inteiro na tela, depois tirado pela rolagem sem o retrato sair da tela, e de volta pelo mesmo caminho. Verificar com os testes de `src/lib/n1/motion/career.ts` e os casos `n1-career:` atualizados, em 1440, 1440 × 700 e 390 px
+- [ ] 14.5 Documentação: `docs/design/movimento.md`, `docs/design/site.md`, `docs/design/verificacoes.md` e `AGENTS.md` onde descrevem essas três seções
+- [ ] 14.6 Gates e medidas: `pnpm lint`, `pnpm test`, build sem `DATABASE_URL`, `openspec validate --all --strict`, e2e completo em 1440 e 390 px, `n1:orçamento` (JavaScript da home abaixo de 60 kB gzip) e Lighthouse da home sem piorar (nota ≥ 95, LCP ≤ 2,0 s, CLS ≤ 0,02, devtools, mediana de 5)
