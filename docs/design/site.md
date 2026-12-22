@@ -59,7 +59,7 @@ Renderizada no servidor e legível sem JavaScript: cada seção traz o texto int
 | Como trabalho (`method`) | "Como trabalho"; uma cena por passo | Quatro cenas: Processo ("Antes do código."), Agentes ("Quem está no comando?"), Liderança ("Uma decisão, duas conversas.") e Resiliência ("E se falhar?") | Os passos e as setas; em Resiliência, "Simular falha" e "Restaurar serviço" |
 | Stack (`stack`) | "Ferramentas e tecnologias"; "Minha stack." | Quatro áreas (Backend, Web & mobile, IA e dados, Infraestrutura), cada uma com as tecnologias e onde entraram | Abrir uma área (as linhas que abrem do kit) |
 | Trajetória (`career`, papel) | "2020 até hoje"; "Trajetória." | Quatro números da carreira e a lista: funções, consultoria e projetos autorais | Filtros Carreira, Consultoria, Autorais; "Ver todas as experiências", "Baixar currículo · PDF" |
-| Sobre mim (`about`) | "Sobre mim"; "Prazer, Marco." | Dois parágrafos e a foto, que se abre do capacete | GitHub, LinkedIn e "Playlist" (duas trilhas e sugestão de música, guardada só no navegador) |
+| Sobre mim (`about`) | "Sobre mim"; "Prazer, Marco." | Dois parágrafos e a foto, coberta pelo capacete até o retrato aparecer inteiro na tela; então a rolagem tira o capacete, com a seção presa a partir de 761 px e o retrato preso abaixo disso | GitHub, LinkedIn e "Playlist" (duas trilhas e sugestão de música, guardada só no navegador) |
 | Contato (`contact`) | "Contato · Goiânia, Brasil"; "Vamos conversar?" | Uma frase e o e-mail, sobre o hangar | "Copiar e-mail", "Escrever mensagem" (a janela com o formulário de contato que já existia, com o mesmo limite de uma mensagem por minuto) |
 
 | | |
