@@ -1,13 +1,14 @@
 /**
  * Casos de Como trabalho (o voo) e da Stack em scripts/e2e-site.mjs (change
- * n1-redesign, grupo 7): o voo fixado pela rolagem nos dois sentidos, sem
- * anunciar nada; a escolha de uma cena, que desliga a coreografia; as setas
- * que dão a volta; a falha simulada pelo teclado; o voo com movimento
- * reduzido, sem JavaScript, no celular e no celular baixo (o título nunca sob
- * o topo); o sol e as luzes da cabine, que andam só com o voo perto da tela;
- * as áreas da Stack, legíveis sem JavaScript e no papel antes da rolagem, o
- * feixe e o túnel de vento a até 30 quadros por segundo, só na tela e com a
- * aba visível.
+ * n1-redesign, grupos 7 e 14): o voo fixado pela rolagem, que passa pelas
+ * quatro cenas com o indicador enchendo, nos dois sentidos, sem anunciar
+ * nada; a escolha de uma cena, que desliga a coreografia e deixa cheia só a
+ * linha escolhida; as setas que dão a volta; a falha simulada pelo teclado; o
+ * voo com movimento reduzido, sem JavaScript, no celular e no celular baixo (o
+ * título nunca sob o topo); o sol e as luzes da cabine, que andam só com o voo
+ * perto da tela; as áreas da Stack, legíveis sem JavaScript e no papel antes
+ * da rolagem, o feixe e o túnel de vento a até 30 quadros por segundo, só na
+ * tela e com a aba visível.
  *
  * As posições valem para qualquer tamanho de tela: tudo é medido da seção.
  */
@@ -28,7 +29,19 @@ const steps = (label) => `[...${METHOD}.querySelectorAll('[role=group][aria-labe
 const PRESSED = (label) => `${steps(label)}.findIndex((b) => b.getAttribute("aria-pressed") === "true")`;
 /** As setas existem fora do celular. */
 const ARROWS = `${METHOD}.querySelector('[aria-label="${PT.method.next}"], [aria-label="${EN.method.next}"]').checkVisibility()`;
-const IRIS = `getComputedStyle(${METHOD}.querySelector("[data-mode] > div:nth-child(2)")).opacity`;
+const layer = (name) => `${METHOD}.querySelector('[data-layer="${name}"]')`;
+const IRIS = `getComputedStyle(${layer("iris")}).opacity`;
+/** O indicador: o quanto a linha de cada passo está cheia, pelo que se vê (a escala da linha, 0 a 1). */
+const LINES = (label) => `${steps(label)}.map((b) => {
+  const t = getComputedStyle(b, "::after").transform;
+  return t === "none" ? 1 : Math.round(new DOMMatrix(t).a * 100) / 100;
+})`;
+/** O que a cena pinta: a transformação e a opacidade escritas em cada camada. */
+const PAINT = `[...${METHOD}.querySelectorAll("[data-layer]")].map((el) => el.dataset.layer + " " + el.style.transform + " " + el.style.opacity).join(" | ")`;
+/** A opacidade, na tela, das imagens de cada cena. */
+const PICTURES = `Object.fromEntries(["cockpit", "deck", "intercom", "cabin"].map((name) => [name, Math.round(Number(getComputedStyle(${METHOD}.querySelector('[data-layer="' + name + '"]')).opacity) * 100) / 100]))`;
+/** Cheia (1) só a linha `i`, as outras vazias: a escolha do visitante. */
+const only = (i) => [0, 1, 2, 3].map((j) => (j === i ? 1 : 0));
 
 /** Rola sem animação até `y` e espera o motor pintar. */
 async function scrollTo(page, y) {
@@ -36,12 +49,20 @@ async function scrollTo(page, y) {
   await sleep(220);
 }
 
-/** Onde a seção começa, e quanto ela fica fixada (a altura dela menos a do quadro). */
+/**
+ * Onde a seção começa, quanto ela fica fixada (a altura dela menos a do
+ * quadro) e a que altura o quadro prende (negativa quando ele é mais alto que
+ * a tela e prende pela base).
+ */
 const PIN = `(() => {
   const section = ${METHOD}.getBoundingClientRect();
   const frame = ${FRAME}.getBoundingClientRect();
-  return { top: Math.round(section.top + scrollY), pin: Math.round(section.height - frame.height) };
+  const stick = parseFloat(getComputedStyle(${FRAME}).top) || 0;
+  return { top: Math.round(section.top + scrollY), pin: Math.round(section.height - frame.height), stick: Math.round(stick) };
 })()`;
+
+/** A rolagem num ponto da passagem pelas cenas: 0 quando o quadro prende, 4 quando ele solta. */
+const travelTo = ({ top, pin, stick }, travel) => Math.round(top - stick + (travel / 4) * pin);
 
 /** Algum ancestral do quadro corta ou rola? Um só desliga o `sticky` sem erro (T10). */
 const SCROLLING_ANCESTOR = `(() => {
@@ -63,30 +84,66 @@ const WATCH_SHIFTS = `(() => {
 /* ── a rolagem ──────────────────────────────────────────────────────────── */
 
 async function byScroll(page, t) {
+  const m = PT.method;
   await site(page, "/pt-BR", { before: WATCH_SHIFTS });
   t.equal(await page.evaluate(SCROLLING_ANCESTOR), null, "nenhum ancestral do quadro corta nem rola");
-  const { top, pin } = await page.evaluate(PIN);
-  t.ok(pin > 0, "a seção fica fixada por um trecho", `${pin} px`);
-  // O mergulho começa com a seção a um décimo de tela do alto.
-  await scrollTo(page, top - Math.round(0.2 * (await page.evaluate("innerHeight"))));
+  const place = await page.evaluate(PIN);
+  const vh = await page.evaluate("innerHeight");
+  t.ok(place.pin >= 2.5 * vh, "a seção fica fixada por perto de uma tela por cena", `${place.pin} px, tela de ${vh}`);
+  const at = (travel) => travelTo(place, travel);
+  await scrollTo(page, place.top - Math.round(0.2 * vh));
   const shifts = await page.evaluate("window.__flightShifts");
-  t.equal(await page.evaluate(SCENE), PT.method.scenes[0].title, "chegando, Processo");
+  t.equal(await page.evaluate(SCENE), m.scenes[0].title, "chegando, Processo");
   t.equal(await page.evaluate(IRIS), "0", "a cabine do avião ainda não se abriu");
-  await scrollTo(page, top);
+  t.equal(await page.evaluate(LINES(m.scenesLabel)), [0, 0, 0, 0], "e as quatro linhas do indicador estão vazias");
 
   const frameTops = [];
-  for (const share of [0.25, 0.5, 0.75]) {
-    await scrollTo(page, top + pin * share);
+  for (const travel of [0.1, 2, 3.9]) {
+    await scrollTo(page, at(travel));
     frameTops.push(Math.round(await page.evaluate(`${FRAME}.getBoundingClientRect().top`)));
   }
-  t.ok(new Set(frameTops).size === 1, "o quadro fica parado enquanto a seção rola", frameTops.join(", "));
-  t.ok(Number(await page.evaluate(IRIS)) > 0.9, "no meio do mergulho, a íris da cabine está aberta");
+  t.ok(new Set(frameTops).size === 1, "o quadro fica parado enquanto a seção rola pelas quatro cenas", frameTops.join(", "));
 
-  await scrollTo(page, top + pin);
-  t.equal(await page.evaluate(SCENE), PT.method.scenes[1].title, "no fim, Agentes");
-  t.equal(await page.evaluate(PRESSED(PT.method.scenesLabel)), 1, "e o passo de Agentes está pressionado");
-  await scrollTo(page, top);
-  t.equal(await page.evaluate(SCENE), PT.method.scenes[0].title, "rolando de volta, Processo");
+  /* Descendo: no meio da parte de cada cena, a cena, o passo, as linhas e a imagem dela. */
+  const front = [
+    (p) => p.cockpit === 1 && p.intercom === 0 && p.cabin === 0,
+    (p) => p.deck === 1 && p.intercom === 0 && p.cabin === 0,
+    (p) => p.intercom === 1 && p.deck === 0 && p.cabin === 0,
+    (p) => p.cabin === 1 && p.intercom === 0 && p.deck === 0,
+  ];
+  const painted = [];
+  for (const i of [0, 1, 2, 3]) {
+    await scrollTo(page, at(i + 0.5));
+    const name = m.scenes[i].name;
+    t.equal(await page.evaluate(SCENE), m.scenes[i].title, `descendo, a rolagem leva a ${name}`);
+    t.equal(await page.evaluate(PRESSED(m.scenesLabel)), i, `${name}: o passo dela está pressionado`);
+    const lines = await page.evaluate(LINES(m.scenesLabel));
+    const expected = [0, 1, 2, 3].map((j) => (j < i ? 1 : j === i ? 0.5 : 0));
+    t.ok(
+      lines.every((line, j) => Math.abs(line - expected[j]) <= 0.03),
+      `${name}: a linha dela pela metade, as de antes cheias e as seguintes vazias`,
+      JSON.stringify(lines),
+    );
+    const pictures = await page.evaluate(PICTURES);
+    t.ok(front[i](pictures), `${name}: a imagem dela na frente`, JSON.stringify(pictures));
+    if (i === 1) t.ok(Number(await page.evaluate(IRIS)) > 0.99, "Agentes: a íris da cabine aberta");
+    painted.push(await page.evaluate(PAINT));
+  }
+  await scrollTo(page, at(4));
+  t.equal(await page.evaluate(SCENE), m.scenes[3].title, "no fim, Resiliência");
+  t.equal(await page.evaluate(LINES(m.scenesLabel)), [1, 1, 1, 1], "e as quatro linhas cheias");
+
+  /* Subindo: o mesmo quadro nos mesmos pontos, até Processo. */
+  const back = [];
+  for (const i of [3, 2, 1, 0]) {
+    await scrollTo(page, at(i + 0.5));
+    t.equal(await page.evaluate(SCENE), m.scenes[i].title, `subindo, ${m.scenes[i].name} de novo`);
+    back.unshift(await page.evaluate(PAINT));
+  }
+  t.equal(back, painted, "subindo, cada ponto pinta o mesmo quadro que pintou descendo");
+  await scrollTo(page, at(0));
+  t.equal(await page.evaluate(SCENE), m.scenes[0].title, "rolando de volta, Processo");
+  t.equal(await page.evaluate(LINES(m.scenesLabel)), [0, 0, 0, 0], "com as linhas vazias");
   t.equal(await page.evaluate(SAID), "", "nada foi anunciado durante a rolagem");
   t.ok((await page.evaluate("window.__flightShifts")) - shifts < 0.01, "nada se deslocou");
   t.equal(page.errors, [], "nenhum erro no console");
@@ -108,19 +165,23 @@ async function byChoice(page, t) {
     names.push(nodes[0]?.name?.value);
   }
   t.equal(names, m.scenes.map((s) => s.name), "cada passo se chama pelo nome da cena, sem o número colado");
-  const { top, pin } = await page.evaluate(PIN);
-  await scrollTo(page, top + pin * 0.3);
+  const place = await page.evaluate(PIN);
+  await scrollTo(page, travelTo(place, 0.6));
   await page.click(`#method [aria-label="${m.scenesLabel}"] button:nth-child(3)`);
   await sleep(900);
   t.equal(await page.evaluate(SCENE), m.scenes[2].title, "escolhendo Liderança, a cena troca");
+  t.equal(await page.evaluate(LINES(m.scenesLabel)), only(2), "e só a linha de Liderança fica cheia");
   const languages = m.languages.items.map((l) => `${l.name} ${l.level}`).join(" · ");
   t.ok(
     (await page.evaluate(`${METHOD}.querySelector("[data-shown]").innerText`)).includes(languages),
     `mostra "${languages}"`,
   );
   t.ok((await page.evaluate(SAID)).startsWith(m.scenes[2].title), "e a escolha é anunciada");
-  await scrollTo(page, top + pin);
-  t.equal(await page.evaluate(SCENE), m.scenes[2].title, "depois da escolha, a rolagem não troca a cena");
+  for (const travel of [1.5, 3.5]) {
+    await scrollTo(page, travelTo(place, travel));
+    t.equal(await page.evaluate(SCENE), m.scenes[2].title, `depois da escolha, a rolagem não troca a cena (${travel})`);
+  }
+  t.equal(await page.evaluate(LINES(m.scenesLabel)), only(2), "nem as linhas");
 
   if (!(await page.evaluate(ARROWS))) {
     t.ok(true, "no celular, sem as setas: os passos bastam");
@@ -197,7 +258,8 @@ async function reduced(page, t) {
   t.equal(pin, 0, "nem reserva rolagem para o voo");
   await scrollTo(page, top);
   t.equal(await page.evaluate(IRIS), "0", "sem íris");
-  t.equal(await page.evaluate(`${METHOD}.querySelector("[data-mode] > div").style.transform`), "", "sem mergulho");
+  t.equal(await page.evaluate(`${layer("cockpit")}.style.transform`), "", "sem mergulho");
+  t.equal(await page.evaluate(LINES(PT.method.scenesLabel)), only(0), "a linha de Processo cheia, as outras vazias");
   await scrollTo(page, top + 400);
   t.equal(await page.evaluate(SCENE), PT.method.scenes[0].title, "a rolagem não troca a cena");
   const arrows = await page.evaluate(ARROWS);
@@ -209,6 +271,7 @@ async function reduced(page, t) {
     );
     await sleep(100);
     t.equal(await page.evaluate(SCENE), PT.method.scenes[i].title, `os controles levam à cena ${i + 1}, em ordem`);
+    t.equal(await page.evaluate(LINES(PT.method.scenesLabel)), only(i), `e a linha dela fica cheia`);
   }
   t.equal(page.errors, [], "nenhum erro no console");
 }
@@ -255,15 +318,14 @@ async function stackOnPaper(page, t) {
 
 /* ── o sol e as luzes da cabine ─────────────────────────────────────────── */
 
-/** O sol (5º) e as luzes (6º) do fundo do voo, em CSS. */
-const SUN = `getComputedStyle(${METHOD}.querySelector("[data-mode] > div:nth-child(5)")).transform`;
-const LOOPS = `[...${METHOD}.querySelectorAll("[data-mode] > div:nth-child(5), [data-mode] > div:nth-child(6)")].map((el) => el.getAnimations().map((a) => a.playState).join() || "nenhuma")`;
+/** O sol e as luzes da cabine do avião, em CSS. */
+const SUN = `getComputedStyle(${layer("sun")}).transform`;
+const LOOPS = `[...${METHOD}.querySelectorAll('[data-layer="sun"], [data-layer="lights"]')].map((el) => el.getAnimations().map((a) => a.playState).join() || "nenhuma")`;
 
 async function loops(page, t) {
   await site(page, "/pt-BR");
   t.equal(await page.evaluate(LOOPS), ["paused", "paused"], "longe da tela, o sol e as luzes param");
-  const { top, pin } = await page.evaluate(PIN);
-  await scrollTo(page, top + pin * 0.5);
+  await scrollTo(page, travelTo(await page.evaluate(PIN), 1.5));
   t.equal(await page.evaluate(LOOPS), ["running", "running"], "com o voo na tela, andam");
   const before = await page.evaluate(SUN);
   await sleep(800);
@@ -294,15 +356,16 @@ async function shortPhone(page, t) {
     await page.density(2, { width, height, mobile: true });
     for (const locale of ["pt-BR", "en"]) {
       await site(page, `/${locale}`);
-      const { top, pin } = await page.evaluate(PIN);
+      const place = await page.evaluate(PIN);
       const seen = [];
-      for (const share of [0, 0.5, 1]) {
-        await scrollTo(page, top + pin * share);
+      /* Chegando, e no meio de cada uma das quatro cenas. */
+      for (const travel of [0, 0.5, 1.5, 2.5, 3.5]) {
+        await scrollTo(page, travelTo(place, travel));
         seen.push(await page.evaluate(PLACES));
       }
       const label = `${width} × ${height}, ${locale}`;
       t.ok(seen.every((p) => p.title >= p.head), `${label}: o título da seção nunca fica sob o topo`, JSON.stringify(seen.map((p) => p.title)));
-      t.ok(seen.every((p) => p.words <= p.steps && p.base <= p.screen), `${label}: o texto mais alto cabe acima dos passos, e os passos na tela`, JSON.stringify(seen[1]));
+      t.ok(seen.every((p) => p.words <= p.steps && p.base <= p.screen), `${label}: o texto de cada cena cabe acima dos passos, e os passos na tela`, JSON.stringify(seen.map((p) => [p.words, p.steps, p.base])));
     }
   }
   await page.density(2, { width: 390, height: 844, mobile: true });
@@ -316,20 +379,37 @@ async function shortPhone(page, t) {
   t.equal(page.errors, [], "nenhum erro no console");
 }
 
+/** Onde ficam o fim do texto da cena, o topo dos passos e a base da tela. */
+const COVER = `(() => ({
+  text: ${METHOD}.querySelector("[data-shown]").getBoundingClientRect().bottom,
+  nav: ${METHOD}.querySelector('[role=group][aria-label=${JSON.stringify(PT.method.scenesLabel)}]').getBoundingClientRect().top,
+  bottom: innerHeight,
+}))()`;
+
 async function phone(page, t) {
   await page.density(2, { width: 390, height: 844, mobile: true });
   await site(page, "/pt-BR");
-  const { top } = await page.evaluate(PIN);
-  await scrollTo(page, top);
+  const place = await page.evaluate(PIN);
+  /* Pela rolagem: o indicador nos quatro botões da base, e o texto de cada cena acima deles. */
+  for (const i of [0, 1, 2, 3]) {
+    await scrollTo(page, travelTo(place, i + 0.5));
+    const name = PT.method.scenes[i].name;
+    t.equal(await page.evaluate(SCENE), PT.method.scenes[i].title, `pela rolagem, ${name}`);
+    const lines = await page.evaluate(LINES(PT.method.scenesLabel));
+    t.ok(
+      lines.every((line, j) => Math.abs(line - (j < i ? 1 : j === i ? 0.5 : 0)) <= 0.03),
+      `${name}: o indicador nos botões da base`,
+      JSON.stringify(lines),
+    );
+    const { text, nav, bottom } = await page.evaluate(COVER);
+    t.ok(text <= nav && nav < bottom, `${name}: o texto não cobre os botões`, `${Math.round(text)} / ${Math.round(nav)}`);
+  }
+  await scrollTo(page, place.top);
   t.ok(!(await page.evaluate(`${METHOD}.querySelector('[aria-label="${PT.method.next}"]').checkVisibility()`)), "sem as setas");
   for (let i = 0; i < 4; i++) {
     await page.click(`#method [aria-label="${PT.method.scenesLabel}"] button:nth-child(${i + 1})`);
     await sleep(900);
-    const { text, nav, bottom } = await page.evaluate(`(() => ({
-      text: ${METHOD}.querySelector("[data-shown]").getBoundingClientRect().bottom,
-      nav: ${METHOD}.querySelector('[role=group][aria-label=${JSON.stringify(PT.method.scenesLabel)}]').getBoundingClientRect().top,
-      bottom: innerHeight,
-    }))()`);
+    const { text, nav, bottom } = await page.evaluate(COVER);
     t.ok(text <= nav && nav < bottom, `${PT.method.scenes[i].name}: os quatro botões na base, e o texto não os cobre`, `${Math.round(text)} / ${Math.round(nav)}`);
   }
   await page.evaluate(`document.getElementById("stack").scrollIntoView({ behavior: "instant" })`);
