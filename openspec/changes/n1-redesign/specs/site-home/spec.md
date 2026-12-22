@@ -195,7 +195,7 @@ Projetos SHALL mostrar, em português e inglês, um telefone com só três apps 
 - **THEN** a lista vira três cartões lado a lado acima do telefone, e o painel só aparece com um app aberto
 
 ### Requirement: Garagem pela rolagem
-Até o visitante tocar num app, na lista ou no telefone, Projetos SHALL ficar presa na tela enquanto a rolagem abre no telefone, um depois do outro, Remote Harness, Dermagenix e DoctorX, com a lista e o painel acompanhando, e SHALL mostrar o progresso dessa passagem. Depois do toque, só o visitante SHALL trocar o app, até recarregar a página.
+Até o visitante tocar ou pôr o foco num app, na lista, no telefone ou nos links abaixo da lista, Projetos SHALL ficar presa na tela enquanto a rolagem abre no telefone, um depois do outro, Remote Harness, Dermagenix e DoctorX, com a lista e o painel acompanhando, e SHALL mostrar o progresso dessa passagem. Depois disso, só o visitante SHALL trocar o app, até recarregar a página.
 
 #### Scenario: Pela rolagem
 - **WHEN** o visitante rola por Projetos sem tocar no telefone nem na lista
@@ -210,7 +210,7 @@ Até o visitante tocar num app, na lista ou no telefone, Projetos SHALL ficar pr
 - **THEN** nada é anunciado, o foco não se move e a página não rola sozinha
 
 #### Scenario: Toque do visitante
-- **WHEN** o visitante toca num app, num item da lista ou numa demonstração
+- **WHEN** o visitante toca num app, num item da lista ou numa demonstração, ou põe o foco num deles
 - **THEN** o telefone fica no que ele escolheu, e a rolagem deixa de trocar o app até a página ser recarregada
 
 #### Scenario: Movimento reduzido na garagem
@@ -378,11 +378,15 @@ Como trabalho SHALL apresentar, em português e inglês, quatro cenas, Processo,
 - **THEN** o título e o texto das quatro cenas aparecem um depois do outro, com os idiomas
 
 ### Requirement: Como trabalho pela rolagem
-Até o visitante escolher uma cena, a rolagem SHALL passar pelas quatro cenas de Como trabalho, de Processo a Resiliência, e SHALL mostrar o progresso dessa passagem com o mesmo indicador da garagem.
+Até o visitante escolher uma cena, ou pôr o foco ou o ponteiro num controle da seção, a rolagem SHALL passar pelas quatro cenas de Como trabalho, de Processo a Resiliência, e SHALL mostrar o progresso dessa passagem com o mesmo indicador da garagem.
 
 #### Scenario: Pela rolagem
 - **WHEN** o visitante rola por Como trabalho sem tocar nos controles
 - **THEN** a imagem mergulha no cockpit, a cabine de comando se abre a partir do centro, e a cena passa por Processo, Agentes, Liderança e Resiliência, cada uma com a sua imagem; rolando de volta, o caminho se desfaz até Processo
+
+#### Scenario: Foco num controle
+- **WHEN** o visitante põe o foco em "Simular falha" enquanto a rolagem passa pelas cenas
+- **THEN** a cena mostrada fica, nada é anunciado, e a rolagem deixa de trocar a cena até a página ser recarregada
 
 #### Scenario: Progresso das cenas
 - **WHEN** a rolagem passa pelas cenas
