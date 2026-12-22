@@ -1,4 +1,6 @@
 // @vitest-environment jsdom
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -7,12 +9,14 @@ import en from "@/dictionaries/en.json";
 import ptBR from "@/dictionaries/pt-BR.json";
 import type { Locale } from "@/i18n/config";
 import { APP_KEYS, PHONE_APPS, type AppKey } from "@/lib/n1/phone/apps";
+import { PASS_LEAD, PASS_STEP } from "@/lib/n1/phone/motion";
 import type { N1Words } from "../types";
 
 /*
- * The garage (tasks 5.1 to 5.3, 5.9 and 5.10): what the server writes, read
- * without JavaScript, and the phone on the client, opening each demo in its
- * product's language and closing it back to its icon.
+ * The garage (tasks 5.1 to 5.3, 5.9, 5.10, 14.1 and 14.2): what the server
+ * writes, read without JavaScript, the link to every project, and the phone
+ * on the client, opening each demo in its product's language, closing it
+ * back to its icon, and saying only what the visitor opened.
  */
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -57,6 +61,28 @@ describe("the garage on the server", () => {
     });
     // What each app was, for whoever has no JavaScript: inside <noscript>.
     expect(page.querySelectorAll("section#projects noscript")).toHaveLength(3);
+    // The pass's lines come with the script: the server's list has none.
+    expect(page.querySelectorAll("section#projects ul > li > i")).toHaveLength(0);
+  });
+
+  it.each(["en", "pt-BR"] as const)("leads to every project under the list, above Talk+, in the career's words (%s)", async (lang) => {
+    const page = parse(renderToStaticMarkup(await section(lang)));
+    const all = [...page.querySelectorAll<HTMLAnchorElement>("section#projects a")].find(
+      (link) => link.getAttribute("href") === `/${lang}/projects`,
+    );
+    expect(all?.textContent).toBe(WORDS[lang].career.allProjects.replace("{count}", "2"));
+    expect(all?.textContent).toBe(lang === "en" ? "Show all projects (2)" : "Ver todos os projetos (2)");
+    const talk = page.querySelector<HTMLAnchorElement>(`section#projects a[href="/${lang}#talk"]`)!;
+    const list = page.querySelector("section#projects ul")!;
+    expect(list.compareDocumentPosition(all!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(all!.compareDocumentPosition(talk) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it("pins over a track of a short lead and one step per app, the same lengths as the pass's math", () => {
+    const css = readFileSync(join(process.cwd(), "src/components/n1/sections/garage/garage.module.css"), "utf8");
+    expect(css).toContain(`--lead: ${PASS_LEAD}svh;`);
+    expect(css).toContain(`--step: ${PASS_STEP}svh;`);
+    expect(css).toContain(`calc(var(--lead) + ${APP_KEYS.length} * var(--step))`);
   });
 
   it("writes the phone on its home screen, with no demo and no time", async () => {
@@ -118,7 +144,11 @@ describe("the garage on the client", () => {
 
   it.each(APP_KEYS)("opens %s in its product's language, whatever the page's", async (key) => {
     await act(async () => root.render(await section("en")));
+    const said = container.querySelector("[aria-live]")!;
+    expect(said.textContent).toBe("");
     await open(key);
+    // The visitor's own opening is said; one by the scroll never is (e2e, `garagem:pela rolagem`).
+    expect(said.textContent).toBe(WORDS.en.projects.demo.replace("{name}", PHONE_APPS[key].name));
     expect(stage().dataset.phoneStage).toBe("app");
     expect(stage().dataset.app).toBe(key);
     expect(item(key).getAttribute("aria-pressed")).toBe("true");
@@ -140,6 +170,9 @@ describe("the garage on the client", () => {
     await vi.waitFor(() => expect(stage().dataset.phoneStage).toBe("home"));
     expect(stage().hasAttribute("data-app")).toBe(false);
     expect(document.activeElement).toBe(icon("remote-harness"));
+    expect(container.querySelector("[aria-live]")?.textContent).toBe("");
+    // Once the visitor chose, the list says which app is open, and none on the home screen.
+    expect(item("remote-harness").getAttribute("aria-pressed")).toBe("false");
 
     await open("remote-harness");
     expect(container.querySelector("[data-result]")).toBeNull();
