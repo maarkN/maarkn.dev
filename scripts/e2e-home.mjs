@@ -317,9 +317,9 @@ export function homeCases({ width }) {
     { name: "home:percurso", run: (page, t) => walk(page, t, { width }) },
     { name: "home:âncoras de antes", run: anchors },
     { name: "home:contato", run: contact },
-    { name: "home:fixação 1440", run: (page, t) => pinning(page, t, { width: 1440, height: 900, expect: ["race", "method", "career"] }) },
-    { name: "home:fixação 900", run: (page, t) => pinning(page, t, { width: 900, height: 900, expect: ["projects"] }) },
-    { name: "home:fixação 390", run: (page, t) => pinning(page, t, { width: 390, height: 844, expect: [] }) },
+    { name: "home:fixação 1440", run: (page, t) => pinning(page, t, { width: 1440, height: 900, expect: ["race", "method", "career", "about"] }) },
+    { name: "home:fixação 900", run: (page, t) => pinning(page, t, { width: 900, height: 900, expect: ["projects", "about"] }) },
+    { name: "home:fixação 390", run: (page, t) => pinning(page, t, { width: 390, height: 844, expect: ["about"] }) },
     { name: "home:movimento reduzido pelo rodapé", run: reducedByFooter },
     ...["en", "pt-BR"].map((locale) => ({ name: `home:aparência ${locale}`, run: (page, t) => look(page, t, { locale }) })),
   ];
