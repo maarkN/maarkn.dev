@@ -54,6 +54,16 @@ describe.each(Object.entries(WORDS))("How I work and the stack on the server (%s
     expect(method).toContain('data-mode="flight" aria-hidden="true"');
   });
 
+  it("lays the film's layers in order: the deck turns away under the intercom, which opens on the cabin under it", () => {
+    const layers = [...method.matchAll(/data-layer="([a-z]+)"/g)].map((match) => match[1]);
+    expect(layers).toEqual(["cockpit", "deck", "iris", "sun", "lights", "cabin", "intercom", "horizon"]);
+  });
+
+  it("starts the indicator empty: the scene writes each step's line, the server none", () => {
+    expect(method).not.toContain("--progress");
+    expect(method.match(/<div[^>]*data-mode="flight"[^>]*><div role="group"/g)).toHaveLength(1);
+  });
+
   it("renders the four areas of the stack, the first open, one group", () => {
     const details = [...stack.matchAll(/<details([^>]*)>/g)].map((match) => match[1]);
     expect(details).toHaveLength(4);

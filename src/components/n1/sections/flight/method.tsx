@@ -14,8 +14,8 @@ const COVER = "(max-width: 760px) 310vw, 112vw";
  * the passengers, each with its title and text. The section's heading is its
  * name, styled as the kicker; each scene's title is an `h3`. Everything comes
  * from the server: without JavaScript the four scenes read one after another,
- * with the languages; the dive, the iris and the choice of a scene are
- * flight.tsx.
+ * with the languages; the film through the four scenes, the indicator on
+ * the steps and the choice of a scene are flight.tsx.
  */
 export function Method({ t }: { t: N1Words }) {
   const m = t.method;
