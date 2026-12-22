@@ -174,6 +174,53 @@ async function helmet(page, t, { width, height, mobile = false }) {
   t.equal(page.errors, [], "nenhum erro no console");
 }
 
+/** O capacete e a janela da foto a cada quadro, desde o começo do documento. */
+const SAMPLE_PILOT = `window.__pilot = [];
+(function tick() {
+  const s = document.getElementById("about");
+  const hat = s?.querySelector("[class*=helmet]");
+  const round = s?.querySelector("[class*=window]");
+  if (round) window.__pilot.push([Math.round(performance.now()), hat ? Number(getComputedStyle(hat).opacity) : null, round.style.transform]);
+  if (performance.now() < 9000) requestAnimationFrame(tick);
+})();`;
+
+/**
+ * Quem chega a Sobre mim por um link (#about) ou recarrega ali já vê a foto
+ * inteira: o capacete não aparece de repente sobre ela, nem a foto vira um
+ * ponto. Saindo da tela, o capacete volta a ser posto, sem ser visto, e
+ * descendo de novo tudo é como antes.
+ */
+async function arriveAtAbout(page, t) {
+  await page.call("Emulation.setCPUThrottlingRate", { rate: 4 });
+  await site(page, "/pt-BR#about", { before: SAMPLE_PILOT });
+  await page.waitFor(`!!document.querySelector("#about [class*=helmet] img")`, "o capacete chegar", 8000);
+  await sleep(1500);
+  await page.call("Emulation.setCPUThrottlingRate", { rate: 1 });
+  const samples = await page.evaluate("window.__pilot");
+  const here = await page.evaluate(PILOT);
+  t.ok(here.top < (await page.evaluate("innerHeight")) && here.bottom > 0, "aberta em #about, o retrato está na tela", JSON.stringify(here));
+  t.equal(
+    samples.filter(([, opacity, photo]) => (opacity ?? 0) > 0 || photo !== "").map((s) => s.join(" ")).slice(0, 4),
+    [],
+    "o capacete não aparece sobre a foto inteira, nem a foto fecha, em nenhum quadro",
+  );
+  await page.reload();
+  await page.waitFor(`!!document.querySelector("#about [class*=helmet] img")`, "o capacete chegar de novo", 8000);
+  await sleep(1200);
+  const again = await page.evaluate("window.__pilot");
+  t.equal(
+    again.filter(([, opacity, photo]) => (opacity ?? 0) > 0 || photo !== "").map((s) => s.join(" ")).slice(0, 4),
+    [],
+    "recarregada em Sobre mim, o mesmo",
+  );
+  /* Para fora da tela, por baixo, e de volta: o capacete parado sobre a foto, como para quem desce. */
+  const { vh } = await page.evaluate(`({ vh: innerHeight })`);
+  await pilotAt(page, vh + 200);
+  const back = await pilotAt(page, vh - 40);
+  t.equal([back.opacity, back.transform, back.photo], [1, AT_REST, "scale(0.02)"], "voltando, o capacete está sobre a foto, parado");
+  t.equal(page.errors, [], "nenhum erro no console");
+}
+
 /* ── as janelas ─────────────────────────────────────────────────────────── */
 
 async function windows(page, t) {
@@ -330,6 +377,7 @@ export function n1CareerCases() {
     { name: "n1-career:capacete 1440 × 700", run: (page, t) => helmet(page, t, { width: 1440, height: 700 }) },
     { name: "n1-career:capacete 900", run: (page, t) => helmet(page, t, { width: 900, height: 900 }) },
     { name: "n1-career:capacete 390", run: (page, t) => helmet(page, t, { width: 390, height: 844, mobile: true }) },
+    { name: "n1-career:capacete ao chegar em #about", run: arriveAtAbout },
     { name: "n1-career:janelas", run: windows },
     { name: "n1-career:alvos de toque em 390", run: touchTargets },
     { name: "n1-career:sem JavaScript", run: withoutScript },

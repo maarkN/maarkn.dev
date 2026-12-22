@@ -2,8 +2,11 @@
  * Casos de Como trabalho (o voo) e da Stack em scripts/e2e-site.mjs (change
  * n1-redesign, grupos 7 e 14): o voo fixado pela rolagem, que passa pelas
  * quatro cenas com o indicador enchendo, nos dois sentidos, sem anunciar
- * nada; a escolha de uma cena, que desliga a coreografia e deixa cheia só a
- * linha escolhida; as setas que dão a volta; a falha simulada pelo teclado; o
+ * nada; a escolha de uma cena, que desliga a coreografia, deixa cheia só a
+ * linha escolhida e solta o quadro onde o visitante está; o foco nos passos
+ * ou na falha simulada, que encerra a rolagem sem perder o foco nem mudar o
+ * estado do passo focado; as setas que dão a volta; a falha simulada pelo
+ * teclado; o movimento reduzido escolhido no meio da visita; o
  * voo com movimento reduzido, sem JavaScript, no celular e no celular baixo (o
  * título nunca sob o topo); o sol e as luzes da cabine, que andam só com o voo
  * perto da tela; as áreas da Stack, legíveis sem JavaScript e no papel antes
@@ -167,9 +170,22 @@ async function byChoice(page, t) {
   t.equal(names, m.scenes.map((s) => s.name), "cada passo se chama pelo nome da cena, sem o número colado");
   const place = await page.evaluate(PIN);
   await scrollTo(page, travelTo(place, 0.6));
+  // `+ 0`: um -0 não volta do navegador como número.
+  const frameTop = `Math.round(${FRAME}.getBoundingClientRect().top) + 0`;
+  const before = await page.evaluate(frameTop);
   await page.click(`#method [aria-label="${m.scenesLabel}"] button:nth-child(3)`);
+  const still = await page.evaluate(frameTop);
+  t.ok(Math.abs(still - before) <= 1, "a escolha não move o quadro na tela", `${before} e ${still}`);
   await sleep(900);
   t.equal(await page.evaluate(SCENE), m.scenes[2].title, "escolhendo Liderança, a cena troca");
+  // O trecho preso que sobrava sai com a escolha: o quadro anda com a página logo no primeiro passo, nos dois sentidos.
+  for (const by of [300, -600]) {
+    const was = await page.evaluate(frameTop);
+    await page.evaluate(`window.scrollBy({ top: ${by}, behavior: "instant" })`);
+    await sleep(220);
+    const now = await page.evaluate(frameTop);
+    t.ok(Math.abs(now - (was - by)) <= 1, `depois da escolha, ${by > 0 ? "descendo" : "subindo"} ${Math.abs(by)} px, o quadro anda o mesmo tanto`, `${was} e ${now}`);
+  }
   t.equal(await page.evaluate(LINES(m.scenesLabel)), only(2), "e só a linha de Liderança fica cheia");
   const languages = m.languages.items.map((l) => `${l.name} ${l.level}`).join(" · ");
   t.ok(
@@ -211,6 +227,62 @@ async function byChoice(page, t) {
     await page.evaluate(`${steps(EN.method.scenesLabel)}.map((b) => [...b.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join("").trim())`),
     ["Process", "Agents", "Leadership", "Resilience"],
     "em inglês, Process, Agents, Leadership e Resilience",
+  );
+  t.equal(page.errors, [], "nenhum erro no console");
+}
+
+/* ── o foco que a rolagem não tira ──────────────────────────────────────── */
+
+/**
+ * O foco que entra na falha simulada ou nos passos encerra a passagem na cena
+ * mostrada, sem anunciar nada: a rolagem não esconde o painel com o foco nem
+ * muda o estado do passo focado (D37, como na garagem).
+ */
+async function focusStays(page, t) {
+  const m = EN.method;
+  await site(page, "/en");
+  const place = await page.evaluate(PIN);
+  await scrollTo(page, travelTo(place, 3.5));
+  t.equal(await page.evaluate(SCENE), m.scenes[3].title, "a rolagem chega a Resiliência");
+  await page.evaluate(`[...${METHOD}.querySelectorAll("[data-shown] button")].find((b) => b.textContent === ${JSON.stringify(m.failover.simulate)}).focus()`);
+  await sleep(200);
+  await page.evaluate(`window.scrollBy({ top: -800, behavior: "instant" })`);
+  await sleep(400);
+  const after = await page.evaluate(`({ focus: document.activeElement.textContent, scene: ${SCENE}, said: ${SAID} })`);
+  t.equal(after, { focus: m.failover.simulate, scene: m.scenes[3].title, said: "" }, "com o foco em Simular falha, a rolagem para: o foco fica, Resiliência fica, nada é dito");
+  await page.press("Enter");
+  await sleep(200);
+  t.equal(await page.evaluate(`document.activeElement.textContent`), m.failover.restore, "e o botão responde");
+
+  await site(page, "/en");
+  await scrollTo(page, travelTo(await page.evaluate(PIN), 1.6));
+  await page.evaluate(`${steps(m.scenesLabel)}[1].focus()`);
+  await sleep(200);
+  const pressed = `${steps(m.scenesLabel)}[1].getAttribute("aria-pressed")`;
+  const was = await page.evaluate(pressed);
+  await page.press("PageDown");
+  await sleep(600);
+  t.equal(
+    [await page.evaluate(pressed), await page.evaluate(PRESSED(m.scenesLabel)), await page.evaluate(SAID)],
+    [was, 1, ""],
+    "com o foco em Agentes, PageDown não muda o estado do passo focado e nada é dito",
+  );
+  t.equal(page.errors, [], "nenhum erro no console");
+}
+
+/** O movimento reduzido escolhido no meio da passagem: Processo, como numa carga com ele. */
+async function reducedLater(page, t) {
+  const m = EN.method;
+  await site(page, "/en");
+  await scrollTo(page, travelTo(await page.evaluate(PIN), 3.5));
+  t.equal(await page.evaluate(SCENE), m.scenes[3].title, "a rolagem chega a Resiliência");
+  await page.evaluate(`document.querySelector("footer button").click()`);
+  await sleep(700);
+  t.equal(await page.evaluate(`getComputedStyle(${FRAME}).position`), "relative", "com o movimento reduzido, nada preso");
+  t.equal(
+    [await page.evaluate(SCENE), await page.evaluate(PRESSED(m.scenesLabel)), await page.evaluate(LINES(m.scenesLabel)), await page.evaluate(SAID)],
+    [m.scenes[0].title, 0, only(0), ""],
+    "Processo, com a linha dele cheia, e nada dito",
   );
   t.equal(page.errors, [], "nenhum erro no console");
 }
@@ -496,6 +568,8 @@ export function flightCases() {
   return [
     { name: "voo:rolagem", run: byScroll },
     { name: "voo:escolha", run: byChoice },
+    { name: "voo:foco fica", run: focusStays },
+    { name: "voo:movimento reduzido no meio da visita", run: reducedLater },
     { name: "voo:falha simulada", run: outage },
     { name: "voo:movimento reduzido", run: reduced },
     { name: "voo:sem JavaScript", run: withoutScript },

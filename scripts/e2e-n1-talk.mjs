@@ -191,17 +191,16 @@ async function scrollScenes(page, t) {
   await placeTalk(page, 450);
   const half = await page.evaluate(SIGNAL);
   t.ok(half.live && half.opacity > 0.9, "o sinal aparece com a seção", JSON.stringify(half));
-  if (await page.evaluate(`!!document.querySelector("#projects ul > li:nth-child(2) button")`)) {
-    // A garagem de verdade: a rolagem passou por ela e deixou o DoctorX aberto (D32).
-    await page.waitFor(`document.querySelector("#projects [data-phone-stage]").dataset.app === "doctorx"`, "a rolagem deixar o DoctorX aberto na garagem", 8000);
-    await sleep(300);
-    const left = await page.evaluate(START);
-    t.ok(Math.abs(left.line - (left.stage + 4)) <= 1, "e o sinal sai 4 px abaixo das ferramentas", JSON.stringify(left));
-    // "Tela de início": o visitante toma o telefone, e a rolagem não abre mais nada.
-    await page.evaluate(`document.querySelector("#projects [data-phone-stage]").lastElementChild.querySelector("button").click()`);
-    await page.waitFor(`document.querySelector("#projects [data-phone-stage]").dataset.phoneStage === "home"`, "voltar à tela inicial", 4000);
-    await placeTalk(page, 450);
-  }
+  t.ok(await page.evaluate(`!!document.querySelector("#projects ul[aria-label] > li:nth-child(2) button")`), "a garagem de verdade, com a lista dos apps");
+  // A rolagem passou pela garagem e deixou o DoctorX aberto (D32).
+  await page.waitFor(`document.querySelector("#projects [data-phone-stage]").dataset.app === "doctorx"`, "a rolagem deixar o DoctorX aberto na garagem", 8000);
+  await sleep(300);
+  const left = await page.evaluate(START);
+  t.ok(Math.abs(left.line - (left.stage + 4)) <= 1, "e o sinal sai 4 px abaixo das ferramentas", JSON.stringify(left));
+  // "Tela de início": o visitante toma o telefone, e a rolagem não abre mais nada.
+  await page.evaluate(`document.querySelector("#projects [data-phone-stage]").lastElementChild.querySelector("button").click()`);
+  await page.waitFor(`document.querySelector("#projects [data-phone-stage]").dataset.phoneStage === "home"`, "voltar à tela inicial", 4000);
+  await placeTalk(page, 450);
   const home = await page.evaluate(START);
   t.ok(Math.abs(home.line - home.foot) <= 1 && home.stage - home.foot > 40, "na tela inicial, as linhas saem do pé do telefone, não do das ferramentas", JSON.stringify(home));
   await page.evaluate(`document.querySelector("#projects [data-phone-stage]").setAttribute("data-app", "dermagenix")`);
