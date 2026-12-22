@@ -10,12 +10,11 @@ import { measure, registerScene, requestScene, useReducedMotion } from "@/compon
 import { approach } from "@/lib/n1/motion/math";
 import {
   IRIS_OPEN,
-  flightFrame,
   flightInView,
-  flightSweep,
+  flightShot,
   flightTransforms,
+  flightTravel,
   kickerLift,
-  scrolledScene,
   stepScene,
 } from "@/lib/n1/scenes/flight";
 import styles from "./flight.module.css";
@@ -43,21 +42,27 @@ export type FlightLabels = {
 const SETTLE = 0.11;
 
 /**
- * The flight (spec `site-home`, "Como trabalho"; T10). The section's frame is
- * pinned while the section scrolls; this paints over it the four scenes, the
- * four panels and the controls.
+ * The flight (spec `site-home`, "Como trabalho" and "Como trabalho pela
+ * rolagem"; T10, D33, D36). The section's frame is pinned while the section
+ * scrolls; this paints over it the four scenes, the four panels and the
+ * controls.
  *
- * Until the visitor chooses a scene, the scroll drives it: the camera dives
- * into the F1 cockpit while the flight deck opens from the centre in an iris,
- * with the sun and the horizon, and the panel goes from the first scene to the
- * second (and back, scrolling up) without being announced. The first choice
- * of a step or an arrow ends that until the page is reloaded: from then on
- * each scene is a still picture that fades in, and the panel the visitor
- * chose is read out. With reduced motion the section is not pinned
- * (flight.module.css) and it is that way from the start.
+ * Until the visitor chooses a scene, the scroll drives the film through the
+ * four (src/lib/n1/scenes/flight.ts): the camera dives into the F1 cockpit
+ * while the flight deck opens from the centre in an iris, with the sun and the
+ * horizon; it turns to the intercom, which slides in over the darkening deck;
+ * and the intercom moves aside as the cabin opens behind it. The panel follows
+ * the scene shown (and goes back, scrolling up) without being announced, and
+ * each step's line fills with the scroll through its scene (`--progress`).
+ * The first choice of a step or an arrow ends that until the page is
+ * reloaded: from then on each scene is a still picture that fades in, the
+ * chosen step's line is full, and the panel the visitor chose is read out.
+ * With reduced motion the section is not pinned (flight.module.css) and it is
+ * that way from the start.
  *
- * The frames only write `transform` and `opacity`, through the motion engine,
- * and only near the screen; the pictures come from the server (`pictures`).
+ * The frames only write `transform`, `opacity` and `--progress`, through the
+ * motion engine, and only near the screen; the pictures come from the server
+ * (`pictures`).
  */
 export function Flight({
   scenes,
@@ -77,12 +82,16 @@ export function Flight({
 
   const sight = useRef<HTMLDivElement>(null);
   const cockpit = useRef<HTMLDivElement>(null);
+  const turn = useRef<HTMLDivElement>(null);
   const iris = useRef<HTMLDivElement>(null);
   const deck = useRef<HTMLDivElement>(null);
   const rim = useRef<HTMLDivElement>(null);
   const sun = useRef<HTMLDivElement>(null);
+  const cabin = useRef<HTMLDivElement>(null);
+  const intercom = useRef<HTMLDivElement>(null);
   const horizon = useRef<HTMLDivElement>(null);
   const panels = useRef<HTMLDivElement>(null);
+  const steps = useRef<HTMLDivElement>(null);
 
   /* What the scene reads from React without registering again. */
   const now = useRef({ index: 0, rest: false });
@@ -91,22 +100,36 @@ export function Flight({
     requestScene();
   }, [index, rest]);
 
-  /* The scroll: the dive, the iris, the sun, the horizon and the switch between the first two scenes. */
+  /* The scroll: the film through the four scenes, the panel shown and the line of each step. */
   useEffect(() => {
     const frame = sight.current?.parentElement;
     const section = frame?.closest("section");
     const layers = {
       cockpit: cockpit.current,
+      turn: turn.current,
       iris: iris.current,
       deck: deck.current,
       rim: rim.current,
       sun: sun.current,
+      cabin: cabin.current,
+      intercom: intercom.current,
       horizon: horizon.current,
+      steps: steps.current,
     };
     if (!frame || !section || Object.values(layers).some((layer) => !layer)) return;
-    const { cockpit: dive, iris: lens, deck: inside, rim: edge, sun: light, horizon: level } = layers as {
-      [K in keyof typeof layers]: HTMLDivElement;
-    };
+    const {
+      cockpit: dive,
+      turn: away,
+      iris: lens,
+      deck: inside,
+      rim: edge,
+      sun: light,
+      cabin: aisle,
+      intercom: phone,
+      horizon: level,
+      steps: bar,
+    } = layers as { [K in keyof typeof layers]: HTMLDivElement };
+    const lines = [...bar.children] as HTMLElement[];
     let painted: number | null = null;
     let top = 0;
     /* The iris as last painted, so the visitor's choice opens it the rest of the way. */
@@ -133,9 +156,9 @@ export function Flight({
         if (now.current.rest) {
           if (painted !== null) {
             painted = null;
-            for (const layer of [dive, lens, edge, light, level]) layer.style.removeProperty("opacity");
-            dive.style.removeProperty("transform");
-            level.style.removeProperty("transform");
+            // The CSS of the still pictures takes over, with its fades (flight.module.css).
+            for (const layer of [dive, away, lens, edge, light, aisle, phone, level]) layer.style.removeProperty("opacity");
+            for (const layer of [dive, away, aisle, phone, level]) layer.style.removeProperty("transform");
           }
           if (context.reduced || (IRIS_OPEN - open.iris < 0.002 && open.deck - 1 < 0.001)) {
             open.iris = IRIS_OPEN;
@@ -151,25 +174,32 @@ export function Flight({
         }
 
         if (!flightInView(box, context.vh)) return;
-        const sweep = flightSweep(box, box.height - height, context.vh);
-        if (sweep === painted) return;
-        painted = sweep;
-        const shot = flightFrame(sweep);
+        const travel = flightTravel(box, box.height - height, stick);
+        if (travel === painted) return;
+        painted = travel;
+        const shot = flightShot(travel);
         const transforms = flightTransforms(shot);
         dive.style.transform = transforms.cockpit;
+        dive.style.opacity = `${shot.cockpit}`;
         lens.style.transform = transforms.iris;
-        lens.style.opacity = `${shot.irisOpacity}`;
+        lens.style.opacity = `${shot.dive.irisOpacity}`;
         inside.style.transform = transforms.deck;
-        edge.style.opacity = `${shot.rim}`;
-        light.style.opacity = `${shot.sun}`;
+        edge.style.opacity = `${shot.dive.rim}`;
+        light.style.opacity = `${shot.dive.sun}`;
+        away.style.transform = transforms.turn;
+        away.style.opacity = `${shot.deck.opacity}`;
         level.style.transform = transforms.horizon;
-        level.style.opacity = `${shot.horizon}`;
-        open.iris = shot.iris;
-        open.deck = shot.deck;
-        const next = scrolledScene({ index: now.current.index, sweep, manual: false, reduced: false });
-        if (next !== null) {
-          now.current.index = next;
-          setIndex(next);
+        level.style.opacity = `${shot.horizon.opacity}`;
+        phone.style.transform = transforms.intercom;
+        phone.style.opacity = `${shot.intercom.opacity}`;
+        aisle.style.transform = transforms.cabin;
+        aisle.style.opacity = `${shot.cabin.opacity}`;
+        shot.progress.forEach((full, i) => lines[i]?.style.setProperty("--progress", `${Math.round(full * 1000) / 1000}`));
+        open.iris = shot.dive.iris;
+        open.deck = shot.dive.deck;
+        if (shot.step !== now.current.index) {
+          now.current.index = shot.step;
+          setIndex(shot.step);
         }
       },
     });
@@ -207,37 +237,35 @@ export function Flight({
     setSaid(`${scene.title} ${scene.body}${extra}`);
   };
 
+  const mode = rest ? "rest" : "flight";
   return (
     <>
       {/* The scene shown is `data-shot`: `data-scene` is the motion engine's
           mark of a section whose CSS loops pause away from the screen, and
-          here it would hold the sun and the lights still for good. */}
-      <div
-        ref={sight}
-        className={styles.sight}
-        data-shot={index}
-        data-mode={rest ? "rest" : "flight"}
-        aria-hidden="true"
-      >
-        <div ref={cockpit} className={clsx(styles.layer, styles.cockpit)}>
+          here it would hold the sun and the lights still for good. The cabin
+          lies under the intercom, which moves aside to open it. */}
+      <div ref={sight} className={styles.sight} data-shot={index} data-mode={mode} aria-hidden="true">
+        <div ref={cockpit} className={clsx(styles.layer, styles.cockpit)} data-layer="cockpit">
           {pictures[0]}
         </div>
-        <div ref={iris} className={styles.iris}>
-          <div ref={deck} className={styles.deck}>
-            {pictures[1]}
+        <div ref={turn} className={styles.turn} data-layer="deck">
+          <div ref={iris} className={styles.iris} data-layer="iris">
+            <div ref={deck} className={styles.deck}>
+              {pictures[1]}
+            </div>
+            <div ref={rim} className={styles.rim} />
           </div>
-          <div ref={rim} className={styles.rim} />
+          <div ref={sun} className={styles.sun} data-layer="sun" />
+          <div className={styles.instrument} data-layer="lights" />
         </div>
-        <div className={clsx(styles.layer, styles.still)} data-still="2">
-          {pictures[2]}
-        </div>
-        <div className={clsx(styles.layer, styles.still)} data-still="3">
+        <div ref={cabin} className={clsx(styles.layer, styles.still)} data-still="3" data-layer="cabin">
           {pictures[3]}
         </div>
-        <div ref={sun} className={styles.sun} />
-        <div className={styles.instrument} />
+        <div ref={intercom} className={clsx(styles.layer, styles.still)} data-still="2" data-layer="intercom">
+          {pictures[2]}
+        </div>
         <div className={styles.gradient} />
-        <div ref={horizon} className={styles.horizon}>
+        <div ref={horizon} className={styles.horizon} data-layer="horizon">
           <i />
           <b />
           <i />
@@ -255,8 +283,8 @@ export function Flight({
         ))}
       </div>
 
-      <div className={styles.nav} data-ready={hydrated ? "" : undefined}>
-        <div role="group" aria-label={labels.scenes} className={styles.steps}>
+      <div className={styles.nav} data-ready={hydrated ? "" : undefined} data-mode={mode}>
+        <div ref={steps} role="group" aria-label={labels.scenes} className={styles.steps}>
           {scenes.map((scene, i) => (
             <Chip key={scene.name} className={styles.step} pressed={i === index} onClick={() => choose(i)}>
               {/* The number is the order the group already gives: the name is the scene's alone. */}

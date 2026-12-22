@@ -8,13 +8,14 @@
   /* Arriving by a link, the pinned frame (which pads the top itself) starts at the top of the screen. */
   scroll-margin-top: calc(-1 * var(--head));
 }
-/* The pin: the frame stays on screen while the section scrolls this much more
-   (the prototype's 178 svh, but as a length after the frame, so a frame that
-   grows never shortens the flight). */
+/* The pin: the frame stays on screen while the section scrolls this much more,
+   80 svh for each of the four scenes (flight.ts cuts it in four equal parts),
+   as a length after the frame, so a frame that grows never shortens the
+   flight. */
 .flight::after {
   content: "";
   display: block;
-  height: 78svh;
+  height: 320svh;
 }
 .flightFrame {
   /* The frame is the whole width (the pictures are), its text keeps to the column. */
@@ -72,8 +73,15 @@
   max-width: none;
   object-fit: cover;
 }
-.flight[data-near] :is(.cockpit, .iris, .deck) {
+.flight[data-near] :is(.cockpit, .turn, .iris, .deck, .still) {
   will-change: transform;
+}
+
+/* The flight deck with its sun and lights, which the camera turns away from
+   to reach the intercom (flight.ts, `TO_INTERCOM`). */
+.turn {
+  position: absolute;
+  inset: 0;
 }
 
 /* The flight deck, seen through an ellipse the shape of the screen centred at
@@ -103,7 +111,9 @@
   opacity: 0;
 }
 
-/* The intercom is a picture in a frame, at the right; the cabin covers. */
+/* The intercom is a picture in a frame, at the right; the cabin covers, under
+   it. The scroll places them (flight.tsx); once the visitor chose a scene,
+   each fades in from a little closer. */
 .intercom {
   position: absolute;
   top: 52%;
@@ -112,10 +122,16 @@
   height: auto;
   max-width: none;
   translate: 0 -52%;
+  /* Its edges melt into the night, so sliding over the cabin it is never a
+     card: the right one, and the top and the bottom where a square screen
+     shows them. */
+  mask-image:
+    linear-gradient(to left, transparent, #000 16%),
+    linear-gradient(transparent, #000 9% 91%, transparent);
+  mask-composite: intersect;
 }
 .still {
   opacity: 0;
-  scale: 1.11;
 }
 
 .sun {
@@ -181,12 +197,9 @@
   border: 1px solid var(--ice);
   border-radius: 50%;
 }
-.sight:is([data-shot="2"], [data-shot="3"]) .instrument {
-  visibility: hidden;
-}
-
 /* Once the visitor chose a scene (and with reduced motion), each scene is a
-   still picture that fades in; the dive goes back to rest. */
+   still picture that fades in; the dive and the turns go back to rest, from
+   wherever the scroll had left them. */
 .sight[data-mode="rest"] .cockpit {
   transition:
     opacity 0.5s var(--ease),
@@ -213,10 +226,20 @@
 .sight[data-mode="rest"][data-shot="1"] .horizon {
   opacity: 0.8;
 }
-.sight[data-mode="rest"] .still {
+.sight[data-mode="rest"] .turn {
   transition:
     opacity 0.64s var(--ease),
-    scale 1s var(--ease);
+    transform 0.6s var(--ease);
+}
+.sight[data-mode="rest"]:is([data-shot="2"], [data-shot="3"]) .turn {
+  opacity: 0;
+}
+.sight[data-mode="rest"] .still {
+  scale: 1.11;
+  transition:
+    opacity 0.64s var(--ease),
+    scale 1s var(--ease),
+    transform 0.6s var(--ease);
 }
 .sight[data-mode="rest"][data-shot="2"] [data-still="2"],
 .sight[data-mode="rest"][data-shot="3"] [data-still="3"] {
@@ -326,11 +349,12 @@
   gap: 10px;
 }
 .steps .step {
+  position: relative;
   display: block;
   min-height: 0;
   padding: 16px 0;
   border: 0;
-  border-top: 2px solid #ffffff52;
+  border-top: 2px solid var(--line);
   border-radius: 0;
   background: none;
   color: var(--text-2);
@@ -346,9 +370,39 @@
   transition: color var(--dur-color);
 }
 .steps .step[aria-pressed="true"] {
-  border-color: var(--orange);
   background: none;
   color: var(--white);
+}
+/* The indicator (D36): over each step's track, a line that fills from its
+   start. While the scroll drives the flight, the scene writes how full it is
+   (`--progress`, 0–1: the scenes passed full, the current one as far as the
+   scroll through it, the next ones empty). Once the visitor chose a scene,
+   and with reduced motion, the chosen one's line is full and the others
+   empty. */
+.steps .step::after {
+  content: "";
+  position: absolute;
+  top: -2px;
+  right: 0;
+  left: 0;
+  height: 2px;
+  background: var(--orange);
+  transform: scaleX(var(--progress, 0));
+  transform-origin: left;
+  pointer-events: none;
+}
+.nav[data-mode="rest"] .step::after {
+  transform: scaleX(0);
+  transition: transform 0.5s var(--ease);
+}
+.nav[data-mode="rest"] .step[aria-pressed="true"]::after {
+  transform: none;
+}
+@media (forced-colors: active) {
+  .steps .step::after {
+    background: Highlight;
+    forced-color-adjust: none;
+  }
 }
 .steps .step[aria-pressed="true"] small {
   color: var(--orange);
@@ -393,8 +447,9 @@
   }
 }
 @media (max-width: 760px) {
+  /* A phone's flick goes further: 70 svh a scene. */
   .flight::after {
-    height: 66svh;
+    height: 280svh;
   }
   .flightFrame {
     --lift-k: 0;

@@ -1,11 +1,19 @@
 import { clamp, ease, type Box } from "../motion/math";
 
 /**
- * How I work, the flight (spec `site-home`, "Como trabalho"; T10): the F1
- * cockpit the camera dives into, and the airliner's flight deck opening from
- * the centre, with the sun coming up and the horizon levelling. The scroll
- * through the pinned section drives it, until the visitor picks a scene; the
- * scenes after the second only come by the controls.
+ * How I work, the flight (spec `site-home`, "Como trabalho" and "Como trabalho
+ * pela rolagem"; T10, D33, D36): four scenes on one film. The camera dives
+ * into the F1 cockpit while the airliner's flight deck opens from the centre
+ * in an iris, with the sun coming up and the horizon levelling (Process to
+ * Agents); it turns from the windscreen to the cabin intercom, which slides
+ * in over the deck as the deck goes dark (Leadership); and the intercom moves
+ * aside while the cabin opens behind it (Resilience). The scroll through the
+ * pinned section drives the whole film, until the visitor picks a scene.
+ *
+ * The pin is cut in four equal parts, one per scene, and a line per scene
+ * fills as the scroll goes through its part (the indicator, D36). Each change
+ * of picture starts a little before the end of its part and finishes a little
+ * after, so the picture leads and the panel follows when the line is full.
  *
  * Pure: what the stage paints is a function of where the section is, so the
  * same position paints the same frame, scrolling down or up. The page side is
@@ -15,12 +23,24 @@ import { clamp, ease, type Box } from "../motion/math";
 /** The four scenes: process (F1 cockpit), agents (flight deck), leadership (intercom), resilience (cabin). */
 export const SCENES = 4;
 
-/** Past this much of the dive, the scroll moves the panel from the first scene to the second. */
-export const AUTO_SWITCH = 0.78;
+/**
+ * Where each change of picture runs, in scenes of travel (0 at the start of
+ * the pin, `SCENES` at its end). The panel changes at each whole number, when
+ * the new picture is about three quarters in: the dive at 0.78 of its way,
+ * the two turns at 0.7.
+ */
+export const DIVE = [0.3, 1.3] as const;
+export const TO_INTERCOM = [1.55, 2.25] as const;
+export const TO_CABIN = [2.55, 3.25] as const;
+
+/** How far the flight deck turns away (and the intercom comes from), in % of the screen's width. */
+const TURN = 14;
+const INTERCOM_IN = 22;
+const INTERCOM_OUT = 18;
 
 /**
  * The iris is the flight deck seen through an ellipse the shape of the screen,
- * centred a little above the middle (48%). Its scale is 2 × 0.79 × sweep^1.15,
+ * centred a little above the middle (48%). Its scale is 2 × 0.79 × dive^1.15,
  * times the deck's own zoom: the prototype's `ellipse(79% 79%)` clip at the
  * end of the dive, on a deck that zooms with its clip. At this scale the
  * ellipse covers every corner (from 1.443 up), so it is the open iris.
@@ -34,19 +54,31 @@ const IRIS_VISIBLE = 0.06;
 const IRIS_MIN = 0.02;
 
 /**
- * How far the dive has gone, 0–1: it starts when the section's top is a tenth
- * of a screen from the top of the viewport and ends when the pinned frame has
- * travelled the whole pin. `pin` is how far the frame stays pinned (the
- * section's height less the frame's); a short pin is stretched to 0.43 of a
- * screen, as in the prototype.
+ * How far the scroll has gone through the pin, in scenes: 0 when the frame
+ * pins (the section's top at `stick`, the frame's sticky offset, 0 unless the
+ * frame is taller than the screen) and `SCENES` when it lets go, `pin` later
+ * (the section's height less the frame's).
  */
-export function flightSweep(section: Pick<Box, "top">, pin: number, vh: number): number {
-  return ease((0.1 * vh - section.top) / Math.max(0.43 * vh, pin));
+export function flightTravel(section: Pick<Box, "top">, pin: number, stick = 0): number {
+  return SCENES * clamp((stick - section.top) / Math.max(1, pin));
 }
 
 /** Whether the section is close enough to the screen to paint. */
 export const flightInView = (section: Box, vh: number) =>
   section.top < 1.2 * vh && section.top + section.height > -0.2 * vh;
+
+/** The scene shown at a point of the travel: the one whose part of the pin it is in. */
+export const flightStep = (travel: number) => Math.min(SCENES - 1, Math.max(0, Math.floor(travel)));
+
+/**
+ * How full each scene's line is (D36): the scenes passed are full, the current
+ * one fills with the scroll through its part, the next ones are empty; all
+ * four are full at the end of the pin.
+ */
+export const flightProgress = (travel: number) => Array.from({ length: SCENES }, (_, i) => clamp(travel - i));
+
+/** How far a change of picture has gone at a point of the travel, 0–1 (eased). */
+const through = ([from, to]: readonly [number, number], travel: number) => ease((travel - from) / (to - from));
 
 export type FlightFrame = {
   sweep: number;
@@ -66,7 +98,7 @@ export type FlightFrame = {
   horizonAngle: number;
 };
 
-/** The frame at a point of the dive. */
+/** The dive's frame at a point of it, 0–1. */
 export function flightFrame(sweep: number): FlightFrame {
   const s = clamp(sweep);
   const deck = 1 + 0.28 * (1 - s);
@@ -87,38 +119,71 @@ export function flightFrame(sweep: number): FlightFrame {
   };
 }
 
-/** The transforms of a frame. The deck is counter-scaled inside the iris, so the iris clips it without resizing it. */
-export function flightTransforms(frame: FlightFrame) {
+/** A picture's place: across, in % of the screen's width; its zoom; its opacity. */
+export type Placement = { x: number; scale: number; opacity: number };
+
+export type FlightShot = {
+  travel: number;
+  /** The scene the panel shows, and each scene's line (0–1). */
+  step: number;
+  progress: number[];
+  /** The dive and the iris (Process → Agents). */
+  dive: FlightFrame;
+  /** The F1 cockpit is hidden once the open iris covers it. */
+  cockpit: number;
+  /** The flight deck with its sun and lights, turning away (Agents → Leadership). */
+  deck: Placement;
+  /** The attitude indicator, which turns away with the deck. */
+  horizon: { x: number; opacity: number };
+  /** The intercom (Leadership) and the cabin under it (Resilience). */
+  intercom: Placement;
+  cabin: Placement;
+};
+
+/** Everything the stage paints at a point of the travel. */
+export function flightShot(travel: number): FlightShot {
+  const u = clamp(travel, 0, SCENES);
+  const dive = flightFrame(through(DIVE, u));
+  const turn = through(TO_INTERCOM, u);
+  const open = through(TO_CABIN, u);
   return {
-    cockpit: `scale(${round(frame.cockpitScale)}) translateY(${round(frame.cockpitY)}%)`,
-    iris: `scale(${round(frame.iris)})`,
-    deck: `scale(${round(frame.deck / frame.iris)})`,
-    horizon: `rotate(${round(frame.horizonAngle)}deg)`,
+    travel: u,
+    step: flightStep(u),
+    progress: flightProgress(u),
+    dive,
+    cockpit: dive.sweep < 1 ? 1 : 0,
+    // The deck goes dark ahead of the turn, and its instruments first, so the intercom comes in over the night.
+    deck: { x: turn && -TURN * turn, scale: 1, opacity: 1 - clamp(turn / 0.75) },
+    horizon: { x: turn && -TURN * turn, opacity: dive.horizon * (1 - clamp(turn / 0.4)) },
+    // In from the right over the darkening deck, settling; then aside to the left, fading over the cabin.
+    intercom: {
+      x: INTERCOM_IN * (1 - turn) - INTERCOM_OUT * open,
+      scale: 1 + 0.05 * (1 - turn) + 0.06 * open,
+      opacity: clamp(turn / 0.6) * (1 - clamp((open - 0.15) / 0.75)),
+    },
+    // Behind the intercom, the cabin comes in first and settles from a little closer.
+    cabin: { x: 4 * (1 - open), scale: 1.12 - 0.12 * open, opacity: clamp(open / 0.55) },
   };
 }
 
-/** The scene the scroll leads to at a point of the dive: the first, then the second. */
-export const flightPhase = (sweep: number) => (sweep > AUTO_SWITCH ? 1 : 0);
-
 /**
- * The scene the scroll moves to, or `null` to leave it: only between the
- * first two scenes, and never once the visitor has chosen one (`manual`) or
- * with reduced motion.
+ * The transforms of a shot. The deck is counter-scaled inside the iris, so
+ * the iris clips it without resizing it; the deck's turn moves the iris, the
+ * sun and the lights together.
  */
-export function scrolledScene({
-  index,
-  sweep,
-  manual,
-  reduced,
-}: {
-  index: number;
-  sweep: number;
-  manual: boolean;
-  reduced: boolean;
-}): number | null {
-  if (manual || reduced || index > 1) return null;
-  const phase = flightPhase(sweep);
-  return phase === index ? null : phase;
+export function flightTransforms(shot: FlightShot) {
+  const { dive } = shot;
+  const place = ({ x, scale }: Placement) =>
+    round(x) === 0 && round(scale) === 1 ? "none" : `translateX(${round(x)}%) scale(${round(scale)})`;
+  return {
+    cockpit: `scale(${round(dive.cockpitScale)}) translateY(${round(dive.cockpitY)}%)`,
+    iris: `scale(${round(dive.iris)})`,
+    deck: `scale(${round(dive.deck / dive.iris)})`,
+    turn: round(shot.deck.x) === 0 ? "none" : `translateX(${round(shot.deck.x)}%)`,
+    horizon: `translateX(${round(shot.horizon.x)}vw) rotate(${round(dive.horizonAngle)}deg)`,
+    intercom: place(shot.intercom),
+    cabin: place(shot.cabin),
+  };
 }
 
 /** The scene an arrow leads to: one step either way, from the last back to the first. */
@@ -131,4 +196,4 @@ export const stepScene = (index: number, direction: -1 | 1) => (index + directio
  */
 export const kickerLift = (box: number, panel: number) => Math.max(0, (box - panel) / 2);
 
-const round = (x: number) => Math.round(x * 10000) / 10000;
+const round = (x: number) => Math.round(x * 10000) / 10000 || 0;
