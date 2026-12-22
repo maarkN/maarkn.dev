@@ -22,8 +22,9 @@
 .garage.garage[data-surface] {
   background: #e8e9e5;
 }
-/* The track. The visitor who takes the phone ends it where they are
-   (`--rest`, written once by garage.tsx). */
+/* The track. The visitor who takes the phone ends it: `--rest: 0px`, with
+   the page put back by the scroll spent in it, so the frame stays where it
+   is and moves with the page from then on (sections/pass-rest.ts). */
 .garage::after {
   content: "";
   display: block;
@@ -37,9 +38,13 @@
   justify-content: space-between;
   align-items: center;
   /* Pinned under the top, or by the foot of the part that must stay on the
-     screen when that part is taller (`--pin`, from garage.tsx). */
+     screen when that part is taller (`--pin`, from garage.tsx). Until the
+     page answers, `--pin-guess` is that part as the CSS can tell it (below,
+     by width), so a page loaded in the middle of the pass is pinned where it
+     will stay, give or take some 25 px, and not under the top. */
+  --pin-guess: 0px;
   position: sticky;
-  top: min(var(--head), calc(100svh - var(--pin, 0px)));
+  top: min(var(--head), calc(100svh - var(--pin, var(--pin-guess))));
   min-height: calc(100svh - var(--head));
   padding: clamp(30px, 4.5svh, 76px) 0;
 }
@@ -88,15 +93,22 @@
   grid-area: 1 / 2 / -1;
 }
 /* The column of the case keeps its box while the scroll changes what it says:
-   the box is the frame's height, and the panel is centred in it, so a longer
-   or shorter case moves nothing that was on the screen (a panel is a new
-   element each time, site-motion "Movimento sem deslocar a página"). */
+   the box is the frame's height, and the panels are centred in it. Every
+   panel, the start's and each app's, is in one place from the server on, the
+   room of the tallest, and only the one shown is seen, so a change of app
+   moves nothing (site-motion "Movimento sem deslocar a página"). */
 .case {
   grid-area: 1 / 3 / -1;
   align-self: stretch;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
+  display: grid;
+  align-content: center;
+}
+.casePanel {
+  grid-area: 1 / 1;
+  align-self: center;
+}
+.casePanel:not([data-shown]) {
+  visibility: hidden;
 }
 
 /* ── the diagonal the paper comes in on (1031 px and up) ─────────────────── */
@@ -298,7 +310,8 @@ button.listItem:hover > svg[data-icon] {
 
 /* ── the case ────────────────────────────────────────────────────────────── */
 
-.casePanel {
+/* The panel shown comes in each time it is shown (none with reduced motion, n1.css). */
+.casePanel[data-shown] {
   animation: reveal var(--dur-reveal) var(--ease);
 }
 @keyframes reveal {
@@ -435,15 +448,18 @@ button.listItem:hover > svg[data-icon] {
 
 /* Two columns: the text, the list, the links and the case on the left, the
    phone on the right, at the top, where the case coming under the links
-   does not move it. The case opens with the visitor's choice, not with the
-   scroll's: below the pinned part, it would make the section grow by its
-   height (about 400 px at 390 px wide) while the page passes, and move every
-   section after it. */
+   does not move it. The case follows the pass too, below the pinned part:
+   while the scroll drives, it keeps the room of its tallest panel even on
+   the home screen, with nothing seen, so the section is as tall at every
+   step and nothing after it moves. Once the visitor took the phone, and with
+   reduced motion, there is no case on the home screen (spec "Celular"). */
 @media (max-width: 1030px) {
   .wedge {
     display: none;
   }
   .showcase {
+    /* The phone's stage and the room around it: the pinned part (`pinnedPart`). */
+    --pin-guess: calc(196px + min(310px, 36svh) * 2.1105);
     grid-template-columns: 46% 48%;
     grid-template-rows: auto auto auto auto 1fr;
     align-items: start;
@@ -466,14 +482,19 @@ button.listItem:hover > svg[data-icon] {
   .case {
     grid-area: 5 / 1;
     align-self: auto;
-    display: block;
+    align-content: start;
+  }
+  .casePanel {
+    align-self: start;
+  }
+  .casePanel[data-panel="start"] {
+    visibility: hidden;
   }
   .stage {
     grid-area: 1 / 2 / -1;
     align-self: start;
   }
-  .case[data-start],
-  .case[data-pass="scroll"] {
+  .case[data-start] {
     display: none;
   }
   .case h3 {
@@ -490,11 +511,22 @@ button.listItem:hover > svg[data-icon] {
   }
 }
 
-/* One column: three cards side by side, the phone under them, the case
-   only while an app is open, then the links. Pinned, the cards and the whole
-   phone stay on the screen (garage.tsx, `pinnedPart`). */
+/* While the scroll drives (and the page answers), the case keeps its room on the home screen too. */
+@media (max-width: 1030px) and (scripting: enabled) {
+  :global(html:not([data-motion="reduce"])) .case[data-start][data-pass="scroll"] {
+    display: grid;
+  }
+}
+
+/* One column: three cards side by side, the phone under them, the case of
+   the app open, then the links. Pinned, the cards and the whole phone stay
+   on the screen (garage.tsx, `pinnedPart`). */
 @media (max-width: 760px) {
   .showcase {
+    /* The words and the cards above the phone (336 to 372 px from 320 to
+       760 px wide, in both languages), the phone (phone.module.css: its width
+       over 0.4738) and the air under it (`PIN_AIR`). */
+    --pin-guess: calc(360px + clamp(220px, min(83vw, 37svh, (100svh - 186px) * 0.474), 354px) * 2.1105 + 12px);
     grid-template-columns: 100%;
     grid-template-rows: none;
     padding: 65px 0;
@@ -654,7 +686,8 @@ button.listItem:hover > svg[data-icon] {
 @media print {
   .wedge,
   .stage,
-  .garage::after {
+  .garage::after,
+  .casePanel:not([data-shown]) {
     display: none;
   }
   .showcase {

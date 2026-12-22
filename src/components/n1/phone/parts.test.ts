@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { keepFieldsStill } from "./parts";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { DEMO_LOADERS, demos, keepFieldsStill, passDemo } from "./parts";
 
 function pointer(type: string, target: Element, pointerType: string) {
   const event = new Event(type, { bubbles: true, cancelable: true });
@@ -54,5 +54,43 @@ describe("keepFieldsStill", () => {
     expect(field.dataset.typing).toBe("");
     stop();
     expect(field.dataset.typing).toBeUndefined();
+  });
+});
+
+describe("passDemo", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it("asks once for a demo that does not come, and says nothing", async () => {
+    const notice = await import("@/components/n1/kit/notice");
+    const notify = vi.spyOn(notice, "notify");
+    const original = DEMO_LOADERS.doctorx;
+    const load = vi.fn(() => Promise.reject(new Error("chunk gone")));
+    DEMO_LOADERS.doctorx = load;
+    try {
+      expect(await passDemo("doctorx")).toBeNull();
+      expect(await passDemo("doctorx")).toBeNull();
+      expect(load).toHaveBeenCalledTimes(1);
+      expect(notify).not.toHaveBeenCalled();
+    } finally {
+      DEMO_LOADERS.doctorx = original;
+    }
+  });
+
+  it("gives a demo that came, and keeps it", async () => {
+    const original = DEMO_LOADERS.dermagenix;
+    const Demo = () => null;
+    const load = vi.fn(() => Promise.resolve({ default: Demo }));
+    DEMO_LOADERS.dermagenix = load;
+    try {
+      expect(await passDemo("dermagenix")).toBe(Demo);
+      expect(await passDemo("dermagenix")).toBe(Demo);
+      expect(load).toHaveBeenCalledTimes(1);
+      expect(demos.dermagenix).toBe(Demo);
+    } finally {
+      DEMO_LOADERS.dermagenix = original;
+      delete demos.dermagenix;
+    }
   });
 });

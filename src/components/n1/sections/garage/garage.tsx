@@ -37,11 +37,21 @@ import {
   wedgeDepth,
 } from "@/lib/n1/phone/motion";
 import type { DemoMedia } from "@/components/n1/phone/demos/types";
-import { demos, keepFieldsStill, keepScroll, loadDemo, loadViewer, prefetchDemo, prefetchViewer } from "@/components/n1/phone/parts";
+import {
+  demos,
+  keepFieldsStill,
+  keepScroll,
+  loadDemo,
+  loadViewer,
+  passDemo,
+  prefetchDemo,
+  prefetchViewer,
+} from "@/components/n1/phone/parts";
 import device from "@/components/n1/phone/phone.module.css";
 import { usePhoneClock } from "@/components/n1/phone/use-phone-clock";
 import type { ViewerProps } from "@/components/n1/phone/viewer";
 import { PassLine } from "../pass-line";
+import { restPass } from "../pass-rest";
 import styles from "./garage.module.css";
 
 /*
@@ -63,15 +73,17 @@ import styles from "./garage.module.css";
  *   and the phone's turn, from the scroll and the pointer, only `transform`.
  * - The pass (D32, D36, D37; spec "Garagem pela rolagem"): the frame is pinned
  *   (garage.module.css) while the scroll opens Remote Harness, Dermagenix and
- *   DoctorX one after the other, the list and the case following (under two
- *   columns the case, below the pinned part, waits for the visitor's choice),
- *   and a line on each app fills as the scroll goes through it. An opening by the
- *   scroll never moves the focus, is never announced and never scrolls the
- *   page. The visitor's first pointer, key or focus in the list, the phone,
- *   its tools or the case ends it until the page reloads: from then on only
- *   the visitor changes the app, and the pin lets go where the visitor is,
- *   so what comes under the frame (the case on a phone) is one scroll away.
- *   With reduced motion nothing is pinned and nothing opens by itself.
+ *   DoctorX one after the other, the list and the case following (up to
+ *   1030 px the case is below the pinned part, and keeps the room of its
+ *   tallest panel), and a line on each app fills as the scroll goes through
+ *   it. An opening by the scroll never moves the focus, is never announced,
+ *   never scrolls the page and never shows a notice: a demo that does not
+ *   come leaves the phone, the list and the case on the home screen. The
+ *   visitor's first pointer, key or focus in the list, the phone, its tools,
+ *   the case or the links under them ends it until the page reloads: from
+ *   then on only the visitor changes the app, and the pin lets go where the
+ *   visitor is (`restPass`). With reduced motion nothing is pinned and
+ *   nothing opens by itself, also when it is chosen during the visit.
  */
 
 export type GarageApp = {
@@ -325,9 +337,10 @@ export function Garage({ lang, apps, words, body, start, wallpaper, media }: Pro
 
   /**
    * The visitor takes the phone (D37): the scroll stops changing the app until
-   * the page reloads, and the pin ends where the visitor is (`--rest`, the
-   * track left after the frame), so the rest of the page, and the case under
-   * the phone on a narrow screen, come with the next scroll.
+   * the page reloads, and the track goes with the page put back by as much
+   * (`restPass`): the frame stays where it is and moves with the next scroll,
+   * either way, so the rest of the page, and the case under the phone on a
+   * narrow screen, come with it.
    */
   const takeOver = () => {
     if (!steering.current) return;
@@ -337,11 +350,8 @@ export function Garage({ lang, apps, words, body, start, wallpaper, media }: Pro
     request.current++;
     setChosen(onScreen.current);
     const element = section.current;
-    const at = pin.current;
-    if (element && at && !motionReduced()) {
-      const travel = at.top - element.getBoundingClientRect().top;
-      if (travel < at.length) element.style.setProperty("--rest", `${Math.max(0, Math.round(travel))}px`);
-    }
+    const frameElement = stage.current?.parentElement;
+    if (element && frameElement && !motionReduced()) restPass(element, frameElement);
     requestScene();
   };
 
@@ -373,22 +383,26 @@ export function Garage({ lang, apps, words, body, start, wallpaper, media }: Pro
 
   /**
    * The scroll leads to an app, or back to the home screen (`null`). The list
-   * and the case follow at once; the phone closes the app it shows into its
-   * icon and opens the next from its own. A newer request drops an older one,
-   * so a fast scroll never leaves the wrong demo. Never a focus, a word or a
-   * scroll of the page.
+   * and the case follow at once when the app's demo is here (it came with the
+   * projects nearing the screen), or with the phone when it arrives; the
+   * phone closes the app it shows into its icon and opens the next from its
+   * own. A newer request drops an older one, so a fast scroll never leaves the
+   * wrong demo. Never a focus, a word, a notice or a scroll of the page: a
+   * demo that does not come (`passDemo`, quiet) leaves the home screen, and
+   * the list and the case name nothing the phone does not show.
    */
   const follow = (key: AppKey | null) => {
     if (aim.current === key) return;
     aim.current = key;
-    setChosen(key);
     const serial = ++request.current;
     clearTimeout(switching.current);
     const current = onScreen.current;
+    setChosen(key === null || current === key || demos[key] ? key : null);
     if (current === key) return;
     const arrive = async () => {
-      if (!key || !(await loadDemo(key)) || serial !== request.current) return;
+      if (!key || !(await passDemo(key)) || serial !== request.current) return;
       show(key);
+      setChosen(key);
     };
     if (current) {
       show(null);
@@ -537,9 +551,9 @@ export function Garage({ lang, apps, words, body, start, wallpaper, media }: Pro
       // once the visitor chose, the lines are the choice's (pass-line.module.css).
       const steps = apps.length;
       if (steering.current && !frame.reduced && pin.current) {
-        const pass = garagePass(pin.current.top - box.top, pin.current.length, steps);
-        follow(pass.step === null ? null : apps[pass.step].key);
-        const fills = passLines(pass.progress, steps);
+        const where = garagePass(pin.current.top - box.top, pin.current.length, steps);
+        follow(where.step === null ? null : apps[where.step].key);
+        const fills = passLines(where.progress, steps);
         const key = fills.join(" ");
         if (key !== painted.current) {
           painted.current = key;
@@ -552,6 +566,20 @@ export function Garage({ lang, apps, words, body, start, wallpaper, media }: Pro
 
   // Opening or closing an app changes the phone's tilt, and a choice the lines: one more frame.
   useEffect(() => requestScene(), [open, chosen, driven, reduced]);
+  // Reduced motion chosen during the visit, while the scroll drove: the still
+  // frame of a load with it, the home screen with nothing pressed. Back to full
+  // motion, the next frame leads to where the scroll is.
+  useEffect(() => {
+    if (!reduced || !steering.current) return;
+    aim.current = undefined;
+    request.current++;
+    clearTimeout(switching.current);
+    clearTimeout(closing.current);
+    onScreen.current = null;
+    setOpen(null);
+    setShown(null);
+    setChosen(null);
+  }, [reduced]);
   // The lines come with hydration: the next frame paints them where the scroll is.
   useEffect(() => {
     painted.current = "";
@@ -561,7 +589,8 @@ export function Garage({ lang, apps, words, body, start, wallpaper, media }: Pro
   const Demo = showing ? demos[showing] : undefined;
   const showingApp = showing ? PHONE_APPS[showing] : null;
   const label = (key: AppKey) => words.demo.replace("{name}", PHONE_APPS[key].name);
-  const panel = apps.find((app) => app.key === chosen)?.panel;
+  /** While the scroll drives: the demos' own scroll areas hold still, and the case keeps its room (CSS). */
+  const pass = driven && !reduced ? "scroll" : "rest";
 
   return (
     <>
@@ -572,7 +601,7 @@ export function Garage({ lang, apps, words, body, start, wallpaper, media }: Pro
 
       <div ref={copy} className={styles.copy} data-lift="">
         {body}
-        <ul className={styles.list} aria-label={words.list} data-pass={driven ? "scroll" : "rest"} {...takers}>
+        <ul className={styles.list} aria-label={words.list} data-pass={pass} {...takers}>
           {apps.map((app, index) => {
             const content = (
               <>
@@ -613,7 +642,7 @@ export function Garage({ lang, apps, words, body, start, wallpaper, media }: Pro
                       meters.current[index] = element;
                     }}
                     className={styles.meter}
-                    rest={!driven}
+                    rest={pass === "rest"}
                     chosen={chosen === app.key}
                   />
                 )}
@@ -628,7 +657,7 @@ export function Garage({ lang, apps, words, body, start, wallpaper, media }: Pro
         className={styles.stage}
         data-phone-stage={phoneStage}
         data-app={open ?? undefined}
-        data-pass={driven ? "scroll" : "rest"}
+        data-pass={pass}
         {...takers}
       >
         <div
@@ -777,10 +806,17 @@ export function Garage({ lang, apps, words, body, start, wallpaper, media }: Pro
       <p className="sr-only" aria-live="polite">
         {said}
       </p>
-      <aside className={styles.case} data-start={chosen ? undefined : ""} data-pass={driven ? "scroll" : "rest"} {...takers}>
-        <div key={chosen ?? "start"} className={styles.casePanel}>
-          {panel ?? start}
+      {/* Every panel is here, the one shown seen (garage.module.css): the
+          case is as tall for every app, and changing it moves nothing. */}
+      <aside className={styles.case} data-start={chosen ? undefined : ""} data-pass={pass} {...takers}>
+        <div className={styles.casePanel} data-panel="start" data-shown={chosen ? undefined : ""}>
+          {start}
         </div>
+        {apps.map((app) => (
+          <div key={app.key} className={styles.casePanel} data-panel={app.key} data-shown={chosen === app.key ? "" : undefined}>
+            {app.panel}
+          </div>
+        ))}
       </aside>
 
       {/* Where to go from here: every project, then Talk+ (D35, D39). Without JavaScript too. */}

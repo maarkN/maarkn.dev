@@ -48,7 +48,7 @@ describe("the garage on the server", () => {
     const page = parse(renderToStaticMarkup(await section(lang)));
     const words = WORDS[lang].projects;
     expect(page.querySelector("section#projects h2")?.textContent).toBe(WORDS[lang].projects.title);
-    const items = [...page.querySelectorAll("section#projects ul > li")];
+    const items = [...page.querySelectorAll("section#projects ul[aria-label] > li")];
     expect(items).toHaveLength(3);
     expect(items.map((item) => item.querySelector("a")?.getAttribute("href") ?? null)).toEqual([
       `/${lang}/projects/remote-harness`,
@@ -102,7 +102,19 @@ describe("the garage on the server", () => {
     const page = parse(renderToStaticMarkup(await section("pt-BR")));
     const aside = page.querySelector("aside")!;
     expect(aside.hasAttribute("data-start")).toBe(true);
-    expect(aside.textContent).toContain(WORDS["pt-BR"].projects.start.title);
+    const shown = aside.querySelectorAll("[data-shown]");
+    expect(shown).toHaveLength(1);
+    expect(shown[0].textContent).toContain(WORDS["pt-BR"].projects.start.title);
+  });
+
+  it("holds every app's panel in the case from the server on, none of them shown, so changing the app moves nothing", async () => {
+    const page = parse(renderToStaticMarkup(await section("en")));
+    const panels = [...page.querySelectorAll("aside > [data-panel]")];
+    expect(panels.map((panel) => panel.getAttribute("data-panel"))).toEqual(["start", ...APP_KEYS]);
+    APP_KEYS.forEach((key, i) => {
+      expect(panels[i + 1].hasAttribute("data-shown")).toBe(false);
+      expect(panels[i + 1].querySelector("h3")?.textContent).toBe(PHONE_APPS[key].name);
+    });
   });
 });
 
@@ -146,12 +158,15 @@ describe("the garage on the client", () => {
     await act(async () => root.render(await section("en")));
     const said = container.querySelector("[aria-live]")!;
     expect(said.textContent).toBe("");
+    // With reduced motion the scroll drives nothing: the demos' scroll areas and the case are as after a choice.
+    expect(stage().dataset.pass).toBe("rest");
     await open(key);
     // The visitor's own opening is said; one by the scroll never is (e2e, `garagem:pela rolagem`).
     expect(said.textContent).toBe(WORDS.en.projects.demo.replace("{name}", PHONE_APPS[key].name));
     expect(stage().dataset.phoneStage).toBe("app");
     expect(stage().dataset.app).toBe(key);
     expect(item(key).getAttribute("aria-pressed")).toBe("true");
+    expect([...container.querySelectorAll("aside > [data-shown]")].map((panel) => panel.getAttribute("data-panel"))).toEqual([key]);
     expect(container.querySelector("[data-demo-root] [lang]")?.getAttribute("lang")).toBe(PHONE_APPS[key].lang);
     expect(PHONE_APPS.dermagenix.lang).toBe("pt-BR");
   });

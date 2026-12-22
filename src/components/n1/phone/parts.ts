@@ -49,6 +49,28 @@ export async function loadDemo(key: AppKey): Promise<ComponentType<DemoProps> | 
   return part?.default ?? null;
 }
 
+/** The demos that did not come for the scroll's pass: it does not ask for them again. */
+const missing = new Set<AppKey>();
+
+/**
+ * The demo for the scroll's pass (D32), quietly, as a prefetch: the scroll is
+ * not the visitor asking, so a failure shows no notice, and the pass does not
+ * try that app again (every step would). The visitor's own opening still goes
+ * through `loadDemo`, which tries again and says so. `null` when it did not come.
+ */
+export async function passDemo(key: AppKey): Promise<ComponentType<DemoProps> | null> {
+  if (demos[key]) return demos[key];
+  if (missing.has(key)) return null;
+  try {
+    const part = await DEMO_LOADERS[key]();
+    demos[key] = part.default;
+    return part.default;
+  } catch {
+    missing.add(key);
+    return null;
+  }
+}
+
 export function prefetchViewer() {
   loadViewer().catch(() => {});
 }

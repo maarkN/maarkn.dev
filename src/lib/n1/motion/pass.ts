@@ -18,3 +18,11 @@ const fine = (x: number) => Math.round(x * 10000) / 10000;
  */
 export const passLines = (progress: number, steps: number): number[] =>
   Array.from({ length: Math.max(0, steps) }, (_, i) => fine(clamp(progress - i)));
+
+/**
+ * How far the page goes back when the visitor takes over a pass (D37) and its
+ * track goes away: the scroll already spent in the track, so the frame stays
+ * where it is on the screen and moves with the page from then on, both ways.
+ * Before the pin, nothing was spent; past it, the whole track was.
+ */
+export const passBack = (travel: number, length: number): number => Math.round(clamp(travel, 0, Math.max(0, length)));

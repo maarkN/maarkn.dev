@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { garagePass } from "../phone/motion";
 import { flightProgress, flightTravel, SCENES } from "../scenes/flight";
-import { passLines } from "./pass";
+import { passBack, passLines } from "./pass";
 
 describe("the line of a pass (D36)", () => {
   it("fills the passed steps, the current one as far as the scroll, and leaves the next ones empty", () => {
@@ -31,5 +31,17 @@ describe("the line of a pass (D36)", () => {
     const travel = flightTravel({ top: -500 }, 800);
     expect(flightProgress(travel)).toEqual(passLines(travel, SCENES));
     expect(flightProgress(travel)).toEqual([1, 1, 0.5, 0]);
+  });
+
+  it("gives back, once the visitor took over, the scroll spent in the track (D37)", () => {
+    // In the middle of the pin: the frame stays where it is, the page goes back by as much.
+    expect(passBack(1134.4, 2268)).toBe(1134);
+    // Before the pin starts: nothing was spent.
+    expect(passBack(-300, 2268)).toBe(0);
+    expect(passBack(0, 2268)).toBe(0);
+    // Past the pin: the whole track.
+    expect(passBack(2268, 2268)).toBe(2268);
+    expect(passBack(4000, 2268)).toBe(2268);
+    expect(passBack(50, -10)).toBe(0);
   });
 });
