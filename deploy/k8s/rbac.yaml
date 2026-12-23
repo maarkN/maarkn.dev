@@ -1,0 +1,106 @@
+# What deploy.yml may do in the cluster, and nothing more. The deployer is a
+# Google service account, which GKE names as a Kubernetes user by its email; its
+# IAM role on the cluster (container.clusterViewer) only lets it fetch the
+# credentials, so every right it has inside comes from this Role.
+#
+# Applied once by an admin, with namespace.yaml, never by deploy.yml: the
+# deployer cannot touch Roles or RoleBindings, so it cannot widen its own rights.
+#   ${DEPLOYER_GSA}   the deployer's Google service account (its email)
+#
+#   DEPLOYER_GSA=maarkn-deployer@<project>.iam.gserviceaccount.com \
+#     deploy/k8s/render.sh deploy/k8s/namespace.yaml deploy/k8s/rbac.yaml \
+#     | kubectl apply -f -
+#
+# Each rule is a kubectl call of deploy.yml. Left out on purpose: Secrets (not
+# even get: `maarkn-env` and `cloudflared` are created by hand), disks
+# (persistentvolumeclaims: the claim is namespace.yaml's), pods/exec,
+# pods/attach, pods/portforward, `update` and `delete` on anything, and
+# everything outside the namespace. A create cannot be limited by name
+# (Kubernetes authorizes it before the object has one); every other right on an
+# object of the manifests is limited to its name.
+#
+# What this does NOT do: keep production's secrets from the deployer. It creates
+# Jobs and changes Deployments, which run with `maarkn-env`, and it reads their
+# logs, so whatever runs as the deployer can print every secret. That is what a
+# deploy is. The boundary is the federation's condition (deploy.yml on main
+# only) and the review of what reaches main.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: maarkn-deployer
+  namespace: maarkn
+  labels:
+    app.kubernetes.io/part-of: maarkn
+rules:
+  # `kubectl apply` of app.yaml, cloudflared.yaml and network-policy.yaml. The
+  # client-side apply reads each object by name and patches it, or creates it the
+  # first time: get, create and patch, never update, list or watch.
+  - apiGroups: [""]
+    resources: ["services", "serviceaccounts"]
+    verbs: ["create"]
+  - apiGroups: [""]
+    resources: ["services", "serviceaccounts"]
+    resourceNames: ["maarkn-app"]
+    verbs: ["get", "patch"]
+  - apiGroups: ["networking.k8s.io"]
+    resources: ["networkpolicies"]
+    verbs: ["create"]
+  - apiGroups: ["networking.k8s.io"]
+    resources: ["networkpolicies"]
+    resourceNames: ["default-deny-ingress", "app-from-cloudflared"]
+    verbs: ["get", "patch"]
+  - apiGroups: ["policy"]
+    resources: ["poddisruptionbudgets"]
+    verbs: ["create"]
+  - apiGroups: ["policy"]
+    resources: ["poddisruptionbudgets"]
+    resourceNames: ["cloudflared"]
+    verbs: ["get", "patch"]
+  # The same for the two Deployments, plus list and watch for `kubectl rollout
+  # status`, which watches one by name (a field selector on metadata.name, which
+  # resourceNames accepts).
+  - apiGroups: ["apps"]
+    resources: ["deployments"]
+    verbs: ["create"]
+  - apiGroups: ["apps"]
+    resources: ["deployments"]
+    resourceNames: ["maarkn-app", "cloudflared"]
+    verbs: ["get", "list", "watch", "patch"]
+  # The migrations: one new Job per deploy (jobs/migrate.yaml), read by name
+  # until it completes or fails. Never deleted from here: each has its own name,
+  # stops itself at its deadline and goes away after a week
+  # (ttlSecondsAfterFinished).
+  - apiGroups: ["batch"]
+    resources: ["jobs"]
+    verbs: ["get", "create"]
+  # Reading what went wrong: `kubectl logs` (which lists, and waits for, a Job's
+  # pod), `describe` of the Job, the pods and the Deployments (which list their
+  # ReplicaSets and events) and `get events`.
+  - apiGroups: [""]
+    resources: ["pods"]
+    verbs: ["get", "list", "watch"]
+  - apiGroups: [""]
+    resources: ["pods/log"]
+    verbs: ["get"]
+  - apiGroups: [""]
+    resources: ["events"]
+    verbs: ["list"]
+  - apiGroups: ["apps"]
+    resources: ["replicasets"]
+    verbs: ["list"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: maarkn-deployer
+  namespace: maarkn
+  labels:
+    app.kubernetes.io/part-of: maarkn
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: maarkn-deployer
+subjects:
+  - apiGroup: rbac.authorization.k8s.io
+    kind: User
+    name: ${DEPLOYER_GSA}

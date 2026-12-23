@@ -83,7 +83,7 @@ function hashIp(ip: string): string {
 }
 
 /**
- * Chave do throttle: o IP escrito pelo ULTIMO salto confiavel (o Traefik),
+ * Chave do throttle: o IP escrito pelo ULTIMO salto confiavel (o Cloudflare),
  * nunca o valor cru que o cliente manda. Ver "A chave do contador" no
  * cabecalho. Usado apenas para throttle, nunca para autorizacao.
  */

@@ -1,0 +1,177 @@
+# The Next.js app (the standalone server of the Dockerfile's `runner` stage) and
+# the Cloud SQL Auth Proxy that gives it the database on 127.0.0.1:5432. Its disk,
+# the claim `maarkn-data`, is in namespace.yaml, which only an admin applies.
+#
+# Rendered by deploy/k8s/render.sh before `kubectl apply` (DEPLOY.md,
+# "Kubernetes on GKE"):
+#   ${APP_IMAGE}           the `runner` image, by commit
+#   ${CLOUDSQL_INSTANCE}   <project>:<region>:<instance>
+#   ${APP_GSA}             the Google service account with roles/cloudsql.client
+# The secrets are not here: `maarkn-env` (the app's environment, DATABASE_URL
+# included) is created in the cluster by hand, never from the repository.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: maarkn-app
+  namespace: maarkn
+  annotations:
+    # Workload Identity: the pod acts as this Google service account, so the
+    # proxy reaches Cloud SQL with no key file anywhere.
+    iam.gke.io/gcp-service-account: ${APP_GSA}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: maarkn-app
+  namespace: maarkn
+  labels:
+    app.kubernetes.io/name: maarkn-app
+    app.kubernetes.io/part-of: maarkn
+spec:
+  replicas: 1
+  # The disk attaches to one node at a time: a rolling update could leave the new
+  # pod waiting for a disk the old one still holds. The old pod goes first.
+  strategy:
+    type: Recreate
+  revisionHistoryLimit: 5
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: maarkn-app
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: maarkn-app
+        app.kubernetes.io/part-of: maarkn
+    spec:
+      serviceAccountName: maarkn-app
+      terminationGracePeriodSeconds: 30
+      securityContext:
+        # `nextjs` (1001) and `nodejs` (1001) of the Dockerfile's runner stage.
+        runAsNonRoot: true
+        runAsUser: 1001
+        runAsGroup: 1001
+        fsGroup: 1001
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile:
+          type: RuntimeDefault
+      initContainers:
+        # A native sidecar (`restartPolicy: Always`): it starts before the app,
+        # the app starts only once its startup probe answers, and it stops after
+        # the app on shutdown, so the app never loses the database mid-request.
+        - name: cloud-sql-proxy
+          # By digest, the tag beside it for reading: a tag can be moved, and the
+          # proxy holds the app's database identity. The same pin as
+          # jobs/migrate.yaml's: change both together.
+          image: gcr.io/cloud-sql-connectors/cloud-sql-proxy:2.28.2@sha256:e2f76afa419dafa07229fdfe7dfaf5814f68c6e4b82658669ef187d90c9c55d0
+          restartPolicy: Always
+          args:
+            - --port=5432
+            - --structured-logs
+            - --health-check
+            - --http-address=0.0.0.0
+            - --http-port=9801
+            - ${CLOUDSQL_INSTANCE}
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 65532
+            runAsGroup: 65532
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          startupProbe:
+            httpGet:
+              path: /startup
+              port: 9801
+            periodSeconds: 1
+            timeoutSeconds: 5
+            failureThreshold: 30
+          livenessProbe:
+            # Five minutes of failures: the proxy renews its certificate five
+            # minutes before it expires (the proxy's own recommendation).
+            httpGet:
+              path: /liveness
+              port: 9801
+            periodSeconds: 60
+            timeoutSeconds: 30
+            failureThreshold: 5
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              memory: 256Mi
+      containers:
+        - name: app
+          image: ${APP_IMAGE}
+          ports:
+            - name: http
+              containerPort: 5050
+          envFrom:
+            - secretRef:
+                name: maarkn-env
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+          # /robots.txt is rendered without the database: a slow database must
+          # not take the pod out of service, nor restart it.
+          startupProbe:
+            httpGet:
+              path: /robots.txt
+              port: http
+            periodSeconds: 2
+            timeoutSeconds: 3
+            failureThreshold: 60
+          readinessProbe:
+            httpGet:
+              path: /robots.txt
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 3
+          livenessProbe:
+            tcpSocket:
+              port: http
+            periodSeconds: 20
+            timeoutSeconds: 3
+            failureThreshold: 3
+          resources:
+            requests:
+              cpu: 500m
+              memory: 1Gi
+            limits:
+              cpu: "1"
+              memory: 1536Mi
+          volumeMounts:
+            - name: data
+              mountPath: /data/uploads
+              subPath: uploads
+            - name: data
+              mountPath: /data/claude-remote-updates
+              subPath: claude-remote-updates
+      volumes:
+        # Created by an admin (namespace.yaml): the deploy cannot create, grow
+        # or change a disk.
+        - name: data
+          persistentVolumeClaim:
+            claimName: maarkn-data
+---
+# Reached only by cloudflared, inside the cluster (network-policy.yaml). Nothing
+# of maarkn.dev has a public address: the tunnel dials out to Cloudflare.
+apiVersion: v1
+kind: Service
+metadata:
+  name: maarkn-app
+  namespace: maarkn
+  labels:
+    app.kubernetes.io/name: maarkn-app
+    app.kubernetes.io/part-of: maarkn
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: maarkn-app
+  ports:
+    - name: http
+      port: 5050
+      targetPort: http

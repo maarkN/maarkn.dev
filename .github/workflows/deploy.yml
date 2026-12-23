@@ -1,30 +1,50 @@
 name: CI / Deploy
 
-# Push to main -> lint + build gate, then rebuild the stack on the droplet, from
-# a runner that lives on it. Manual re-deploys via "Run workflow"
-# (workflow_dispatch).
+# Push to main -> lint + build gate, then build the images, back up the
+# database, migrate and roll out on GKE (DEPLOY.md, "Kubernetes on GKE").
+# Manual re-deploys via "Run workflow" (workflow_dispatch).
 #
 # The trigger list below is load-bearing for SECURITY, not just for scheduling:
-# the deploy job runs on a self-hosted runner and this repository is PUBLIC.
-# With no `pull_request` trigger a fork cannot reach the runner. Never add
-# `pull_request` or `pull_request_target` here, and never point another
-# workflow at `self-hosted` — either one hands the droplet to anyone who opens
-# a pull request.
+# the deploy job trades GitHub's OIDC token for the deployer's Google identity,
+# which pushes images, backs up the database and changes what runs in the
+# `maarkn` namespace, and this repository is PUBLIC. With no `pull_request`
+# trigger a fork's code never runs here. Never add `pull_request` or
+# `pull_request_target`.
+#
+# The second lock is in Google Cloud, not in this file: the workload identity
+# provider only takes a token from deploy.yml on refs/heads/main of this
+# repository's id and its owner's id, so no other workflow, branch or fork can
+# become the deployer, with or without `id-token: write`. Inside the cluster the
+# deployer has only what deploy/k8s/rbac.yaml gives it: no Secret through the
+# API, no exec, no delete. It still creates Jobs and changes Deployments, which
+# run with the app's Secret, so whatever runs as the deployer can read
+# production's secrets: what reaches main is what guards them.
+#
+# No runner lives on a machine of ours (both jobs run on GitHub's ubuntu-latest)
+# and GitHub stores no credential for this: the variables the deploy job reads
+# are names and ids, none of them a secret.
 on:
   push:
     branches: [main]
   workflow_dispatch:
 
-# Never let two deploys run at once; queue them (don't cancel a build mid-flight).
+# One deploy at a time, every push of main in its own turn: `queue: max` keeps
+# every pending run in order (the default keeps one, and cancels the pending run
+# a newer one replaces), and nothing in progress is cancelled. A run on another
+# branch ("Run workflow", which deploys nothing) gets a group of its own, so it
+# never takes the place of a pending deploy of main.
 concurrency:
-  group: production-deploy
+  group: ${{ github.ref == 'refs/heads/main' && 'production-deploy' || format('ci-{0}', github.ref) }}
   cancel-in-progress: false
+  queue: max
 
 # Least privilege for GITHUB_TOKEN: without this block the repo/org default
 # applies, which is often read+write on contents, packages, issues... Each job
 # narrows it further below.
 permissions: {}
 
+# Actions are pinned to a commit, with the version beside it: a tag can be
+# moved, a commit cannot.
 jobs:
   ci:
     name: Lint & build
@@ -32,12 +52,14 @@ jobs:
     permissions:
       contents: read   # actions/checkout
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
 
       # pnpm/action-setup reads the version from package.json#packageManager.
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 22
           cache: pnpm
@@ -56,78 +78,268 @@ jobs:
           NEXT_TELEMETRY_DISABLED: "1"
 
   deploy:
-    name: Deploy to the droplet
+    name: Deploy to GKE
     needs: ci
-    # Second lock, after the trigger list at the top of the file.
+    # Second lock in this file, after the trigger list.
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
-    # Runs ON the droplet. The runner dials out to GitHub, which removes the
-    # three things that kept breaking this job: an inbound SSH port, a host
-    # address in a secret that went stale when the droplet's IP changed (every
-    # deploy failed for a month with `dial tcp ***:22: i/o timeout`), and a
-    # production private key stored in GitHub.
-    runs-on: [self-hosted, maarkn-prod]
-    environment: production
-    # No checkout, no API calls.
-    permissions: {}
+    runs-on: ubuntu-latest
+    # The environment's variables (Settings -> Environments) hold everything
+    # that belongs to one Google Cloud account; none of it is in the repository.
+    environment:
+      name: production
+      url: ${{ vars.SITE_URL || 'https://maarkn.dev' }}
+    timeout-minutes: 60
+    permissions:
+      contents: read    # actions/checkout
+      id-token: write   # the OIDC token google-github-actions/auth trades
+    env:
+      GCP_PROJECT_ID: ${{ vars.GCP_PROJECT_ID }}
+      GCP_REGION: ${{ vars.GCP_REGION }}
+      GKE_CLUSTER: ${{ vars.GKE_CLUSTER }}
+      GAR_REPOSITORY: ${{ vars.GAR_REPOSITORY }}         # <region>-docker.pkg.dev/<project>/<repo>
+      CLOUDSQL_INSTANCE: ${{ vars.CLOUDSQL_INSTANCE }}   # <project>:<region>:<instance>
+      GCP_WIF_PROVIDER: ${{ vars.GCP_WIF_PROVIDER }}
+      GCP_DEPLOYER_SA: ${{ vars.GCP_DEPLOYER_SA }}
+      APP_GSA: ${{ vars.APP_GSA }}
+      NEXT_PUBLIC_TERMINAL_ASK_FALLBACK: ${{ vars.NEXT_PUBLIC_TERMINAL_ASK_FALLBACK || 'false' }}
+      SITE_URL: ${{ vars.SITE_URL || 'https://maarkn.dev' }}
+    defaults:
+      run:
+        shell: bash
+        working-directory: repo
     steps:
-      - name: Deploy (sync, build, migrate, restart)
-        env:
-          # The droplet is a DigitalOcean box; `EC2_*` names are legacy. Either
-          # secret works, so the name can be migrated without a broken deploy.
-          APP_DIR: ${{ secrets.DEPLOY_APP_DIR || secrets.EC2_APP_DIR }}
+      # Deploy the exact commit that passed `ci`, not whatever `main` points at
+      # now: a push landing between the two jobs would otherwise ship code this
+      # run never tested. `concurrency` queues deploys, it does not reorder them.
+      # Into ./repo, which is the Docker build context: the credentials files the
+      # Google actions write at the workspace root stay out of every image.
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: ${{ github.sha }}
+          path: repo
+          persist-credentials: false
+
+      - name: Check the deploy variables
         run: |
           set -euo pipefail
-          # The runner's systemd service starts without HOME, and `set -u` turns
-          # the backup path below into "HOME: unbound variable". Use the home of
-          # the user the runner runs as (root on the droplet → /root).
-          export HOME="${HOME:-$(getent passwd "$(id -u)" | cut -d: -f6)}"
-          cd "$APP_DIR"
+          missing=0
+          for name in GCP_PROJECT_ID GCP_REGION GKE_CLUSTER GAR_REPOSITORY \
+                      CLOUDSQL_INSTANCE GCP_WIF_PROVIDER GCP_DEPLOYER_SA APP_GSA; do
+            if [ -z "${!name:-}" ]; then
+              echo "::error::The variable $name of the production environment is empty"
+              missing=1
+            fi
+          done
+          case "$CLOUDSQL_INSTANCE" in
+            *:*:*) ;;
+            *) echo "::error::CLOUDSQL_INSTANCE is not <project>:<region>:<instance>"; missing=1 ;;
+          esac
+          [ "$missing" -eq 0 ]
+          # deploy/k8s/render.sh needs envsubst (gettext-base).
+          command -v envsubst >/dev/null ||
+            { sudo apt-get update -qq && sudo apt-get install -y -qq gettext-base; }
+          kubectl version --client
 
-          # Deploy the exact commit that passed `ci`, not whatever `main` points
-          # at right now: a push landing between the two jobs would otherwise
-          # ship code this run never tested. `concurrency` queues deploys, it
-          # does not reorder them.
-          echo "==> Syncing working tree to $GITHUB_SHA"
-          git fetch --prune origin
-          git reset --hard "$GITHUB_SHA"   # .env is gitignored, so it survives
+      # Google checks the provider's condition (repository and owner ids,
+      # refs/heads/main, this file) before it hands out the deployer.
+      - name: Authenticate to Google Cloud
+        uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77 # v3.1.0
+        with:
+          project_id: ${{ env.GCP_PROJECT_ID }}
+          workload_identity_provider: ${{ env.GCP_WIF_PROVIDER }}
+          service_account: ${{ env.GCP_DEPLOYER_SA }}
 
-          # Build BEFORE migrating. `migrate` is built from this checkout's
-          # `builder` stage, but `docker compose run` reuses an existing image
-          # instead of rebuilding it — so migrating first ran the PREVIOUS
-          # deploy's migrations folder and reported "No pending migrations"
-          # while new ones were waiting. The new app would then have started
-          # against the old schema.
-          # Two separate commands on purpose: one `build app migrate` lets
-          # compose/bake build both targets in parallel, i.e. two `next build`
-          # at once on a host that OOM-killed a single one. `migrate` goes
-          # first (it IS the builder stage); `app` then reuses its cache.
-          echo "==> Building images"
-          docker compose -f docker-compose.prod.yml build migrate
-          docker compose -f docker-compose.prod.yml build app
+      - uses: google-github-actions/setup-gcloud@aa5489c8933f4cc7a4f7d45035b3b1440c9c10db # v3.0.1
+        with:
+          project_id: ${{ env.GCP_PROJECT_ID }}
 
-          echo "==> Applying database migrations"
-          docker compose -f docker-compose.prod.yml up -d postgres
-          docker compose -f docker-compose.prod.yml exec -T postgres \
-            sh -c 'until pg_isready -q -U "$POSTGRES_USER" -d "$POSTGRES_DB"; do sleep 1; done'
+      # gcloud becomes Docker's credential helper for the registry's host: each
+      # push asks it for a fresh token, and no token sits in a step output.
+      - name: Log Docker in to Artifact Registry
+        run: gcloud auth configure-docker "${GAR_REPOSITORY%%/*}" --quiet
 
-          # A dump before EVERY migrate is the only undo for a migration.
-          # The first deploy of the backoffice applies six at once, one of
-          # which converts and then DROPS JobApplication. Custom format (-Fc)
-          # so pg_restore can pick tables; the 5 most recent are kept.
-          # `set -e` aborts here if the dump fails: never migrate without a
-          # way back.
-          mkdir -p "$HOME/db-backups"
-          docker compose -f docker-compose.prod.yml exec -T postgres \
-            sh -c 'pg_dump -Fc -U "$POSTGRES_USER" -d "$POSTGRES_DB"' \
-            > "$HOME/db-backups/pre-deploy-$(date -u +%Y%m%dT%H%M%SZ).dump"
-          ls -1t "$HOME"/db-backups/pre-deploy-*.dump | tail -n +6 | xargs -r rm --
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
 
-          docker compose -f docker-compose.prod.yml run --rm migrate
+      # The migrations run from the `builder` stage, which keeps the Prisma CLI
+      # and tsx that the runtime image drops. Built first: the app's build then
+      # reuses its layers. The type check already ran in `ci` (SKIP_TYPECHECK,
+      # next.config.ts). The registry is private; the checkout has no knowledge/.
+      - name: Build and push the migrate image
+        id: migrate-image
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: repo
+          target: builder
+          platforms: linux/amd64
+          push: true
+          tags: ${{ env.GAR_REPOSITORY }}/migrate:${{ github.sha }}
+          build-args: NEXT_PUBLIC_TERMINAL_ASK_FALLBACK=${{ env.NEXT_PUBLIC_TERMINAL_ASK_FALLBACK }}
+          labels: |
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+            org.opencontainers.image.revision=${{ github.sha }}
+          cache-from: type=gha,scope=migrate
+          cache-to: type=gha,scope=migrate,mode=max
 
-          echo "==> Restarting the app"
-          # Only the app: TLS is terminated by the shared Traefik in /srv/traefik
-          # (the `traefik` service here sits behind the standalone-traefik profile).
-          docker compose -f docker-compose.prod.yml up -d app
+      - name: Build and push the app image
+        id: app-image
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: repo
+          platforms: linux/amd64
+          push: true
+          tags: ${{ env.GAR_REPOSITORY }}/app:${{ github.sha }}
+          build-args: NEXT_PUBLIC_TERMINAL_ASK_FALLBACK=${{ env.NEXT_PUBLIC_TERMINAL_ASK_FALLBACK }}
+          labels: |
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+            org.opencontainers.image.revision=${{ github.sha }}
+          cache-from: type=gha,scope=app
+          cache-to: type=gha,scope=app
 
-          echo "==> Pruning dangling images"
-          docker image prune -f
+      # Here and not next to `auth`: the kubeconfig carries a token that lives
+      # an hour, and the builds above can take a good part of one.
+      - name: Get GKE credentials
+        uses: google-github-actions/get-gke-credentials@3da1e46a907576cefaa90c484278bb5b259dd395 # v3.0.0
+        with:
+          cluster_name: ${{ env.GKE_CLUSTER }}
+          location: ${{ env.GCP_REGION }}
+          project_id: ${{ env.GCP_PROJECT_ID }}
+          namespace: maarkn
+
+      # Before the backup: a cluster without rbac.yaml fails here, with the
+      # database untouched. The warning checks IAM for drift; it does not keep
+      # secrets from the deployer, whose Jobs run with maarkn-env anyway
+      # (deploy/k8s/rbac.yaml). A deployer that may get Secrets holds a role on
+      # the cluster beyond rbac.yaml.
+      - name: Check the deployer's rights
+        run: |
+          set -euo pipefail
+          for right in "create jobs.batch" "patch deployments.apps/maarkn-app" "get pods"; do
+            # shellcheck disable=SC2086 # the verb and the resource are two words
+            if ! kubectl -n maarkn auth can-i $right >/dev/null; then
+              echo "::error::The deployer cannot $right in namespace maarkn: apply deploy/k8s/rbac.yaml (DEPLOY.md)"
+              exit 1
+            fi
+          done
+          if kubectl -n maarkn auth can-i get secrets >/dev/null; then
+            echo "::warning::The deployer can read Secrets in maarkn, which rbac.yaml does not grant: check its IAM roles on the cluster"
+          fi
+
+      # A backup before EVERY migration is the only undo for one. gcloud waits
+      # for it and fails the job if it fails: nothing migrates without a way
+      # back. On-demand backups stay until someone deletes them (the deployer
+      # cannot), unlike the daily automated ones.
+      - name: Back up the database
+        timeout-minutes: 20
+        run: |
+          set -euo pipefail
+          gcloud sql backups create \
+            --project="${CLOUDSQL_INSTANCE%%:*}" \
+            --instance="${CLOUDSQL_INSTANCE##*:}" \
+            --description="pre-deploy $GITHUB_SHA"
+
+      # The schema before the new app: migrations are additive, so the app still
+      # running keeps working on the newer schema. One Job per run, named by
+      # commit, run number and attempt, so re-running or re-deploying a commit
+      # never collides with its earlier Job. The Job stops itself at 15 minutes
+      # (activeDeadlineSeconds) and deletes its pod then, logs included, so the
+      # wait ends half a minute before, while there is still a pod to read. A
+      # pod that cannot start (an image the nodes cannot pull, a Secret or a key
+      # missing) ends the wait after a minute instead of fifteen.
+      - name: Apply database migrations
+        timeout-minutes: 20
+        env:
+          MIGRATE_DIGEST: ${{ steps.migrate-image.outputs.digest }}
+        run: |
+          set -euo pipefail
+          export MIGRATE_JOB="migrate-${GITHUB_SHA::7}-${GITHUB_RUN_NUMBER}-${GITHUB_RUN_ATTEMPT}"
+          export MIGRATE_IMAGE="$GAR_REPOSITORY/migrate:$GITHUB_SHA@$MIGRATE_DIGEST"
+          deploy/k8s/render.sh deploy/k8s/jobs/migrate.yaml >"$RUNNER_TEMP/migrate.yaml"
+          kubectl create -f "$RUNNER_TEMP/migrate.yaml"
+
+          # `kubectl wait --for=condition=complete` never returns on a failure:
+          # poll for whichever of Complete and Failed comes first.
+          selector="batch.kubernetes.io/job-name=$MIGRATE_JOB"
+          cannot_start='ErrImagePull|ImagePullBackOff|InvalidImageName|CreateContainerConfigError|CreateContainerError'
+          result=timed-out
+          stuck=0
+          deadline=$((SECONDS + 870))
+          while [ "$SECONDS" -lt "$deadline" ]; do
+            conditions="$(kubectl -n maarkn get job "$MIGRATE_JOB" -o \
+              jsonpath='{range .status.conditions[?(@.status=="True")]}{.type}{"\n"}{end}' || true)"
+            if grep -qx Complete <<<"$conditions"; then result=complete; break; fi
+            if grep -qx Failed <<<"$conditions"; then result=failed; break; fi
+            waiting="$(kubectl -n maarkn get pods -l "$selector" -o \
+              jsonpath='{range .items[*].status.initContainerStatuses[*]}{.state.waiting.reason}{"\n"}{end}{range .items[*].status.containerStatuses[*]}{.state.waiting.reason}{"\n"}{end}' || true)"
+            if grep -qxE "$cannot_start" <<<"$waiting"; then
+              stuck=$((stuck + 1))
+              if [ "$stuck" -ge 12 ]; then result="stuck ($(grep -m1 -xE "$cannot_start" <<<"$waiting"))"; break; fi
+            else
+              stuck=0
+            fi
+            sleep 5
+          done
+
+          echo "Logs of $MIGRATE_JOB:"
+          kubectl -n maarkn logs "job/$MIGRATE_JOB" -c migrate --tail=-1 ||
+            echo "(no logs: the migrate container has not run, or its pod is gone; see the events below)"
+
+          if [ "$result" != complete ]; then
+            kubectl -n maarkn describe job "$MIGRATE_JOB" || true
+            kubectl -n maarkn describe pods -l "$selector" || true
+            kubectl -n maarkn logs -l "$selector" -c cloud-sql-proxy --tail=100 || true
+            echo "Events of $MIGRATE_JOB and its pod:"
+            kubectl -n maarkn get events --sort-by=.metadata.creationTimestamp | grep -F "$MIGRATE_JOB" || true
+            echo "::error::Migrations $result ($MIGRATE_JOB). The app was not touched, and the database was backed up before this run."
+            exit 1
+          fi
+
+      # The app, the tunnel and the network policies, with the image this run
+      # built, pinned by digest. `apply` patches what changed and leaves the
+      # rest; the disk and the Secrets are not in these files. The app's
+      # strategy is Recreate (one ReadWriteOnce disk): the old pod stops before
+      # the new one starts, so an app that never gets ready leaves the site down
+      # until someone takes the way back. It is never taken automatically.
+      - name: Roll out
+        timeout-minutes: 20
+        env:
+          APP_DIGEST: ${{ steps.app-image.outputs.digest }}
+        run: |
+          set -euo pipefail
+          export APP_IMAGE="$GAR_REPOSITORY/app:$GITHUB_SHA@$APP_DIGEST"
+          deploy/k8s/render.sh deploy/k8s/network-policy.yaml deploy/k8s/app.yaml \
+            deploy/k8s/cloudflared.yaml >"$RUNNER_TEMP/site.yaml"
+          kubectl apply -f "$RUNNER_TEMP/site.yaml"
+
+          diagnose() {
+            kubectl -n maarkn describe deployment "$1" || true
+            kubectl -n maarkn describe pods -l "app.kubernetes.io/name=$1" || true
+            kubectl -n maarkn logs -l "app.kubernetes.io/name=$1" --all-containers --prefix --tail=200 || true
+          }
+          if ! kubectl -n maarkn rollout status deployment/maarkn-app --timeout=10m; then
+            diagnose maarkn-app
+            echo "::error::maarkn-app did not get ready. Way back: kubectl -n maarkn rollout undo deployment/maarkn-app (make k8s-rollback). The schema stays: migrations are additive."
+            exit 1
+          fi
+          if ! kubectl -n maarkn rollout status deployment/cloudflared --timeout=5m; then
+            diagnose cloudflared
+            echo "::error::cloudflared did not get ready. Way back: kubectl -n maarkn rollout undo deployment/cloudflared"
+            exit 1
+          fi
+
+      # As a visitor arrives: through Cloudflare and the tunnel. /robots.txt is
+      # rendered without the database, and the query keeps a cached copy out.
+      - name: Smoke test
+        run: |
+          set -euo pipefail
+          url="${SITE_URL%/}/robots.txt?deploy=$GITHUB_SHA"
+          for attempt in 1 2 3 4 5 6 7 8 9 10 11 12; do
+            code="$(curl -sS -o /dev/null -w '%{http_code}' --max-time 15 "$url" || true)"
+            if [ "$code" = 200 ]; then
+              echo "$url answered 200"
+              exit 0
+            fi
+            echo "Attempt $attempt: HTTP $code"
+            sleep 10
+          done
+          echo "::error::$url did not answer 200 in two minutes"
+          exit 1

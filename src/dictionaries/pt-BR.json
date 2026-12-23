@@ -192,13 +192,13 @@
         ]
       },
       "maarkn-dev": {
-        "description": "Meu site pessoal em inglês e português, feito com Next.js 16 e React 19. Tem um chat com IA que responde a partir de uma base sobre meu trabalho, um gerador de currículos limitado a essa mesma base e um painel privado com servidor MCP. Roda no meu próprio servidor, com Docker, Traefik e CI/CD.",
-        "role": "Único desenvolvedor: design, frontend, backend, funcionalidades de IA e infraestrutura própria.",
+        "description": "Meu site pessoal em inglês e português, feito com Next.js 16 e React 19. Tem um chat com IA que responde a partir de uma base sobre meu trabalho, um gerador de currículos limitado a essa mesma base e um painel privado com servidor MCP. Roda em Kubernetes (GKE Autopilot) no Google Cloud, com Cloud SQL e Cloudflare Tunnel, e deploy pelo GitHub Actions.",
+        "role": "Único desenvolvedor: design, frontend, backend, funcionalidades de IA e infraestrutura.",
         "features": [
           "Assistente com RAG: embeddings da OpenAI em PostgreSQL + pgvector, respostas em streaming (SSE) e limites de uso",
           "Gerador de currículos e cartas com saída estruturada e regras contra invenção de fatos",
           "Servidor MCP com chaves de API com escopo, checagem de permissão por ferramenta e log de auditoria",
-          "Auto-hospedado: Docker + Traefik com Let's Encrypt e deploy por um runner do GitHub Actions; acessibilidade WCAG 2.1 AA verificada com axe-core"
+          "Kubernetes no GKE Autopilot com Cloud SQL (PostgreSQL + pgvector), atrás de um Cloudflare Tunnel sem porta pública, e deploy pelo GitHub Actions sem chave guardada; acessibilidade WCAG 2.1 AA verificada com axe-core"
         ]
       },
       "jobradar-ai": {

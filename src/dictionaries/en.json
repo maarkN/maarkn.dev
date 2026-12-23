@@ -192,13 +192,13 @@
         ]
       },
       "maarkn-dev": {
-        "description": "My personal site in English and Portuguese, built with Next.js 16 and React 19. It has an AI chat that answers from a knowledge base about my work, a résumé generator limited to that same base, and a private admin with an MCP server. It runs on my own server with Docker, Traefik and CI/CD.",
-        "role": "Sole developer: design, frontend, backend, AI features and self-hosted infrastructure.",
+        "description": "My personal site in English and Portuguese, built with Next.js 16 and React 19. It has an AI chat that answers from a knowledge base about my work, a résumé generator limited to that same base, and a private admin with an MCP server. It runs on Kubernetes (GKE Autopilot) in Google Cloud, with Cloud SQL and a Cloudflare Tunnel, deployed by GitHub Actions.",
+        "role": "Sole developer: design, frontend, backend, AI features and infrastructure.",
         "features": [
           "RAG assistant: OpenAI embeddings in PostgreSQL + pgvector, answers streamed over SSE, with rate limits",
           "Résumé and cover-letter generator with structured output and anti-fabrication rules",
           "MCP server with scoped API keys, per-tool permission checks and an audit log",
-          "Self-hosted: Docker + Traefik with Let's Encrypt, deployed by a GitHub Actions runner; WCAG 2.1 AA checked with axe-core"
+          "Kubernetes on GKE Autopilot with Cloud SQL (PostgreSQL + pgvector), behind a Cloudflare Tunnel with no public port, deployed by GitHub Actions with no stored keys; WCAG 2.1 AA checked with axe-core"
         ]
       },
       "jobradar-ai": {

@@ -1,4 +1,7 @@
-# Production self-host stack for maarkn.dev (a DigitalOcean droplet, or any Docker host).
+# Self-host stack for maarkn.dev on any Docker host: the alternative for forks.
+# Production runs on GKE (DEPLOY.md, "Kubernetes on GKE"); this stack is how it
+# ran, on a DigitalOcean droplet, until 2026-12-23 (DEPLOY.md, "Self-hosting on
+# a Docker host").
 # Next app (built from Dockerfile) + Postgres/pgvector + Traefik v3.6 (TLS).
 #
 #   docker compose -f docker-compose.prod.yml up -d --build
@@ -15,15 +18,15 @@
 # once per database, fills in the projects' text from the seed).
 #
 # Host firewall: open inbound 80 (HTTP→HTTPS redirect + ACME) and 443 (HTTPS).
-# Port 22 only from your own IP — the deploy runs on a runner that lives here.
+# Port 22 only from your own IP: a Docker host is updated by hand (DEPLOY.md).
 # Point an A record for ${APP_DOMAIN} at the instance's public IP before `up`.
 
 services:
-  # Standalone Traefik, for a host where nothing else terminates TLS. Since
-  # 2026-11-14 the droplet runs ONE shared Traefik (/srv/traefik) on the `web`
-  # network for every site on it, which already owns ports 80/443 -- starting
-  # this one there fails with "driver failed programming external connectivity"
-  # and takes the app down with it. So it only starts on request:
+  # Standalone Traefik, for a host where nothing else terminates TLS. A host
+  # that runs ONE shared Traefik on the `web` network for every site on it (the
+  # droplet did, in /srv/traefik, from 2026-11-14) already owns ports 80/443 --
+  # starting this one there fails with "driver failed programming external
+  # connectivity" and takes the app down with it. So it only starts on request:
   #   docker compose -f docker-compose.prod.yml --profile standalone-traefik up -d
   traefik:
     image: traefik:v3.6
@@ -60,6 +63,12 @@ services:
       - --certificatesresolvers.le.acme.dnschallenge.resolvers=1.1.1.1:53,1.0.0.1:53
       - --certificatesresolvers.le.acme.email=${ACME_EMAIL:?set ACME_EMAIL}
       - --certificatesresolvers.le.acme.storage=/letsencrypt/acme.json
+      # --- client IP ---
+      # With no forwardedHeaders.trustedIPs this Traefik rewrites X-Forwarded-For
+      # with the address that connected to it. Behind Cloudflare's proxy that is
+      # Cloudflare's, and every per-IP limit would key on an edge: trust
+      # Cloudflare's ranges here and set TRUSTED_PROXY_HOPS=2 in the same change
+      # (DEPLOY.md, "Self-hosting on a Docker host").
       # --- observability ---
       - --accesslog=true
       - --log.level=INFO

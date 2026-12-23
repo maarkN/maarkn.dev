@@ -4,10 +4,11 @@ import { join } from "node:path";
 import { ASSET_HASH, DEFAULT_CHANNEL, isChannel, type Platform, RUNTIME_VERSION } from "./protocol";
 
 /**
- * A mounted volume in production (see docker-compose.prod.yml). Read at run
- * time: the `turbopackIgnore` comments here and in `UpdatesStore` keep the
- * build from taking `<anything>/assets/<hash>` for files of the project (every
- * image of the site) and tracing them into this route.
+ * A mounted disk in production: `claude-remote-updates` on the app's PVC
+ * (deploy/k8s/app.yaml), or a named volume on a Docker host (docker-compose.prod.yml).
+ * Read at run time: the `turbopackIgnore` comments here and in `UpdatesStore`
+ * keep the build from taking `<anything>/assets/<hash>` for files of the project
+ * (every image of the site) and tracing them into this route.
  */
 export function updatesDir(): string {
   return process.env.CLAUDE_REMOTE_UPDATES_DIR || join(/* turbopackIgnore: true */ process.cwd(), "claude-remote-updates");

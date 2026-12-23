@@ -8,23 +8,27 @@ Source content for the AI features on maarkn.dev:
 `scripts/ingest-knowledge.ts` (`make ingest` / `pnpm run db:ingest`) reads every
 `*.md` under this folder, splits it into ~1,100-char chunks **by Markdown heading**,
 embeds each chunk with OpenAI and stores them in the `KnowledgeChunk` table
-(pgvector). Ingest is **idempotent** — it wipes the table and re-inserts every run.
+(pgvector). Ingest is **idempotent** — every run replaces the chunks of these
+files (the ones the MCP writes stay).
 
 ## These files are NOT committed
 
-The real content lives only on the server. Everything in this folder **except this
-README** is git-ignored, so you copy your files straight onto the droplet and they
-survive every deploy (`git reset --hard` never touches ignored files):
+The real content lives only on the owner's machine. Everything in this folder
+**except this README** is git-ignored, so it never reaches the repository, the
+deploy's checkout or an image. Ingest from that machine, against production,
+through a local Cloud SQL Auth Proxy ([`DEPLOY.md` §4.4](../DEPLOY.md#44-from-your-machine-seed-knowledge-base-projects)):
 
 ```bash
-# from your machine → the repo checkout on the droplet:
-scp ./knowledge/cv.md            ubuntu@<EC2_HOST>:~/maarkn.dev/knowledge/
-scp -r ./knowledge/projects      ubuntu@<EC2_HOST>:~/maarkn.dev/knowledge/
-# then, on the droplet:
-make ingest
+cloud-sql-proxy --port 5434 <project>:<region>:<instance>   # in another terminal
+DATABASE_URL=<production's, on 127.0.0.1:5434> OPENAI_API_KEY=<key> pnpm db:ingest
 ```
 
-Re-run `make ingest` whenever you change these files.
+Re-run it whenever you change these files, and **only from a checkout that has
+them**: the ingest deletes the curated chunks before inserting what it found, so run
+anywhere else it leaves the assistant with nothing but this README.
+
+On a Docker host (`docker-compose.prod.yml`), copy the files into the clone there
+(ignored files survive every `git pull`) and run `make ingest` on the host.
 
 ## Expected structure
 

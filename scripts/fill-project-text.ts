@@ -2,9 +2,10 @@
  * Copies the projects' text from the dictionaries into the rows that lack it:
  * both languages, and the success case of the three projects that have one.
  *
- * It is the content half of the `portfolio_content` migration, and the `migrate`
- * service runs it right after `prisma migrate deploy` (docker-compose.prod.yml),
- * before the new app starts. Without it, a row that only has the English text
+ * It is the content half of the `portfolio_content` migration, and every deploy
+ * runs it right after `prisma migrate deploy`, before the new app starts: the
+ * migrate Job on GKE (deploy/k8s/jobs/migrate.yaml), the `migrate` service on a
+ * Docker host (docker-compose.prod.yml). Without it, a row that only has the English text
  * would be shown in English on the Portuguese pages: the database wins over the
  * seed, in either language (ADR 0003).
  *
@@ -17,6 +18,7 @@
  *
  *   pnpm db:fill-project-text            (local)
  *   docker compose -f docker-compose.prod.yml run --rm --entrypoint sh migrate -c "pnpm db:fill-project-text"
+ *                                        (a Docker host)
  */
 import { PrismaClient } from "@prisma/client";
 import { fillProjectText } from "../src/lib/project-fill";

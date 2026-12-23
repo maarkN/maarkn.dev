@@ -79,10 +79,11 @@ const CSP_REPORT_ONLY = [
 ].join("; ");
 
 /**
- * HSTS lives here rather than in Traefik: Traefik terminates TLS, but the
- * header has to reach the browser either way and the app is the only thing
- * served on the domain. Keeping it in code means it is version-controlled and
- * unit-tested instead of hiding in a container label.
+ * HSTS lives here rather than at the edge: Cloudflare terminates TLS in
+ * production (Traefik on a Docker host), but the header has to reach the
+ * browser either way and the app is the only thing served on the domain.
+ * Keeping it in code means it is version-controlled and unit-tested instead of
+ * hiding in a zone setting or a container label.
  *
  * No `includeSubDomains` and no `preload` on purpose: both are effectively
  * irreversible for the whole apex domain, and any subdomain that is ever served
@@ -238,13 +239,13 @@ const nextConfig: NextConfig = {
     remotePatterns: [],
   },
   typescript: {
-    // The Docker build on the droplet sets SKIP_TYPECHECK=1 (see Dockerfile). The
-    // type check is not skipped, it is MOVED: the `ci` job in
-    // .github/workflows/deploy.yml runs this same `next build` with the check
-    // on, and `deploy` has `needs: ci`, so nothing reaches the droplet without
-    // passing it. Running it twice is what broke the deploy of 2026-09-20: on
-    // the droplet the check took 2.9 min before the backoffice landed, and after it
-    // the process was OOM-killed 22 min in (`failed to execute bake: signal:
+    // The Docker build sets SKIP_TYPECHECK=1 (see Dockerfile). The type check is
+    // not skipped, it is MOVED: the `ci` job in .github/workflows/deploy.yml runs
+    // this same `next build` with the check on, and `deploy` has `needs: ci`, so
+    // no image reaches production without passing it. Running it twice is what
+    // broke the deploy of 2026-09-20, when the droplet built the images: there
+    // the check took 2.9 min before the backoffice landed, and after it the
+    // process was OOM-killed 22 min in (`failed to execute bake: signal:
     // killed`), while the GitHub runner does the same check in ~6 s.
     // Never set SKIP_TYPECHECK anywhere a type check has not already run.
     ignoreBuildErrors: process.env.SKIP_TYPECHECK === "1",
