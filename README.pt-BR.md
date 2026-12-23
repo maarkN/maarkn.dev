@@ -1,12 +1,17 @@
 # maarkn.dev
 
-> Site pessoal de **Marco Filho**, engenheiro fullstack sênior e Tech Lead, trabalhando do Brasil com times na Europa, nos EUA e na América Latina.
+Site de portfólio pessoal de **Marco Filho**, com um backoffice privado e um servidor MCP: um app Next.js 16 em português e inglês, que roda em Kubernetes (GKE) na produção.
 
-`maarkn.dev` é o cartão de visita digital de [@maarkn](https://github.com/maarkn). A home diz quem eu sou em dez seções, de um carro de Fórmula 1 no grid de largada a um hangar no contato, com cenas que se movem com a rolagem; projetos, carreira, um resumo de um minuto para quem tria currículos, notas e links têm página própria. O site tem um visual só, o **N1**, em português e inglês, e uma assistente no rádio. O mesmo conteúdo também responde como terminal, a Versão CLI, e por trás há um backoffice privado que acompanha candidaturas, a semana de entrevistas e o portfólio, também por um servidor MCP com que agentes conversam.
+[![Situação do workflow de deploy](https://github.com/maarkN/maarkn.dev/actions/workflows/deploy.yml/badge.svg?branch=main)](https://github.com/maarkN/maarkn.dev/actions/workflows/deploy.yml)
+[![Licença MIT para o código-fonte](https://img.shields.io/badge/license-MIT-blue)](./LICENSE)
+[![Site no ar: maarkn.dev](https://img.shields.io/badge/site-maarkn.dev-ff5919)](https://maarkn.dev)
+[![Versão do Next.js no package.json](https://img.shields.io/github/package-json/dependency-version/maarkN/maarkn.dev/next?logo=nextdotjs&label=Next.js)](./package.json)
 
 [Read this in English · Leia em inglês →](./README.md)
 
-![A home: a abertura, com o carro no grid](./docs/design/screens/n1-home-abertura.webp)
+O [maarkn.dev](https://maarkn.dev) é o cartão de visita digital de [@maarkn](https://github.com/maarkn), engenheiro fullstack sênior e Tech Lead, trabalhando do Brasil com times na Europa, nos EUA e na América Latina. A home diz quem eu sou em dez seções, de um carro de Fórmula 1 no grid de largada a um hangar no contato, com cenas que se movem com a rolagem; projetos, carreira, um resumo de um minuto para quem tria currículos, notas e links têm página própria. O site tem um visual só, o **N1**, e uma assistente no rádio. O mesmo conteúdo também responde como terminal, a Versão CLI, e por trás há um backoffice privado que acompanha candidaturas, a semana de entrevistas e o portfólio, também por um servidor MCP com que agentes conversam.
+
+![A home do maarkn.dev: a abertura, com o carro de Fórmula 1 no grid](./docs/design/screens/n1-home-abertura.webp)
 
 ---
 
@@ -42,13 +47,13 @@ Os endereços de antes do redesenho continuam chegando: `/[lang]?cmd=…` abre a
 
 **O movimento** é um motor próprio, sem biblioteca e sem WebGL ([ADR 0006](./docs/adr/0006-home-cinematografica-sem-webgl.md)): funções puras transformam a rolagem num quadro, um agendador lê e escreve uma vez por quadro só quando algo pede, e um quadro escreve só `transform` e `opacity`. O HTML do servidor é o quadro final de cada cena, então a home se lê sem JavaScript, na impressão e com movimento reduzido, que o sistema ou o botão do rodapé ligam (o botão vence). As demonstrações do telefone (Remote Harness, Dermagenix, DoctorX) só carregam quando os projetos se aproximam da tela, no idioma de cada produto e com dados fictícios. O todo está em [`docs/design/movimento.md`](./docs/design/movimento.md).
 
-### Temas
+### Visual, temas e paletas
 
 O site tem um visual só. O backoffice mantém os três temas do holograma, e a Versão CLI mantém as duas paletas e as duas fontes dela; nenhuma escolha altera outra.
 
 | `dusk` (escuro suave) | `light` (claro suave) | `dracula` |
 |---|---|---|
-| ![dusk](./docs/media/admin/overview-dusk.webp) | ![light](./docs/media/admin/overview-light.webp) | ![dracula](./docs/media/admin/overview-dracula.webp) |
+| ![A visão geral do backoffice no tema dusk](./docs/media/admin/overview-dusk.webp) | ![A visão geral do backoffice no tema light](./docs/media/admin/overview-light.webp) | ![A visão geral do backoffice no tema dracula](./docs/media/admin/overview-dracula.webp) |
 
 As cores do site são os tokens N1 de `src/app/n1.css`, e as do backoffice os três temas de `src/app/site.css`, listados em [`docs/design/fundamentos.md`](./docs/design/fundamentos.md); o `pnpm lint` mede cada par de texto e fundo, no escuro e no papel, e nos três temas (`scripts/check-contrast.ts`). Um script inline de boot por superfície aplica a escolha antes da primeira pintura, e a barra do navegador ganha a cor da página.
 
@@ -75,7 +80,7 @@ A Versão CLI é indexável, com endereço canônico próprio, e fica fora do si
 
 | | |
 |---|---|
-| ![A visão geral](./docs/media/admin/overview-dusk.webp) | ![O quadro, no Dracula](./docs/media/admin/r09-board-dracula.webp) |
+| ![A visão geral da busca por vaga, no backoffice](./docs/media/admin/overview-dusk.webp) | ![O quadro das candidaturas, no Dracula](./docs/media/admin/r09-board-dracula.webp) |
 
 Uma estrutura envolve todas as telas: menu em quatro grupos que recolhe para ícones, busca (`⌘K` / `Ctrl+K`) por telas, candidaturas e ações, um botão "Criar" e o menu da conta com tema e idioma; no celular, uma barra no pé da tela. O tema se escolhe no menu da conta, e a primeira visita segue o sistema. O idioma começa pelo do site e tem cookie próprio, sem prefixo no endereço; as datas o acompanham, num fuso configurável (São Paulo por padrão). Toda cor vem dos tokens do tema ativo (`src/app/admin/admin.css`).
 
@@ -103,7 +108,7 @@ O plugin lê o endereço e a chave do ambiente: `MAARKN_MCP_URL` (`https://<dom�
 
 ---
 
-## Comandos
+## Comandos da Versão CLI
 
 O que o `help` da Versão CLI imprime, mais os que ele só cita em *also try* e os easter eggs que ele não cita.
 
@@ -133,7 +138,7 @@ O que o `help` da Versão CLI imprime, mais os que ele só cita em *also try* e 
 
 A especificação completa de cada comando (argumentos, saída, erros) está em [`docs/design/commands.md`](./docs/design/commands.md).
 
-![neofetch](./docs/media/neofetch.png)
+![A Versão CLI rodando neofetch](./docs/media/neofetch.png)
 
 ---
 
@@ -210,11 +215,12 @@ Ele precisa de navegador com GPU, então não faz parte das verificações de pu
 | `RESEND_API_KEY` | Opcional. Com ela, o formulário de contato envia e-mails de verdade; sem ela, o conteúdo vai para o log do servidor. |
 | `GHOST_URL` / `GHOST_CONTENT_API_KEY` | Opcionais. A instância do Ghost das notas. Sem elas, saem as notas guardadas no repositório. |
 | `GOOGLE_CALENDAR_*` | Opcionais. A semana de entrevistas do backoffice ([`DEPLOY.md` §10](./DEPLOY.md#10-google-calendar-optional)). |
-| `MCP_*` | Opcionais. Limites e origens permitidas de `/api/mcp` (`.env.example`). |
+| `MCP_KEY_PEPPER` / `MCP_*` | O `MCP_KEY_PEPPER` (mín. 32 caracteres) é obrigatório: sem ele o `/api/mcp` recusa toda chamada e o backoffice não cria chave de API. Os outros `MCP_*` são opcionais: os limites dele e as origens de navegador que ele aceita (`.env.example`). |
+| `CLAUDE_REMOTE_UPDATES_TOKEN` / `CLAUDE_REMOTE_UPDATES_DEV_TOKEN` | Opcionais. Os tokens que deixam um cliente publicar as atualizações OTA do app Claude Remote (protocolo Expo Updates), servidas em `/api/claude-remote/updates/`; o segundo publica só no canal `development`. `CLAUDE_REMOTE_UPDATES_DIR` muda onde elas ficam. |
 | `UPLOAD_DIR` | Opcional. Onde os uploads do backoffice são gravados; a imagem Docker usa `/data/uploads`. |
 | `HOLO_REFERENCE` | Só no build, nunca em produção: `1` inclui as referências internas do holograma (`/[lang]/holo`) e do N1 (`/[lang]/n1`). |
 
-Copie `.env.example` para `.env.local` e preencha só o que precisar. O `.env.local` é ignorado pelo git; o `.env.example` documenta tudo o que o app lê em execução.
+Copie `.env.example` para `.env.local` e preencha só o que precisar. O `.env.local` é ignorado pelo git. O `.env.example` explica a maioria destas, com as configurações que a tabela deixa de fora (os limites `LOGIN_RATE_*` do login, `KNOWLEDGE_PUBLIC_SOURCES` para os arquivos da base de conhecimento que a assistente pública pode ler e `GENERATOR_OWN_CONTACTS` para os contatos do dono que o gerador pode escrever); o [`DEPLOY.md` §2](./DEPLOY.md#2-production-environment) lista o que a produção define.
 
 ### Banco, semente e base de conhecimento
 
@@ -236,9 +242,11 @@ Os testes que precisam de um Postgres de verdade rodam quando `TEST_DATABASE_URL
 
 `knowledge/` guarda o CV e os dossiês de projeto de que a assistente responde; só o README dela é versionado (veja [`knowledge/README.md`](./knowledge/README.md)).
 
-### Deploy
+### Produção e deploy
 
-A produção (GKE Autopilot, Cloud SQL, Cloudflare Tunnel, GitHub Actions) está em [`DEPLOY.md`](./DEPLOY.md): a receita que a recria num projeto do Google Cloud, o backup que o deploy faz antes de migrar, o caminho de volta e um servidor Docker como alternativa.
+A produção roda a imagem Docker do app no GKE Autopilot (Google Cloud), com o banco no Cloud SQL para PostgreSQL com pgvector, alcançado pelo Cloud SQL Auth Proxy ao lado do app. A única entrada do site é um Cloudflare Tunnel: o site não tem balanceador de carga nem IP público ([ADR 0007](./docs/adr/0007-producao-no-gke.md)). Um push na `main` roda o [`deploy.yml`](./.github/workflows/deploy.yml) nos runners do GitHub: lint e build, as imagens no Artifact Registry, um backup do Cloud SQL, as migrações num Job do Kubernetes, o app, o túnel e as políticas de rede de [`deploy/k8s/`](./deploy/k8s) e uma requisição pelo Cloudflare. Ele entra no Google Cloud pela Workload Identity Federation, sem chave guardada.
+
+O [`DEPLOY.md`](./DEPLOY.md) traz a receita que recria a produção em outro projeto do Google Cloud, os backups e o caminho de volta, e um servidor Docker como alternativa.
 
 ---
 
@@ -249,17 +257,17 @@ O código é seu para reutilizar (MIT); o que é sobre mim, não. Para fazer o s
 | O quê | Onde |
 |---|---|
 | **Nome, domínio e links** | `src/lib/site.ts` (nome, apelido, domínio, e-mail, redes, o endereço do CV) e `src/lib/seo.ts` (`SITE_URL`, `SITE_NAME`, `AUTHOR`, palavras-chave e `sameAs`) |
-| **Marca** | `MARK` em `src/lib/brand.ts` é a marca do topo, das imagens de compartilhamento e dos ícones; depois de mudá-la, rode `pnpm exec tsx scripts/favicons.tsx` para escrever `public/favicon/` e `src/app/favicon.ico` (o `pnpm test` falha até lá). As cores que o TypeScript pinta (a barra do navegador, as imagens) são `N1_COLORS`, em `src/lib/n1/colors.ts` |
+| **Marca** | `MARK` em `src/lib/brand.ts` é a marca do topo, das imagens de compartilhamento e dos ícones; depois de mudá-la, rode `pnpm exec tsx scripts/favicons.tsx` para escrever `public/favicon/` e `src/app/favicon.ico` (o `pnpm test` falha até lá). A prévia social do repositório, `docs/media/social-preview.png`, mostra a marca, o nome e o domínio: depois de mudar um deles, rode `pnpm exec tsx scripts/social-preview.tsx` e envie o arquivo de novo em Settings → General → Social preview (nenhum teste o confere). As cores que o TypeScript pinta (a barra do navegador, as imagens) são `N1_COLORS`, em `src/lib/n1/colors.ts` |
 | **Textos** | `src/dictionaries/en.json` e `pt-BR.json`: todo texto visível do site, da Versão CLI e do backoffice, o título e a descrição de cada página (`site.meta`) e os termos extras da busca. O `pnpm lint` falha quando os dois se desencontram |
 | **Projetos** | A semente em `src/lib/projects.ts` e nos dicionários; com banco, `/admin/projects` (o `pnpm db:seed` os cria) |
 | **Carreira e ferramentas** | `src/lib/timeline.ts` e `src/lib/toolkit.ts`, com o texto nos dicionários |
 | **CV** | `public/cv/`, e `cvPath` em `src/lib/site.ts` |
 | **Assistente** | `knowledge/` (não versionada) e o prompt em `src/lib/chat-system-prompt.ts`; depois, `pnpm db:ingest` |
-| **Visual e temas** | Os tokens N1 do site em `src/app/n1.css` e os três temas do backoffice em `src/app/site.css`, os dois espelhados em [`docs/design/fundamentos.md`](./docs/design/fundamentos.md) (um teste compara as tabelas do N1 com a folha de estilo); o `pnpm lint` mede o contraste de cada par. As imagens das cenas ficam em `src/assets/n1/`, escritas por `scripts/n1-images.ts` |
+| **Visual e temas** | Os tokens N1 do site em `src/app/n1.css` e os três temas do backoffice em `src/app/site.css`, os dois espelhados em [`docs/design/fundamentos.md`](./docs/design/fundamentos.md) (um teste compara as tabelas do N1 com a folha de estilo); o `pnpm lint` mede o contraste de cada par. As imagens das cenas e a fotografia de Sobre mim ficam em `src/assets/n1/`, escritas por `scripts/n1-images.ts` a partir dos seus originais |
 | **Domínio e deploy** | Um projeto do Google Cloud, um túnel e variáveis do GitHub seus, pelo [`DEPLOY.md` §3](./DEPLOY.md#3-from-zero-in-a-new-google-cloud-project) (a condição da federação cita o repositório: ponha o seu), ou um servidor Docker ([`DEPLOY.md`](./DEPLOY.md#self-hosting-on-a-docker-host)) |
-| **Variáveis** | O `.env.example` lista tudo o que o app lê; a tabela acima diz quais são opcionais |
+| **Variáveis** | O `.env.example` e a [tabela acima](#variáveis-de-ambiente), que diz quais são opcionais; as da produção estão no [`DEPLOY.md` §2](./DEPLOY.md#2-production-environment) |
 
-**O que não pode ser reutilizado:** o conteúdo pessoal (o texto sobre mim nos dicionários e em `src/lib/`, o CV, a base de conhecimento, a fotografia e as capturas em `docs/`), o nome e a marca "maarkn" / "maarkn.dev", e qualquer coisa que apresente o seu site como sendo o meu. As fontes (OFL 1.1) e os logos de tecnologia (CC0 1.0, marcas dos donos) seguem as licenças deles, ao lado dos arquivos. O `deploy.yml` precisa das variáveis do ambiente Production do repositório, e o Google só o aceita vindo deste repositório: um fork não faz deploy até montar uma produção sua.
+**O que não pode ser reutilizado:** o conteúdo pessoal, isto é, o texto sobre mim nos dicionários e em `src/lib/`, o CV, a base de conhecimento, a minha fotografia (`src/assets/n1/pilot-*`) e as capturas em `docs/`; o nome e a marca "maarkn" / "maarkn.dev"; e qualquer coisa que apresente o seu site como sendo o meu. As fontes (OFL 1.1) e os logos de tecnologia (CC0 1.0, marcas dos donos) seguem as licenças deles, ao lado dos arquivos. O `deploy.yml` precisa das variáveis do ambiente Production do repositório, e o Google só o aceita vindo deste repositório: um fork não faz deploy até montar uma produção sua.
 
 ---
 
@@ -274,7 +282,7 @@ src/
 │   ├── fonts/                      # todas as fontes, hospedadas aqui, com a licença de cada
 │   ├── manifest.ts · robots.ts · sitemap.ts · favicon.ico
 │   ├── _actions/                   # server actions: contato, autenticação, CRUD do backoffice, gerador
-│   ├── api/                        # chat (assistente em streaming), mcp, auth, uploads, retorno do Google Agenda
+│   ├── api/                        # chat (assistente em streaming), mcp, auth, uploads do backoffice, retorno do Google Agenda, atualizações do Claude Remote
 │   ├── admin/                      # o backoffice (sem [lang]): 20 rotas, veja o AGENTS.md dele
 │   └── [lang]/
 │       ├── layout.tsx              # html, fontes, o script de boot, metadata, JSON-LD
@@ -326,7 +334,7 @@ prisma/ · scripts/ · knowledge/
 
 ## Licença
 
-O código-fonte é distribuído sob a [Licença MIT](./LICENSE). O texto pessoal, o CV, a base de conhecimento, as capturas e o nome e a marca "maarkn" são © Marco Filho; por favor, não reutilize sem permissão (o [`LICENSE`](./LICENSE) lista cada um). Fontes: Anton, Cascadia Code, DaddyTimeMono, Hubot Sans, Mona Sans e Space Grotesk (OFL 1.1), licenças ao lado dos arquivos em `src/app/fonts/`. Logos de tecnologia: do [LogoForge](https://github.com/terravidhal/logoforge), desenhados pelo [Simple Icons](https://github.com/simple-icons/simple-icons) e pelo [gilbarbara/logos](https://github.com/gilbarbara/logos) (CC0 1.0); a origem e a licença de cada arquivo estão em `src/components/tech/logos/sources.json`. As marcas pertencem aos donos e só nomeiam a tecnologia; nenhum endosso está implícito.
+O código-fonte, e só ele, é distribuído sob a [Licença MIT](./LICENSE). O texto pessoal, o CV, a base de conhecimento, a fotografia, as capturas e o nome e a marca "maarkn" são © Marco Filho; por favor, não reutilize sem permissão (o [`NOTICE.md`](./NOTICE.md) lista cada um e onde fica). Fontes: Anton, Cascadia Code, DaddyTimeMono, Hubot Sans, Mona Sans e Space Grotesk (OFL 1.1), licenças ao lado dos arquivos em `src/app/fonts/`. Logos de tecnologia: do [LogoForge](https://github.com/terravidhal/logoforge), desenhados pelo [Simple Icons](https://github.com/simple-icons/simple-icons) e pelo [gilbarbara/logos](https://github.com/gilbarbara/logos) (CC0 1.0); a origem e a licença de cada arquivo estão em `src/components/tech/logos/sources.json`. As marcas pertencem aos donos e só nomeiam a tecnologia; nenhum endosso está implícito.
 
 ---
 

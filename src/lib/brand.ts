@@ -4,10 +4,12 @@ import { N1_COLORS } from "./n1/colors";
  * The brand's mark, N1: one filled shape on a 76×32 grid, in its own orange
  * (`#ff5919`, the colour of the mark's file, not the site's `--orange`). The
  * top of the site and of the backoffice draw it (`Mark` in
- * src/components/site/icons.tsx), and so do the share cards (src/lib/og.tsx)
- * and the icons of the site (`scripts/favicons.tsx`, which writes
- * public/favicon/ from `iconSvg`). A fork changes the mark here and runs that
- * script.
+ * src/components/site/icons.tsx), and so do the share cards (src/lib/og.tsx),
+ * the icons of the site (`scripts/favicons.tsx`, which writes public/favicon/
+ * from `iconSvg`) and the repository's social preview
+ * (`scripts/social-preview.tsx`, which writes docs/media/social-preview.png).
+ * A fork changes the mark here, runs both scripts and uploads the preview
+ * again in the repository's settings.
  */
 export const MARK = {
   viewBox: "0 0 76 32",

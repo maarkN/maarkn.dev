@@ -1,12 +1,17 @@
 # maarkn.dev
 
-> Personal site of **Marco Filho**, senior fullstack engineer and Tech Lead working from Brazil with teams across Europe, the US and LatAm.
+Personal portfolio site of **Marco Filho**, with a private backoffice and an MCP server: one Next.js 16 app in English and Brazilian Portuguese, running on Kubernetes (GKE) in production.
 
-`maarkn.dev` is the digital business card of [@maarkn](https://github.com/maarkn). The home says who I am in ten sections, from a Formula 1 car on the starting grid to a hangar at the contact, with scenes that move as you scroll; the projects, the career, a one-minute summary for whoever screens résumés, notes and links each have a page. The site has one look, **N1**, in English and Brazilian Portuguese, and an assistant on the radio. The same content also answers as a terminal, the CLI version, and a private backoffice behind it tracks job applications, the week of interviews and the portfolio, also through an MCP server that agents talk to.
+[![Deploy workflow status](https://github.com/maarkN/maarkn.dev/actions/workflows/deploy.yml/badge.svg?branch=main)](https://github.com/maarkN/maarkn.dev/actions/workflows/deploy.yml)
+[![MIT License for the source code](https://img.shields.io/badge/license-MIT-blue)](./LICENSE)
+[![Live site: maarkn.dev](https://img.shields.io/badge/site-maarkn.dev-ff5919)](https://maarkn.dev)
+[![Next.js version in package.json](https://img.shields.io/github/package-json/dependency-version/maarkN/maarkn.dev/next?logo=nextdotjs&label=Next.js)](./package.json)
 
 [Read this in Portuguese · Leia em português →](./README.pt-BR.md)
 
-![The home: the opening, with the car on the grid](./docs/media/readme/n1-home.webp)
+[maarkn.dev](https://maarkn.dev) is the digital business card of [@maarkn](https://github.com/maarkn), a senior fullstack engineer and Tech Lead working from Brazil with teams across Europe, the US and LatAm. The home says who I am in ten sections, from a Formula 1 car on the starting grid to a hangar at the contact, with scenes that move as you scroll; the projects, the career, a one-minute summary for whoever screens résumés, notes and links each have a page. The site has one look, **N1**, and an assistant on the radio. The same content also answers as a terminal, the CLI version, and a private backoffice behind it tracks job applications, the week of interviews and the portfolio, also through an MCP server that agents talk to.
+
+![The maarkn.dev home: the opening, with the Formula 1 car on the grid](./docs/media/readme/n1-home.webp)
 
 ---
 
@@ -42,13 +47,13 @@ Addresses from before the redesign still arrive: `/[lang]?cmd=…` opens the CLI
 
 **The motion** is an engine of its own, with no library and no WebGL ([ADR 0006](./docs/adr/0006-home-cinematografica-sem-webgl.md)): pure functions turn the scroll into a frame, a scheduler reads and writes once per frame only when something asks, and a frame writes only `transform` and `opacity`. The server's HTML is the final frame of every scene, so the home reads without JavaScript, in print and with reduced motion, which the system or the foot's switch turns on (the switch wins). The phone demos (Remote Harness, Dermagenix, DoctorX) load only when the projects near the screen, in each product's language and with fictional data. The whole is described in [`docs/design/movimento.md`](./docs/design/movimento.md).
 
-### Themes
+### Look, themes and palettes
 
 The site has one look. The backoffice keeps the three themes of the hologram, and the CLI version keeps its own two palettes and two fonts; no choice changes another.
 
 | `dusk` (soft dark) | `light` (soft light) | `dracula` |
 |---|---|---|
-| ![dusk](./docs/media/admin/overview-dusk.webp) | ![light](./docs/media/admin/overview-light.webp) | ![dracula](./docs/media/admin/overview-dracula.webp) |
+| ![The backoffice's overview in the dusk theme](./docs/media/admin/overview-dusk.webp) | ![The backoffice's overview in the light theme](./docs/media/admin/overview-light.webp) | ![The backoffice's overview in the dracula theme](./docs/media/admin/overview-dracula.webp) |
 
 The site's colours are the N1 tokens of `src/app/n1.css` and the backoffice's the three themes of `src/app/site.css`, both listed in [`docs/design/fundamentos.md`](./docs/design/fundamentos.md); `pnpm lint` measures every pair of text and background, on the dark ground and on paper, and in the three themes (`scripts/check-contrast.ts`). One inline boot script per surface applies the choice before the first paint, and the browser's bar takes the page colour.
 
@@ -69,13 +74,13 @@ The site's colours are the N1 tokens of `src/app/n1.css` and the backoffice's th
 
 The CLI version is indexable at its own canonical address and stays out of the sitemap: it says what the pages say.
 
-### Admin
+### Backoffice
 
 `/admin` (no locale prefix) is a NextAuth-protected backoffice of 20 routes, in three themes and in both languages: an overview of the search for a job (what needs me today, response rate, sends and answers per week, how far the applications got), the applications as a list and as a board, the dossier of an application (job, company, interviews, the document sent, why it closed), the week of interviews from Google Calendar, jobs, contacts, the project editor with a live preview in both languages and the review of the drafts agents propose, a CV / cover-letter generator that draws on the knowledge base, MCP API keys and their audit log, the assistant's chat log, and settings. Sign in at `/admin/login`.
 
 | | |
 |---|---|
-| ![The overview](./docs/media/admin/overview-dusk.webp) | ![The board, in Dracula](./docs/media/admin/r09-board-dracula.webp) |
+| ![The backoffice's overview of the job search](./docs/media/admin/overview-dusk.webp) | ![The board of applications, in Dracula](./docs/media/admin/r09-board-dracula.webp) |
 
 One shell surrounds every screen: a menu in four groups that collapses to icons, a search (`⌘K` / `Ctrl+K`) over screens, applications and actions, a "Create" button and an account menu with theme and language; on a phone, a bar at the foot of the screen. The theme is chosen in the account menu, and the first visit follows the system. The language starts as the site's and is a cookie of its own, with no prefix in the address; dates follow it and a time zone that can be configured (São Paulo by default). Every colour comes from the tokens of the active theme (`src/app/admin/admin.css`).
 
@@ -103,7 +108,7 @@ The plugin reads the address and the key from the environment: `MAARKN_MCP_URL` 
 
 ---
 
-## Commands
+## Commands of the CLI version
 
 What `help` prints in the CLI version, plus the ones it only mentions under *also try* and the easter eggs it does not mention at all.
 
@@ -133,7 +138,7 @@ What `help` prints in the CLI version, plus the ones it only mentions under *als
 
 The full spec of every command (arguments, output, errors) lives in [`docs/design/commands.md`](./docs/design/commands.md).
 
-![neofetch](./docs/media/neofetch.png)
+![The CLI version running neofetch](./docs/media/neofetch.png)
 
 ---
 
@@ -210,11 +215,12 @@ It needs a browser with a GPU, so it is not part of the pull request checks (`.g
 | `RESEND_API_KEY` | Optional. When set, the contact form sends real emails; without it, the payload is logged server-side. |
 | `GHOST_URL` / `GHOST_CONTENT_API_KEY` | Optional. Ghost instance for the notes. Without them, the notes kept in the repository are served. |
 | `GOOGLE_CALENDAR_*` | Optional. The week of interviews in the backoffice ([`DEPLOY.md` §10](./DEPLOY.md#10-google-calendar-optional)). |
-| `MCP_*` | Optional. Limits and allowed origins of `/api/mcp` (`.env.example`). |
+| `MCP_KEY_PEPPER` / `MCP_*` | `MCP_KEY_PEPPER` (min. 32 chars) is required: without it `/api/mcp` refuses every call and the backoffice cannot create an API key. The other `MCP_*` are optional: its limits and the browser origins it allows (`.env.example`). |
+| `CLAUDE_REMOTE_UPDATES_TOKEN` / `CLAUDE_REMOTE_UPDATES_DEV_TOKEN` | Optional. The tokens that let a client publish the OTA updates of the Claude Remote app (Expo Updates protocol), served under `/api/claude-remote/updates/`; the second publishes only to the `development` channel. `CLAUDE_REMOTE_UPDATES_DIR` moves where they are kept. |
 | `UPLOAD_DIR` | Optional. Where admin uploads are written; the Docker image sets `/data/uploads`. |
 | `HOLO_REFERENCE` | Build only, never in production: `1` builds the internal references of the hologram (`/[lang]/holo`) and of N1 (`/[lang]/n1`). |
 
-Copy `.env.example` to `.env.local` and fill in only what you need. `.env.local` is gitignored; `.env.example` documents everything the app reads at runtime.
+Copy `.env.example` to `.env.local` and fill in only what you need. `.env.local` is gitignored. `.env.example` explains most of these, with the settings the table leaves out (the `LOGIN_RATE_*` limits of the sign-in, `KNOWLEDGE_PUBLIC_SOURCES` for the knowledge files the public assistant may read, and `GENERATOR_OWN_CONTACTS` for the owner's contacts the generator may write); [`DEPLOY.md` §2](./DEPLOY.md#2-production-environment) lists what production sets.
 
 ### Database, seed and knowledge base
 
@@ -236,9 +242,11 @@ Tests that need a real Postgres run when `TEST_DATABASE_URL` is set (for the con
 
 `knowledge/` holds the CV and project dossiers the assistant answers from; only its README is versioned (see [`knowledge/README.md`](./knowledge/README.md)).
 
-### Deploying
+### Production and deploy
 
-Production (GKE Autopilot, Cloud SQL, Cloudflare Tunnel, GitHub Actions) is documented in [`DEPLOY.md`](./DEPLOY.md): the recipe that recreates it in a Google Cloud project, the backup the deploy takes before migrating, the way back, and a Docker host as the alternative.
+Production runs the app's Docker image on GKE Autopilot (Google Cloud), with the database on Cloud SQL for PostgreSQL with pgvector, reached through the Cloud SQL Auth Proxy beside the app. The only way to the site is a Cloudflare Tunnel: the site has no load balancer and no public IP ([ADR 0007](./docs/adr/0007-producao-no-gke.md)). A push to `main` runs [`deploy.yml`](./.github/workflows/deploy.yml) on GitHub's runners: lint and build, the images to Artifact Registry, a Cloud SQL backup, the migrations in a Kubernetes Job, the app, the tunnel and the network policies of [`deploy/k8s/`](./deploy/k8s) and a request through Cloudflare. It signs in to Google Cloud through Workload Identity Federation, with no stored key.
+
+[`DEPLOY.md`](./DEPLOY.md) has the recipe that recreates production in another Google Cloud project, the backups and the way back, and a Docker host as the alternative.
 
 ---
 
@@ -249,17 +257,17 @@ The code is yours to reuse (MIT); what is about me is not. To make the site your
 | What | Where |
 |---|---|
 | **Name, domain and links** | `src/lib/site.ts` (name, nick, domain, email, social links, the CV's address) and `src/lib/seo.ts` (`SITE_URL`, `SITE_NAME`, `AUTHOR`, keywords and `sameAs`) |
-| **Brand** | `MARK` in `src/lib/brand.ts` is the mark of the top, the share cards and the icons; after changing it, run `pnpm exec tsx scripts/favicons.tsx` to write `public/favicon/` and `src/app/favicon.ico` (`pnpm test` fails until you do). The colours TypeScript paints with (the browser's bar, the cards) are `N1_COLORS` in `src/lib/n1/colors.ts` |
+| **Brand** | `MARK` in `src/lib/brand.ts` is the mark of the top, the share cards and the icons; after changing it, run `pnpm exec tsx scripts/favicons.tsx` to write `public/favicon/` and `src/app/favicon.ico` (`pnpm test` fails until you do). The repository's social preview, `docs/media/social-preview.png`, shows the mark, the name and the domain: after changing one of them, run `pnpm exec tsx scripts/social-preview.tsx` and upload the file again in Settings → General → Social preview (no test checks it). The colours TypeScript paints with (the browser's bar, the cards) are `N1_COLORS` in `src/lib/n1/colors.ts` |
 | **Copy** | `src/dictionaries/en.json` and `pt-BR.json`: every visible string of the site, the CLI version and the backoffice, the title and description of each page (`site.meta`) and the search's extra terms. `pnpm lint` fails when the two drift apart |
 | **Projects** | The seed in `src/lib/projects.ts` and the dictionaries; once there is a database, `/admin/projects` (`pnpm db:seed` creates them) |
 | **Career and toolkit** | `src/lib/timeline.ts` and `src/lib/toolkit.ts`, with their text in the dictionaries |
 | **CV** | `public/cv/`, and `cvPath` in `src/lib/site.ts` |
 | **Assistant** | `knowledge/` (not versioned) and the prompt in `src/lib/chat-system-prompt.ts`; then `pnpm db:ingest` |
-| **Look and themes** | The site's N1 tokens in `src/app/n1.css` and the backoffice's three themes in `src/app/site.css`, both mirrored in [`docs/design/fundamentos.md`](./docs/design/fundamentos.md) (a test compares the N1 tables with the stylesheet); `pnpm lint` measures the contrast of each pair. The images of the scenes are `src/assets/n1/`, written by `scripts/n1-images.ts` |
+| **Look and themes** | The site's N1 tokens in `src/app/n1.css` and the backoffice's three themes in `src/app/site.css`, both mirrored in [`docs/design/fundamentos.md`](./docs/design/fundamentos.md) (a test compares the N1 tables with the stylesheet); `pnpm lint` measures the contrast of each pair. The images of the scenes and the photograph of About me are `src/assets/n1/`, written by `scripts/n1-images.ts` from your originals |
 | **Domain and deploy** | Your own Google Cloud project, tunnel and GitHub variables, by [`DEPLOY.md` §3](./DEPLOY.md#3-from-zero-in-a-new-google-cloud-project) (the federation's condition names the repository: name yours), or a Docker host ([`DEPLOY.md`](./DEPLOY.md#self-hosting-on-a-docker-host)) |
-| **Variables** | `.env.example` lists everything the app reads; the table above says which are optional |
+| **Variables** | `.env.example` and the [table above](#environment-variables), which says which are optional; production's are in [`DEPLOY.md` §2](./DEPLOY.md#2-production-environment) |
 
-**What you cannot reuse:** the personal content (the copy about me in the dictionaries and in `src/lib/`, the CV, the knowledge base, the photograph and the screenshots in `docs/`), the name and the mark "maarkn" / "maarkn.dev", and anything that would present your site as mine. The fonts (OFL 1.1) and the technology logos (CC0 1.0, marks of their owners) keep their own licences, next to the files. `deploy.yml` needs the variables of the repository's Production environment, and Google accepts it only from this repository: a fork deploys nothing until it builds a production of its own.
+**What you cannot reuse:** the personal content, that is, the copy about me in the dictionaries and in `src/lib/`, the CV, the knowledge base, my photograph (`src/assets/n1/pilot-*`) and the screenshots in `docs/`; the name and the mark "maarkn" / "maarkn.dev"; and anything that would present your site as mine. The fonts (OFL 1.1) and the technology logos (CC0 1.0, marks of their owners) keep their own licences, next to the files. `deploy.yml` needs the variables of the repository's Production environment, and Google accepts it only from this repository: a fork deploys nothing until it builds a production of its own.
 
 ---
 
@@ -274,7 +282,7 @@ src/
 │   ├── fonts/                      # every face, self-hosted, with its licence
 │   ├── manifest.ts · robots.ts · sitemap.ts · favicon.ico
 │   ├── _actions/                   # server actions: contact, auth, admin CRUD, generator
-│   ├── api/                        # chat (streaming assistant), mcp, auth, uploads, Google Calendar callback
+│   ├── api/                        # chat (streaming assistant), mcp, auth, backoffice uploads, Google Calendar callback, Claude Remote updates
 │   ├── admin/                      # the backoffice (no [lang]): 20 routes, see its AGENTS.md
 │   └── [lang]/
 │       ├── layout.tsx              # html, fonts, the boot script, metadata, JSON-LD
@@ -326,7 +334,7 @@ prisma/ · scripts/ · knowledge/
 
 ## License
 
-The source code is released under the [MIT License](./LICENSE). The personal copy, the CV, the knowledge base, the screenshots and the name and mark "maarkn" are © Marco Filho; please do not reuse them without permission (the [`LICENSE`](./LICENSE) lists them). Fonts: Anton, Cascadia Code, DaddyTimeMono, Hubot Sans, Mona Sans and Space Grotesk (OFL 1.1), licences next to the files in `src/app/fonts/`. Technology logos: from [LogoForge](https://github.com/terravidhal/logoforge), drawn by [Simple Icons](https://github.com/simple-icons/simple-icons) and [gilbarbara/logos](https://github.com/gilbarbara/logos) (CC0 1.0); the origin and licence of each file are in `src/components/tech/logos/sources.json`. The marks belong to their owners and only name the technology; no endorsement is implied.
+The source code is released under the [MIT License](./LICENSE), and only the source code. The personal copy, the CV, the knowledge base, the photograph, the screenshots and the name and mark "maarkn" are © Marco Filho; please do not reuse them without permission ([`NOTICE.md`](./NOTICE.md) lists them and where they live). Fonts: Anton, Cascadia Code, DaddyTimeMono, Hubot Sans, Mona Sans and Space Grotesk (OFL 1.1), licences next to the files in `src/app/fonts/`. Technology logos: from [LogoForge](https://github.com/terravidhal/logoforge), drawn by [Simple Icons](https://github.com/simple-icons/simple-icons) and [gilbarbara/logos](https://github.com/gilbarbara/logos) (CC0 1.0); the origin and licence of each file are in `src/components/tech/logos/sources.json`. The marks belong to their owners and only name the technology; no endorsement is implied.
 
 ---
 

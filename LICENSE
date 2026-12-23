@@ -19,22 +19,3 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
-
----
-
-The MIT License above covers the source code only. It does not cover:
-
-- the personal content: the copy of the site and of the CLI version, the
-  dictionaries' text about Marco Filho, his career, projects and availability
-  (`src/dictionaries/`, `src/lib/projects.ts`, `src/lib/timeline.ts`,
-  `src/lib/site.ts`), the CV in `public/cv/`, the knowledge base in `knowledge/`
-  and the screenshots in `docs/`. They are (c) Marco Filho, all rights
-  reserved: do not publish them as yours or reuse them without permission;
-- the name and the mark "maarkn" and "maarkn.dev" (`src/lib/brand.ts` and the
-  icons in `public/favicon/`);
-- the fonts in `src/app/fonts/` (SIL Open Font License 1.1, licences next to
-  each file) and the technology logos in `src/components/tech/logos/` (origin
-  and licence of each in `sources.json`; the marks belong to their owners).
-
-A fork keeps the code and replaces those. The README's "Forking" section says
-where each one lives.
