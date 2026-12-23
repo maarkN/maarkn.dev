@@ -3,7 +3,10 @@ import { mkdir, readdir, readFile, rename, stat, writeFile } from "node:fs/promi
 import { join } from "node:path";
 import { ASSET_HASH, DEFAULT_CHANNEL, isChannel, type Platform, RUNTIME_VERSION } from "./protocol";
 
-/** A mounted volume in production (see docker-compose.prod.yml). */
+/**
+ * A mounted disk in production: `claude-remote-updates` on the app's PVC
+ * (deploy/k8s/app.yaml), or a named volume on a Docker host (docker-compose.prod.yml).
+ */
 export function updatesDir(): string {
   return process.env.CLAUDE_REMOTE_UPDATES_DIR || join(process.cwd(), "claude-remote-updates");
 }

@@ -42,7 +42,9 @@ spec:
               app.kubernetes.io/name: cloudflared
       containers:
         - name: cloudflared
-          image: cloudflare/cloudflared:2026.12.2
+          # By digest, the tag beside it for reading: a tag can be moved, and
+          # this container holds the tunnel's token. Bump both together.
+          image: cloudflare/cloudflared:2026.12.2@sha256:1984c699f48667554b8249e4f4953bf3d217ec20a9f6974a3770fb79712087e4
           args:
             - tunnel
             - --no-autoupdate

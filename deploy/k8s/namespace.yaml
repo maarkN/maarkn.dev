@@ -1,3 +1,8 @@
+# What lives as long as production does, applied by an admin and never by
+# deploy.yml (DEPLOY.md, step 3.9): the namespace and the disk's claim. The
+# deployer has no right on either, so a commit on main cannot create, grow or
+# change a disk.
+#
 # Everything of maarkn.dev lives in this namespace. `restricted` is the strictest
 # Pod Security Standard: every container runs as non-root, without privilege
 # escalation, with every capability dropped and the runtime's seccomp profile.
@@ -9,3 +14,23 @@ metadata:
     app.kubernetes.io/part-of: maarkn
     pod-security.kubernetes.io/enforce: restricted
     pod-security.kubernetes.io/enforce-version: latest
+---
+# One disk for what the app writes: the uploaded images (`uploads`) and the
+# Claude Remote OTA updates (`claude-remote-updates`), the two volumes the droplet
+# had. ReadWriteOnce: the app runs as one replica and is replaced, not rolled.
+# `standard-rwo` creates the disk when the first pod mounts it, and a disk can
+# grow but never shrink.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: maarkn-data
+  namespace: maarkn
+  labels:
+    app.kubernetes.io/name: maarkn-app
+    app.kubernetes.io/part-of: maarkn
+spec:
+  accessModes: ["ReadWriteOnce"]
+  storageClassName: standard-rwo
+  resources:
+    requests:
+      storage: 10Gi

@@ -16,20 +16,29 @@ import { isIP } from "node:net";
  * ---------------------------------------------------------------------------
  * A regra: ULTIMO SALTO CONFIAVEL, nunca o valor mais a esquerda
  * ---------------------------------------------------------------------------
- * Premissa de topologia (ver `docker-compose.prod.yml`): no droplet o container da
- * app nao publica porta (`expose: 5050`, sem `ports:`) e so o Traefik v3.6 o
- * alcanca pela rede `web`. Existe EXATAMENTE UM salto confiavel na frente. O
- * Traefik, na configuracao padrao (sem `forwardedHeaders.trustedIPs`),
- * descarta os `X-Forwarded-*` de origem nao confiavel e reescreve o header com
- * o IP de quem abriu a conexao — e, quando configurado para confiar, APENDA
- * esse IP ao fim da cadeia. Nos dois casos o valor escrito pelo salto
- * confiavel e o ULTIMO da lista. O que o atacante injeta fica sempre a
+ * Premissa de topologia (ver DEPLOY.md, "Kubernetes on GKE"): em producao nada
+ * do site tem endereco publico. O visitante chega pelo Cloudflare, que leva o
+ * pedido pelo tunel ate os pods do cloudflared, e so eles alcancam o app (a
+ * NetworkPolicy do namespace). Existe EXATAMENTE UM salto confiavel na frente:
+ * o Cloudflare APENDA o IP de quem abriu a conexao com ele ao fim do
+ * `X-Forwarded-For` que o cliente mandou, e o cloudflared repassa o header sem
+ * acrescentar nada. Verificado em 2026-12-23 com um eco de cabecalhos atras do
+ * tunel: chega `<o que o cliente mandou>,<IP real>`. O valor escrito pelo
+ * salto confiavel e o ULTIMO da lista. O que o atacante injeta fica sempre a
  * esquerda desse ponto e e ignorado.
  *
+ * Num servidor Docker com `docker-compose.prod.yml`, o salto e o Traefik v3.6,
+ * que na configuracao padrao (sem `forwardedHeaders.trustedIPs`) descarta os
+ * `X-Forwarded-*` de origem nao confiavel e reescreve o header com o IP de quem
+ * abriu a conexao: o ULTIMO elemento tambem. Atras do proxy do Cloudflare esse
+ * IP e o do Cloudflare, e nao o do visitante (DEPLOY.md, "Self-hosting on a
+ * Docker host").
+ *
  * `TRUSTED_PROXY_HOPS` (padrao 1, minimo 1) diz quantos proxies confiaveis
- * existem; com um CDN na frente do Traefik viraria 2 e leriamos o penultimo
- * elemento. Nao ha opcao "0": em NextAuth (e no route handler) nao ha acesso
- * ao IP de conexao do socket, entao o header do proxy e a unica fonte.
+ * existem; com mais um proxy que apende entre o Cloudflare e o app viraria 2 e
+ * leriamos o penultimo elemento. Nao ha opcao "0": em NextAuth (e no route
+ * handler) nao ha acesso ao IP de conexao do socket, entao o header do proxy e
+ * a unica fonte.
  *
  * ---------------------------------------------------------------------------
  * Normalizacao: afrouxar sem reabrir o bypass
@@ -147,7 +156,7 @@ export function trustedClientIp(
   }
 
   // Sem `x-forwarded-for` nao ha proxy na frente (dev local). Em producao o
-  // Traefik sempre escreve o header, entao este ramo nao e alcancavel por quem
-  // passa pelo proxy.
+  // Cloudflare sempre escreve o header, e nada chega ao app sem passar por ele,
+  // entao este ramo nao e alcancavel por quem passa pelo proxy.
   return normalizeIp(request.headers.get("x-real-ip")) ?? UNKNOWN_IP;
 }

@@ -3,22 +3,25 @@ name: PR checks
 # Every pull request -> the same gates a contributor runs locally: lint (with
 # dictionary parity), tests, a build without a database, OpenSpec validation.
 #
-# Why this is not a job in deploy.yml: the deploy job runs on the droplet's own
-# runner and this repository is PUBLIC, so deploy.yml must never react to a pull
-# request (see the header there). A pull request is someone else's code, and
-# everything below executes it: install scripts, tests, the build. So this file
-# only ever runs on throwaway GitHub-hosted machines. Pointing any job here at
-# the droplet's runner would let anyone who opens a pull request run commands
-# on the production host.
+# Why this is not a job in deploy.yml: the deploy job can become the deployer in
+# Google Cloud and this repository is PUBLIC, so deploy.yml must never react to
+# a pull request (see the header there). A pull request is someone else's code,
+# and everything below executes it: install scripts, tests, the build. So this
+# file only ever runs on throwaway GitHub-hosted machines, holding nothing that
+# reaches production.
 #
 # The same reasoning fixes the rest of the file:
 #   - `pull_request`, never `pull_request_target`: the latter runs with the base
 #     repository's credentials.
 #   - the token can only read the contents, and it is not left in .git/config.
+#   - no `id-token: write`: Google would refuse the token anyway (only deploy.yml
+#     on main can become the deployer), and nothing here needs one.
 #   - no secrets are referenced, so a fork's pull request and a branch's behave
 #     alike.
 #   - the end-to-end script (scripts/e2e-site.mjs) stays out: it needs a browser
 #     with a GPU. Run it locally.
+#   - actions pinned to a commit, the version beside it, the same as deploy.yml's:
+#     a tag can be moved, a commit cannot. Bump both files together.
 on:
   pull_request:
     branches: [main, feat/rebranding]
@@ -37,14 +40,14 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false
 
       # pnpm/action-setup reads the version from package.json#packageManager.
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 22
           cache: pnpm

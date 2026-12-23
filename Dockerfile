@@ -26,14 +26,16 @@ FROM base AS builder
 ENV NEXT_TELEMETRY_DISABLED=1
 # NEXT_PUBLIC_* values are inlined into the client bundle at build time, and
 # .env is not part of the build context, so the terminal's ask fallback flag
-# comes in as a build arg (docker-compose.prod.yml forwards it from .env).
+# comes in as a build arg (deploy.yml passes the Production environment's
+# variable; docker-compose.prod.yml forwards it from .env).
 ARG NEXT_PUBLIC_TERMINAL_ASK_FALLBACK=false
 ENV NEXT_PUBLIC_TERMINAL_ASK_FALLBACK=$NEXT_PUBLIC_TERMINAL_ASK_FALLBACK
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 RUN pnpm exec prisma generate
 # Type checking happens in CI, not here — see `typescript.ignoreBuildErrors`
-# in next.config.ts. This host OOM-killed the build during the check.
+# in next.config.ts: the `ci` job runs it before any image is built. The droplet
+# that built this image until 2026-12 OOM-killed the build during the check.
 ENV SKIP_TYPECHECK=1
 RUN pnpm run build
 
@@ -60,9 +62,11 @@ COPY --from=builder /app/node_modules ./node_modules
 # `.next/standalone` is a copy of the project root that Next's file tracer
 # produced, so it drags in everything the runtime has no business holding:
 #  - knowledge/ is the private corpus (CV, project dossiers). It is only needed
-#    by `db:ingest`, which runs from the `builder` stage (see the `migrate`
-#    service in docker-compose.prod.yml), never by `server.js`. It stays in the
-#    build context on purpose -- it is deleted here instead.
+#    by `db:ingest`, never by `server.js`. On a Docker host the ingest runs from
+#    the `builder` stage (the `migrate` service in docker-compose.prod.yml), so
+#    it stays in the build context on purpose -- it is deleted here instead. The
+#    production images never have it: deploy.yml builds from a checkout, where
+#    knowledge/ is git-ignored, and the ingest runs from the owner's machine.
 #  - .env would be the whole production secret set sitting in the image. Today
 #    only a line in .dockerignore keeps it out of the build context; this rm is
 #    the second lock, so a change to .dockerignore cannot silently bake it in.
@@ -72,8 +76,9 @@ COPY --from=builder /app/node_modules ./node_modules
 RUN rm -rf ./knowledge ./docs ./openspec ./.claude \
     && rm -f ./.env ./.env.* ./*.md ./Dockerfile ./docker-compose*.yml
 
-# Writable directories (named volumes in prod): uploaded media and the Claude Remote
-# app's OTA updates. Created here so a fresh volume inherits the nextjs owner.
+# Writable directories (the app's disk on GKE, named volumes on a Docker host):
+# uploaded media and the Claude Remote app's OTA updates. Created here so a fresh
+# volume inherits the nextjs owner.
 RUN mkdir -p /data/uploads /data/claude-remote-updates && chown -R nextjs:nodejs /data
 ENV UPLOAD_DIR=/data/uploads
 ENV CLAUDE_REMOTE_UPDATES_DIR=/data/claude-remote-updates

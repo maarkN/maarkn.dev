@@ -1,6 +1,7 @@
 /**
- * Once, before the deploy that brings the `portfolio_content` migration (DEPLOY.md
- * §7): writes the English text the site shows into the `Project` table.
+ * Once, before the deploy that brings the `portfolio_content` migration: writes
+ * the English text the site shows into the `Project` table. It ran in production
+ * before that deploy, on the droplet, and refuses every database migrated since.
  *
  * Until that deploy the dictionary wins over the database, so the English stored
  * for the projects it knows was never on the site and may be older than what is.
@@ -14,7 +15,8 @@
  * the same reason. Without `--write` it only lists what would change. It refuses
  * a database that already has the migration: there the text is somebody's edit.
  *
- * The whole sequence, with the dump that comes first, is in DEPLOY.md §7:
+ * The whole sequence, with the dump that comes first, is in the DEPLOY.md of
+ * that deploy (`git log -S align-english-text -- DEPLOY.md`), on a Docker host:
  *
  *   docker compose -f docker-compose.prod.yml run --rm -T --entrypoint node migrate \
  *     --input-type=module - [--write] < align-english-text.mjs

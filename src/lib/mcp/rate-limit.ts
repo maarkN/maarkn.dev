@@ -106,7 +106,8 @@ export function hashIp(ip: string): string {
 }
 
 /**
- * IP do cliente atras do Traefik, para rate limit (nunca para autorizacao).
+ * IP do cliente atras do proxy (o Cloudflare), para rate limit (nunca para
+ * autorizacao).
  *
  * Le o ULTIMO salto confiavel da cadeia, jamais o primeiro elemento. O
  * primeiro elemento e escrito pelo CLIENTE: com ele como chave, um

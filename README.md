@@ -12,7 +12,7 @@
 
 ## What's inside
 
-A [Next.js 16](https://nextjs.org) application in TypeScript, styled with CSS tokens and CSS Modules (plus [Tailwind CSS v4](https://tailwindcss.com) in the backoffice), fully internationalized (English and Brazilian Portuguese), self-hosted behind Traefik with Postgres. The public site and the build work without a database.
+A [Next.js 16](https://nextjs.org) application in TypeScript, styled with CSS tokens and CSS Modules (plus [Tailwind CSS v4](https://tailwindcss.com) in the backoffice), fully internationalized (English and Brazilian Portuguese), running on Kubernetes (GKE Autopilot, Google Cloud) with Postgres on Cloud SQL, behind a Cloudflare Tunnel. The public site and the build work without a database.
 
 ### The site
 
@@ -152,7 +152,7 @@ The full spec of every command (arguments, output, errors) lives in [`docs/desig
 | Blog | Ghost CMS Content API (headless, ISR) |
 | Email | Resend (optional) |
 | Tests | Vitest (pure modules and jsdom component tests); end to end over the Chrome DevTools Protocol, with no test framework |
-| Infra | Docker multi-stage image, Traefik v3 (TLS), GitHub Actions deploy to a DigitalOcean droplet |
+| Infra | Docker multi-stage image on GKE Autopilot (Google Cloud), Cloud SQL for PostgreSQL through the Cloud SQL Auth Proxy, Cloudflare Tunnel, GitHub Actions deploy through Workload Identity Federation; Docker Compose with Traefik v3 for a Docker host |
 
 ---
 
@@ -201,7 +201,7 @@ It needs a browser with a GPU, so it is not part of the pull request checks (`.g
 | `OPENAI_API_KEY` | Optional. Enables the real assistant (and the admin generator). Without it, the assistant streams a few canned demo replies. |
 | `OPENAI_MODEL` / `OPENAI_EMBEDDING_MODEL` / `OPENAI_GENERATOR_MODEL` | Optional. Chat model (`gpt-4o-mini`), embedding model (`text-embedding-3-small`) and the generator's model (falls back to `OPENAI_MODEL`). |
 | `CHAT_RATE_MAX` / `CHAT_RATE_WINDOW_MS` / `CHAT_DAILY_MAX` | Optional. Assistant limits: messages per visitor per window (10 / 1 h) and per day site-wide (300). |
-| `CHAT_IP_SALT` | **Recommended in production**, min. 16 chars. Secret salt of the HMAC that pseudonymises the chat visitor's IP; the raw IP is never stored. Missing, the app starts with a random per-process salt and a warning ([`DEPLOY.md` §2](./DEPLOY.md#2-production-env)). |
+| `CHAT_IP_SALT` | **Recommended in production**, min. 16 chars. Secret salt of the HMAC that pseudonymises the chat visitor's IP; the raw IP is never stored. Missing, the app starts with a random per-process salt and a warning ([`DEPLOY.md` §2](./DEPLOY.md#2-production-environment)). |
 | `TRUSTED_PROXY_HOPS` / `LOGIN_TRUSTED_PROXY_HOPS` | Optional, default `1`. How many trusted proxies sit in front of the app; the client IP of every per-IP limit is read from that hop of `X-Forwarded-For`. |
 | `NEXT_PUBLIC_TERMINAL_ASK_FALLBACK` | Optional, default `false`. When `true`, unknown input with three or more words in the CLI version is forwarded to `ask`. Inlined at build time. |
 | `RESEND_API_KEY` | Optional. When set, the contact form sends real emails; without it, the payload is logged server-side. |
@@ -235,7 +235,7 @@ Tests that need a real Postgres run when `TEST_DATABASE_URL` is set (for the con
 
 ### Deploying
 
-The production stack (Docker image, Traefik, Postgres, GitHub Actions → droplet) is documented in [`DEPLOY.md`](./DEPLOY.md), and so are the dump the deploy takes and the way back.
+Production (GKE Autopilot, Cloud SQL, Cloudflare Tunnel, GitHub Actions) is documented in [`DEPLOY.md`](./DEPLOY.md): the recipe that recreates it in a Google Cloud project, the backup the deploy takes before migrating, the way back, and a Docker host as the alternative.
 
 ---
 
@@ -253,10 +253,10 @@ The code is yours to reuse (MIT); what is about me is not. To make the site your
 | **CV** | `public/cv/`, and `cvPath` in `src/lib/site.ts` |
 | **Assistant** | `knowledge/` (not versioned) and the prompt in `src/lib/chat-system-prompt.ts`; then `pnpm db:ingest` |
 | **Themes** | The tokens in `src/app/site.css`, mirrored in [`docs/design/fundamentos.md`](./docs/design/fundamentos.md); `pnpm lint` measures the contrast of each pair |
-| **Domain and deploy** | `APP_DOMAIN` and the rest of [`DEPLOY.md` §2](./DEPLOY.md#2-production-env), the `DEPLOY_APP_DIR` secret and a runner of your own ([§8](./DEPLOY.md#8-ci-cd-github-actions)) |
+| **Domain and deploy** | Your own Google Cloud project, tunnel and GitHub variables, by [`DEPLOY.md` §3](./DEPLOY.md#3-from-zero-in-a-new-google-cloud-project) (the federation's condition names the repository: name yours), or a Docker host ([`DEPLOY.md`](./DEPLOY.md#self-hosting-on-a-docker-host)) |
 | **Variables** | `.env.example` lists everything the app reads; the table above says which are optional |
 
-**What you cannot reuse:** the personal content (the copy about me in the dictionaries and in `src/lib/`, the CV, the knowledge base, the screenshots in `docs/`), the name and the mark "maarkn" / "maarkn.dev", and anything that would present your site as mine. The fonts (OFL 1.1) and the technology logos (CC0 1.0, marks of their owners) keep their own licences, next to the files. `deploy.yml` runs on a self-hosted runner that only the owner of the repository registers: a fork has none until it registers its own.
+**What you cannot reuse:** the personal content (the copy about me in the dictionaries and in `src/lib/`, the CV, the knowledge base, the screenshots in `docs/`), the name and the mark "maarkn" / "maarkn.dev", and anything that would present your site as mine. The fonts (OFL 1.1) and the technology logos (CC0 1.0, marks of their owners) keep their own licences, next to the files. `deploy.yml` needs the variables of the repository's Production environment, and Google accepts it only from this repository: a fork deploys nothing until it builds a production of its own.
 
 ---
 
@@ -298,6 +298,7 @@ src/
 ├── i18n/config.ts
 └── proxy.ts                        # locale routing and the old `?cmd=` addresses
 docs/                               # ADRs, the design of the redesign, the media of this README
+deploy/k8s/                         # the production manifests (GKE), see DEPLOY.md
 openspec/                           # specs and changes (spec-driven)
 plugins/maarkn-dev/                 # the Claude Code plugin over the MCP server
 prisma/ · scripts/ · knowledge/

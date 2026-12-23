@@ -16,8 +16,10 @@
  *
  * To fill in text a row lacks, see `scripts/fill-project-text.ts`.
  *
- *   pnpm db:sync-projects                (local)
+ *   pnpm db:sync-projects                (local; production from your machine,
+ *                                         through a Cloud SQL Auth Proxy: DEPLOY.md §4.4)
  *   docker compose -f docker-compose.prod.yml run --rm --entrypoint sh migrate -c "pnpm db:sync-projects"
+ *                                        (a Docker host)
  */
 import { PrismaClient } from "@prisma/client";
 import { metadataColumns, newRow } from "../src/lib/project-seed";

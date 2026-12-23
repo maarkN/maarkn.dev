@@ -5,8 +5,8 @@
 # Prisma CLI and tsx that the runtime image lacks.
 #
 # Not part of the app's manifests: a Job is immutable, so each deploy creates its
-# own, named by commit. Rendered by `envsubst`:
-#   ${MIGRATE_JOB}         migrate-<short commit>
+# own, named by commit and run. Rendered by deploy/k8s/render.sh:
+#   ${MIGRATE_JOB}         migrate-<short commit>-<run number>-<attempt>
 #   ${MIGRATE_IMAGE}       the `builder` image, same commit as the app
 #   ${CLOUDSQL_INSTANCE}   <project>:<region>:<instance>
 apiVersion: batch/v1
@@ -42,7 +42,8 @@ spec:
         # Native sidecar: the Job completes when `migrate` exits, and the proxy
         # stops with it.
         - name: cloud-sql-proxy
-          image: gcr.io/cloud-sql-connectors/cloud-sql-proxy:2.28.2
+          # The same pin as app.yaml's: change both together.
+          image: gcr.io/cloud-sql-connectors/cloud-sql-proxy:2.28.2@sha256:e2f76afa419dafa07229fdfe7dfaf5814f68c6e4b82658669ef187d90c9c55d0
           restartPolicy: Always
           args:
             - --port=5432
