@@ -5,5 +5,5 @@
 
 ## 2. Produção
 
-- [ ] 2.1 Depois do deploy desta change, desligar o `robots.txt` gerenciado da zona no Cloudflare; verificar com `curl https://maarkn.dev/robots.txt` (sem `Content-Signal`, com `User-Agent: GPTBot` e `Disallow: /`)
-- [ ] 2.2 Lighthouse da home em produção sem o aviso `robots-txt`; verificar a auditoria `robots-txt` com nota 1
+- [x] 2.1 O app serve a lista em produção; verificar com `curl https://maarkn.dev/robots.txt` (`User-Agent: GPTBot` seguido de `Disallow: /` depois do bloco da Cloudflare)
+- [x] 2.2 Decidir o bloco da Cloudflare. Desligar o flag `is_robots_txt_managed` não o tira: ele vem da Bot Preference Sync, que também bloqueia os crawlers de treino na borda. O dono manteve a sync (23/12/2026), e o Lighthouse segue marcando o `Content-Signal`; verificar que `cf bot-management get` mostra `bot_preference_sync_enabled: true` e `ai_training: disallow`
