@@ -334,7 +334,7 @@ prisma/ · scripts/ · knowledge/
 
 ## License
 
-The source code is released under the [MIT License](./LICENSE). The personal copy, the CV, the knowledge base, the photograph, the screenshots and the name and mark "maarkn" are © Marco Filho; please do not reuse them without permission (the [`LICENSE`](./LICENSE) lists them). Fonts: Anton, Cascadia Code, DaddyTimeMono, Hubot Sans, Mona Sans and Space Grotesk (OFL 1.1), licences next to the files in `src/app/fonts/`. Technology logos: from [LogoForge](https://github.com/terravidhal/logoforge), drawn by [Simple Icons](https://github.com/simple-icons/simple-icons) and [gilbarbara/logos](https://github.com/gilbarbara/logos) (CC0 1.0); the origin and licence of each file are in `src/components/tech/logos/sources.json`. The marks belong to their owners and only name the technology; no endorsement is implied.
+The source code is released under the [MIT License](./LICENSE), and only the source code. The personal copy, the CV, the knowledge base, the photograph, the screenshots and the name and mark "maarkn" are © Marco Filho; please do not reuse them without permission ([`NOTICE.md`](./NOTICE.md) lists them and where they live). Fonts: Anton, Cascadia Code, DaddyTimeMono, Hubot Sans, Mona Sans and Space Grotesk (OFL 1.1), licences next to the files in `src/app/fonts/`. Technology logos: from [LogoForge](https://github.com/terravidhal/logoforge), drawn by [Simple Icons](https://github.com/simple-icons/simple-icons) and [gilbarbara/logos](https://github.com/gilbarbara/logos) (CC0 1.0); the origin and licence of each file are in `src/components/tech/logos/sources.json`. The marks belong to their owners and only name the technology; no endorsement is implied.
 
 ---
 

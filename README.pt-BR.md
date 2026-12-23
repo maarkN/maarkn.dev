@@ -334,7 +334,7 @@ prisma/ · scripts/ · knowledge/
 
 ## Licença
 
-O código-fonte é distribuído sob a [Licença MIT](./LICENSE). O texto pessoal, o CV, a base de conhecimento, a fotografia, as capturas e o nome e a marca "maarkn" são © Marco Filho; por favor, não reutilize sem permissão (o [`LICENSE`](./LICENSE) lista cada um). Fontes: Anton, Cascadia Code, DaddyTimeMono, Hubot Sans, Mona Sans e Space Grotesk (OFL 1.1), licenças ao lado dos arquivos em `src/app/fonts/`. Logos de tecnologia: do [LogoForge](https://github.com/terravidhal/logoforge), desenhados pelo [Simple Icons](https://github.com/simple-icons/simple-icons) e pelo [gilbarbara/logos](https://github.com/gilbarbara/logos) (CC0 1.0); a origem e a licença de cada arquivo estão em `src/components/tech/logos/sources.json`. As marcas pertencem aos donos e só nomeiam a tecnologia; nenhum endosso está implícito.
+O código-fonte, e só ele, é distribuído sob a [Licença MIT](./LICENSE). O texto pessoal, o CV, a base de conhecimento, a fotografia, as capturas e o nome e a marca "maarkn" são © Marco Filho; por favor, não reutilize sem permissão (o [`NOTICE.md`](./NOTICE.md) lista cada um e onde fica). Fontes: Anton, Cascadia Code, DaddyTimeMono, Hubot Sans, Mona Sans e Space Grotesk (OFL 1.1), licenças ao lado dos arquivos em `src/app/fonts/`. Logos de tecnologia: do [LogoForge](https://github.com/terravidhal/logoforge), desenhados pelo [Simple Icons](https://github.com/simple-icons/simple-icons) e pelo [gilbarbara/logos](https://github.com/gilbarbara/logos) (CC0 1.0); a origem e a licença de cada arquivo estão em `src/components/tech/logos/sources.json`. As marcas pertencem aos donos e só nomeiam a tecnologia; nenhum endosso está implícito.
 
 ---
 
