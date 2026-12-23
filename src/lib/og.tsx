@@ -289,7 +289,8 @@ export type SiteOgCard = {
 
 const PAD = { x: 72, top: 60, bottom: 54 } as const;
 
-function Mark({ height }: { height: number }) {
+/** The mark in its own orange; the repository's social preview (scripts/social-preview.tsx) draws it too. */
+export function Mark({ height }: { height: number }) {
   return (
     <svg width={(height * MARK.width) / MARK.height} height={height} viewBox={MARK.viewBox}>
       <path d={MARK.path} fill={OG_N1.brand} />
@@ -298,7 +299,7 @@ function Mark({ height }: { height: number }) {
 }
 
 /** The kicker's three stripes: 24×12 parallelograms leaning like the mark (`skew(-28deg)`). */
-function Stripes() {
+export function Stripes() {
   const lean = 12 * Math.tan((28 * Math.PI) / 180);
   return (
     <svg width={3 * 13 + lean + 10} height={12} viewBox={`0 0 ${3 * 13 + lean + 10} 12`} style={{ marginRight: 16 }}>
