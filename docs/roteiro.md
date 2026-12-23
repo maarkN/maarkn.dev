@@ -24,6 +24,7 @@ Independentes das demais; entram quando aprovadas. Depois de cada merge, trazer 
 | `infra-02-next-upgrade` | infra-01 |
 | `infra-03-cdn-html-cache` | infra-01; vem antes da infra-02 |
 | `infra-04-gke-deploy` | infra-01 |
+| `seo-01-robots` | infra-04 (a produção atrás do túnel, onde o `robots.txt` gerenciado da Cloudflare aparece) |
 
 ## Trilha B: `feat/rebranding`
 
