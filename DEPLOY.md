@@ -78,8 +78,9 @@ shows.
 ## 2. Production environment
 The app reads its environment from the Secret `maarkn-env`, in the namespace
 `maarkn`. It exists only in the cluster. Write the values in a file **outside any
-repository**, one `KEY=value` per line and no quotes (`--from-env-file` keeps them
-literally), create the Secret from it and delete the file:
+repository**, one `KEY=value` per line, with no quotes and no comment after a value
+(`--from-env-file` keeps both as part of the value; a comment goes on a line of its
+own), create the Secret from it and delete the file:
 
 ```dotenv
 # --- database: the Cloud SQL Auth Proxy beside the app (never the instance's IP) ---
@@ -92,11 +93,15 @@ AUTH_SECRET=<openssl rand -base64 32>
 OPENAI_API_KEY=sk-...
 OPENAI_MODEL=gpt-4o-mini
 OPENAI_EMBEDDING_MODEL=text-embedding-3-small
-# OPENAI_GENERATOR_MODEL=gpt-4o   # optional: nicer generator output
-# CHAT_RATE_MAX=10                # optional: messages per visitor per window
-# CHAT_RATE_WINDOW_MS=3600000     # optional: that window (1 h)
-# CHAT_DAILY_MAX=300              # optional: messages per day, site-wide
-CHAT_IP_SALT=<openssl rand -base64 32>   # strongly recommended: see the note below
+# optional: nicer generator output
+# OPENAI_GENERATOR_MODEL=gpt-4o
+# optional: messages per visitor per window, and that window (1 h)
+# CHAT_RATE_MAX=10
+# CHAT_RATE_WINDOW_MS=3600000
+# optional: messages per day, site-wide
+# CHAT_DAILY_MAX=300
+# strongly recommended: see the note below
+CHAT_IP_SALT=<openssl rand -base64 32>
 
 # --- MCP server (/api/mcp) ---
 MCP_KEY_PEPPER=<openssl rand -base64 48>
@@ -112,8 +117,10 @@ MCP_KEY_PEPPER=<openssl rand -base64 48>
 # GOOGLE_CALENDAR_REDIRECT_URI=https://maarkn.dev/api/admin/google-calendar/callback
 
 # --- optional ---
-# CLAUDE_REMOTE_UPDATES_TOKEN=<openssl rand -base64 32>      # publishes Claude Remote OTA updates to any channel
-# CLAUDE_REMOTE_UPDATES_DEV_TOKEN=<openssl rand -base64 32>  # only the `development` channel (kept in GitHub Actions)
+# publishes Claude Remote OTA updates to any channel
+# CLAUDE_REMOTE_UPDATES_TOKEN=<openssl rand -base64 32>
+# only the `development` channel (kept in GitHub Actions)
+# CLAUDE_REMOTE_UPDATES_DEV_TOKEN=<openssl rand -base64 32>
 RESEND_API_KEY=
 GHOST_URL=
 GHOST_CONTENT_API_KEY=
@@ -301,7 +308,7 @@ gcloud iam workload-identity-pools providers create-oidc maarkn-dev \
   --location=global --workload-identity-pool=github \
   --issuer-uri=https://token.actions.githubusercontent.com \
   --attribute-mapping="google.subject=assertion.sub,attribute.repository_id=assertion.repository_id,attribute.repository_owner_id=assertion.repository_owner_id,attribute.ref=assertion.ref,attribute.workflow_ref=assertion.job_workflow_ref" \
-  --attribute-condition="assertion.repository_id == '$REPO_ID' && assertion.repository_owner_id == '$OWNER_ID' && assertion.ref == 'refs/heads/main' && assertion.job_workflow_ref.startsWith('maarkN/maarkn.dev/.github/workflows/deploy.yml@refs/heads/main')"
+  --attribute-condition="assertion.repository_id == '$REPO_ID' && assertion.repository_owner_id == '$OWNER_ID' && assertion.ref == 'refs/heads/main' && assertion.job_workflow_ref == 'maarkN/maarkn.dev/.github/workflows/deploy.yml@refs/heads/main'"
 
 gcloud iam service-accounts create maarkn-deployer --display-name="maarkn.dev deploy (GitHub Actions)"
 DEPLOYER="maarkn-deployer@$PROJECT.iam.gserviceaccount.com"
@@ -320,11 +327,18 @@ gcloud projects add-iam-policy-binding "$PROJECT" --member="serviceAccount:$DEPL
 # the backup before every migration, on this instance only
 gcloud iam roles create maarknSqlBackup --project="$PROJECT" --title="maarkn.dev SQL backup" --stage=GA \
   --permissions=cloudsql.backupRuns.create,cloudsql.backupRuns.get,cloudsql.backupRuns.list,cloudsql.instances.get
+# Cloud SQL checks a backup's permissions on the backup run, a resource under the
+# instance (`.../instances/maarkn-pg/backupRuns/<id>`), so this condition takes the
+# instance and what lives under it; `$SQL_ONLY` would refuse every backup.
+SQL_TREE="expression=resource.name == \"projects/$PROJECT/instances/maarkn-pg\" || resource.name.startsWith(\"projects/$PROJECT/instances/maarkn-pg/\"),title=maarkn-pg-only"
 gcloud projects add-iam-policy-binding "$PROJECT" --member="serviceAccount:$DEPLOYER" \
-  --role="projects/$PROJECT/roles/maarknSqlBackup" --condition="$SQL_ONLY"
+  --role="projects/$PROJECT/roles/maarknSqlBackup" --condition="$SQL_TREE"
 ```
 The deployer cannot delete a backup, an image or anything in the cluster, read a
-Secret, or open a shell in a pod.
+Secret through the API, or open a shell in a pod. It can create Jobs and Deployments
+in the namespace, and a pod can mount a Secret: what keeps the Secrets in is that
+the deployer's credentials exist only inside a run of `deploy.yml` on `main`, which
+applies only what `render.sh` renders from the repository.
 
 ### 3.8 The tunnel
 A remotely managed tunnel: its routes live in Cloudflare, and the pods need only
@@ -360,6 +374,24 @@ kubectl -n maarkn annotate serviceaccount maarkn-app iam.gke.io/gcp-service-acco
 ```
 
 ### 3.10 The data
+**Moving from a production that is running** (another project or account): take its
+data out first, with the old cluster's credentials, into a folder outside any
+repository, and delete the copies once the new production answers. The database,
+read only, through [§4.4](#44-from-your-machine-seed-knowledge-base-projects)'s
+proxy pointed at the old instance (a `pg_dump` 17; libpq refuses `?schema=public`):
+```bash
+pg_dump -Fc -d "${DATABASE_URL%%\?*}" > <folder>/maarkn.dump
+```
+and what the app wrote on its disk, the uploaded images and the Claude Remote OTA
+updates:
+```bash
+kubectl -n maarkn exec deploy/maarkn-app -c app -- \
+  tar -C /data -cf - uploads claude-remote-updates > <folder>/maarkn-data.tar
+```
+The dump goes in below; the images go in by [§4.3](#43-the-uploaded-images) (and
+the updates the same way, into `/data/claude-remote-updates`) once the first deploy
+has mounted the disk.
+
 Restore the dump into the empty database now, before the first deploy
 ([§4.1](#41-restoring-a-dump)): the migrate Job of an empty database creates the
 schema, and a dump does not restore over it. For a new site with no data, skip this
@@ -403,9 +435,12 @@ v GCP_WIF_PROVIDER "projects/$NUMBER/locations/global/workloadIdentityPools/gith
 v GCP_DEPLOYER_SA "$DEPLOYER"
 v APP_GSA "$APP_GSA"
 # optional: NEXT_PUBLIC_TERMINAL_ASK_FALLBACK (default false), SITE_URL (default https://maarkn.dev)
+# only main may deploy to the environment, a third lock beside the job's `if` and the federation
+gh api -X PUT repos/maarkN/maarkn.dev/environments/Production --input - <<<'{"deployment_branch_policy":{"protected_branches":false,"custom_branch_policies":true}}'
+gh api -X POST repos/maarkN/maarkn.dev/environments/Production/deployment-branch-policies -f name=main -f type=branch
 ```
-The environment has no protection rule: every push to `main` deploys. Add *required
-reviewers* there for a manual gate before each release.
+Every push to `main` deploys, with no one to approve it. Add *required reviewers* to
+the environment for a manual gate before each release.
 
 ### 3.14 The disk's snapshots
 `standard-rwo` creates the disk only when the first pod mounts it, so this comes
@@ -576,8 +611,10 @@ The corpus in the database today is the one in the backup of 2026-12-23.
    6. **migrates**: a Job `migrate-<commit>-<run>-<attempt>` from the `migrate` image,
       with the proxy as a sidecar, runs `prisma migrate deploy` and then
       `fill-project-text.ts` ([§7](#7-project-text)), and the step prints its logs. If it
-      fails, the deploy stops there with the previous version still serving; the Job
-      and its logs stay a week;
+      fails, the deploy stops there with the previous version still serving. The step
+      prints the logs, the pod's description and the Job's events: a Job that reached
+      its 15-minute deadline has no pod left to read, and a finished Job is removed
+      after a week;
    7. applies `network-policy.yaml`, `app.yaml` and `cloudflared.yaml`, with the
       images pinned by digest, and waits for both rollouts;
    8. asks for `/robots.txt` through Cloudflare, as a visitor would.
@@ -754,8 +791,9 @@ NEW=maarkn-pg-<date>
 NEW_ONLY="expression=resource.name == \"projects/$PROJECT/instances/$NEW\" && resource.type == \"sqladmin.googleapis.com/Instance\",title=$NEW-only"
 gcloud projects add-iam-policy-binding "$PROJECT" --member="serviceAccount:$APP_GSA" \
   --role=roles/cloudsql.client --condition="$NEW_ONLY"
+NEW_TREE="expression=resource.name == \"projects/$PROJECT/instances/$NEW\" || resource.name.startsWith(\"projects/$PROJECT/instances/$NEW/\"),title=$NEW-only"
 gcloud projects add-iam-policy-binding "$PROJECT" --member="serviceAccount:$DEPLOYER" \
-  --role="projects/$PROJECT/roles/maarknSqlBackup" --condition="$NEW_ONLY"
+  --role="projects/$PROJECT/roles/maarknSqlBackup" --condition="$NEW_TREE"
 gh variable set CLOUDSQL_INSTANCE --env Production --repo maarkN/maarkn.dev --body "$PROJECT:$REGION:$NEW"
 gh workflow run deploy.yml --ref main
 ```

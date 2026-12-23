@@ -26,7 +26,7 @@ On 2026-12-23 the DigitalOcean droplet that ran everything (Docker Compose, a sh
 
 ### Security
 
-- The deployer holds no key, and inside the cluster only a Role that an admin applies: no Secret, no `exec`, no `delete`. The namespace enforces Pod Security "restricted", and the workflow's actions are pinned to commits.
+- The deployer holds no key, and inside the cluster only a Role that an admin applies: no Secret through the API, no `exec`, no `delete`. The namespace enforces Pod Security "restricted", and the workflow's actions are pinned to commits.
 - The client IP of every per-IP limit is still the last hop of `X-Forwarded-For`: behind the tunnel it is the visitor's real IP (Cloudflare appends it, cloudflared adds nothing), checked on 2026-12-23, so `TRUSTED_PROXY_HOPS` stays `1`.
 
 ## [2.0.0] — terminal — 2026-09-16

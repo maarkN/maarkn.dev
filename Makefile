@@ -30,7 +30,7 @@ help: ## Show this help
 		| awk 'BEGIN{FS=":.*?## "}{printf "  \033[36m%-13s\033[0m %s\n", $$1, $$2}'
 
 # --- lifecycle ---
-up: ## Build & start postgres + app (TLS: shared Traefik in /srv/traefik)
+up: ## Build & start postgres + app (TLS: a Traefik already on the host's `web` network)
 	$(COMPOSE) up -d --build
 
 down: ## Stop & remove containers (volumes/data are kept)

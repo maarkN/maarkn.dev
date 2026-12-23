@@ -37,8 +37,8 @@
 
 ## 5. Depois do merge e decisões do dono
 
-- [ ] 5.1 Um admin aplica `namespace.yaml` e `rbac.yaml` renderizados com `DEPLOYER_GSA`; verificar com `kubectl auth can-i --as=<deployer> create jobs.batch -n maarkn` (yes) e `get secrets` (no)
-- [ ] 5.2 As variáveis do ambiente Production (D12); verificar com `gh variable list --env Production`
+- [x] 5.1 Um admin aplica `namespace.yaml` e `rbac.yaml` renderizados com `DEPLOYER_GSA`; verificar com `kubectl auth can-i --as=<deployer> create jobs.batch -n maarkn` (yes) e `get secrets` (no)
+- [x] 5.2 As variáveis do ambiente Production (D12); verificar com `gh variable list --env Production`
 - [ ] 5.3 Primeiro deploy pelo pipeline, no merge; verificar: execução verde, um backup `pre-deploy <commit>` em `gcloud sql backups list`, o Job com "No pending migrations to apply", a imagem do commit do merge no Deployment e o teste pelo Cloudflare com 200
 - [ ] 5.4 Atualizar no backoffice o texto publicado do projeto maarkn.dev, que o dicionário não muda (ADR 0003); verificar em `/en/projects/maarkn-dev` e `/pt-BR/projects/maarkn-dev`
 - [ ] 5.5 Republicar as atualizações OTA do Claude Remote, perdidas com o droplet; verificar com um pedido de manifesto em `/api/claude-remote/updates/` que responde com a atualização
