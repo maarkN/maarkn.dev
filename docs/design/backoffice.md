@@ -1,6 +1,6 @@
 # Telas do backoffice
 
-Mesma linguagem do site, com volume mais baixo: uma folha única sobre planos diagonais. Rotas em inglês, sem prefixo de idioma; interface em PT e EN, com troca no menu da conta e início pelo idioma do site. Três temas.
+A linguagem do holograma ([fundamentos.md](./fundamentos.md), [moldura.md](./moldura.md)), que foi a do site antes do N1, com volume mais baixo: uma folha única sobre planos diagonais. Rotas em inglês, sem prefixo de idioma; interface em PT e EN, com troca no menu da conta e início pelo idioma do site. Três temas.
 
 ## Navegação
 
@@ -46,7 +46,7 @@ Semana de segunda a sexta, com os calendários escolhidos. Compromissos do calen
 
 ![Editor](./screens/backoffice-editor-de-projeto.webp)
 
-- **Lista** com o controle "Caso na home" (três, com aviso ao tentar o quarto).
+- **Lista** com o controle "Caso de sucesso" (três, com aviso ao tentar o quarto): os casos abrem o Resumo em 1 minuto e, quando também são destaque, os destaques da lista de projetos.
 - **Editor** em PT e EN com prévia ao vivo (card, topo e entregas), galeria e texto do caso.
 - **Rascunhos:** projeto com rascunho aberto mostra a comparação com o que está no ar, e os botões publicar e descartar.
 

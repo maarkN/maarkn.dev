@@ -1,0 +1,1076 @@
+/* ════════════════════════════════════════════════
+   The chrome of N1 (src/components/n1/chrome): the top, the phone menu, the
+   Rádio button, the foot and the skip link. Measures of the prototype's
+   base.css and responsive.css; colours from the tokens of src/app/n1.css.
+
+   Each piece is `n1-root n1-island`: it has N1's tokens and leaves the
+   document's colours alone, and it does not go to paper (n1.css, print).
+   What only works with JavaScript carries `data-js` and stays invisible, in
+   its place, until the piece is `data-ready`: nothing shows as if it worked,
+   and nothing moves when it starts to.
+   ════════════════════════════════════════════════ */
+
+/* ── the layout around the pages ─────────────────────────────────────────
+   `--foot-room` is the height of the foot, which the foot writes here
+   (footer.tsx): on the home the contact section keeps it free, and the foot
+   lies there. Without JavaScript, a measure that holds it. */
+.shell {
+  --foot-room: 124px;
+}
+@media (max-width: 760px) {
+  .shell {
+    --foot-room: 230px;
+  }
+}
+
+.skip {
+  position: fixed;
+  top: 8px;
+  left: 12px;
+  z-index: var(--z-skip);
+  translate: 0 -150%;
+  padding: 12px;
+  background: var(--white);
+  color: #000;
+  font-family: var(--face-text);
+  font-weight: 600;
+}
+.skip:focus {
+  translate: 0 0;
+}
+
+/* ── the top ──────────────────────────────────────────────────────────── */
+.mast {
+  position: fixed;
+  z-index: var(--z-mast);
+  top: 0;
+  left: 0;
+  right: 0;
+  font-family: var(--face-text);
+  color: var(--text);
+  background: linear-gradient(#08090be6, transparent);
+  transition: background-color 0.25s;
+  /* Its `view-transition-name` is inline (masthead.tsx): a CSS module would
+     rename it, and n1.css, which keeps it still while the page passes, would
+     not find it. */
+}
+.mast[data-scrolled],
+.mast[data-expanded] {
+  background-color: #0a0b0df5;
+  backdrop-filter: blur(16px);
+}
+/* Without scripts nothing marks it scrolled: solid from the start, so its
+   words never lie on the paper sections, or on their text, as they pass. */
+@media (scripting: none) {
+  .mast {
+    background-color: #0a0b0df5;
+    backdrop-filter: blur(16px);
+  }
+}
+.mast:not([data-ready]) [data-js] {
+  visibility: hidden;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: var(--head);
+  gap: 2.5vw;
+}
+
+/* 44 px tall, as the other targets of the top and the foot: the words alone
+   are 16 to 25 px. */
+.brand,
+.footBrand {
+  display: flex;
+  flex: none;
+  align-items: center;
+  min-height: 44px;
+  gap: 11px;
+  font-size: var(--size-brand);
+  line-height: 1;
+  letter-spacing: -0.064em;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.mark {
+  display: block;
+  flex: none;
+  width: 2.36em;
+  height: auto;
+  aspect-ratio: 76 / 32;
+}
+.brandName {
+  font-weight: 700;
+}
+
+.nav,
+.controls {
+  display: flex;
+  align-items: center;
+  font-size: var(--size-nav);
+  letter-spacing: -0.018em;
+  font-weight: 600;
+}
+.nav {
+  gap: clamp(24px, 2.5vw, 56px);
+  margin-left: 3vw;
+}
+.item {
+  position: relative;
+  padding: 12px 0;
+  color: var(--nav);
+  white-space: nowrap;
+  transition: color 0.2s;
+}
+.item::after {
+  position: absolute;
+  content: "";
+  height: 2px;
+  bottom: 6px;
+  left: 0;
+  right: 0;
+  background: var(--orange);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.28s var(--ease);
+}
+.item[aria-current]::after,
+.item:hover::after {
+  transform: scaleX(1);
+}
+/* High contrast paints every background as the page's: the line of the current
+   item is drawn in the text's colour. */
+@media (forced-colors: active) {
+  .item::after {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
+}
+
+/* "Resumo", with the fast lap: the orange dot runs the track. */
+.overview {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  white-space: nowrap;
+  letter-spacing: inherit;
+  font-weight: 600;
+  color: var(--text);
+  transition: color var(--dur-color);
+}
+.lap {
+  position: relative;
+  display: block;
+  flex: none;
+  width: 39px;
+  aspect-ratio: 80 / 42;
+  color: #fff;
+  transition: color var(--dur-color);
+}
+.lap svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+/* As big as the drawing: `translate` in % of itself is a point of the track
+   (the keyframes at the end of this file). At rest, the start of the track. */
+.lapDot {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transform: translate(11.25%, 66.67%);
+  animation: lap 4s linear infinite;
+}
+.lapDot::before {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 12.5%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  content: "";
+  border-radius: 50%;
+  background: #ff5b1b;
+  box-shadow: 0 0 2px #ff4e00;
+}
+.overview:hover,
+.overview:hover .lap {
+  color: var(--orange);
+}
+
+/* What the phone menu adds after the sections. */
+.menuMore {
+  display: none;
+}
+
+.controls {
+  gap: clamp(18px, 1.75vw, 36px);
+}
+.controls > button {
+  min-height: 44px;
+}
+
+.search {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  min-height: 44px;
+  color: var(--nav);
+  font-size: 1.15em;
+  transition: color var(--dur-color);
+}
+.search:hover {
+  color: var(--orange);
+}
+
+.sound {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  white-space: nowrap;
+  font-size: 0.91em;
+  transition: color var(--dur-color);
+}
+.sound:hover,
+.language:hover {
+  color: var(--orange);
+}
+.wave {
+  display: flex;
+  align-items: center;
+  gap: 2.5px;
+  height: 19px;
+  color: var(--orange);
+}
+.wave i {
+  width: 2px;
+  height: 24%;
+  border-radius: 2px;
+  background: currentColor;
+  animation: wave 0.72s infinite alternate ease-in-out;
+  animation-play-state: paused;
+}
+.wave i:nth-child(2n) {
+  height: 65%;
+  animation-delay: -0.4s;
+}
+.wave i:nth-child(3n) {
+  height: 46%;
+  animation-delay: -0.65s;
+}
+.wave i:nth-child(4) {
+  height: 90%;
+  animation-delay: -0.2s;
+}
+.sound[aria-pressed="true"] .wave i {
+  animation-play-state: running;
+}
+@keyframes wave {
+  from {
+    transform: scaleY(0.4);
+  }
+  to {
+    transform: scaleY(1.65);
+  }
+}
+
+.language {
+  display: grid;
+  place-items: center;
+  min-width: 26px;
+  min-height: 44px;
+  text-align: center;
+  transition: color var(--dur-color);
+}
+
+.contact {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 15px;
+  min-height: 43px;
+  padding: 0 1.42em;
+  border-radius: var(--radius-pill);
+  background: #f5f4f0;
+  color: #121212;
+  line-height: 1.2;
+  white-space: nowrap;
+  transition:
+    scale var(--dur-press) ease-out,
+    background-color var(--dur-color);
+}
+.contact:hover {
+  background: var(--orange);
+}
+.contact:active,
+.overview:active,
+.radio:active {
+  scale: 0.96;
+}
+.contact svg {
+  transition: transform var(--dur-icon) var(--ease);
+}
+.contact:hover svg {
+  transform: translate(2px, -2px);
+}
+
+.menu {
+  display: none;
+}
+
+.reading {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  background: var(--orange);
+  transform: scaleX(var(--read, 0));
+  transform-origin: left;
+}
+
+/* Between 1031 and 1500 px everything stays in one line (spec "Topo"). */
+@media (min-width: 1031px) and (max-width: 1500px) {
+  .nav {
+    margin-left: 0;
+    gap: 2vw;
+  }
+  .head {
+    gap: 1.5vw;
+  }
+}
+@media (max-width: 1200px) {
+  .head {
+    gap: 20px;
+  }
+  .nav {
+    gap: 1.8vw;
+    margin-left: 0;
+  }
+  .controls {
+    gap: 17px;
+  }
+}
+/* The prototype hid "Engenharia" here; the spec keeps every item, so the
+   words of the sound and the room around them give the space instead. */
+@media (min-width: 1031px) and (max-width: 1260px) {
+  .head {
+    gap: 1vw;
+  }
+  .nav {
+    gap: 1.45vw;
+  }
+  .controls {
+    gap: 1.2vw;
+  }
+  .brand {
+    gap: 8px;
+  }
+  .lap {
+    width: 32px;
+  }
+  .soundWords {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .sound {
+    min-width: 28px;
+  }
+  .contact {
+    gap: 10px;
+    padding: 0 1.05em;
+  }
+}
+
+/* ── the phone menu, below 1031 px ──────────────────────────────────────── */
+@media (max-width: 1030px) {
+  .nav {
+    display: none;
+  }
+  .search {
+    display: none;
+  }
+  .menu {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: 36px;
+  }
+  .menu i {
+    width: 24px;
+    height: 1.5px;
+    background: #fff;
+    transition: transform 0.28s;
+  }
+  .mast[data-expanded] .menu i:first-child {
+    transform: translateY(3.75px) rotate(42deg);
+  }
+  .mast[data-expanded] .menu i:last-child {
+    transform: translateY(-3.75px) rotate(-42deg);
+  }
+  .mast[data-expanded] .nav {
+    display: grid;
+    position: absolute;
+    inset: 100% calc(-1 * var(--gutter)) auto;
+    gap: 0;
+    margin: 0;
+    padding: 12px var(--gutter) 34px;
+    background: #0a0b0dfc;
+    box-shadow: 0 25px 55px #0006;
+    max-height: calc(100dvh - var(--head));
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+  .mast[data-expanded] .item {
+    border-top: 1px solid var(--line);
+    font-size: 24px;
+    letter-spacing: -0.04em;
+    animation: enter-text 0.29s both;
+  }
+  .mast[data-expanded] .item::after {
+    display: none;
+  }
+  /* Current by the colour and by `aria-current`, read with the item. */
+  .mast[data-expanded] .item[aria-current] {
+    color: var(--orange);
+  }
+  .mast[data-expanded] .overview {
+    font-size: 22px;
+    letter-spacing: -0.03em;
+    padding: 10px 0 18px;
+    animation: enter-text 0.29s both;
+  }
+  .mast[data-expanded] .menuMore {
+    display: grid;
+    gap: 6px;
+    margin-top: 6px;
+    padding-top: 16px;
+    border-top: 1px solid var(--line);
+    animation: enter-text 0.29s 0.04s both;
+  }
+  .menuSearch {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    font-size: 18px;
+    color: var(--nav);
+  }
+  .menuPages {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 22px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 16px;
+    font-weight: 500;
+    color: var(--text-2);
+  }
+  .menuPages a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+  }
+  .menuPages a[aria-current],
+  .menuSearch:hover,
+  .menuPages a:hover {
+    color: var(--orange);
+  }
+}
+@keyframes enter-text {
+  from {
+    transform: translateY(14px);
+    opacity: 0;
+    filter: blur(4px);
+  }
+}
+
+@media (max-width: 760px) {
+  .brand {
+    gap: 7px;
+  }
+  .mast[data-scrolled] .brandName {
+    display: none;
+  }
+  .controls {
+    gap: 13px;
+  }
+  .head {
+    gap: 8px;
+  }
+  .contact {
+    min-height: 34px;
+    font-size: 13px;
+    padding: 0 13px;
+    gap: 6px;
+  }
+  .contact svg {
+    display: none;
+  }
+  /* Only the bars are seen; the words stay its name. */
+  .soundWords {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .sound {
+    min-width: 28px;
+  }
+  .wave {
+    gap: 2px;
+  }
+  .menu {
+    width: 27px;
+  }
+  .language {
+    font-size: 13px;
+    min-width: 24px;
+  }
+}
+@media (max-width: 390px) {
+  .brand {
+    font-size: 16px;
+  }
+  .contact {
+    font-size: 12px;
+  }
+  .controls {
+    gap: 10px;
+  }
+}
+@media (max-width: 365px) {
+  .brandName {
+    display: none;
+  }
+  .controls {
+    gap: 7px;
+  }
+  .contact {
+    padding: 0 9px;
+  }
+}
+
+/* ── the Rádio button ─────────────────────────────────────────────────── */
+/* Two buttons, one shown at a time (radio-trigger.tsx): the full one, with
+   the name, at the bottom right; and `.compact`, the icon in a circle, once
+   the top is scrolled: in the corner, or up in the top on a phone. Neither
+   box ever changes, by scroll or by width, so passing from one to the other
+   is opacity and scale only and the page never shifts (spec `site-motion`,
+   "Movimento sem deslocar a página"). The one not shown is `visibility:
+   hidden`: out of the focus order, of the reader and of the pointer. */
+.radio {
+  position: fixed;
+  right: clamp(24px, 3.2vw, 80px);
+  bottom: clamp(24px, 4vh, 50px);
+  z-index: var(--z-radio);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  height: 48px;
+  padding: 0 20px;
+  border: 1px solid #ffffff4d;
+  border-radius: var(--radius-chip);
+  background: #111317dc;
+  color: #f7f7f6;
+  font-family: var(--face-text);
+  font-size: 15px;
+  letter-spacing: -0.02em;
+  font-weight: 600;
+  backdrop-filter: blur(15px);
+  box-shadow: 0 6px 24px #0002;
+  /* The full one folds towards the corner where the compact one opens. */
+  transform-origin: 100% 50%;
+  transition:
+    opacity 240ms var(--ease),
+    transform 320ms var(--ease),
+    visibility 0s,
+    scale var(--dur-press) ease-out,
+    border-color var(--dur-color),
+    background-color var(--dur-color);
+  /* `view-transition-name` inline, as the top's (radio-trigger.tsx). */
+}
+.radio svg {
+  color: var(--ice);
+  font-size: 18px;
+}
+.radio:hover {
+  border-color: var(--ice);
+  background: #191d21;
+}
+/* The ping: a ring that grows 10 px past the edge and fades, twice. Only
+   `scale` and `opacity` change, so it runs off the main thread while the page
+   hydrates (a growing `box-shadow` repainted every frame for 8 s). */
+.radio::after {
+  /* 20 px over the 114 × 48 of the full button, and the 46 of the circle. */
+  --ping-x: 1.175;
+  --ping-y: 1.417;
+  position: absolute;
+  inset: -1px;
+  content: "";
+  border: 2px solid #89eedb88;
+  border-radius: inherit;
+  opacity: 0;
+  animation: ping 4s ease-out 1.6s 2;
+  pointer-events: none;
+}
+.radio.compact::after {
+  --ping-x: 1.435;
+  --ping-y: var(--ping-x);
+}
+@keyframes ping {
+  0% {
+    opacity: 1;
+    scale: 1;
+  }
+  45%,
+  100% {
+    opacity: 0;
+    scale: var(--ping-x) var(--ping-y);
+  }
+}
+.radio.compact {
+  width: 46px;
+  height: 46px;
+  right: max(10px, calc(2.95vw - 23px));
+  padding: 0;
+  transform-origin: 50% 50%;
+}
+/* The form that is not shown: it fades and folds, then leaves the page. */
+:global(:root[data-n1-scrolled]) .radio:not(.compact),
+:global(:root:not([data-n1-scrolled])) .compact {
+  opacity: 0;
+  transform: scale(0.6);
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity 160ms var(--ease),
+    transform 240ms var(--ease),
+    visibility 0s 240ms,
+    scale var(--dur-press) ease-out,
+    border-color var(--dur-color),
+    background-color var(--dur-color);
+}
+@media (min-width: 761px) and (max-width: 1120px) {
+  .radio.compact {
+    width: 38px;
+    height: 38px;
+    right: 3px;
+  }
+}
+@media (min-width: 761px) and (max-height: 740px) {
+  .radio {
+    bottom: 19px;
+  }
+}
+@media (max-width: 1030px) {
+  .radio {
+    width: 48px;
+    padding: 0;
+  }
+  .radio::after {
+    --ping-x: var(--ping-y);
+  }
+  .radioWords {
+    display: none;
+  }
+}
+@media (max-width: 760px) {
+  .radio {
+    right: var(--gutter);
+    bottom: max(16px, env(safe-area-inset-bottom));
+    width: 44px;
+    height: 44px;
+    transform-origin: 50% 50%;
+  }
+  /* Up in the top, beside the mark, whose name gives it the room. */
+  .radio.compact {
+    top: calc((var(--head) - 41px) / 2);
+    left: calc(var(--gutter) + 53px);
+    right: auto;
+    bottom: auto;
+    z-index: var(--z-radio-top);
+    width: 41px;
+    height: 41px;
+    background: #16181c;
+  }
+  .radio.compact::after {
+    display: none;
+  }
+  /* An inner page has text from its first screen to the bottom of it, where
+     the full button would lie on a line or a link (spec site-chrome, "Botão
+     do Rádio"): there the Rádio starts in the top, as once scrolled, and the
+     mark gives it the room of its name. The home's opening leaves the corner
+     free. radio-trigger.tsx knows the same rule (`compactShown`). */
+  :global(:root:has(#content:not([data-home]))) .radio:not(.compact) {
+    opacity: 0;
+    transform: scale(0.6);
+    visibility: hidden;
+    pointer-events: none;
+  }
+  :global(:root:has(#content:not([data-home]))) .radio.compact {
+    opacity: 1;
+    transform: none;
+    visibility: visible;
+    pointer-events: auto;
+  }
+  :global(:root:has(#content:not([data-home]))) .mast .brandName {
+    display: none;
+  }
+}
+/* The phone menu is open: the button would sit on it. */
+:global(:root[data-n1-menu]) .radio {
+  visibility: hidden;
+}
+
+/* ── the foot ─────────────────────────────────────────────────────────── */
+.foot {
+  position: relative;
+  z-index: 1;
+  padding-bottom: 32px;
+  font-family: var(--face-text);
+  color: var(--text);
+  background: var(--deep);
+}
+.foot:not([data-ready]) [data-js] {
+  visibility: hidden;
+}
+/* On the home it lies over the end of the contact section, as in the
+   prototype: the section keeps that room free (`--foot-room`, above). */
+:global(#content[data-home]) ~ .foot {
+  margin-top: calc(-1 * var(--foot-room));
+  background: none;
+}
+.footRow {
+  /* Room for the Rádio button, which never covers an item of the foot. */
+  --radio-room: 112px;
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px 23px;
+  padding: 22px var(--radio-room) 0 0;
+}
+.footRow::before {
+  position: absolute;
+  content: "";
+  top: 0;
+  left: 0;
+  right: var(--radio-room);
+  border-top: 1px solid var(--line);
+}
+.footBrand {
+  font-size: 20px;
+}
+.footBrand .mark {
+  width: 2.2em;
+}
+.clock {
+  font-size: 11px;
+  white-space: nowrap;
+}
+.clock > span {
+  margin-inline: 0.75em;
+}
+.footPages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+  color: #d0d1d2;
+}
+.footPages a,
+.reduce,
+.toTop {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  transition: color var(--dur-color);
+}
+.footPages a:hover,
+.footPages a[aria-current] {
+  color: var(--white);
+}
+.reduce {
+  font-size: 14px;
+  color: #d0d1d2;
+}
+.reduce:hover {
+  color: white;
+}
+.toTop {
+  gap: 9px;
+  font-size: var(--size-action);
+  font-weight: 650;
+  letter-spacing: -0.015em;
+}
+.toTop:hover {
+  color: var(--orange);
+}
+.toTop svg {
+  transition: transform var(--dur-icon) var(--ease);
+}
+.toTop:hover svg {
+  transform: translateY(-3px);
+}
+@media (max-width: 1030px) {
+  .footRow {
+    --radio-room: 60px;
+  }
+}
+@media (max-width: 760px) {
+  .foot {
+    padding-bottom: 22px;
+  }
+  .footRow {
+    --radio-room: 0px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px 8px;
+    padding: 15px 0 0;
+  }
+  /* The row of the mark and the time: 24 px, the least a target may be. */
+  .footBrand {
+    min-height: 24px;
+    font-size: 17px;
+  }
+  .clock {
+    font-size: 10px;
+    justify-self: end;
+    align-self: center;
+  }
+  .footPages {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 8px;
+    font-size: 13px;
+  }
+  .footPages a,
+  .reduce,
+  .toTop {
+    min-height: 33px;
+  }
+  .reduce {
+    font-size: 13px;
+    justify-self: start;
+  }
+  .toTop {
+    justify-content: start;
+    font-size: 13px;
+    gap: 6px;
+  }
+}
+
+/* ── the page's own notices ───────────────────────────────────────────── */
+.notices {
+  display: contents;
+}
+
+/* ── the fast lap's keyframes ──────────────────────────────────────────── */
+/* Written by `lapKeyframes()` (src/lib/n1/motion/lap.ts): 60 points of the
+   track at equal distances. `lap.test.ts` fails when they drift apart. */
+@keyframes lap {
+  0% {
+    transform: translate(11.25%, 66.67%);
+  }
+  1.67% {
+    transform: translate(13.85%, 61.71%);
+  }
+  3.33% {
+    transform: translate(16.46%, 56.75%);
+  }
+  5% {
+    transform: translate(19.06%, 51.78%);
+  }
+  6.67% {
+    transform: translate(21.67%, 46.82%);
+  }
+  8.33% {
+    transform: translate(24.27%, 41.86%);
+  }
+  10% {
+    transform: translate(26.88%, 36.9%);
+  }
+  11.67% {
+    transform: translate(29.48%, 31.94%);
+  }
+  13.33% {
+    transform: translate(32.09%, 26.98%);
+  }
+  15% {
+    transform: translate(34.69%, 22.02%);
+  }
+  16.67% {
+    transform: translate(37.35%, 17.17%);
+  }
+  18.33% {
+    transform: translate(40.5%, 13.6%);
+  }
+  20% {
+    transform: translate(44.05%, 11.77%);
+  }
+  21.67% {
+    transform: translate(47.72%, 11.48%);
+  }
+  23.33% {
+    transform: translate(51.37%, 12.36%);
+  }
+  25% {
+    transform: translate(55%, 13.55%);
+  }
+  26.67% {
+    transform: translate(58.63%, 14.74%);
+  }
+  28.33% {
+    transform: translate(62.26%, 15.93%);
+  }
+  30% {
+    transform: translate(65.89%, 17.12%);
+  }
+  31.67% {
+    transform: translate(69.52%, 18.32%);
+  }
+  33.33% {
+    transform: translate(73.15%, 19.51%);
+  }
+  35% {
+    transform: translate(76.78%, 20.7%);
+  }
+  36.67% {
+    transform: translate(80.41%, 21.89%);
+  }
+  38.33% {
+    transform: translate(84.04%, 23.08%);
+  }
+  40% {
+    transform: translate(87.67%, 24.29%);
+  }
+  41.67% {
+    transform: translate(91.02%, 27.08%);
+  }
+  43.33% {
+    transform: translate(93.18%, 32.62%);
+  }
+  45% {
+    transform: translate(93.07%, 39.5%);
+  }
+  46.67% {
+    transform: translate(90.86%, 44.98%);
+  }
+  48.33% {
+    transform: translate(87.48%, 47.62%);
+  }
+  50% {
+    transform: translate(83.82%, 48.44%);
+  }
+  51.67% {
+    transform: translate(80.17%, 49.26%);
+  }
+  53.33% {
+    transform: translate(76.51%, 50.08%);
+  }
+  55% {
+    transform: translate(72.85%, 50.9%);
+  }
+  56.67% {
+    transform: translate(69.19%, 51.72%);
+  }
+  58.33% {
+    transform: translate(65.53%, 52.42%);
+  }
+  60% {
+    transform: translate(62.14%, 54.79%);
+  }
+  61.67% {
+    transform: translate(61.05%, 61.27%);
+  }
+  63.33% {
+    transform: translate(61.41%, 68.24%);
+  }
+  65% {
+    transform: translate(61.31%, 75.25%);
+  }
+  66.67% {
+    transform: translate(60.44%, 82.04%);
+  }
+  68.33% {
+    transform: translate(58.28%, 87.62%);
+  }
+  70% {
+    transform: translate(54.8%, 89.36%);
+  }
+  71.67% {
+    transform: translate(51.32%, 87.22%);
+  }
+  73.33% {
+    transform: translate(48.26%, 83.31%);
+  }
+  75% {
+    transform: translate(45.29%, 79.18%);
+  }
+  76.67% {
+    transform: translate(42.31%, 75.06%);
+  }
+  78.33% {
+    transform: translate(39.33%, 70.93%);
+  }
+  80% {
+    transform: translate(36.35%, 66.8%);
+  }
+  81.67% {
+    transform: translate(33.06%, 63.81%);
+  }
+  83.33% {
+    transform: translate(29.46%, 64.65%);
+  }
+  85% {
+    transform: translate(26.46%, 68.66%);
+  }
+  86.67% {
+    transform: translate(23.85%, 73.62%);
+  }
+  88.33% {
+    transform: translate(21.25%, 78.58%);
+  }
+  90% {
+    transform: translate(18.63%, 83.51%);
+  }
+  91.67% {
+    transform: translate(15.47%, 87.06%);
+  }
+  93.33% {
+    transform: translate(11.86%, 88.09%);
+  }
+  95% {
+    transform: translate(8.61%, 85.14%);
+  }
+  96.67% {
+    transform: translate(7.63%, 78.6%);
+  }
+  98.33% {
+    transform: translate(8.93%, 72.1%);
+  }
+  100% {
+    transform: translate(11.25%, 66.67%);
+  }
+}

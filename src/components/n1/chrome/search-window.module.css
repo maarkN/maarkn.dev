@@ -1,0 +1,84 @@
+/* The search, in N1's window (kit/dialog.tsx): the field, what was found and
+   the way to the Rádio when nothing was. Downloaded with the window. */
+
+.body {
+  display: grid;
+  gap: 12px;
+}
+.status {
+  font-size: 14px;
+  color: var(--text-3);
+  min-height: 1.4em;
+}
+.results {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  /* Each row as tall as what it holds: in a box with a limit, an `auto` row
+     would shrink to the row's `min-height`, and a title on two lines would
+     run over the next result. */
+  grid-auto-rows: max-content;
+  /* On the phone the window is shorter than the screen with the keyboard up:
+     the first results stay above it. */
+  max-height: min(52dvh, 430px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.result {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 52px;
+  padding: 10px 14px;
+  border: 1px solid transparent;
+  border-radius: 14px;
+  cursor: pointer;
+  transition:
+    background-color var(--dur-color),
+    border-color var(--dur-color);
+}
+.result[aria-selected="true"] {
+  background: #ffffff0d;
+  border-color: var(--edge-2);
+}
+.resultText {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  font-size: 16px;
+  font-weight: 550;
+  letter-spacing: -0.015em;
+  color: var(--text);
+}
+.resultText small {
+  font-size: 13px;
+  font-weight: 450;
+  color: var(--text-3);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.resultKind {
+  flex: none;
+  font: 500 11px / 1.35 var(--face-mono);
+  letter-spacing: 0.085em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+.resultIcon {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  color: var(--ice);
+}
+@media (max-width: 760px) {
+  .results {
+    max-height: 34dvh;
+  }
+  .result {
+    min-height: 48px;
+    padding: 8px 10px;
+  }
+}

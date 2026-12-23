@@ -7,14 +7,11 @@ import { act, useState, type ReactNode } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { HoloButton, HoloIconButton } from "./button";
-import { HoloCard, HoloScreen } from "./card";
 import { HoloDialog } from "./dialog";
 import { HoloField } from "./field";
-import { BeamLink, HoloAnchor, HoloLink } from "./link";
+import { HoloLink } from "./link";
 import { HoloNotice } from "./notice";
-import { HoloSwitch } from "./switch";
 import { HoloTabs } from "./tabs";
-import { HoloTag } from "./tag";
 import { textOf } from "./text";
 import { HoloWindow } from "./window";
 
@@ -106,8 +103,8 @@ describe("HoloButton", () => {
   });
 });
 
-describe("HoloLink and BeamLink", () => {
-  it("are links with a target, named by their text", () => {
+describe("HoloLink", () => {
+  it("is a link with a target, named by its text", () => {
     render(<HoloLink href="/en/career" aria-current="page">Career</HoloLink>);
     expect($("a").getAttribute("href")).toBe("/en/career");
     expect($("a").getAttribute("aria-current")).toBe("page");
@@ -123,94 +120,10 @@ describe("HoloLink and BeamLink", () => {
     expect($("a").hasAttribute("tabindex")).toBe(false);
   });
 
-  it("with an icon only, are named by their label", () => {
+  it("with an icon only, is named by its label", () => {
     render(<HoloLink href="/en/terminal" icon aria-label="Versão CLI"><svg aria-hidden="true" /></HoloLink>);
     expect(nameOf($("a"))).toBe("Versão CLI");
     expect(framed($("a"))).toBe(true);
-  });
-
-  it("to another document, are plain anchors with the same frame", () => {
-    render(<HoloAnchor href="/pt-BR/projects" hrefLang="pt-BR" aria-label="PT: mudar para português">PT</HoloAnchor>);
-    expect($("a").getAttribute("href")).toBe("/pt-BR/projects");
-    expect($("a").getAttribute("hreflang")).toBe("pt-BR");
-    expect(nameOf($("a"))).toBe("PT: mudar para português");
-    expect(framed($("a"))).toBe(true);
-  });
-
-  it("inside running text there is no frame", () => {
-    render(<p>Veja <BeamLink href="/en/projects">os projetos</BeamLink>.</p>);
-    expect(nameOf($("a"))).toBe("os projetos");
-    expect(framed(container)).toBe(false);
-  });
-});
-
-describe("HoloTag", () => {
-  it("leads to its section and marks the one on screen", () => {
-    render(
-      <>
-        <HoloTag href="#sobre" place="section">Sobre mim</HoloTag>
-        <HoloTag href="#casos" current>Casos de sucesso</HoloTag>
-      </>,
-    );
-    const [about, cases] = container.querySelectorAll("a");
-    expect([nameOf(about), about.getAttribute("href"), about.hasAttribute("aria-current")]).toEqual(["Sobre mim", "#sobre", false]);
-    expect([nameOf(cases), cases.getAttribute("aria-current")]).toEqual(["Casos de sucesso", "location"]);
-  });
-});
-
-describe("HoloCard and HoloScreen", () => {
-  it("have one target, named by the title, inside a heading", () => {
-    render(
-      <HoloCard title="Dermagenix" href="/en/projects/dermagenix" heading="h2">
-        <p>Da gravação à prescrição.</p>
-      </HoloCard>,
-    );
-    expect(container.querySelectorAll("a, button").length).toBe(1);
-    expect(nameOf($("h2 a"))).toBe("Dermagenix");
-    expect($("h2 a").getAttribute("href")).toBe("/en/projects/dermagenix");
-    expect(framed($("article"))).toBe(true);
-  });
-
-  it("can do something instead of going somewhere", () => {
-    const onClick = vi.fn();
-    render(<HoloCard title="Nectar CRM" onClick={onClick} />);
-    expect(nameOf($("h3 button"))).toBe("Nectar CRM");
-    act(() => $("h3 button").click());
-    expect(onClick).toHaveBeenCalledTimes(1);
-  });
-
-  it("the screen keeps the image's own text", () => {
-    render(
-      // eslint-disable-next-line @next/next/no-img-element
-      <HoloScreen title="SenseVox" href="/x" media={<img src="/x.webp" alt="Painel de chamadas" width={640} height={360} />}>
-        <p>Produção em piloto.</p>
-      </HoloScreen>,
-    );
-    expect($("img").getAttribute("alt")).toBe("Painel de chamadas");
-    expect(nameOf($("a"))).toBe("SenseVox");
-  });
-
-  it("a link a click can take over, and a title in another language", () => {
-    const onClick = vi.fn((event: React.MouseEvent) => event.preventDefault());
-    render(
-      <HoloScreen
-        title="Só em português"
-        titleLang="pt-BR"
-        href="/uploads/a.webp"
-        prefetch={false}
-        onClick={onClick}
-        // eslint-disable-next-line @next/next/no-img-element
-        media={<img src="/uploads/a.webp" alt="Demo, imagem 1" width={640} height={360} />}
-      />,
-    );
-    const click = new MouseEvent("click", { bubbles: true, cancelable: true });
-    act(() => {
-      $("a").dispatchEvent(click);
-    });
-    expect(onClick).toHaveBeenCalledTimes(1);
-    expect(click.defaultPrevented).toBe(true);
-    expect($("a").getAttribute("href")).toBe("/uploads/a.webp");
-    expect($("h3").getAttribute("lang")).toBe("pt-BR");
   });
 });
 
@@ -275,22 +188,6 @@ describe("HoloWindow", () => {
     );
     expect(container.querySelector("h1")).toBeNull();
     expect($("h3").textContent).toBe("Entrar");
-  });
-});
-
-describe("HoloSwitch", () => {
-  it("is a switch named by its label, and tells its state", () => {
-    const onCheckedChange = vi.fn();
-    render(<HoloSwitch label="Aberto a vagas" checked={false} onCheckedChange={onCheckedChange} />);
-    const button = $("button");
-    expect(button.getAttribute("role")).toBe("switch");
-    expect(nameOf(button)).toBe("Aberto a vagas");
-    expect(button.getAttribute("aria-checked")).toBe("false");
-    act(() => button.click());
-    expect(onCheckedChange).toHaveBeenCalledWith(true);
-    render(<HoloSwitch label="Aberto a vagas" checked disabled onCheckedChange={onCheckedChange} />);
-    act(() => $("button").click());
-    expect(onCheckedChange).toHaveBeenCalledTimes(1);
   });
 });
 

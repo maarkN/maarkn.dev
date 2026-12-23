@@ -9,6 +9,8 @@
  *   E2E_BASE=https://maarkn.dev node scripts/lighthouse.mjs   # produção
  *   … --runs 5                                     # outra quantidade de execuções
  *   … --out <pasta>                                # guarda os relatórios JSON
+ *   … --page /en --page /en/career                 # só estas páginas
+ *   … --mode devtools                              # só um dos modos
  *   … --json
  *
  * Contra `localhost` ("Medição local da home") roda o modo simulado, o padrão,
@@ -42,15 +44,20 @@ const flag = (name, fallback) => {
   return next && !next.startsWith("--") ? next : fallback;
 };
 const RUNS = Number(flag("runs", 3));
+/** Every value of a repeatable flag (`--page /en --page /en/career`). */
+const flags = (name) => argv.flatMap((arg, i) => (arg === `--${name}` && argv[i + 1] && !argv[i + 1].startsWith("--") ? [argv[i + 1]] : []));
+const ONLY_PAGES = flags("page");
+const ONLY_MODES = flags("mode");
 const OUT = flag("out", null);
 const AS_JSON = argv.includes("--json");
 
 const LOCAL = ["localhost", "127.0.0.1", "[::1]"].includes(new URL(BASE).hostname);
-const MODES = LOCAL ? ["simulate", "devtools"] : ["simulate"];
+const MODES = (LOCAL ? ["simulate", "devtools"] : ["simulate"]).filter((mode) => ONLY_MODES.length === 0 || ONLY_MODES.includes(mode));
 
 /**
  * Os limites da home, por modo (openspec/specs/site-seo-performance/spec.md).
- * `score` em pontos, `lcp` em segundos; `text`: o elemento LCP é texto do HTML.
+ * `score` em pontos, `lcp` em segundos; `text`: o elemento LCP vem do HTML do
+ * servidor, o texto da abertura ou a imagem da cena dela (D28).
  */
 const LIMITS = LOCAL
   ? {
@@ -123,15 +130,27 @@ function serverText(html) {
     .replace(/\s+/g, " ");
 }
 
-/** O elemento LCP é texto, e o texto já está no HTML que o servidor mandou. */
-function textFromHtml(element, text) {
-  if (!element || /^<(img|svg|canvas|video|image|picture)\b/i.test(element.snippet)) return false;
-  const start = element.label.replace(/…$/, "").replace(/\s+/g, " ").trim().slice(0, 30);
-  return start.length > 0 && text.includes(start);
+/**
+ * O elemento LCP vem do HTML que o servidor mandou: um texto que já está nele,
+ * ou uma imagem com o endereço que ele já traz (a arte da abertura, D28).
+ */
+function fromHtml(element, { text, html }) {
+  if (!element) return false;
+  if (/^<img\b/i.test(element.snippet)) {
+    const src = element.snippet.match(/\ssrc="([^"]+)"/)?.[1];
+    if (!src) return false;
+    const { pathname, search } = new URL(src.replaceAll("&amp;", "&"), BASE);
+    return html.includes(`${pathname}${search}`);
+  }
+  if (/^<(svg|canvas|video|image|picture)\b/i.test(element.snippet)) return false;
+  // The label is the text as painted: a title in capitals (`text-transform`) is lower case in the HTML.
+  const start = element.label.replace(/…$/, "").replace(/\s+/g, " ").trim().slice(0, 30).toLowerCase();
+  return start.length > 0 && text.toLowerCase().includes(start);
 }
 
 /** A home, a lista, o primeiro projeto do sitemap e a carreira, em inglês. */
 async function pages() {
+  if (ONLY_PAGES.length > 0) return ONLY_PAGES;
   const xml = await read(`${BASE}/sitemap.xml`);
   const project = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)]
     .map(([, loc]) => new URL(loc).pathname)
@@ -148,7 +167,7 @@ function check(mode, row) {
   if (limit.score !== undefined) checks.push({ ok: row.score >= limit.score, what: `nota ${row.score} ≥ ${limit.score}` });
   if (limit.lcp !== undefined) checks.push({ ok: row.lcp <= limit.lcp, what: `LCP ${row.lcp.toFixed(2)} s ≤ ${limit.lcp.toFixed(1)} s` });
   if (limit.cls !== undefined) checks.push({ ok: row.cls <= limit.cls, what: `CLS ${row.cls.toFixed(3)} ≤ ${limit.cls}` });
-  if (limit.text) checks.push({ ok: row.text, what: `elemento LCP é texto do HTML (${row.element?.snippet.slice(0, 40) ?? "nenhum"})` });
+  if (limit.text) checks.push({ ok: row.text, what: `elemento LCP vem do HTML do servidor (${row.element?.snippet.slice(0, 40) ?? "nenhum"})` });
   return checks.map((c) => ({ ...c, what: `${mode}: ${c.what}` }));
 }
 
@@ -159,7 +178,10 @@ async function main() {
   const texts = new Map();
   try {
     paths = await pages();
-    for (const path of paths) texts.set(path, serverText(await read(`${BASE}${path}`)));
+    for (const path of paths) {
+      const html = await read(`${BASE}${path}`);
+      texts.set(path, { text: serverText(html), html });
+    }
   } catch (error) {
     console.error(`nada medido: ${BASE} não responde (${error.cause?.code ?? error.message})`);
     process.exit(2);
@@ -190,7 +212,7 @@ async function main() {
           cls: pick("cls"),
           scores: runs.map((run) => run.score),
           element,
-          text: runs.every((run) => textFromHtml(run.element, text)),
+          text: runs.every((run) => fromHtml(run.element, text)),
         });
       }
     }
@@ -215,7 +237,7 @@ async function main() {
       console.log(
         `${row.path.padEnd(34)} ${row.mode.padEnd(9)} nota ${String(row.score).padStart(3)} (${row.scores.join("/")})` +
           `  LCP ${row.lcp.toFixed(2)} s  FCP ${row.fcp.toFixed(2)} s  TBT ${Math.round(row.tbt)} ms  CLS ${row.cls.toFixed(3)}` +
-          `  LCP: ${row.text ? "texto do HTML" : "NÃO é texto do HTML"} ${row.element?.snippet.slice(0, 32) ?? ""}`,
+          `  LCP: ${row.text ? "do HTML" : "NÃO vem do HTML"} ${row.element?.snippet.slice(0, 48) ?? ""}`,
       );
     }
     console.log(`\nhome, "${LIMITS.spec}" (site-seo-performance):`);

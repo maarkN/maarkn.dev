@@ -11,6 +11,9 @@ import localFont from "next/font/local";
  * `site-theme`), and no fallback guarantees that with `swap`: with the ones in
  * site.css, 2 to 4% of the texts of the dictionaries still wrap into a different
  * number of lines at phone width. The preload is what gets the faces there.
+ * With the CSS inline (D29) the first paint comes sooner, and on a first visit
+ * without cache the faces can miss it and stay in the fallback until the next
+ * load: accepted (D31 of the n1-redesign change).
  *
  * `adjustFontFallback: false` because next/font measures the default instance
  * of a variable font (Hubot Sans at width 75), not the one the site sets. The

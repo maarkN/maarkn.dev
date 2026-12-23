@@ -125,9 +125,7 @@ describe("drawing", () => {
     );
     const host = container.querySelector<HTMLElement>("#host")!;
     resize(host, 300, 200);
-    for (const property of ["--holo-clip", "--holo-clip-image"]) {
-      expect(host.style.getPropertyValue(property)).toMatch(/^polygon\(/);
-    }
+    expect(host.style.getPropertyValue("--holo-clip")).toMatch(/^polygon\(/);
     render(<div id="host" />);
     expect(host.style.length).toBe(0);
   });

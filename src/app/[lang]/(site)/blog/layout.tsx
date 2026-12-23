@@ -1,5 +1,4 @@
 import type { ReactNode } from "react";
-import styles from "@/components/site/page.module.css";
 
 /**
  * The `main` of the notes and of every note, here and not in the pages, as
@@ -7,7 +6,7 @@ import styles from "@/components/site/page.module.css";
  */
 export default function NotesLayout({ children }: { children: ReactNode }) {
   return (
-    <main id="content" tabIndex={-1} className={`site-root ${styles.page}`}>
+    <main id="content" tabIndex={-1} className="n1-root">
       {children}
     </main>
   );

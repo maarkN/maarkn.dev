@@ -9,18 +9,25 @@ import {
   SITE_THEME_KEY,
   SITE_THEME_SWATCH,
   SITE_THEMES,
+  siteThemeBootScript,
   THEME_COLOR_FALLBACK,
 } from "./site-theme";
 import { paletteBlocks, readBlocks, readPalettes, type Tokens } from "./site-tokens";
+import { N1_BAR } from "./n1/motion-preference";
 import { themeBootScript } from "./theme-boot";
 
 const root = document.documentElement;
 
-/** The table of docs/design/fundamentos.md: `--c1` / `--c2` share a row. */
+/**
+ * The table of the "Temas" section of docs/design/fundamentos.md: `--c1` /
+ * `--c2` share a row. The "N1" section has tables of its own (n1/tokens.test.ts).
+ */
 function designTable(): Record<string, Tokens> {
   const themes: Record<string, Tokens> = { dusk: {}, light: {}, dracula: {} };
   const columns = Object.keys(themes);
-  for (const line of readFileSync("docs/design/fundamentos.md", "utf8").split("\n")) {
+  const doc = readFileSync("docs/design/fundamentos.md", "utf8");
+  const start = doc.indexOf("\n## Temas");
+  for (const line of doc.slice(start, doc.indexOf("\n## ", start + 1)).split("\n")) {
     const cells = line.split("|").map((cell) => cell.trim());
     const names = cells[1]?.match(/--[a-z0-9-]+/g);
     if (!names) continue;
@@ -34,8 +41,17 @@ function designTable(): Record<string, Tokens> {
   return themes;
 }
 
-/** Runs the boot script the way the parser does, in the global scope. */
+/**
+ * Runs the backoffice's boot script the way the parser does, in the global
+ * scope: the three themes are the backoffice's (the public site has one look).
+ */
 function boot() {
+  for (const name of root.getAttributeNames()) root.removeAttribute(name);
+  (0, eval)(siteThemeBootScript);
+}
+
+/** The boot script of the [lang] layout: the CLI version's preferences and N1's (n1/motion-preference.test.ts). */
+function siteBoot() {
   for (const name of root.getAttributeNames()) root.removeAttribute(name);
   (0, eval)(themeBootScript);
 }
@@ -116,7 +132,7 @@ describe("resolveSiteTheme", () => {
   });
 });
 
-describe("boot script", () => {
+describe("the backoffice's boot script", () => {
   it("first visit: light when the system prefers light, dusk otherwise", () => {
     system({ light: true });
     boot();
@@ -145,15 +161,13 @@ describe("boot script", () => {
     expect(localStorage.getItem(SITE_THEME_KEY)).toBe("classic");
   });
 
-  it("blocked storage: the system, and the CLI version's defaults", () => {
+  it("blocked storage: the system", () => {
     system({ light: true });
     vi.spyOn(window, "localStorage", "get").mockImplementation(() => {
       throw new DOMException("denied", "SecurityError");
     });
     expect(boot).not.toThrow();
     expect(root.getAttribute("data-site-theme")).toBe("light");
-    expect(root.getAttribute("data-theme")).toBe("soft");
-    expect(root.getAttribute("data-font")).toBe("caskaydia");
   });
 
   it("no matchMedia: dusk", () => {
@@ -162,22 +176,33 @@ describe("boot script", () => {
     expect(root.getAttribute("data-site-theme")).toBe("dusk");
   });
 
-  it("reads two preferences that do not see each other", () => {
+});
+
+describe("the site's boot script", () => {
+  it("blocked storage: the CLI version's defaults", () => {
+    vi.spyOn(window, "localStorage", "get").mockImplementation(() => {
+      throw new DOMException("denied", "SecurityError");
+    });
+    expect(siteBoot).not.toThrow();
+    expect(root.getAttribute("data-theme")).toBe("soft");
+    expect(root.getAttribute("data-font")).toBe("caskaydia");
+  });
+
+  it("leaves a theme saved by the old site where it is, for the backoffice, and reads the CLI version's", () => {
     localStorage.setItem(SITE_THEME_KEY, "light");
     localStorage.setItem("maarkn-theme", "classic");
     localStorage.setItem("maarkn-font", "daddytime");
-    boot();
-    expect(root.getAttribute("data-site-theme")).toBe("light");
+    siteBoot();
+    expect(root.hasAttribute("data-site-theme")).toBe(false);
     expect(root.getAttribute("data-theme")).toBe("classic");
     expect(root.getAttribute("data-font")).toBe("daddytime");
     expect(localStorage.getItem(SITE_THEME_KEY)).toBe("light");
 
-    // The CLI version's migration of legacy values does not reach the site's key.
+    // The CLI version's migration of legacy values does not reach the backoffice's key.
     localStorage.setItem("maarkn-theme", "dev");
     localStorage.setItem(SITE_THEME_KEY, "dracula");
-    boot();
+    siteBoot();
     expect(localStorage.getItem("maarkn-theme")).toBe("soft");
-    expect(root.getAttribute("data-site-theme")).toBe("dracula");
     expect(localStorage.getItem(SITE_THEME_KEY)).toBe("dracula");
   });
 
@@ -203,7 +228,31 @@ describe("browser bar", () => {
     window.history.replaceState(null, "", "/en");
   });
 
-  it("is the page of the theme, before the first paint, ahead of what the server rendered", () => {
+  it("is the top of N1 on the site, before the first paint, whatever theme the old site saved", () => {
+    for (const theme of [...SITE_THEMES, null]) {
+      if (theme) localStorage.setItem(SITE_THEME_KEY, theme);
+      system({ light: true });
+      siteBoot();
+      expect(bar()).toBe(N1_BAR);
+    }
+    window.history.replaceState(null, "", "/pt-BR/terminal");
+    siteBoot();
+    expect(bar()).toBe(CLI_PAGE);
+    expect(document.head.querySelectorAll("meta[data-theme-color]")).toHaveLength(1);
+  });
+
+  it("is the top of N1 after a navigation to a page of N1, and the theme's around an island", () => {
+    boot();
+    setSiteTheme("light");
+    document.body.innerHTML = '<main class="n1-root"></main>';
+    paintThemeColor();
+    expect(bar()).toBe(N1_BAR);
+    document.body.innerHTML = '<div class="n1-root n1-island"></div>';
+    paintThemeColor();
+    expect(bar()).toBe("#dfe4ee");
+  });
+
+  it("in the backoffice, is the page of the theme, before the first paint, ahead of what the server rendered", () => {
     const fallback = document.createElement("meta");
     fallback.name = "theme-color";
     fallback.media = THEME_COLOR_FALLBACK[0].media;
@@ -244,7 +293,8 @@ describe("browser bar", () => {
     expect(cli.find(({ selector }) => selector.includes("classic"))?.tokens["--bg"]).toBeUndefined();
   });
 
-  it("without JavaScript, follows the system with the pages of dusk and light", () => {
+  it("without JavaScript, is the top of N1 on the site, and follows the system in the backoffice", () => {
+    expect(readFileSync("src/app/[lang]/layout.tsx", "utf8")).toMatch(/themeColor: N1_BAR/);
     expect(THEME_COLOR_FALLBACK).toEqual([
       { media: "(prefers-color-scheme: dark)", color: readPalettes().dusk["--bg"] },
       { media: "(prefers-color-scheme: light)", color: readPalettes().light["--bg"] },

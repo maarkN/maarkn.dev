@@ -52,6 +52,9 @@ describe("security headers", () => {
     // An enforcing default-src/script-src would need nonces first.
     expect(csp).not.toContain("default-src");
     expect(csp).not.toContain("script-src");
+    // Every page's CSS is a <style> in the HTML (`experimental.inlineCss`, D29): an
+    // enforcing style-src without the nonce would leave every page unstyled.
+    expect(csp).not.toContain("style-src");
     // Never trade real protection for a policy that only looks strict.
     expect(csp).not.toContain("unsafe-inline");
     expect(csp).not.toContain("unsafe-eval");

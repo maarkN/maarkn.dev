@@ -1,0 +1,656 @@
+/* ════════════════════════════════════════════════
+   N1 — the public site's one look (docs/design/fundamentos.md, "N1").
+   Imported by the layouts that render `.n1-root`; never by the backoffice
+   (which keeps site.css and its three themes) nor by the CLI version.
+
+   Scope. Every token below lives on `.n1-root`. The mirror on
+   `:root:has(.n1-root:not(.n1-island))` only carries what paints or scrolls
+   outside the subtree (the page under an overscroll, the scroll padding, the
+   scrollbar) and only the layout tokens it needs (`--head`, `--gutter`, `--max`):
+   the colour tokens never reach `:root`, where the CLI version keeps names of
+   its own (`--line`, `--orange`). `.n1-island` is a piece of N1 that leaves the
+   document around it as it is (the top, the foot, the backoffice's preview).
+
+   Surfaces. The site is dark; `[data-surface="paper"]` is a light section.
+   The tokens that depend on the surface (`--text*`, `--line`, `--edge*`,
+   `--accent*`, `--fill`, `--on-fill`, `--focus`) are declared again there, so
+   a component reads one name and is right on both.
+
+   Motion. `html[data-motion="reduce"]` is the only switch (the boot script,
+   src/lib/theme-boot.ts, sets it from the saved choice or the system). No other
+   N1 stylesheet reads `prefers-reduced-motion`.
+
+   `src/lib/n1/tokens.test.ts` compares these tokens with the table of
+   fundamentos.md and checks the scope; `scripts/check-contrast.ts` (in
+   `pnpm lint`) measures the pairs (src/lib/n1/contrast.ts).
+   ════════════════════════════════════════════════ */
+
+/* ── layout: also on the document, for the scroll padding ─────────────────── */
+:is(:root:has(.n1-root:not(.n1-island)), .n1-root) {
+  --gutter: clamp(28px, 6.1vw, 170px);
+  --head: clamp(72px, 9vh, 96px);
+  --max: 1920px;
+}
+@media (max-width: 1200px) {
+  :is(:root:has(.n1-root:not(.n1-island)), .n1-root) {
+    --gutter: 5vw;
+  }
+}
+@media (max-width: 1030px) {
+  :is(:root:has(.n1-root:not(.n1-island)), .n1-root) {
+    --head: 72px;
+  }
+}
+@media (min-width: 761px) and (max-height: 740px) {
+  :is(:root:has(.n1-root:not(.n1-island)), .n1-root) {
+    --head: 68px;
+  }
+}
+@media (max-width: 760px) {
+  :is(:root:has(.n1-root:not(.n1-island)), .n1-root) {
+    --head: 64px;
+    --gutter: 6vw;
+  }
+}
+@media (max-width: 390px) {
+  :is(:root:has(.n1-root:not(.n1-island)), .n1-root) {
+    --gutter: 5vw;
+  }
+}
+
+/* ── colours, faces, curves and layers: the dark surface ────────────────── */
+.n1-root {
+  /* Pages. */
+  --deep: #090a0c;
+  --deep-0: #050608;
+  --deep-1: #08090b;
+  --deep-2: #0a0b0d;
+  --panel: #15171b;
+  --field: #0b0c0f;
+  --paper: #eeefeb;
+
+  /* Fixed colours. */
+  --white: #f6f6f2;
+  --orange: #ff5b1b;
+  --orange-hover: #ff793d;
+  --on-orange: #0b0906;
+  --brand: #ff5919;
+  --ice: #81efdc;
+  --select: #ff935f;
+  --on-select: #0a0908;
+  --note: #f6f6f2;
+  --on-note: #111111;
+  --scrim: #020305a3;
+
+  /* What depends on the surface. */
+  --text: #f6f6f2;
+  --text-2: #ccced3;
+  --text-3: #b2b6bd;
+  --nav: #e2e3e6;
+  --accent: #ff5b1b;
+  --accent-2: #ff5b1b;
+  --line: #ffffff29;
+  --edge: #ffffff60;
+  --edge-2: #ffffff37;
+  --fill: #f6f6f2;
+  --on-fill: #090a0c;
+  --focus: #3bcdb3;
+
+  /* Faces (src/app/n1-fonts.ts), each followed by its metric-matched
+     fallbacks (below). The mono is Cascadia Code, which the [lang] layout
+     names, not preloaded (src/app/document-fonts.ts). */
+  --face-display: var(--font-anton), "Anton Fallback", "Anton Narrow Fallback", "Anton Arial Fallback", sans-serif;
+  --face-text: var(--font-space), "Space Grotesk Fallback", "Space Grotesk Arial Fallback", sans-serif;
+  --face-mono: var(--font-caskaydia), "Cascadia Code Fallback", "SFMono-Regular", Menlo, Consolas, monospace;
+
+  /* Type scale (prototype base.css; the phone sizes are below). */
+  --size-h1: clamp(110px, min(13.5vw, 18.4svh), 240px);
+  --size-h2: clamp(65px, min(7.8vw, 13vh), 152px);
+  --size-h2-column: clamp(58px, min(6.6vw, 11vh), 124px);
+  --size-mono: clamp(11px, 0.84vw, 14px);
+  --size-body: clamp(17px, 1.32vw, 23px);
+  --size-lead: clamp(16px, min(1.35vw, 2.29vh), 22px);
+  --size-fine: 14px;
+  --size-role: clamp(21px, min(2.03vw, 3.45vh), 36px);
+  --size-action: clamp(15px, 1.05vw, 18px);
+  --size-nav: clamp(14px, 1.02vw, 17px);
+  --size-brand: clamp(19px, 1.46vw, 25px);
+
+  /* Measures of text: Space Grotesk's `ch` (the width of its "0") at the
+     weight of the text, in em, as `calc(44 * var(--ch-450))`. A measure in
+     `ch` follows the face that draws the text, and a fallback's "0" is 6 to
+     14% narrower: the lines would break sooner than with Space Grotesk. */
+  --ch-440: 0.64234em;
+  --ch-450: 0.6427em;
+  --ch-500: 0.6445em;
+  --ch-550: 0.645375em;
+
+  /* Radii. */
+  --radius-pill: 100px;
+  --radius-chip: 40px;
+  --radius-panel: 22px;
+  --radius-note: 12px;
+  --radius-field: 10px;
+
+  /* Curves and durations. */
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+  --ease-launch: cubic-bezier(0.18, 0.66, 0.17, 1);
+  --ease-track: cubic-bezier(0.05, 0.55, 0.2, 1);
+  --ease-name: cubic-bezier(0.17, 0.82, 0.23, 1);
+  --ease-inspect: cubic-bezier(0.22, 0.77, 0.15, 1);
+  --ease-bench: cubic-bezier(0.24, 0.7, 0.19, 1);
+  --dur-press: 150ms;
+  --dur-color: 180ms;
+  --dur-icon: 280ms;
+  --dur-reveal: 320ms;
+  --dur-slide: 245ms;
+  --dur-enter: 820ms;
+  --dur-enter-fade: 580ms;
+
+  /* Layers. Windows are in the top layer, above all of these. */
+  --z-skip: 55;
+  --z-note: 24;
+  --z-radio-top: 18;
+  --z-mast: 15;
+  --z-radio: 13;
+
+  color-scheme: dark;
+}
+
+/* ── the paper surface ──────────────────────────────────────────────────── */
+.n1-root [data-surface="paper"] {
+  --text: #131518;
+  --text-2: #515358;
+  --text-3: #515358;
+  --nav: #131518;
+  /* `--orange` reaches 2.7:1 on paper: text there is this one, icons the second. */
+  --accent: #b23b09;
+  --accent-2: #c3440a;
+  --line: #11131730;
+  --edge: #11131799;
+  --edge-2: #11131760;
+  --fill: #131518;
+  --on-fill: #eeefeb;
+  /* The prototype's #3bcdb3 is 1.7:1 on paper. */
+  --focus: #0b7a6a;
+
+  background: var(--paper);
+  color: var(--text);
+  color-scheme: light;
+}
+
+/* A window is the dark surface wherever it opens: a <dialog> inherits the
+   tokens of the section it sits in, and on paper they are the paper's. The
+   values are the dark ones above (src/lib/n1/tokens.test.ts holds them equal). */
+.n1-root [data-surface="paper"] dialog {
+  --text: #f6f6f2;
+  --text-2: #ccced3;
+  --text-3: #b2b6bd;
+  --nav: #e2e3e6;
+  --accent: #ff5b1b;
+  --accent-2: #ff5b1b;
+  --line: #ffffff29;
+  --edge: #ffffff60;
+  --edge-2: #ffffff37;
+  --fill: #f6f6f2;
+  --on-fill: #090a0c;
+  --focus: #3bcdb3;
+
+  color-scheme: dark;
+}
+
+/* Phone widths. */
+@media (max-width: 760px) {
+  .n1-root {
+    --size-h2: clamp(48px, 12.8vw, 80px);
+    --size-h2-column: clamp(48px, 12.8vw, 80px);
+    --size-mono: 10px;
+    --size-body: 16px;
+    --size-fine: 13px;
+    --size-action: 14px;
+    --size-brand: 18px;
+  }
+}
+
+/* ── the fallbacks: what draws the text until Anton and Space Grotesk arrive ─
+   `display: block` (n1-fonts.ts, D29) keeps the text invisible while a face
+   loads, up to the browser's block period (about 3 s in Chrome); past it, and
+   at once when a file fails, the text draws in these, and the face takes
+   their place when it arrives. Each one has the width of the web face and
+   its box: the line boxes are as tall, nothing is cut, the name of the
+   opening keeps its place, and the lines nearly always break where they
+   break with Anton and Space Grotesk. A paragraph can still take a line more
+   or less (the total width matches, each word's does not), and what is below
+   it moves a line when the face arrives (`n1:fontes atrasadas nas páginas`).
+
+   `size-adjust` is the width of the text the pages set in the face (both
+   dictionaries, every page, weighted by font size; Anton in capitals, as it
+   is always set) over its width in the local face, shaped with HarfBuzz and
+   checked in Chrome. The overrides give back the web face's ascent and
+   descent after the scaling (Anton 1.1763 / 0.3291 em, Space Grotesk
+   0.984 / 0.292 em; src/app/n1-fonts.test.ts holds them to the files).
+   `local()` takes full or PostScript names, hence the pairs. The measures
+   of text are in em for the same reason (`--ch-*`).
+
+   Anton: Impact (Windows, macOS), then the narrow sans of the other systems
+   (Arial Narrow and its metric twins Liberation Sans Narrow and Nimbus Sans
+   Narrow on Linux, Roboto Condensed on Android, Helvetica Neue Condensed on
+   iOS: within 2% of one another), then, where there is no condensed face,
+   Arial or Roboto scaled down to Anton's width. next/font's own fallback,
+   Arial at the scale of lowercase text, came out 28% wider and cut the name
+   of the opening. */
+@font-face {
+  font-family: "Anton Fallback";
+  src: local("Impact");
+  size-adjust: 94.48%;
+  ascent-override: 124.5%;
+  descent-override: 34.83%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Anton Narrow Fallback";
+  src: local("Arial Narrow Bold"), local("ArialNarrow-Bold"), local("Liberation Sans Narrow Bold"),
+    local("LiberationSansNarrow-Bold"), local("Nimbus Sans Narrow Bold"), local("NimbusSansNarrow-Bold"),
+    local("Roboto Condensed Bold"), local("RobotoCondensed-Bold"), local("Helvetica Neue Condensed Black"),
+    local("HelveticaNeue-CondensedBlack");
+  size-adjust: 86.06%;
+  ascent-override: 136.68%;
+  descent-override: 38.24%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Anton Arial Fallback";
+  src: local("Arial"), local("ArialMT"), local("Liberation Sans"), local("LiberationSans"), local("Arimo"),
+    local("Helvetica"), local("Roboto"), local("Roboto-Regular");
+  size-adjust: 71.51%;
+  ascent-override: 164.49%;
+  descent-override: 46.02%;
+  line-gap-override: 0%;
+}
+/* Space Grotesk up to 579: Verdana (Windows, macOS, iOS) or DejaVu Sans, its
+   Linux kin, within 1%. Wide letters at nearly their own size: the paragraphs
+   break almost word for word as in Space Grotesk, where Arial, scaled up to
+   its width, wraps 50% more of them differently and looks a size larger.
+   From 580 (the site's 600 to 700): Arial Bold, a real bold. */
+@font-face {
+  font-family: "Space Grotesk Fallback";
+  font-weight: 300 579;
+  src: local("Verdana"), local("DejaVu Sans"), local("DejaVuSans");
+  size-adjust: 95%;
+  ascent-override: 103.58%;
+  descent-override: 30.74%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Space Grotesk Fallback";
+  font-weight: 580 700;
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("LiberationSans-Bold"),
+    local("Arimo Bold"), local("Helvetica Bold"), local("Helvetica-Bold"), local("Roboto Bold"), local("Roboto-Bold");
+  size-adjust: 100.29%;
+  ascent-override: 98.12%;
+  descent-override: 29.12%;
+  line-gap-override: 0%;
+}
+/* Where there is neither (Android, ChromeOS): Arial or its twins, or Roboto,
+   within 0.5%. Roboto Bold comes out 6% narrower: it wraps less, never more. */
+@font-face {
+  font-family: "Space Grotesk Arial Fallback";
+  font-weight: 300 579;
+  src: local("Arial"), local("ArialMT"), local("Liberation Sans"), local("LiberationSans"), local("Arimo"),
+    local("Helvetica"), local("Roboto"), local("Roboto-Regular");
+  size-adjust: 108.18%;
+  ascent-override: 90.96%;
+  descent-override: 26.99%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Space Grotesk Arial Fallback";
+  font-weight: 580 700;
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("LiberationSans-Bold"),
+    local("Arimo Bold"), local("Helvetica Bold"), local("Helvetica-Bold"), local("Roboto Bold"), local("Roboto-Bold");
+  size-adjust: 100.29%;
+  ascent-override: 98.12%;
+  descent-override: 29.12%;
+  line-gap-override: 0%;
+}
+
+/* ── the document, while an N1 page is mounted ─────────────────────────── */
+:root:has(.n1-root:not(.n1-island)) {
+  background: #090a0c;
+  color-scheme: dark;
+  scroll-padding-top: var(--head);
+  scrollbar-color: #ffffff4d #090a0c;
+  /* Opening a window hides the scrollbar (kit/dialog.tsx); the gutter stays. */
+  scrollbar-gutter: stable;
+  -webkit-text-size-adjust: 100%;
+}
+:root:has(.n1-root:not(.n1-island)) body {
+  background: #090a0c;
+  transition: none;
+}
+/* A window is open: the page behind it does not scroll (kit/dialog.tsx);
+   nor while the phone menu is open (chrome/masthead.tsx). */
+:root[data-n1-modal],
+:root[data-n1-menu] {
+  overflow: hidden;
+}
+
+/* ── base: zero specificity, so a module's class always wins ─────────────── */
+:where(.n1-root) {
+  /* Nothing in N1 may resolve to the CLI version's face. */
+  --font: var(--face-text);
+  color: var(--text);
+  font: 500 16px/1.5 var(--face-text);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+/* The page, not an island: its own ground, and nothing wider than the screen
+   (`clip`, not `hidden`: a `hidden` ancestor would turn every sticky scene off). */
+:where(.n1-root:not(.n1-island)) {
+  min-height: 100dvh;
+  background: var(--deep);
+  overflow-x: clip;
+}
+:where(.n1-root) :where(*, *::before, *::after) {
+  box-sizing: border-box;
+}
+:where(.n1-root) :where(h1, h2, h3, h4, p, figure, dl, dd, blockquote) {
+  margin: 0;
+}
+:where(.n1-root) :where(h1, h2, .display) {
+  font-family: var(--face-display);
+  font-weight: 400;
+  text-transform: uppercase;
+  line-height: 1.04;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+:where(.n1-root) :where(h1) {
+  font-size: var(--size-h1);
+  letter-spacing: -0.025em;
+  line-height: 1.03;
+}
+:where(.n1-root) :where(h2) {
+  font-size: var(--size-h2);
+}
+:where(.n1-root) :where(a) {
+  color: inherit;
+  text-decoration: none;
+}
+:where(.n1-root) :where(button, input, textarea, select) {
+  font: inherit;
+  color: inherit;
+}
+:where(.n1-root) :where(button) {
+  border: 0;
+  background: none;
+  padding: 0;
+  cursor: pointer;
+  text-align: inherit;
+}
+:where(.n1-root) :where(button:disabled) {
+  cursor: default;
+}
+:where(.n1-root) :where(button, a, input, summary, textarea, select, label) {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+:where(.n1-root) :where(img, svg, video, canvas, picture) {
+  display: block;
+  max-width: 100%;
+  user-select: none;
+}
+:where(.n1-root) :where(img) {
+  -webkit-user-drag: none;
+}
+:where(.n1-root) :where(em) {
+  font-style: normal;
+  color: var(--accent);
+}
+:where(.n1-root) :where(strong, b) {
+  font-weight: 650;
+}
+:where(.n1-root) :where([hidden]:not([hidden="until-found"])) {
+  display: none !important;
+}
+:where(.n1-root) ::selection {
+  color: var(--on-select);
+  background: var(--select);
+}
+/* Seen on dark and on paper alike: `--focus` follows the surface. An island
+   that is itself the control (the skip link, the Rádio button) has the ring
+   too; the page root is only focused for a reader, and has none. */
+:where(.n1-root) :focus-visible,
+:where(.n1-island):focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 5px;
+}
+
+/* ── layout and text helpers ────────────────────────────────────────────── */
+:where(.n1-root) :where(.frame) {
+  width: min(calc(100% - 2 * var(--gutter)), var(--max));
+  margin-inline: auto;
+  position: relative;
+}
+:where(.n1-root) :where(.mono) {
+  font: 500 var(--size-mono) / 1.35 var(--face-mono);
+  letter-spacing: 0.085em;
+  text-transform: uppercase;
+}
+:where(.n1-root) :where(.body, .lead) {
+  font-size: var(--size-body);
+  color: var(--text-2);
+  max-width: calc(44 * var(--ch-450));
+  line-height: 1.55;
+  letter-spacing: -0.02em;
+  font-weight: 450;
+  margin-top: 24px;
+  text-wrap: pretty;
+}
+:where(.n1-root) :where(.lead) {
+  font-size: var(--size-lead);
+  line-height: 1.49;
+  margin-top: 13px;
+}
+:where(.n1-root) :where(.fine) {
+  font-size: var(--size-fine);
+  line-height: 1.55;
+  color: var(--text-3);
+  font-weight: 450;
+  margin-top: 15px;
+}
+@media (max-width: 760px) {
+  :where(.n1-root) :where(.body) {
+    margin-top: 18px;
+    line-height: 1.51;
+  }
+}
+
+/* ── entering on scroll (the motion engine sets the value) ──────────────── */
+/* In the HTML, `data-enter=""` is the last frame: without JavaScript nothing
+   waits for a reveal. The engine sets `ready` before the element reaches the
+   screen and `seen` once it does, one time per element. */
+.n1-root [data-enter] {
+  transition:
+    transform var(--dur-enter) var(--ease),
+    opacity var(--dur-enter-fade);
+}
+.n1-root [data-enter="ready"] {
+  opacity: 0;
+  transform: translateY(36px);
+}
+/* Reached by the keyboard before the scroll: there at once (reveal.ts). */
+.n1-root [data-enter][data-instant] {
+  transition: none;
+}
+
+/* ── scenes away from the screen (src/components/n1/motion/scene.ts) ────── */
+/* A section registered as a scene has `data-near` only while it is near the
+   screen: away from it, its CSS loops stop. Only on a screen with scripts,
+   which are what set `data-near`: without them, and on paper, nothing would
+   ever start, and a one-time entrance would stay on its first frame. */
+@media screen and (scripting: enabled) {
+  .n1-root [data-scene]:not([data-near]) *,
+  .n1-root [data-scene]:not([data-near]) *::before,
+  .n1-root [data-scene]:not([data-near]) *::after {
+    animation-play-state: paused !important;
+  }
+}
+
+/* ── passing between pages (chrome/page-transition.tsx, T9) ─────────────── */
+/* The page that leaves fades; the one that comes rises a little as it
+   appears, under 300 ms. The top and the Rádio button have names of their own
+   and do not move; what has no name (the foot, the ground) changes at once,
+   without the browser's cross-fade. No `@view-transition`: a change of
+   language, a document load, is immediate. Every rule holds only on an N1
+   page: the backoffice imports this sheet for its preview (T16), and keeps
+   its own transitions (site.css). */
+:root:has(.n1-root:not(.n1-island))::view-transition {
+  pointer-events: none;
+}
+:root:has(.n1-root:not(.n1-island))::view-transition-group(root),
+:root:has(.n1-root:not(.n1-island))::view-transition-old(root),
+:root:has(.n1-root:not(.n1-island))::view-transition-new(root) {
+  animation: none;
+}
+:root:has(.n1-root:not(.n1-island))::view-transition-old(root) {
+  display: none;
+}
+:root:has(.n1-root:not(.n1-island))::view-transition-group(.n1-page),
+:root:has(.n1-root:not(.n1-island))::view-transition-group(.n1-forward),
+:root:has(.n1-root:not(.n1-island))::view-transition-group(.n1-back) {
+  animation: none;
+}
+:root:has(.n1-root:not(.n1-island))::view-transition-old(.n1-page),
+:root:has(.n1-root:not(.n1-island))::view-transition-old(.n1-forward),
+:root:has(.n1-root:not(.n1-island))::view-transition-old(.n1-back) {
+  animation: n1-page-out 140ms cubic-bezier(0.2, 0, 0, 1) both;
+}
+:root:has(.n1-root:not(.n1-island))::view-transition-new(.n1-page) {
+  animation: n1-page-in 260ms cubic-bezier(0.2, 0, 0, 1) both;
+}
+:root:has(.n1-root:not(.n1-island))::view-transition-new(.n1-forward) {
+  animation: n1-page-forward 260ms cubic-bezier(0.2, 0, 0, 1) both;
+}
+:root:has(.n1-root:not(.n1-island))::view-transition-new(.n1-back) {
+  animation: n1-page-back 260ms cubic-bezier(0.2, 0, 0, 1) both;
+}
+:root:has(.n1-root:not(.n1-island))::view-transition-group(n1-top),
+:root:has(.n1-root:not(.n1-island))::view-transition-group(n1-radio),
+:root:has(.n1-root:not(.n1-island))::view-transition-group(n1-radio-compact) {
+  z-index: 1;
+  animation: none;
+}
+:root:has(.n1-root:not(.n1-island))::view-transition-old(n1-top),
+:root:has(.n1-root:not(.n1-island))::view-transition-new(n1-top),
+:root:has(.n1-root:not(.n1-island))::view-transition-old(n1-radio),
+:root:has(.n1-root:not(.n1-island))::view-transition-new(n1-radio),
+:root:has(.n1-root:not(.n1-island))::view-transition-old(n1-radio-compact),
+:root:has(.n1-root:not(.n1-island))::view-transition-new(n1-radio-compact) {
+  animation: none;
+}
+:root:has(.n1-root:not(.n1-island))::view-transition-old(n1-top),
+:root:has(.n1-root:not(.n1-island))::view-transition-old(n1-radio),
+:root:has(.n1-root:not(.n1-island))::view-transition-old(n1-radio-compact) {
+  display: none;
+}
+@keyframes n1-page-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes n1-page-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+@keyframes n1-page-forward {
+  from {
+    opacity: 0;
+    transform: translateX(14px);
+  }
+}
+@keyframes n1-page-back {
+  from {
+    opacity: 0;
+    transform: translateX(-14px);
+  }
+}
+:root[data-motion="reduce"]:has(.n1-root:not(.n1-island))::view-transition-group(*),
+:root[data-motion="reduce"]:has(.n1-root:not(.n1-island))::view-transition-old(*),
+:root[data-motion="reduce"]:has(.n1-root:not(.n1-island))::view-transition-new(*) {
+  animation: none !important;
+}
+
+/* ── in-page links glide; the browser's own scrolls of a load do not ────── */
+/* A reload in the middle of a page puts it back where it was, and an address
+   with a section opens there, at once: the boot script marks the document
+   (`data-n1-smooth`, src/lib/n1/smooth-scroll.ts) only once the page has
+   loaded, and from then on a link to a section of the page scrolls smoothly.
+   globals.css leaves an N1 page to this rule. */
+:root[data-n1-smooth]:not([data-motion="reduce"]):has(.n1-root:not(.n1-island)) {
+  scroll-behavior: smooth;
+}
+
+/* ── reduced motion: one switch, set before the first paint ─────────────── */
+:root[data-motion="reduce"]:has(.n1-root) {
+  scroll-behavior: auto;
+}
+/* `.n1-root::before` and `::after` too: an island can be the control itself
+   (the Rádio button's ping is its own `::after`). */
+:root[data-motion="reduce"] .n1-root,
+:root[data-motion="reduce"] .n1-root::before,
+:root[data-motion="reduce"] .n1-root::after,
+:root[data-motion="reduce"] .n1-root *,
+:root[data-motion="reduce"] .n1-root *::before,
+:root[data-motion="reduce"] .n1-root *::after,
+:root[data-motion="reduce"] .n1-root *::backdrop {
+  animation: none !important;
+  transition-duration: 0s !important;
+  transition-delay: 0s !important;
+  scroll-behavior: auto !important;
+}
+:root[data-motion="reduce"] .n1-root [data-enter] {
+  opacity: 1;
+  transform: none;
+}
+
+/* ── on paper there is only the page ───────────────────────────────────── */
+/* Every block reaches the paper, also one the reveal still holds below the
+   screen (`data-enter="ready"`), printed before the page was scrolled. */
+@media print {
+  .n1-root.n1-island {
+    display: none !important;
+  }
+  /* On paper every animation is its last frame: an entrance that never ran
+     (below the screen, or in a scene away from it) prints whole. */
+  .n1-root,
+  .n1-root *,
+  .n1-root *::before,
+  .n1-root *::after {
+    animation: none !important;
+  }
+  .n1-root [data-enter] {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+  .n1-root,
+  .n1-root [data-surface="paper"],
+  .n1-root [data-surface="paper"] dialog {
+    --text: #121212;
+    --text-2: #121212;
+    --text-3: #121212;
+    --accent: #121212;
+    background: transparent;
+    color-scheme: light;
+  }
+  /* Black on white also when the print dialog keeps the backgrounds: the
+     document under the page is white on paper, not the site's ground. */
+  :root:has(.n1-root:not(.n1-island)),
+  :root:has(.n1-root:not(.n1-island)) body {
+    background: #fff;
+    color-scheme: light;
+  }
+}

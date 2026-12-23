@@ -1,0 +1,7 @@
+/* The home of N1 (src/app/[lang]/(site)/page.tsx). */
+.home {
+  display: block;
+}
+.home:focus {
+  outline: none;
+}

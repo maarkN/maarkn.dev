@@ -6,7 +6,7 @@ import { afterAll, describe, expect, it, vi } from "vitest";
  * The career, the summary, the notes and the links, from their sources to the
  * HTML the server sends: what is there without JavaScript. No database (the
  * seed), and a Ghost that does not answer (the notes kept in the repository).
- * What only the browser does (the window, copying) is in `components/site`.
+ * What only the browser does (the window, copying) is in `components/n1/pages`.
  */
 
 vi.hoisted(() => {
@@ -45,6 +45,7 @@ const { default: NotesPage } = await import("./blog/page");
 const { default: NotePage } = await import("./blog/[slug]/page");
 const { default: LinksPage } = await import("./links/page");
 const { timeline } = await import("@/lib/timeline");
+const { fill } = await import("@/lib/admin/text");
 const en = (await import("@/dictionaries/en.json")).default;
 const ptBR = (await import("@/dictionaries/pt-BR.json")).default;
 
@@ -60,7 +61,7 @@ const all = (doc: Document, selector: string) => [...doc.querySelectorAll(select
 describe("the career", () => {
   it("lists every experience, newest first, each anchored by its slug", async () => {
     const doc = await render(CareerPage as Page, { lang: "en" });
-    expect(all(doc, "h1").map(text)).toEqual([en.site.career.title]);
+    expect(all(doc, "h1").map(text)).toEqual([en.site.n1.pages.career.title]);
     expect(all(doc, "ol[class*=list] > li").map((li) => li.id)).toEqual(timeline.map((entry) => entry.slug));
     const nectar = doc.getElementById("nectar-crm");
     expect(text(nectar?.querySelector("h3"))).toBe("Nectar CRM");
@@ -87,7 +88,9 @@ describe("the career", () => {
     const bars = all(doc, "[data-timeline] ol[aria-label] a");
     expect(bars).toHaveLength(timeline.length);
     const nectar = bars.find((a) => a.getAttribute("href") === "/pt-BR/career/nectar-crm");
-    expect(text(nectar)).toBe("Nectar CRM, Desenvolvedor Sênior (Nível 2), jan 2024 – nov 2024");
+    // Its name is its label: one string, no space the hidden text would add before the comma.
+    expect(nectar?.getAttribute("aria-label")).toBe("Nectar CRM, Desenvolvedor Sênior (Nível 2), jan 2024 – nov 2024");
+    expect(text(nectar)).toBe("Nectar CRM");
     // The years are seen, not read.
     expect(doc.querySelector("[data-timeline] ol[aria-hidden=true]")).not.toBeNull();
   });
@@ -108,11 +111,12 @@ describe("the career", () => {
     for (const line of [detail.tagline, detail.context, detail.outcome, ...detail.achievements, ...detail.responsibilities]) {
       expect(body).toContain(line);
     }
-    for (const heading of Object.values(en.career.chrome)) expect(all(doc, "h2").map(text)).toContain(heading);
+    for (const heading of Object.values(en.site.n1.pages.career.detail)) expect(all(doc, "h2").map(text)).toContain(heading);
     expect(all(doc, "article ul[class*=stack] > li").map(text)).toEqual(timeline.find((entry) => entry.slug === "nectar-crm")!.tech);
     expect(doc.querySelectorAll("article ul[class*=stack] svg[aria-hidden=true][data-tech-logo]")).toHaveLength(4);
     expect(doc.querySelector("nav a[href='/en/career']")).not.toBeNull();
-    expect(all(doc, "article > p a").map((a) => a.getAttribute("href"))).toEqual([
+    const pager = `nav[aria-label="${en.site.n1.pages.career.pager}"] a`;
+    expect(all(doc, pager).map((a) => a.getAttribute("href"))).toEqual([
       "/en/career/self-employed-freelance",
       "/en/career/sevencred",
     ]);
@@ -126,20 +130,21 @@ describe("the career", () => {
 describe("the 1-minute summary", () => {
   it("has the facts, five deliveries, the latest roles, the cases and the contacts, with the CV at hand", async () => {
     const doc = await render(SummaryPage as Page, { lang: "pt-BR" });
-    expect(all(doc, "h1").map(text)).toEqual([ptBR.site.summary.title]);
-    expect(all(doc, "dl > div dt").map(text)).toEqual(Object.values(ptBR.site.summary.labels));
-    expect(text(doc.querySelector("[data-fact=seeking] dd"))).toBe(ptBR.site.summary.values.seeking);
+    const t = ptBR.site.n1.pages.summary;
+    expect(all(doc, "h1").map(text)).toEqual([`${t.title}: Marco Filho.`]);
+    expect(all(doc, "dl > div dt").map(text)).toEqual(Object.values(t.labels));
+    expect(text(doc.querySelector("[data-fact=seeking] dd"))).toBe(t.values.seeking);
     const stack = all(doc, "[data-fact=stack] dd li");
-    expect(stack.map(text)).toEqual(ptBR.site.summary.values.stack);
+    expect(stack.map(text)).toEqual(t.values.stack);
     expect(stack.every((li) => li.querySelector("svg[aria-hidden=true][data-tech-logo]"))).toBe(true);
-    expect(all(doc, "section[aria-labelledby=summary-deliveries] li").map(text)).toEqual(ptBR.site.summary.deliveries.items);
+    expect(all(doc, "section[aria-labelledby=summary-deliveries] li").map(text)).toEqual(t.deliveries.items);
     expect(all(doc, "section[aria-labelledby=summary-experiences] li a").map((a) => a.getAttribute("href"))).toEqual(
       timeline.slice(0, 3).map((entry) => `/pt-BR/career/${entry.slug}`),
     );
     expect(all(doc, "section[aria-labelledby=summary-cases] li")).toHaveLength(3);
     expect(doc.querySelector("header a[href='/cv/marco-filho.pdf']")).not.toBeNull();
     expect(doc.querySelector("header a[href='mailto:contact@maarkn.dev']")).not.toBeNull();
-    expect(text(doc.querySelector("header button"))).toBe(ptBR.site.summary.actions.copy);
+    expect(text(doc.querySelector("header button"))).toBe(t.actions.copy);
   });
 });
 
@@ -152,14 +157,17 @@ describe("the notes", () => {
     expect(text(doc.querySelector("main, body"))).not.toMatch(/ECONNREFUSED|error/i);
     const dates = all(doc, "ol > li time").map((time) => time.getAttribute("datetime") ?? "");
     expect(dates).toEqual([...dates].sort().reverse());
-    for (const meta of all(doc, "ol > li ul").map(text)) expect(meta).toContain(en.blog.readingTime);
+    for (const item of all(doc, "ol > li")) {
+      const minutes = item.querySelector("ul li:nth-child(2)");
+      expect(text(minutes)).toMatch(new RegExp(`^${fill(en.site.n1.pages.notes.minutes, { count: "\\d+" })}$`));
+    }
   });
 
   it("mark a note written in another language, and say so on the list", async () => {
     const doc = await render(NotesPage as Page, { lang: "pt-BR" });
     for (const item of all(doc, "ol > li")) {
       expect(item.querySelector("h2")?.getAttribute("lang")).toBe("en");
-      expect(text(item.querySelector("ul"))).toContain(ptBR.site.notes.language.en);
+      expect(text(item.querySelector("ul"))).toContain(ptBR.site.n1.pages.notes.language.en);
     }
     const note = await render(NotePage as Page, { lang: "pt-BR", slug: "voip-from-scratch" });
     expect(note.querySelector("h1")?.getAttribute("lang")).toBe("en");
@@ -170,7 +178,7 @@ describe("the notes", () => {
   it("do not mark a note written in the language of the page", async () => {
     const doc = await render(NotesPage as Page, { lang: "en" });
     expect(all(doc, "ol > li [lang]")).toEqual([]);
-    expect(text(doc.querySelector("ol"))).not.toContain(en.site.notes.language.en);
+    expect(text(doc.querySelector("ol"))).not.toContain(en.site.n1.pages.notes.language.en);
   });
 
   it("make a block of code reachable by the keyboard", async () => {
@@ -195,7 +203,7 @@ describe("the links", () => {
       "/cv/marco-filho.pdf",
       "https://instagram.com/maarkn",
     ]);
-    expect(text(doc.querySelector("main"))).toContain(en.links.available);
+    expect(text(doc.querySelector("main"))).toContain(en.site.n1.pages.links.available);
     expect(doc.querySelector("main img")).toBeNull();
   });
 });

@@ -1,0 +1,153 @@
+/* The Playlist window (playlist-window.tsx). Measures of the prototype's
+   chapters.css (.record, .mix, .song, .tracks). */
+
+.record {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+/* The picture is the flex item: its <source>s would take a gap each. */
+.record picture {
+  display: block;
+  flex: none;
+  width: 34%;
+}
+.record img {
+  display: block;
+  width: 100%;
+  height: auto;
+  mix-blend-mode: screen;
+}
+.record p {
+  font-size: 16px;
+  line-height: 1.55;
+  font-weight: 550;
+  text-wrap: pretty;
+}
+
+.mix {
+  display: flex;
+  gap: 8px;
+  margin: 22px 0 26px;
+}
+.mix button {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 48px;
+  padding: 13px 6px;
+  border: 1px solid var(--line);
+  border-radius: 25px;
+  font-size: 14px;
+  font-weight: 650;
+  transition:
+    scale var(--dur-press) ease-out,
+    color var(--dur-color),
+    background-color var(--dur-color),
+    border-color var(--dur-color);
+}
+.mix button:active {
+  scale: 0.97;
+}
+.mix button[aria-pressed="true"] {
+  background: var(--orange);
+  border-color: var(--orange);
+  color: var(--on-orange);
+}
+.mix button[aria-busy="true"] {
+  cursor: progress;
+}
+@media (hover: hover) {
+  .mix button:hover:not([aria-pressed="true"]) {
+    border-color: var(--edge);
+  }
+}
+.mix [data-icon] {
+  width: 1em;
+  height: 1em;
+}
+.noAudio {
+  margin: -14px 0 18px;
+  color: var(--ice);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.song {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+.songField {
+  flex: 1;
+  min-width: 0;
+}
+.songField + .songField {
+  margin-top: 0;
+}
+/* The fields say what they are by their placeholder and, to a screen reader, by the label. */
+.songField label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.songField input {
+  margin-top: 0;
+  font-size: 16px;
+}
+.add {
+  width: 45px;
+  height: 45px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--orange);
+  color: var(--on-orange);
+}
+@media (hover: hover) {
+  .add:hover:not(:disabled) {
+    background: var(--orange-hover);
+  }
+}
+.status {
+  margin-top: 14px;
+}
+
+.tracks {
+  display: grid;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.tracks a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 46px;
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+  transition: color var(--dur-color);
+}
+@media (hover: hover) {
+  .tracks a:hover {
+    color: var(--orange);
+  }
+}
+
+/* On a phone the song's name takes a line of its own, so neither placeholder
+   is cut; the artist keeps the button beside it, as the prototype's row. */
+@media (max-width: 760px) {
+  .song {
+    flex-wrap: wrap;
+  }
+  .songField:first-child {
+    flex-basis: 100%;
+  }
+}

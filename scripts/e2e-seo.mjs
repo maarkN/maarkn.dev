@@ -1,7 +1,7 @@
 /**
  * Casos da identidade e da indexação em scripts/e2e-site.mjs
- * (`rebrand-12-cutover`): a cor da barra do navegador em cada tema e na Versão
- * CLI, o título e os ícones, a imagem de compartilhamento de cada página, o
+ * (`rebrand-12-cutover`, `n1-redesign`): a cor da barra do navegador no site e
+ * na Versão CLI, o título e os ícones, a imagem de compartilhamento de cada página, o
  * sitemap, o endereço canônico, o `hreflang`, os dados estruturados e os
  * endereços antigos.
  *
@@ -12,7 +12,6 @@
 import { readFileSync } from "node:fs";
 import { address, arrive, ready, site } from "./e2e-chrome.mjs";
 
-const THEMES = ["dusk", "light", "dracula"];
 const LOCALES = ["en", "pt-BR"];
 /** O endereço que o site declara de si (`SITE_URL` em src/lib/seo.ts). */
 const ORIGIN = "https://maarkn.dev";
@@ -22,7 +21,6 @@ const CRAWLER = "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/
 
 const read = (locale) => JSON.parse(readFileSync(new URL(`../src/dictionaries/${locale}.json`, import.meta.url), "utf8"));
 const DICT = { en: read("en"), "pt-BR": read("pt-BR") };
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 /* ── HTML sem navegador ──────────────────────────────────────────────────── */
 
@@ -56,10 +54,10 @@ const local = (url) => url.replace(ORIGIN, "");
 
 /**
  * A cor que o navegador dá à barra (a primeira `theme-color` cuja mídia vale) e
- * a da página (`--bg` onde o tema vale: no site, `main.site-root`; na Versão
- * CLI, o documento), as duas como o navegador as resolve.
+ * a de um token num elemento (no site, `--deep-2` no topo do N1; na Versão
+ * CLI, `--bg` no documento), as duas como o navegador as resolve.
  */
-const BAR = (pageSelector) => `(() => {
+const BAR = (pageSelector, token = "--bg") => `(() => {
   const resolve = (parent, color) => {
     const probe = document.createElement("i");
     probe.style.color = color;
@@ -70,44 +68,42 @@ const BAR = (pageSelector) => `(() => {
   };
   const meta = [...document.querySelectorAll('meta[name="theme-color"]')].find((m) => !m.media || matchMedia(m.media).matches);
   const el = document.querySelector(${JSON.stringify(pageSelector)});
-  return { bar: meta ? resolve(document.body, meta.content) : null, page: el ? resolve(el, "var(--bg)") : null };
+  return { bar: meta ? resolve(document.body, meta.content) : null, page: el ? resolve(el, "var(${token})") : null };
 })()`;
 
 const theme = `document.documentElement.dataset.siteTheme`;
 
-async function barFollowsTheme(page, t, { theme: chosen, width }) {
-  for (const path of ["/pt-BR", "/en/projects"]) {
-    await site(page, path, { theme: chosen });
-    t.equal(await page.evaluate(theme), chosen, `${path}: o tema`);
-    const { bar, page: bg } = await page.evaluate(BAR("main.site-root"));
-    t.ok(bar && bar === bg, `${path}: a barra tem a cor da página`, `barra ${bar}, página ${bg}`);
-  }
+/** Um tema do site antigo guardado no navegador, como o de quem visitou antes do N1. */
+const oldTheme = (saved) => `localStorage.setItem("maarkn-site-theme", ${JSON.stringify(saved)});`;
 
-  /* Trocar o tema pelo topo troca a barra, sem recarregar. */
-  const next = THEMES[(THEMES.indexOf(chosen) + 1) % THEMES.length];
-  const swatch = width >= 980 ? `[data-theme-option=${next}]` : "[data-theme-next]";
-  await page.evaluate(`document.querySelector(${JSON.stringify(swatch)}).click()`);
-  await page.waitFor(`${theme} === ${JSON.stringify(next)}`, `o tema ${next}`, 5000);
-  await sleep(400);
-  const { bar, page: bg } = await page.evaluate(BAR("main.site-root"));
-  t.ok(bar && bar === bg, `trocado para ${next}: a barra acompanha`, `barra ${bar}, página ${bg}`);
+/**
+ * O site tem um visual só (N1): a barra é a cor do topo, `--deep-2`, em toda
+ * página, qualquer que seja o tema antigo salvo (que o site não lê mais).
+ */
+async function barOfN1(page, t) {
+  for (const [path, saved] of [["/pt-BR", "dusk"], ["/en/projects", "light"], ["/pt-BR/career", "dracula"]]) {
+    await site(page, path, { before: oldTheme(saved) });
+    const { bar, page: top } = await page.evaluate(BAR("header.n1-root", "--deep-2"));
+    t.ok(bar && bar === top, `${path}: a barra tem a cor do topo`, `barra ${bar}, topo ${top}`);
+    t.equal(await page.evaluate(theme), undefined, `${path}: o tema antigo salvo (${saved}) não chega ao site`);
+  }
   t.equal(await page.evaluate(`document.querySelectorAll("meta[data-theme-color]").length`), 1, "uma só cor dos scripts");
   t.equal(page.errors, [], "nenhum erro no console");
 }
 
 async function barOnCli(page, t) {
   const CLI = "rgb(40, 42, 54)"; // --bg das duas paletas (globals.css)
-  await site(page, "/en/projects", { theme: "light" });
-  await page.click('header a[href="/en/terminal"]');
+  await site(page, "/en/projects", { before: oldTheme("light") });
+  await page.click('footer a[href="/en/terminal"]');
   await page.waitFor(`location.pathname === "/en/terminal" && document.activeElement?.id === "cmd"`, "a Versão CLI", 8000);
   let { bar, page: bg } = await page.evaluate(BAR("body"));
-  t.equal(bar, CLI, "pelo topo, a barra tem a cor da Versão CLI");
+  t.equal(bar, CLI, "pelo rodapé, a barra tem a cor da Versão CLI");
   t.equal(bg, CLI, "que é a do fundo dela");
 
   await page.click("header a");
   await arrive(page, "/en/projects");
-  ({ bar, page: bg } = await page.evaluate(BAR("main.site-root")));
-  t.ok(bar && bar === bg, "na volta, a do site em claro suave", `barra ${bar}, página ${bg}`);
+  ({ bar, page: bg } = await page.evaluate(BAR("header.n1-root", "--deep-2")));
+  t.ok(bar && bar === bg, "na volta, a do topo do N1", `barra ${bar}, topo ${bg}`);
 
   for (const palette of ["soft", "classic"]) {
     await page.evaluate(`localStorage.setItem("maarkn-theme", ${JSON.stringify(palette)})`);
@@ -314,12 +310,9 @@ async function oldAddresses(page, t, base) {
   t.equal(page.errors, [], "nenhum erro no console");
 }
 
-export function seoCases({ base, width }) {
+export function seoCases({ base }) {
   return [
-    ...THEMES.map((name) => ({
-      name: `identidade:barra ${name}`,
-      run: (page, t) => barFollowsTheme(page, t, { theme: name, width }),
-    })),
+    { name: "identidade:barra do N1", run: barOfN1 },
     { name: "identidade:barra da Versão CLI", run: barOnCli },
     { name: "identidade:título e ícones", run: (page, t) => titleAndIcons(page, t, base) },
     { name: "indexação:sitemap", run: (page, t) => sitemap(page, t, base) },

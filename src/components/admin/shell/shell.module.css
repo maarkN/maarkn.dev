@@ -302,6 +302,12 @@ span.entry.soon {
 .topAccount {
   display: none;
 }
+/* The mark (N1, 76×32) in the 34px square of the top: the one svg with a view
+   box, not the frame's lines, which fill the link. */
+.topBrand svg[viewBox] {
+  width: 28px;
+  height: auto;
+}
 
 .search.search {
   --control-height: 44px;
@@ -393,8 +399,10 @@ span.entry.soon {
   outline: none;
 }
 /* The headings of the screens too, the paper of the generator among them: the
-   site's rule is outside of every layer, and would win over their utilities. */
-.main :is(h1, h2, h3) {
+   site's rule is outside of every layer, and would win over their utilities.
+   Not those of an N1 island (the project's preview), which are the site's own;
+   in a `:where()`, so the rule weighs what it weighed before. */
+.main :is(h1, h2, h3):where(:not(:global(.n1-island) *)) {
   font-family: revert-layer;
   font-stretch: revert-layer;
   font-weight: revert-layer;

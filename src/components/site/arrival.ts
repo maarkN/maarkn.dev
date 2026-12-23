@@ -1,10 +1,24 @@
-/** The element an anchor points at; one nobody can read points at nothing. */
+import { MOTION_ATTR } from "@/lib/n1/motion-preference";
+
+/**
+ * The element an anchor points at; one nobody can read points at nothing. An
+ * old anchor of the home (`#experience`, an empty target with
+ * `data-anchor-for`) points at the section it now lands on.
+ */
 function pointedAt(hash: string): HTMLElement | null {
+  let element: HTMLElement | null;
   try {
-    return document.getElementById(decodeURIComponent(hash.slice(1)));
+    element = document.getElementById(decodeURIComponent(hash.slice(1)));
   } catch {
     return null;
   }
+  const section = element?.dataset.anchorFor;
+  return (section && document.getElementById(section)) || element;
+}
+
+/** What takes the focus for an anchor: the section's title, when it marks itself (`data-arrival`), or the element. */
+function focusTarget(element: HTMLElement): HTMLElement {
+  return element.querySelector<HTMLElement>("[data-arrival]") ?? element;
 }
 
 /** The element the address points at; an anchor nobody can read points at nothing. */
@@ -14,7 +28,8 @@ export function anchored(): HTMLElement | null {
 
 /** Where a page is read from: the section in the address, or its title. The scroll is its caller's. */
 export function focusArrival(): void {
-  const target = anchored() ?? document.querySelector<HTMLElement>("#content h1");
+  const section = anchored();
+  const target = section ? focusTarget(section) : document.querySelector<HTMLElement>("#content h1");
   target?.focus({ preventScroll: true });
 }
 
@@ -33,13 +48,15 @@ export function arriveAgain(href: string): boolean {
   const { pathname, search, hash } = window.location;
   if (to.pathname !== pathname) return false;
   if (to.hash && to.hash !== hash) {
-    pointedAt(to.hash)?.focus({ preventScroll: true });
+    const section = pointedAt(to.hash);
+    if (section) focusTarget(section).focus({ preventScroll: true });
     return false;
   }
   const there = to.search === search;
   if (there && to.hash !== hash) window.history.replaceState(null, "", href);
 
-  const still = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
+  // The boot script's switch, which follows the system unless the visitor chose in the footer.
+  const still = document.documentElement.getAttribute(MOTION_ATTR) === "reduce";
   const behavior = there && !still ? "smooth" : "instant";
   const section = to.hash && anchored();
   if (section) section.scrollIntoView({ behavior });

@@ -18,6 +18,7 @@ export const TECH_LOGOS = {
   appstore: ["App Store"],
   astro: ["Astro"],
   aws: ["AWS", "Amazon Web Services"],
+  clickhouse: ["ClickHouse"],
   dart: ["Dart"],
   directus: ["Directus"],
   docker: ["Docker"],
@@ -32,6 +33,7 @@ export const TECH_LOGOS = {
   go: ["Go", "Golang"],
   "google-bigquery": ["BigQuery", "Google BigQuery"],
   "google-cloud": ["Google Cloud", "Google Cloud Platform", "GCP", "Google Cloud Pub/Sub"],
+  graphql: ["GraphQL"],
   html5: ["HTML", "HTML5"],
   jwt: ["JWT"],
   kafka: ["Kafka", "Apache Kafka"],
@@ -65,6 +67,7 @@ export const TECH_LOGOS = {
   tailwindcss: ["Tailwind CSS", "Tailwind", "TailwindCSS"],
   traefik: ["Traefik", "Traefik Proxy"],
   typescript: ["TypeScript"],
+  vitest: ["Vitest"],
   vue: ["Vue.js", "Vue", "VueJS"],
   websocket: ["WebSocket", "WebSockets"],
 } as const satisfies Record<string, readonly string[]>;

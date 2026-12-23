@@ -41,14 +41,14 @@ rules:
     - Cada requisito tem ao menos um cenário de falha, vazio ou limite, além do caminho feliz.
     - Uma capability nova nasce em uma só change; as seguintes usam apenas ADDED nela.
     - Aposentar uma capability (retire_capabilities) só na change que entrega a substituta.
-    - Requisito de tela pública cobre PT e EN, os três temas, 390 px e movimento reduzido.
+    - Requisito de tela pública cobre PT e EN, 390 px e movimento reduzido; o site público tem um visual só (N1). Requisito de tela do backoffice cobre também os três temas.
   design:
     - Só existe quando há alternativa real, migração, segurança ou desempenho em jogo.
     - Cite o ADR quando a decisão já estiver registrada, em vez de repeti-la.
   tasks:
     - Cada tarefa diz como verificar, no próprio item.
     - O primeiro grupo verifica o que a change assume (dependências entregues, branch certa).
-    - Tarefa de UI verifica nos três temas, em 390 px e 1440 px, com teclado e com movimento reduzido.
+    - Tarefa de UI verifica em 390 px e 1440 px, em PT e EN, com teclado e com movimento reduzido; a do backoffice, também nos três temas.
     - Quando uma regra escrita deixa de valer, a tarefa que a invalida atualiza o AGENTS.md correspondente.
     - "Gates é a última tarefa: pnpm lint, pnpm test e pnpm build (sem DATABASE_URL) passam."
 

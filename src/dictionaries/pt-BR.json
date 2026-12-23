@@ -21,8 +21,12 @@
   },
   "about": {
     "timeline": {
+      "roost": {
+        "role": "Colaborador de Código Aberto",
+        "summary": "Voluntário no Coop, a ferramenta de código aberto da ROOST para moderar conteúdo. Quem revisa conteúdo sensível precisa controlar o que vê: deixei configurável o desfoque máximo das imagens, no pacote de filtros da Meta que o Coop vai adotar, e fiz os detalhes de cada ação de moderação aparecerem no histórico da equipe. As duas mudanças foram aceitas."
+      },
       "imobitech": {
-        "role": "Tech Lead",
+        "role": "Líder técnico",
         "summary": "Tech Lead numa proptech brasileira. Liderei a reescrita em Go do CRM imobiliário, construí o Backoffice, a documentação e o design system, e hoje escrevo o backend do GO v2, a plataforma fiscal para corretores."
       },
       "freelance": {
@@ -93,7 +97,7 @@
       "drug-leaflet-platform": "Bulas da ANVISA estruturadas todo dia e reescritas em linguagem simples.",
       "voip-platform": "Telefonia em nuvem dentro de um CRM B2B, com gravação, transcrição por IA e cobrança por uso.",
       "municipalities-chatbot": "Chatbot de atendimento ao cidadão no WhatsApp, respondendo com o conteúdo oficial do portal de cada prefeitura.",
-      "miami-real-estate-assistant": "Um \"corretor digital\" no WhatsApp que qualifica leads de imóveis de luxo com o método do próprio corretor.",
+      "miami-real-estate-assistant": "Um “corretor digital” no WhatsApp que qualifica leads de imóveis de luxo com o método do próprio corretor.",
       "maarkn-dev": "Este site: um portfólio bilíngue em formato de terminal, com um assistente de IA baseado no meu trabalho.",
       "jobradar-ai": "Pipeline com LLM que transforma vagas em dados estruturados e as ranqueia contra um currículo.",
       "cloudscraper-go": "Cliente HTTP em Go que envia a impressão TLS de um navegador real, com crawler e servidor MCP.",
@@ -314,162 +318,49 @@
         "result": "Entrou em produção num piloto fechado com 4 clientes, com custo por serviço cerca de 60% menor que o do Twilio."
       }
     },
-    "noLinks": "Sem links públicos",
-    "page": {
-      "title": "Todo produto que eu botaria meu nome.",
-      "sub": "Todo o trabalho numa página só, filtrável por categoria — apostas pequenas, plataformas grandes e algumas que me dão orgulho de verdade.",
-      "empty": "Nada nessa categoria ainda."
-    },
     "gallery": {},
-    "privateNote": "O código é privado — feliz em apresentar ao vivo pra recrutador ou painel técnico numa call.",
-    "list": {
-      "statuses": "Projetos por situação",
-      "total": {
-        "one": "1 projeto",
-        "many": "{count} projetos"
-      },
-      "highlights": {
-        "label": "Destaques",
-        "roledescription": "carrossel",
-        "slide": "destaque",
-        "position": "{current} de {total}",
-        "chosen": "{name}, destaque {current} de {total}",
-        "choose": "Escolher um destaque",
-        "pause": "Pausar destaques",
-        "play": "Retomar destaques",
-        "view": "Ver projeto"
-      },
-      "filters": "Categorias",
-      "all": "Todos",
-      "own": "Meus",
-      "search": "Buscar por nome ou tecnologia",
-      "submit": "Buscar",
-      "results": {
-        "all": {
-          "one": "1 projeto",
-          "many": "{count} projetos"
-        },
-        "some": "{count} de {total} projetos"
-      },
-      "none": "Nada aqui corresponde a “{query}”.",
-      "clear": "Limpar filtros"
-    },
     "detail": {
-      "trail": "Caminho",
       "code": {
         "open": "Código aberto",
         "unpublished": "Código não publicado",
         "private": "Código privado"
       },
-      "actions": {
-        "open": "Abrir {host}",
-        "openSite": "Abrir o site",
-        "code": "Ver o código",
-        "demo": "Pedir uma demonstração",
-        "newTab": "(abre em nova aba)",
-        "copy": "Copiar link",
-        "copied": "Link copiado.",
-        "copyFailed": "O navegador não deixou copiar o link. Selecione o endereço abaixo e copie.",
-        "address": "Endereço desta página",
-        "dismiss": "Fechar aviso"
-      },
       "sections": {
         "what": "O que é",
         "role": "Qual foi a minha função",
-        "delivered": "O que entreguei",
-        "gallery": "Galeria",
-        "questions": "Perguntas rápidas"
-      },
-      "facts": {
-        "title": "Ficha técnica",
-        "status": "Situação",
-        "year": "Ano",
-        "category": "Categoria",
-        "code": "Código",
-        "stack": "Tecnologias"
-      },
-      "links": {
-        "title": "Links",
-        "site": "Site",
-        "code": "Código"
-      },
-      "contact": {
-        "title": "Quer algo parecido?"
-      },
-      "questions": {
-        "live": {
-          "question": "Está no ar?",
-          "at": "Sim, em {host}.",
-          "yes": "Sim, está no ar.",
-          "internal": "Não para o público: é de uso interno.",
-          "nda": "Está sob NDA, então não pode ser mostrado em público.",
-          "archived": "Não. O projeto foi encerrado."
-        },
-        "role": {
-          "question": "Qual foi a sua função?"
-        },
-        "code": {
-          "question": "O código é aberto?",
-          "at": "Sim, no {host}.",
-          "yes": "Sim.",
-          "unpublished": "Não está publicado."
-        },
-        "stack": {
-          "question": "Com o que foi feito?"
-        }
-      },
-      "gallery": {
-        "image": "Imagem {n}",
-        "alt": "{name}, imagem {n}",
-        "position": "{current} de {total}",
-        "previous": "Imagem anterior",
-        "next": "Próxima imagem",
-        "close": "Fechar"
-      },
-      "similar": "Projetos parecidos",
-      "next": "Próximo projeto",
-      "notFound": {
-        "title": "Este projeto não está aqui.",
-        "text": "O endereço pode ter mudado, ou o projeto saiu do portfólio.",
-        "list": "Ver todos os projetos"
+        "delivered": "O que entreguei"
       }
     }
   },
   "links": {
-    "name": "Marco Filho",
-    "role": "Engenheiro Fullstack Sênior · Tech Lead · IA/LLM",
-    "bio": "Engenheiro fullstack sênior e Tech Lead, no Brasil. Construo backends em Go e TypeScript, apps web e mobile e funcionalidades com LLM: RAG, agentes no WhatsApp, pipelines de extração. Aberto a vagas sênior, remotas ou com mudança de país.",
-    "available": "Aberto a novas oportunidades",
     "links": {
-      "linkedin": {
-        "label": "LinkedIn"
-      },
-      "github": {
-        "label": "GitHub"
-      },
-      "email": {
-        "label": "Mande email"
-      },
-      "whatsapp": {
-        "label": "WhatsApp"
-      },
       "cv": {
-        "label": "Baixar CV",
-        "hint": "PDF · Atualizado 2026"
-      },
-      "instagram": {
-        "label": "Instagram"
+        "label": "Baixar CV"
       }
     }
   },
   "blog": {
-    "title": "Notas de campo de quem entrega.",
-    "sub": "Ensaios curtos sobre construir produtos, trabalhar com IA, escolhas de arquitetura e a disciplina de fazer chegar nas mãos das pessoas. Posts novos quando tiver algo que valha registrar.",
-    "readingTime": "min de leitura",
-    "empty": "Nenhum post ainda. Volte em breve."
+    "readingTime": "min de leitura"
   },
   "career": {
     "details": {
+      "roost": {
+        "tagline": "Trabalho voluntário numa ferramenta de moderação de código aberto: a correção, no pacote de origem, que destrava a migração dos filtros de proteção de quem revisa, e os parâmetros das ações no histórico dos moderadores.",
+        "context": "A ROOST (Robust Open Online Safety Tools) publica ferramentas de código aberto para segurança online. O Coop é a ferramenta dela de revisão e moderação, com filas, roteamento, regras automáticas e integrações, em TypeScript e sob a licença Apache-2.0. O Coop decidiu levar os recursos de proteção de quem revisa, o desfoque e os outros filtros sobre a mídia que os moderadores analisam, para o content-review-filters, pacote de código aberto da Meta. Contribuo de fora, sem remuneração, cerca de cinco horas por semana, e tudo acontece em inglês: issues, pull requests, revisões e o Discord do projeto.",
+        "responsibilities": [
+          "Assumi duas issues do Coop: levar os recursos de proteção para o content-review-filters e adicionar a um banco de hashes a mídia denunciada ao NCMEC.",
+          "Levei as dúvidas de design aos mantenedores antes de escrever código, com as opções e o custo de cada uma; as respostas de produto ficaram com eles.",
+          "Dividi a migração em duas: a parte que só mexe no Coop e uma segunda, que espera as correções que abri no pacote de origem, em vez de contornar o pacote.",
+          "Refiz cada pull request a partir da revisão dos mantenedores e dos revisores automáticos, com descrições que dizem o que mudou, como foi testado e o que ficou de fora."
+        ],
+        "achievements": [
+          "content-review-filters #37, aceito: o desfoque máximo ficou configurável, com 10 px por padrão para nada mudar nos apps que já usam o pacote. Assim caiu o limite que impedia a migração do Coop, cujo desfoque vai até 40 px. Acrescentei o Vitest, com 14 testes, e o script de teste que o fluxo de publicação já chamava.",
+          "Coop #1173, aceito: os parâmetros das ações dos moderadores, que eram gravados mas se perdiam no caminho de volta, aparecem no histórico de ações de cada item, passando pelo adaptador do ClickHouse, pelo serviço, pelo GraphQL e pelo React. Uma única mudança cobre quatro telas.",
+          "Coop #1208, em revisão: a mídia denunciada ao NCMEC vai para um banco de hashes que a organização escolhe, para que o mesmo conteúdo seja reconhecido se voltar. O envio ao banco roda numa fila do BullMQ, para que uma queda do serviço de hashes nunca quebre a denúncia.",
+          "Abri eu mesmo as issues no pacote de origem: o limite do desfoque (#35, fechada pelo #37) e o filtro em WebGL que quebrava sem WebGL2 (#36, com a correção, #38, em revisão)."
+        ],
+        "outcome": "Em andamento. Dois pull requests aceitos; o do banco de hashes está em revisão, e a segunda parte da migração espera uma versão do content-review-filters que inclua o #37. O revisor da Meta agradeceu por eu ter removido uma barreira à adoção do pacote."
+      },
       "imobitech": {
         "tagline": "Lidero a engenharia de uma proptech: backends em Go, um design system compartilhado e a reescrita do produto fiscal para corretores.",
         "context": "A Imobitech é uma proptech de Goiânia que faz split de pagamentos em negócios imobiliários e regularização fiscal de corretores. Tem vários produtos (CRM, Backoffice, GO, pagamentos) e um time pequeno que trabalha em Go.",
@@ -482,7 +373,7 @@
         "achievements": [
           "Reescrevi o backend do CRM de TypeScript para Go em menos de dois meses, com DDD, outbox transacional em Kafka e Connect-RPC, sem quebrar o front-end em produção.",
           "Transformei o isolamento entre clientes numa checagem que roda a cada build: a análise estática caiu de 79 achados para 0 sem exceções, e 19 testes de mutação provam que cada proteção funciona.",
-          "Reduzi a consulta \"aguardando resposta\" da caixa de entrada de 2.419 ms para 18,8 ms numa base sintética de 200 mil conversas.",
+          "Reduzi a consulta “aguardando resposta” da caixa de entrada de 2.419 ms para 18,8 ms numa base sintética de 200 mil conversas.",
           "Único autor do backend do GO v2: 16 contextos de negócio e uma API OpenAPI escrita antes do código, com 239 operações e um servidor mock para o time web adiantar o trabalho."
         ],
         "outcome": "Em andamento. O backend do GO v2 está em alpha, com go-live previsto para dezembro de 2026."
@@ -618,16 +509,10 @@
         "achievements": [
           "Escrevi a maior parte do backoffice: cadastro de usuários com análise de documentos, pedidos, produtos, pedidos de graduação e um MVP de sorteios.",
           "O dono usava o backoffice todo dia para cuidar do catálogo e responder pedidos de preço.",
-          "Construí no marketplace as páginas de produto, perfis públicos, coleções \"tenho\" e \"quero\", compras e vendas e a gestão de assinatura."
+          "Construí no marketplace as páginas de produto, perfis públicos, coleções “tenho” e “quero”, compras e vendas e a gestão de assinatura."
         ],
         "outcome": "Depois de um ano saí para uma vaga fullstack remota."
       }
-    },
-    "chrome": {
-      "context": "Contexto",
-      "responsibilities": "O que eu liderei",
-      "achievements": "Destaques",
-      "outcome": "Resultado"
     }
   },
   "terminal": {
@@ -881,8 +766,6 @@
       "imageAlt": "{title} — maarkn.dev"
     },
     "skip": "Pular para o conteúdo",
-    "brand": "maarkn.dev, início",
-    "pagesLabel": "Páginas",
     "pages": {
       "home": "Início",
       "career": "Carreira",
@@ -891,42 +774,13 @@
       "blog": "Notas",
       "links": "Links"
     },
-    "sections": {
-      "about": "Sobre mim",
-      "experience": "Experiências",
-      "cases": "Casos de sucesso",
-      "solve": "O que resolvo",
-      "process": "O processo",
-      "tech": "Tecnologias",
-      "projects": "Projetos pessoais",
-      "contact": "Contato"
-    },
-    "contact": "Falar comigo",
     "cli": "Versão CLI",
     "language": {
       "names": {
         "en": "English",
         "pt-BR": "Português"
-      },
-      "switch": {
-        "en": "EN: mudar para inglês",
-        "pt-BR": "PT: mudar para português"
       }
     },
-    "theme": {
-      "label": "Tema",
-      "names": {
-        "dusk": "Escuro suave",
-        "light": "Claro suave",
-        "dracula": "Dracula"
-      },
-      "next": "Tema: {current}. Trocar para {next}"
-    },
-    "status": {
-      "available": "aberto a vagas sênior",
-      "clock": "Goiânia {time} UTC−3"
-    },
-    "menu": "Menu",
     "search": {
       "open": "Buscar",
       "title": "Buscar no site",
@@ -938,7 +792,6 @@
         "many": "{count} resultados"
       },
       "none": "Nada aqui corresponde a “{query}”.",
-      "ask": "Perguntar à assistente: “{query}”",
       "loading": "Carregando o índice…",
       "failed": "O índice da busca não carregou.",
       "retry": "Tentar de novo",
@@ -948,7 +801,6 @@
         "cli": "CLI",
         "project": "Projeto",
         "experience": "Experiência",
-        "theme": "Tema",
         "language": "Idioma",
         "cv": "PDF"
       },
@@ -998,38 +850,6 @@
             "mudança",
             "idiomas"
           ],
-          "experience": [
-            "empregos",
-            "empresas",
-            "cargos",
-            "trajetória"
-          ],
-          "cases": [
-            "estudos de caso",
-            "resultados",
-            "Dermagenix",
-            "DoctorX",
-            "SenseVox",
-            "Talk+"
-          ],
-          "solve": [
-            "problemas",
-            "serviços",
-            "ajuda",
-            "dor"
-          ],
-          "process": [
-            "como trabalho",
-            "método",
-            "etapas",
-            "protótipo"
-          ],
-          "tech": [
-            "stack",
-            "competências",
-            "ferramentas",
-            "linguagens"
-          ],
           "projects": [
             "projetos próprios",
             "código aberto",
@@ -1042,7 +862,13 @@
             "e-mail",
             "WhatsApp",
             "mensagem"
-          ]
+          ],
+          "engineering": ["IA", "revisão", "código", "engenharia"],
+          "performance": ["desempenho", "velocidade", "CRM", "Imobitech"],
+          "talk": ["Talk+", "Nectar", "telefonia", "API", "transcrição"],
+          "method": ["como trabalho", "método", "processo", "etapas", "protótipo"],
+          "stack": ["stack", "tecnologias", "ferramentas", "linguagens"],
+          "career": ["trajetória", "experiências", "empresas", "cargos", "carreira"]
         },
         "cli": [
           "terminal",
@@ -1050,23 +876,6 @@
           "prompt",
           "console"
         ],
-        "themes": {
-          "dusk": [
-            "tema",
-            "cor",
-            "noturno"
-          ],
-          "light": [
-            "tema",
-            "cor",
-            "branco"
-          ],
-          "dracula": [
-            "tema",
-            "cor",
-            "escuro"
-          ]
-        },
         "languages": {
           "en": [
             "idioma",
@@ -1087,204 +896,741 @@
         ]
       }
     },
-    "footer": {
-      "label": "Site",
-      "contact": "Leio todas as mensagens e respondo em uns dois dias úteis."
-    },
     "opening": {
       "title": "Do briefing vago ao produto no ar.",
-      "available": "aberto a vagas sênior, remoto ou com mudança",
-      "numbers": "Em números",
-      "summary": "Resumo em 1 minuto"
+      "available": "aberto a vagas sênior, remoto ou com mudança"
     },
-    "home": {
-      "about": {
-        "title": "Uma pessoa, o ciclo inteiro.",
-        "paragraphs": [
-          "Levo produtos de um briefing vago até um sistema funcionando: arquitetura, APIs, deploy e os dados bagunçados no meio do caminho. Já construí {products} produtos em proptech, healthtech, govtech, fintech e SaaS, quase sempre como único engenheiro ou líder técnico.",
-          "Hoje sou Tech Lead na Imobitech, onde liderei a reescrita em Go do backend do CRM e escrevo o backend da plataforma fiscal. A maior parte do meu trabalho é backend em Go e TypeScript e funcionalidades com LLM dentro de produtos: RAG, agentes no WhatsApp, pipelines de extração com avaliação. Escolho a arquitetura mais simples que resolve o problema e não surpreende quem mantiver depois.",
-          "Trabalho com agentes de código com IA (Claude Code, Codex): eles escrevem a maior parte do código; eu fico com a especificação, a arquitetura, a revisão e o que vai para produção."
-        ],
-        "facts": {
-          "base": "Base",
-          "baseValue": "Goiânia, Brasil · UTC−3",
-          "languages": "Idiomas",
-          "languagesValue": "Português (nativo) · Inglês, todo dia no trabalho",
-          "sectors": "Setores",
-          "sectorsValue": "Proptech, healthtech, govtech, fintech e SaaS"
+    "n1": {
+      "chrome": {
+        "skip": "Pular para o conteúdo",
+        "brand": {
+          "label": "maarkn.dev, início",
+          "name": "maarkn",
+          "domain": ".dev"
         },
-        "destinations": {
-          "title": "De onde posso trabalhar",
-          "lead": "Remoto de qualquer lugar, ou com mudança para um destes países. Escolha um para traçar a rota a partir de {home}.",
-          "home": "Goiânia",
-          "names": {
-            "canada": "Canadá",
-            "ireland": "Irlanda",
-            "germany": "Alemanha",
-            "spain": "Espanha",
-            "netherlands": "Holanda"
-          }
-        }
-      },
-      "experience": {
-        "title": "Onde trabalhei por último.",
-        "now": "hoje",
-        "details": "Detalhes",
-        "all": "Carreira completa",
-        "page": "Abrir como página",
+        "nav": "Seções",
+        "overview": "Resumo",
+        "sections": {
+          "start": "Início",
+          "engineering": "Engenharia",
+          "performance": "Desempenho",
+          "projects": "Projetos",
+          "talk": "Talk+",
+          "method": "Como trabalho",
+          "stack": "Stack",
+          "career": "Trajetória",
+          "about": "Sobre mim",
+          "contact": "Contato"
+        },
+        "menu": "Menu",
+        "pagesLabel": "Páginas do site",
+        "sound": {
+          "name": "Som",
+          "off": "Som off",
+          "on": "Som on",
+          "unavailable": "Sem áudio"
+        },
+        "language": "EN",
+        "contact": "Contato",
+        "radio": {
+          "label": "Rádio",
+          "ask": "Perguntar no Rádio: “{query}”"
+        },
+        "footer": {
+          "label": "Rodapé",
+          "place": "GYN",
+          "zone": "BRT",
+          "clock": "Hora em Goiânia",
+          "reduce": "Reduzir movimento",
+          "enable": "Ativar animações",
+          "top": "Voltar ao início"
+        },
         "close": "Fechar",
-        "figures": {
-          "imobitech": {
-            "value": "2.419 → 18,8 ms",
-            "label": "na consulta mais pesada da caixa de entrada (base sintética de 200 mil conversas)"
-          },
-          "freelance": {
-            "value": "11.744",
-            "label": "medicamentos estruturados da ANVISA, junto com 6.780 bulas"
-          },
-          "nectar": {
-            "value": "~60%",
-            "label": "de custo a menos por serviço que o Twilio, num piloto com 4 clientes"
-          }
+        "copied": "Copiado",
+        "failed": {
+          "text": "Esta parte não carregou. Confira a conexão.",
+          "reload": "Recarregar"
         }
       },
-      "cases": {
-        "title": "Do problema ao resultado.",
-        "problem": "O problema",
-        "work": "O que fiz",
-        "result": "O resultado",
-        "all": "Todos os projetos",
-        "empty": "Os casos aparecem aqui em breve. Enquanto isso, todos os projetos estão na página de projetos."
+      "start": {
+        "place": "Goiânia, Brasil",
+        "zone": "BRT",
+        "name": "Marco Filho",
+        "role": "Senior Full Stack Engineer / Tech Lead",
+        "lead": "Lidero um time de quatro devs na Imobitech e construo produtos web e mobile, da arquitetura à produção.",
+        "projects": "Ver projetos",
+        "cv": "Baixar currículo",
+        "scroll": "Role para explorar",
+        "unit": "km/h",
+        "replay": "Repetir largada"
       },
-      "solve": {
-        "title": "Você conta a dor. Eu devolvo funcionando.",
-        "lead": "Escolha a que parece com a sua.",
-        "items": {
-          "team": {
-            "pain": "Tenho a ideia, mas não tenho time técnico.",
-            "solution": "Assumo da arquitetura ao deploy: desenho o produto, construo web, mobile e backend, e publico nas lojas. O Dermagenix nasceu assim, com uma pessoa só na engenharia."
-          },
-          "vendor": {
-            "pain": "Pago caro por uma ferramenta de terceiros.",
-            "solution": "Construo o substituto próprio e coloco em produção. No Nectar CRM, o VoIP que hoje é o Talk+ entrou no lugar do Twilio com custo por serviço cerca de 60% menor."
-          },
-          "handover": {
-            "pain": "Quem fez o sistema saiu, e ninguém mexe nele.",
-            "solution": "Assumo sem passagem de bastão: protejo a produção, documento, estabilizo e só então evoluo. Foi o que fiz no app de visitas de campo do agro."
-          },
-          "whatsapp": {
-            "pain": "Meu atendimento no WhatsApp não dá conta.",
-            "solution": "Assistentes que respondem com o conteúdo da sua empresa, por texto e voz, e avisam quando uma pessoa precisa entrar."
-          },
-          "scattered": {
-            "pain": "A informação existe, mas está espalhada e bagunçada.",
-            "solution": "Coleto, estruturo e deixo pesquisável. O Bula Digital estruturou 11.744 medicamentos e 6.780 bulas da ANVISA e reescreve tudo em linguagem simples."
-          },
-          "slow": {
-            "pain": "O sistema ficou lento e difícil de mudar.",
-            "solution": "Reescrevo a parte certa sem parar o que funciona. No CRM da Imobitech, uma consulta crítica caiu de 2.419 ms para 18,8 ms numa base sintética de 200 mil conversas."
-          }
-        }
+      "engineering": {
+        "kicker": "Engenharia · IA e produto",
+        "title": "O que reviso ao usar IA.",
+        "body": "Uso IA para mapear o código e esboçar testes. Com o tempo que ganho, investigo riscos para o cliente. Um pedido duplicado pode gerar duas cobranças? Uma conta consegue ver os dados de outra?",
+        "wind": "Túnel de vento",
+        "unit": "km/h",
+        "tag": "01 / AERO"
       },
-      "process": {
-        "title": "Da conversa à entrega, com você dentro.",
-        "label": "Etapas do processo",
-        "step": "Etapa {n}",
-        "happens": "O que acontece",
-        "part": "Sua parte",
-        "get": "Você recebe",
-        "loops": {
-          "adjust": "ajusta até fazer sentido",
-          "next": "próximo ciclo",
-          "between": "da etapa {from} de volta à etapa {to}"
+      "performance": {
+        "kicker": "Desempenho · Imobitech",
+        "title": "Um CRM mais rápido.",
+        "body": "O CRM levava mais de dois segundos só para contar as conversas sem resposta. Reescrevi a consulta e medi três operações da caixa de entrada na mesma base de teste.",
+        "operations": {
+          "label": "Operação da caixa de entrada",
+          "awaiting": "Sem resposta",
+          "unread": "Não lidas",
+          "wait": "Tempo de espera"
         },
-        "steps": [
-          {
-            "name": "Escuto a dor",
-            "happens": "Conversa direta com quem sente o problema. Sem intermediário e sem jargão: quero entender o que trava o seu dia, não só a funcionalidade pedida.",
-            "part": "Conta como é hoje e o que já tentou.",
-            "get": "O problema escrito em uma página, para você confirmar."
-          },
-          {
-            "name": "Proponho caminhos",
-            "happens": "Trago opções com prós, contras e esforço. Recomendo uma e digo o que eu não faria agora.",
-            "part": "Escolhe o caminho e o que fica de fora.",
-            "get": "Escopo fechado e a arquitetura mais simples que resolve."
-          },
-          {
-            "name": "Prototipo",
-            "happens": "Antes de construir, você clica. O protótipo mostra o fluxo inteiro, e mudar de ideia aqui custa horas, não semanas.",
-            "part": "Usa, aponta o que incomoda e aprova.",
-            "get": "Um protótipo navegável da sua solução."
-          },
-          {
-            "name": "Desenvolvo",
-            "happens": "Entregas curtas, com algo funcionando para ver a cada ciclo. Web, mobile, backend e IA com a mesma pessoa, então nada se perde entre times.",
-            "part": "Acompanha e prioriza o próximo ciclo.",
-            "get": "Versões reais, testadas, a cada ciclo."
-          },
-          {
-            "name": "Entrego no ar",
-            "happens": "Infraestrutura, deploy, lojas de apps e documentação. Entrego rodando e explico como manter.",
-            "part": "Usa com seus clientes e me conta o que viu.",
-            "get": "Produto no ar, código e documentação seus."
-          }
-        ]
-      },
-      "tech": {
-        "title": "Ferramentas, e onde usei cada uma.",
-        "lead": "Escolha uma tecnologia para ver em que projetos e empresas ela entrou.",
-        "groupsLabel": "Grupos de tecnologias",
-        "groups": {
-          "frontend": {
-            "name": "Interfaces web",
-            "caption": "Interfaces que as pessoas querem usar."
-          },
-          "backend": {
-            "name": "Backend",
-            "caption": "O encanamento que precisa funcionar sempre."
-          },
-          "mobile": {
-            "name": "Apps de celular",
-            "caption": "Apps que chegam às lojas de verdade."
-          },
-          "data": {
-            "name": "Dados e IA",
-            "caption": "Onde as coisas vivem e como são achadas."
-          },
-          "infra": {
-            "name": "Infraestrutura",
-            "caption": "Colocar código na frente do usuário, com segurança."
-          },
-          "practices": {
-            "name": "Práticas",
-            "caption": "Como trabalho com código e com pessoas."
-          }
-        },
-        "years": {
-          "one": "{n} ano",
-          "many": "{n} anos"
-        },
-        "projects": "Projetos",
-        "companies": "Em empresas",
-        "daily": "Uso do dia a dia: entra em todo o trabalho, não em um projeto em particular."
+        "before": "antes",
+        "after": "depois",
+        "unit": "ms",
+        "note": "Teste com 200 mil conversas simuladas e 2,44 milhões de mensagens."
       },
       "projects": {
-        "title": "O que construo por conta própria.",
-        "featured": "Em destaque",
-        "site": "Site",
-        "code": "Código",
-        "all": "Todos os projetos",
-        "empty": "Meus projetos próprios aparecem aqui em breve. Enquanto isso, todos os projetos estão na página de projetos."
+        "kicker": "Trabalhos selecionados · Web e mobile",
+        "title": "Projetos.",
+        "body": "Desenvolvi estes três apps para devs e equipes de saúde. Teste cada um com dados fictícios.",
+        "talk": "Explorar a API do Talk+",
+        "list": "Apps no telefone",
+        "phone": "Telefone com as três demonstrações",
+        "homeScreen": "Tela de início",
+        "expand": "Ampliar",
+        "demo": "Demonstração do {name}",
+        "notification": "1 permissão pendente",
+        "start": {
+          "kicker": "Demonstração interativa",
+          "title": "Toque para abrir.",
+          "text": "Você pode autorizar um comando, revisar uma sugestão da IA ou se candidatar a um plantão.",
+          "gesture": "Use a barra inferior para voltar à tela inicial."
+        },
+        "project": "Ver o projeto",
+        "newTab": "abre em outra aba",
+        "apps": {
+          "remote-harness": {
+            "type": "Agentes de código",
+            "role": "Produto autoral · Open source",
+            "text": "Criei um app para acompanhar agentes de código e autorizar comandos pelo celular. Desenvolvi o app, o serviço que roda no computador e o relay em Go. A conversa é criptografada de ponta a ponta.",
+            "how": "Abra a sessão em espera e aprove ou recuse o comando de teste."
+          },
+          "dermagenix": {
+            "type": "Prontuário com IA",
+            "role": "Consultoria · Engenharia full stack",
+            "text": "Fui o único engenheiro do projeto: criei a API, a plataforma web e o app da clínica, o portal do paciente e a loja. Cada sugestão da IA cita as fontes e espera o aceite do profissional.",
+            "how": "Em Alertas, revise uma sugestão e confira o trecho de origem."
+          },
+          "doctorx": {
+            "type": "Plantões médicos",
+            "role": "Consultoria · Modernização de produto",
+            "text": "Assumi um marketplace de plantões que estava parado. Reescrevi a API em NestJS, refiz boa parte do app Flutter e construí o painel interno em React. Médicos e hospitais negociam e assinam o plantão no mesmo app.",
+            "how": "Escolha um plantão, veja os detalhes e envie uma proposta simulada."
+          }
+        }
+      },
+      "talk": {
+        "kicker": "Nectar CRM · 2024",
+        "title": "Talk*+*",
+        "body": "Assumi o VoIP próprio do Nectar CRM, hoje o Talk+, quando cada ramal novo ainda exigia reiniciar o Asterisk. Com NestJS e Asterisk Realtime, coloquei o sistema em produção no lugar do Twilio e liderei a transcrição das ligações com IA.",
+        "saving": {
+          "value": "≈60%",
+          "label": "de redução no custo por serviço em relação ao Twilio."
+        },
+        "pilot": "Em produção num piloto fechado com quatro clientes.",
+        "product": {
+          "label": "Conhecer o produto",
+          "href": "https://nectarcrm.com.br/produto/telefonia-voip-no-crm"
+        },
+        "project": "Ver o projeto",
+        "newTab": "abre em outra aba",
+        "doc": {
+          "label": "Documentação ilustrativa da API do Talk+",
+          "name": "Talk+ API",
+          "version": "1.0",
+          "mode": "Simulação local",
+          "notice": "Rotas ilustrativas, baseadas nas funcionalidades que entreguei, com dados fictícios. Não é o contrato oficial da API.",
+          "filters": "Grupos de rotas",
+          "all": "Todas",
+          "parameters": "Parâmetros",
+          "inPath": "path",
+          "required": "obrigatório",
+          "example": "exemplo",
+          "request": "Corpo do pedido",
+          "contentType": "application/json",
+          "inside": "Por dentro",
+          "run": "Executar exemplo",
+          "clear": "Limpar resultado",
+          "mock": "Resposta simulada",
+          "copy": "Copiar JSON",
+          "copied": "JSON copiado.",
+          "copyBlocked": "O navegador bloqueou a cópia. O JSON ficou selecionado: copie com Ctrl+C ou ⌘C.",
+          "status": {
+            "101": "Switching Protocols",
+            "200": "OK",
+            "201": "Created",
+            "202": "Accepted"
+          },
+          "groups": {
+            "extensions": {
+              "label": "Ramais",
+              "routes": {
+                "create-extension": {
+                  "method": "post",
+                  "path": "/v1/extensions",
+                  "title": "Criar um ramal",
+                  "text": "Cada ramal novo exigia reiniciar a central telefônica. Agora o cliente cria o ramal e já pode usá-lo.",
+                  "detail": "A API em NestJS grava o ramal nas tabelas PJSIP do PostgreSQL, e o Asterisk Realtime passa a usá-lo sem reiniciar.",
+                  "request": {
+                    "number": "2001",
+                    "displayName": "Comercial 1",
+                    "codecs": ["opus", "ulaw"]
+                  },
+                  "response": {
+                    "code": 201,
+                    "body": {
+                      "id": "ext_9f2a",
+                      "number": "2001",
+                      "status": "registered",
+                      "restartRequired": false
+                    }
+                  }
+                },
+                "register-number": {
+                  "method": "post",
+                  "path": "/v1/numbers",
+                  "title": "Registrar um número",
+                  "text": "O cliente cadastra um número e escolhe para onde vão as ligações que chegam nele.",
+                  "detail": "Cadastrar um número é um dos serviços cobrados por uso, e o valor sai do saldo da conta.",
+                  "request": {
+                    "did": "+55 62 3000-0000",
+                    "routeTo": "ivr_main"
+                  },
+                  "response": {
+                    "code": 201,
+                    "body": {
+                      "id": "did_31c",
+                      "did": "+55 62 3000-0000",
+                      "routeTo": "ivr_main",
+                      "billing": "per_service"
+                    }
+                  }
+                },
+                "connect-carrier": {
+                  "method": "post",
+                  "path": "/v1/connectors",
+                  "title": "Conectar a operadora SIP",
+                  "text": "A plataforma liga a central à operadora SIP, por onde as ligações entram e saem.",
+                  "detail": "Coloquei o Asterisk em Docker, com o Kamailio na frente como proxy SIP, NAT, TLS e fail2ban, para testar a escala horizontal.",
+                  "request": {
+                    "provider": "operadora-x",
+                    "host": "sip.exemplo.com",
+                    "auth": "••••"
+                  },
+                  "response": {
+                    "code": 201,
+                    "body": {
+                      "id": "con_7d1",
+                      "status": "online"
+                    }
+                  }
+                },
+                "create-ivr": {
+                  "method": "post",
+                  "path": "/v1/ivr",
+                  "title": "Criar um menu de atendimento",
+                  "text": "A empresa define as opções que quem liga ouve e para onde cada uma leva.",
+                  "detail": "O Asterisk executa o fluxo da URA (unidade de resposta audível) por AGI.",
+                  "request": {
+                    "greeting": "audio_boas_vindas",
+                    "options": {
+                      "1": "ext_2001",
+                      "2": "queue_suporte"
+                    }
+                  },
+                  "response": {
+                    "code": 201,
+                    "body": {
+                      "id": "ivr_main",
+                      "options": 2
+                    }
+                  }
+                }
+              }
+            },
+            "calls": {
+              "label": "Chamadas",
+              "routes": {
+                "list-calls": {
+                  "method": "get",
+                  "path": "/v1/calls",
+                  "title": "Consultar chamadas",
+                  "text": "O gestor vê a origem, o destino, a duração e o custo das chamadas de cada equipe.",
+                  "detail": "O histórico junta os registros CDR e CEL do Asterisk, com filtro por conta e subconta.",
+                  "response": {
+                    "code": 200,
+                    "body": {
+                      "data": [
+                        {
+                          "id": "call_88",
+                          "direction": "out",
+                          "to": "+55 62 9••••-4062",
+                          "duration": 312,
+                          "cost": "R$ 0,41"
+                        }
+                      ],
+                      "total": 1
+                    }
+                  }
+                },
+                "call-events": {
+                  "method": "ws",
+                  "path": "/v1/events",
+                  "title": "Acompanhar chamadas ao vivo",
+                  "text": "O CRM mostra ao vendedor quando o telefone toca, quando atendem e quando a ligação termina.",
+                  "detail": "Os eventos chegam do Asterisk por ARI e AMI, com reconexão automática, e passam por filas no Bull para não travar a API.",
+                  "response": {
+                    "code": 101,
+                    "body": [
+                      {
+                        "event": "ringing",
+                        "call": "call_89"
+                      },
+                      {
+                        "event": "answered",
+                        "call": "call_89"
+                      },
+                      {
+                        "event": "hangup",
+                        "call": "call_89",
+                        "duration": 95
+                      }
+                    ]
+                  }
+                },
+                "call-recording": {
+                  "method": "get",
+                  "path": "/v1/calls/{id}/recording",
+                  "title": "Ouvir uma gravação",
+                  "text": "Só quem tem permissão recebe um link temporário para o áudio.",
+                  "detail": "Um script FastAGI envia as gravações para um armazenamento de objetos.",
+                  "params": {
+                    "id": {
+                      "text": "ID da chamada",
+                      "example": "call_88"
+                    }
+                  },
+                  "response": {
+                    "code": 200,
+                    "body": {
+                      "url": "https://storage.exemplo/rec/call_88.ogg?expires=600",
+                      "expiresIn": 600
+                    }
+                  }
+                },
+                "call-quality": {
+                  "method": "get",
+                  "path": "/v1/calls/{id}/quality",
+                  "title": "Investigar falhas de áudio",
+                  "text": "Quando a voz falha, a equipe investiga a conexão com os dados da própria chamada.",
+                  "detail": "A rota representa o painel de qualidade no Homer 7 e no Grafana, com MOS, jitter e perda de pacotes.",
+                  "params": {
+                    "id": {
+                      "text": "ID da chamada",
+                      "example": "call_88"
+                    }
+                  },
+                  "response": {
+                    "code": 200,
+                    "body": {
+                      "mos": 4.1,
+                      "jitterMs": 8,
+                      "packetLoss": "0.3%"
+                    }
+                  }
+                }
+              }
+            },
+            "ai": {
+              "label": "IA",
+              "routes": {
+                "transcribe-call": {
+                  "method": "post",
+                  "path": "/v1/calls/{id}/transcription",
+                  "title": "Transcrever uma chamada",
+                  "text": "A equipe continua atendendo enquanto o sistema transforma a gravação em texto.",
+                  "detail": "Sete filas no RabbitMQ coordenam o processamento, com três novas tentativas e um ID de correlação. O Silero VAD corta o silêncio antes do Whisper, para pagar só pelo que é fala.",
+                  "params": {
+                    "id": {
+                      "text": "ID da chamada",
+                      "example": "call_88"
+                    }
+                  },
+                  "response": {
+                    "code": 202,
+                    "body": {
+                      "status": "queued",
+                      "correlationId": "c0ffee-8b1d",
+                      "next": "GET /v1/calls/call_88/transcript"
+                    }
+                  }
+                },
+                "call-transcript": {
+                  "method": "get",
+                  "path": "/v1/calls/{id}/transcript",
+                  "title": "Ler a transcrição",
+                  "text": "A conversa vira texto, separando o que disse o vendedor e o que disse o cliente.",
+                  "detail": "Não há separação de vozes pelo áudio: o modelo deduz quem é o vendedor pelo contexto do negócio, como o cargo, a empresa e o setor.",
+                  "params": {
+                    "id": {
+                      "text": "ID da chamada",
+                      "example": "call_88"
+                    }
+                  },
+                  "response": {
+                    "code": 200,
+                    "body": {
+                      "segments": [
+                        {
+                          "speaker": "vendedor",
+                          "text": "Bom dia! Vi que vocês testaram o plano mensal."
+                        },
+                        {
+                          "speaker": "cliente",
+                          "text": "Isso. Agora queremos o anual, com 12 ramais."
+                        }
+                      ]
+                    }
+                  }
+                },
+                "call-analysis": {
+                  "method": "get",
+                  "path": "/v1/calls/{id}/analysis",
+                  "title": "Resumir o que ficou combinado",
+                  "text": "O vendedor recebe um resumo da conversa, o sentimento do cliente e os próximos passos.",
+                  "detail": "Um modelo de linguagem analisa a transcrição e aponta possíveis erros nela. O GPT-3.5 ou o GPT-4o é escolhido pelo número de tokens, para controlar o custo.",
+                  "params": {
+                    "id": {
+                      "text": "ID da chamada",
+                      "example": "call_88"
+                    }
+                  },
+                  "response": {
+                    "code": 200,
+                    "body": {
+                      "summary": "Cliente quer testar o plano anual com 12 ramais.",
+                      "sentiment": "positivo",
+                      "nextSteps": ["Enviar proposta até sexta", "Agendar demo com o financeiro"],
+                      "model": "gpt-4o"
+                    }
+                  }
+                }
+              }
+            },
+            "billing": {
+              "label": "Cobrança",
+              "routes": {
+                "list-prices": {
+                  "method": "get",
+                  "path": "/v1/pricing",
+                  "title": "Consultar preços",
+                  "text": "O cliente confere quanto paga por número, minuto de ligação, gravação e transcrição.",
+                  "detail": "A cobrança é por uso, e a tabela separa ligações recebidas e feitas para mostrar o custo de cada serviço.",
+                  "response": {
+                    "code": 200,
+                    "body": {
+                      "services": ["did", "inbound_min", "outbound_min", "recording", "transcription"],
+                      "model": "pay_as_you_go"
+                    }
+                  }
+                },
+                "account-balance": {
+                  "method": "get",
+                  "path": "/v1/balance",
+                  "title": "Conferir o saldo",
+                  "text": "O extrato mostra o saldo e quanto custou a última ligação, com a análise por IA.",
+                  "detail": "A cobrança roda depois que a chamada termina, em filas que tentam de novo quando algo falha.",
+                  "response": {
+                    "code": 200,
+                    "body": {
+                      "balance": "R$ 182,40",
+                      "lastCall": {
+                        "telephony": "R$ 0,41",
+                        "ai": "R$ 0,07"
+                      }
+                    }
+                  }
+                },
+                "add-credit": {
+                  "method": "post",
+                  "path": "/v1/balance/recharge",
+                  "title": "Adicionar créditos",
+                  "text": "O cliente recarrega pelo CRM, e o saldo muda assim que o Asaas confirma o pagamento.",
+                  "detail": "Escrevi e testei uma biblioteca para a API do Asaas; o webhook de pagamento recarrega o saldo.",
+                  "request": {
+                    "amount": 100
+                  },
+                  "response": {
+                    "code": 201,
+                    "body": {
+                      "charge": "pay_5521",
+                      "status": "pending",
+                      "onConfirm": "POST /v1/webhooks/asaas"
+                    }
+                  }
+                }
+              }
+            },
+            "platform": {
+              "label": "Plataforma",
+              "routes": {
+                "create-sub-account": {
+                  "method": "post",
+                  "path": "/v1/accounts/{id}/sub-accounts",
+                  "title": "Separar equipes por conta",
+                  "text": "Cada equipe vê só os registros da própria operação, mesmo dentro da mesma empresa.",
+                  "detail": "Contas e subcontas isolam os dados, cada uma com as próprias chaves de API, e as permissões usam CASL.",
+                  "params": {
+                    "id": {
+                      "text": "ID da conta",
+                      "example": "acc_main"
+                    }
+                  },
+                  "request": {
+                    "name": "Equipe Sul"
+                  },
+                  "response": {
+                    "code": 201,
+                    "body": {
+                      "id": "acc_sul",
+                      "parent": "acc_main",
+                      "roles": ["admin", "agent"]
+                    }
+                  }
+                },
+                "export-report": {
+                  "method": "get",
+                  "path": "/v1/reports/calls",
+                  "title": "Exportar os resultados",
+                  "text": "O gestor escolhe entre uma planilha para analisar as chamadas e um relatório em PDF com gráficos.",
+                  "detail": "A exportação usa XLSX, Chart.js e PDFKit.",
+                  "response": {
+                    "code": 200,
+                    "body": {
+                      "file": "chamadas-dez.pdf",
+                      "pages": 4
+                    }
+                  }
+                },
+                "create-webhook": {
+                  "method": "post",
+                  "path": "/v1/webhooks",
+                  "title": "Avisar outros sistemas",
+                  "text": "Quando uma ligação termina, o CRM pode avisar o sistema do cliente para começar o acompanhamento.",
+                  "detail": "Cada conta registra a URL de destino e os eventos que quer receber por webhook.",
+                  "request": {
+                    "url": "https://cliente.exemplo/hook",
+                    "events": ["call.ended"]
+                  },
+                  "response": {
+                    "code": 201,
+                    "body": {
+                      "id": "wh_12",
+                      "active": true
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "method": {
+        "kicker": "Como trabalho",
+        "scenesLabel": "Cenas",
+        "previous": "Cena anterior",
+        "next": "Próxima cena",
+        "scenes": [
+          {
+            "name": "Processo",
+            "title": "Antes do código.",
+            "body": "Nos últimos dois anos, trabalhei junto às equipes dos clientes como Forward Deployed Engineer. Observo como o trabalho acontece, monto um protótipo e testo o fluxo com quem vai usar o produto."
+          },
+          {
+            "name": "Agentes",
+            "title": "Quem está no comando?",
+            "body": "Especifico a mudança e os critérios de aceite. Configuro o ambiente do agente, o harness, para limitar o que ele acessa. Com as skills, deixo rotinas de teste e revisão prontas para repetir. Eu reviso o código e decido o que vai para produção."
+          },
+          {
+            "name": "Liderança",
+            "title": "Uma decisão, duas conversas.",
+            "body": "Na DoctorX, explico aos sócios o risco de cada caminho e o que pode ficar para depois. Com o time técnico, traduzo a decisão em escopo e critérios de aceite. Na Imobitech, oriento quatro devs, reviso código e ajudo a destravar entregas."
+          },
+          {
+            "name": "Resiliência",
+            "title": "E se falhar?",
+            "body": "Se uma cobrança chega duas vezes, o cliente deve pagar só uma. Uso identificadores únicos, filas com novas tentativas e logs para rastrear cada operação. No exemplo abaixo, uma réplica assume quando o serviço principal cai."
+          }
+        ],
+        "languages": {
+          "label": "Idiomas",
+          "items": [
+            {
+              "name": "Português",
+              "level": "nativo"
+            },
+            {
+              "name": "Inglês",
+              "level": "intermediário alto"
+            },
+            {
+              "name": "Alemão",
+              "level": "iniciante"
+            }
+          ]
+        },
+        "failover": {
+          "label": "Simulação de falha",
+          "primary": "Principal",
+          "replica": "Réplica",
+          "on": "ON",
+          "off": "OFF",
+          "standby": "Reserva",
+          "simulate": "Simular falha",
+          "restore": "Restaurar serviço"
+        }
+      },
+      "stack": {
+        "kicker": "Ferramentas e tecnologias",
+        "areas": [
+          {
+            "name": "Backend",
+            "tech": [
+              "Go",
+              "TypeScript",
+              "NestJS",
+              "PostgreSQL",
+              "Kafka",
+              "Redis"
+            ],
+            "body": "Na Imobitech, reescrevi o backend do CRM de TypeScript para Go em menos de dois meses. Dividi a migração por domínio para que o time pudesse manter cada parte."
+          },
+          {
+            "name": "Web & mobile",
+            "tech": [
+              "React",
+              "Next.js",
+              "React Native",
+              "Expo",
+              "Flutter"
+            ],
+            "body": "No Dermagenix, criei o design system e quatro interfaces, do aplicativo do profissional à loja do paciente."
+          },
+          {
+            "name": "IA e dados",
+            "tech": [
+              "Python",
+              "Whisper",
+              "RAG",
+              "pgvector",
+              "Qdrant",
+              "LangGraph"
+            ],
+            "body": "Em buscas e transcrições, ligo cada resposta à fonte e deixo o usuário conferir o trecho original antes de decidir."
+          },
+          {
+            "name": "Infraestrutura",
+            "tech": [
+              "AWS",
+              "Docker",
+              "Kubernetes",
+              "GitHub Actions",
+              "OpenTelemetry"
+            ],
+            "body": "Automatizo o deploy e acompanho logs, métricas e rastros das requisições. Quando algo falha, o time consegue seguir o caminho da operação."
+          }
+        ],
+        "title": "Minha stack."
+      },
+      "career": {
+        "kicker": "2020 até hoje",
+        "title": "Trajetória.",
+        "numbers": {
+          "label": "A carreira em números",
+          "years": "anos de carreira",
+          "products": "produtos e plataformas",
+          "models": "produtos com modelos de linguagem",
+          "mentees": "devs que oriento"
+        },
+        "filters": "O que a lista mostra",
+        "groups": {
+          "career": "Carreira",
+          "consulting": "Consultoria",
+          "own": "Autorais"
+        },
+        "shown": "{group}: {count} itens.",
+        "cv": "Baixar currículo · PDF",
+        "now": "hoje",
+        "all": "Ver todas as experiências ({count})",
+        "allProjects": "Ver todos os projetos ({count})",
+        "less": "Mostrar menos",
+        "experience": "Ver a experiência",
+        "project": "Ver o projeto",
+        "roles": {
+          "roost": "Colaborador voluntário de código aberto",
+          "imobitech": "Líder técnico",
+          "freelance": "Consultor independente e arquiteto de soluções de IA",
+          "nectar": "Desenvolvedor sênior",
+          "sevencred": "Engenheiro de software full stack",
+          "collectprime": "Mantenedor voluntário",
+          "ecto": "Desenvolvedor full stack sênior",
+          "vendorhub": "Especialista em frontend",
+          "ecto1": "Desenvolvedor full stack",
+          "collectgram1": "Desenvolvedor frontend"
+        }
+      },
+      "about": {
+        "kicker": "Sobre mim",
+        "title": "Prazer, Marco.",
+        "body": {
+          "first": "Moro em Goiânia. O que mais gosto na programação é seguir um problema até entender de onde ele vem. Às vezes a solução está numa consulta ao banco. Às vezes é tirar um botão da tela.",
+          "second": "Na Fórmula 1, acompanho a engenharia por trás de cada volta. Na aviação, me interessa como a tripulação aprende com cada incidente. Levo as duas coisas para o time."
+        },
+        "photo": "Marco Filho",
+        "links": "Perfis",
+        "newTab": "(abre em nova aba)",
+        "playlist": {
+          "open": "Playlist",
+          "title": "Playlist",
+          "lead": "Programando, alterno entre eletrônica e rock clássico. Escolha uma das duas trilhas ou sugira uma música.",
+          "tracks": "Trilhas",
+          "electronic": "Eletrônica",
+          "rock": "Rock clássico",
+          "loading": "Carregando o som…",
+          "noAudio": "Sem áudio",
+          "form": "Sugerir uma música",
+          "song": "Nome da música",
+          "artist": "Artista",
+          "add": "Acrescentar à lista",
+          "missingSong": "Escreva o nome da música.",
+          "missingArtist": "Escreva o artista.",
+          "duplicate": "Essa faixa já está na lista.",
+          "added": "Acrescentada à lista deste navegador.",
+          "note": "As sugestões ficam só neste navegador.",
+          "list": "Sugestões",
+          "spotify": "Buscar no Spotify, abre em nova aba"
+        }
       },
       "contact": {
-        "title": "O que está travando hoje?",
-        "lead": "Leio todas as mensagens e respondo em uns dois dias úteis.",
-        "form": "Escreva para mim",
-        "name": "Seu nome",
+        "kicker": "Contato · Goiânia, Brasil",
+        "title": "Vamos conversar?",
+        "body": "Me conta um pouco sobre seu time, a vaga ou o produto que você quer tirar do papel.",
         "email": "E-mail",
+        "copy": "Copiar e-mail",
+        "write": "Escrever mensagem",
+        "form": "Mensagem para Marco",
+        "name": "Seu nome",
+        "from": "Seu e-mail",
         "company": "Empresa (opcional)",
-        "message": "Conte o que está acontecendo",
+        "message": "O que você tem em mente?",
         "send": "Enviar mensagem",
         "sending": "Enviando…",
         "errors": {
@@ -1295,150 +1641,565 @@
         },
         "sent": {
           "title": "Mensagem enviada.",
-          "body": "Leio todas as mensagens e respondo em uns dois dias úteis."
+          "body": "Leio todas as mensagens e respondo em uns dois dias úteis.",
+          "again": "Escrever outra"
         },
         "failed": {
           "title": "A mensagem não saiu.",
           "body": "O que você escreveu continua aqui. Tente de novo, ou escreva para {email}."
         },
         "retry": "Tentar de novo",
-        "wait": "Aguarde {seconds}s para mandar outra mensagem.",
-        "direct": "Ou fale direto",
-        "dismiss": "Fechar o aviso"
-      }
-    },
-    "rail": {
-      "label": "Seções da home",
-      "progress": "{count}/{total}",
-      "showAll": "Mostrar todas"
-    },
-    "assistant": {
-      "open": "Perguntar à assistente",
-      "title": "Assistente",
-      "close": "Fechar a assistente",
-      "intro": "Respondo com base no CV e nos projetos de Marco, e posso errar: para o que for importante, escreva para ele.",
-      "suggestionsLabel": "Perguntas sugeridas",
-      "suggestions": [
-        "O que você construiu com LLMs?",
-        "Você está aberto a mudar de país?",
-        "Qual é a sua stack principal?",
-        "Como você trabalha com um cliente?"
-      ],
-      "label": "Sua pergunta",
-      "send": "Enviar",
-      "stop": "Interromper",
-      "stopped": "Interrompida aqui.",
-      "you": "Você",
-      "answer": "Assistente",
-      "thinking": "Pensando…",
-      "reset": "Nova conversa",
-      "limit": {
-        "title": "Você chegou ao limite de mensagens.",
-        "body": "Pode perguntar de novo às {time}. Enquanto isso, escreva para {email}."
+        "wait": "Aguarde {seconds}s para mandar outra mensagem."
       },
-      "unavailable": {
-        "title": "A assistente está indisponível agora.",
-        "body": "Tente de novo em instantes, ou escreva para {email}."
+      "overview": {
+        "title": "Marco Filho.",
+        "role": "Senior Full Stack Engineer / Tech Lead",
+        "place": "Goiânia, Brasil · UTC−3",
+        "reach": "Mais de 6 anos em engenharia e mais de 20 produtos.",
+        "available": "Aberto a vagas sênior, remotas ou com mudança de país.",
+        "facts": "O essencial",
+        "leadership": {
+          "label": "Liderança",
+          "text": "Oriento quatro devs na Imobitech, onde liderei a migração do backend do CRM de TypeScript para Go em menos de dois meses."
+        },
+        "products": {
+          "label": "Produtos",
+          "text": "Na Nectar, coloquei a telefonia do Talk+ em produção com custo por serviço cerca de 60% menor que o do Twilio, e liderei a transcrição das chamadas com IA."
+        },
+        "stack": {
+          "label": "Tecnologias"
+        },
+        "languages": {
+          "label": "Idiomas",
+          "text": "Português nativo · Inglês intermediário alto · Alemão iniciante"
+        },
+        "cv": "Currículo · PDF",
+        "channels": "Canais",
+        "linkedin": "LinkedIn",
+        "github": "GitHub",
+        "projects": "Projetos",
+        "summary": "Resumo em 1 minuto",
+        "newTab": "(abre em nova aba)"
       },
-      "cut": {
-        "title": "A resposta foi cortada.",
-        "body": "O que chegou está acima. Tente de novo, ou escreva para {email}."
+      "radio": {
+        "title": "Rádio",
+        "close": "Fechar o Rádio",
+        "switch": "Trocar canal",
+        "log": "Conversa",
+        "you": "Você",
+        "greetings": {
+          "morning": "Bom dia",
+          "afternoon": "Boa tarde",
+          "evening": "Boa noite"
+        },
+        "personas": {
+          "tower": {
+            "name": "Torre de Goiânia",
+            "greeting": "{greeting}, aqui é da central de comandos de Goiânia, Brasil. Vou conduzir seu voo até o destino desejado. Pode me confirmar seu nome?",
+            "named": "Certo, {name}, estou aqui para te auxiliar. Há alguma informação que deseja saber?",
+            "opening": "Rota confirmada",
+            "listening": "Na escuta"
+          },
+          "engineer": {
+            "name": "Engenheiro de corrida",
+            "greeting": "{greeting}, aqui é o engenheiro do box. Rádio aberto. Qual é o seu nome?",
+            "named": "Prazer, {name}. Quer um resumo da carreira do Marco ou prefere conhecer um projeto?",
+            "opening": "Recebido",
+            "listening": "Recebido"
+          }
+        },
+        "topicsLabel": "Temas",
+        "topics": {
+          "overview": {
+            "label": "Resumo",
+            "question": "Quem é o Marco, em poucas palavras?",
+            "answer": "Marco é Senior Full Stack Engineer e Tech Lead na Imobitech, em Goiânia. São mais de seis anos de engenharia e mais de 20 produtos web e mobile, da arquitetura à produção. Hoje ele orienta quatro devs e escreve em Go o backend de uma plataforma fiscal para corretores de imóveis.",
+            "terms": [
+              "resum*",
+              "summary",
+              "overview",
+              "carreira*",
+              "career*",
+              "experi*",
+              "trajet*",
+              "perfil*",
+              "profile",
+              "bio",
+              "marco?",
+              "sobre?",
+              "about?",
+              "quem?",
+              "who?"
+            ]
+          },
+          "leadership": {
+            "label": "Liderança",
+            "question": "Como o Marco lidera um time?",
+            "answer": "Na Imobitech, ele orienta quatro devs no dia a dia, ensina o time a trabalhar com agentes de código e a escrever a especificação antes do código, e reescreveu o backend do CRM de TypeScript para Go em menos de dois meses. Na Nectar CRM, assumiu o produto de telefonia e liderou a transcrição das chamadas com IA.",
+            "terms": [
+              "lider*",
+              "lead*",
+              "mentor*",
+              "orient*",
+              "equipe*",
+              "time",
+              "times",
+              "team*",
+              "gestao",
+              "gerenci*",
+              "manag*",
+              "imobitech"
+            ]
+          },
+          "projects": {
+            "label": "Projetos",
+            "question": "Quais projetos posso testar aqui?",
+            "answer": "Três produtos reais, com demos de dados fictícios que funcionam aqui mesmo, na seção Projetos: no Remote Harness, você acompanha e comanda agentes de código pelo celular; no Dermagenix, uma plataforma de dermatologia com IA, revisa uma sugestão da IA; no DoctorX, um marketplace de plantões médicos, se candidata a um plantão.",
+            "terms": [
+              "projet*",
+              "project*",
+              "app",
+              "apps",
+              "aplicativo*",
+              "case",
+              "cases",
+              "portfolio",
+              "portifolio",
+              "demo*",
+              "doctor*",
+              "derma*",
+              "harness",
+              "mobile",
+              "produto*",
+              "product*"
+            ]
+          },
+          "talk": {
+            "label": "Talk+",
+            "question": "O que o Marco fez no Talk+?",
+            "answer": "Na Nectar CRM, Marco assumiu o Talk+, a telefonia própria do CRM, e o colocou em produção no lugar do Twilio, com custo por serviço cerca de 60% menor e quatro clientes no piloto. Ele também liderou a transcrição das chamadas com IA, que resume cada ligação.",
+            "terms": [
+              "talk*",
+              "voip",
+              "asterisk",
+              "nectar",
+              "twilio",
+              "telefonia",
+              "telephony",
+              "sensevox",
+              "api",
+              "apis",
+              "swagger"
+            ]
+          },
+          "stack": {
+            "label": "Stack",
+            "question": "Qual é a stack principal do Marco?",
+            "answer": "No backend, Marco trabalha principalmente com Go e TypeScript (NestJS), sobre PostgreSQL. Nas interfaces, usa React, Next.js, React Native e Flutter. Em produtos com IA, trabalha com Python, RAG, transcrição de áudio e busca vetorial.",
+            "terms": [
+              "stack*",
+              "tech*",
+              "tecnolog*",
+              "ferramenta*",
+              "tool*",
+              "framework*",
+              "linguagem*",
+              "programming",
+              "go",
+              "golang",
+              "typescript",
+              "javascript",
+              "python",
+              "react*",
+              "nextjs",
+              "node*",
+              "nestjs",
+              "flutter",
+              "postgres*",
+              "aws",
+              "docker",
+              "ia",
+              "ai",
+              "llm*",
+              "rag",
+              "agent*",
+              "backend",
+              "frontend",
+              "fullstack"
+            ]
+          },
+          "languages": {
+            "label": "Idiomas",
+            "question": "Quais idiomas o Marco fala e onde ele mora?",
+            "answer": "Português nativo, inglês intermediário alto e alemão iniciante. Marco mora em Goiânia, no fuso de Brasília, UTC−3. Trabalha remoto, em português ou em inglês.",
+            "terms": [
+              "idioma*",
+              "lingua",
+              "linguas",
+              "language*",
+              "ingles",
+              "english",
+              "alemao",
+              "german",
+              "portugues",
+              "portuguese",
+              "speak*",
+              "fuso",
+              "timezone",
+              "utc",
+              "mora",
+              "morar",
+              "reside",
+              "based",
+              "local*",
+              "location",
+              "cidade",
+              "city",
+              "goiania",
+              "brasil",
+              "brazil",
+              "onde?",
+              "where?",
+              "live?",
+              "lives?"
+            ]
+          },
+          "contact": {
+            "label": "Contato",
+            "question": "Qual é a melhor forma de falar com o Marco?",
+            "answer": "Escreva para contact@maarkn.dev ou use o formulário da seção Contato. Ajuda contar o desafio, o perfil da vaga e como o time trabalha.",
+            "terms": [
+              "contat*",
+              "contact*",
+              "email",
+              "mail",
+              "vaga*",
+              "job*",
+              "contrat*",
+              "hire",
+              "hiring",
+              "dispon*",
+              "avail*",
+              "falar",
+              "falo",
+              "conversa*",
+              "reach",
+              "whatsapp",
+              "linkedin",
+              "telefone",
+              "phone",
+              "entrevista*",
+              "interview*"
+            ]
+          },
+          "cv": {
+            "label": "Currículo",
+            "question": "Onde baixo o currículo do Marco?",
+            "answer": "O currículo, em inglês, reúne num PDF a experiência, as tecnologias e os principais projetos do Marco.",
+            "terms": [
+              "cv",
+              "curricul*",
+              "resume",
+              "pdf"
+            ]
+          }
+        },
+        "fallback": "Posso te ajudar com a carreira, os projetos, a stack, os idiomas e o contato do Marco. Selecione um tema abaixo.",
+        "toSection": "Ver seção",
+        "cv": "Baixar currículo",
+        "field": "Pergunta",
+        "placeholder": "Pergunte sobre o Marco…",
+        "send": "Enviar",
+        "stop": "Interromper",
+        "stopped": "Interrompida aqui.",
+        "waiting": "Respondendo…",
+        "newTab": "abre em outra aba",
+        "foot": "Baseado no CV e nos projetos do Marco; pode errar. Nome opcional.",
+        "limit": {
+          "title": "Você chegou ao limite de mensagens.",
+          "body": "Pode perguntar de novo às {time}. Enquanto isso, escreva para {email}."
+        },
+        "unavailable": {
+          "title": "O Rádio está fora do ar agora.",
+          "body": "Tente de novo em instantes, ou escreva para {email}."
+        },
+        "cut": {
+          "title": "A resposta foi cortada.",
+          "body": "O que chegou está acima. Tente de novo, ou escreva para {email}."
+        },
+        "retry": "Tentar de novo"
       },
-      "retry": "Tentar de novo"
-    },
-    "career": {
-      "title": "Carreira",
-      "lead": "Seis anos construindo software, função por função. Escolha uma para ler o caso inteiro.",
-      "timeline": "Linha do tempo, de {from} a {to}",
-      "bar": "{company}, {role}, {period}",
-      "list": "Todas as funções, da mais recente",
-      "now": "hoje",
-      "trail": "Caminho",
-      "stack": "Stack",
-      "window": {
-        "close": "Fechar",
-        "newer": "Função mais recente",
-        "older": "Função mais antiga",
-        "newest": "Não há função mais recente",
-        "oldest": "Não há função mais antiga"
+      "pages": {
+        "back": "Voltar",
+        "trail": "Caminho",
+        "newTab": "abre em nova aba",
+        "now": "hoje",
+        "projects": {
+          "kicker": "Portfólio · {count} projetos",
+          "title": "Projetos.",
+          "lead": "Produtos que construí ou liderei: plataformas de IA, apps, backends e algumas ferramentas de código aberto. Filtre por tipo, busque por tecnologia e abra qualquer um para ver o que é, qual foi a minha função e o que entreguei.",
+          "numbers": "Projetos por situação",
+          "total": "projetos no portfólio",
+          "highlights": {
+            "kicker": "No grid",
+            "label": "Destaques",
+            "roledescription": "carrossel",
+            "slide": "destaque",
+            "position": "{current} de {total}",
+            "chosen": "{name}, destaque {current} de {total}",
+            "choose": "Escolher um destaque",
+            "pause": "Pausar destaques",
+            "play": "Retomar destaques",
+            "view": "Ver projeto"
+          },
+          "filters": "Categorias",
+          "all": "Todos",
+          "own": "Autorais",
+          "search": "Buscar por nome ou tecnologia",
+          "submit": "Buscar",
+          "results": {
+            "all": {
+              "one": "1 projeto",
+              "many": "{count} projetos"
+            },
+            "some": "{count} de {total} projetos"
+          },
+          "none": "Nada aqui corresponde a “{query}”.",
+          "empty": "Nada nessa categoria ainda.",
+          "clear": "Limpar filtros"
+        },
+        "project": {
+          "kicker": "{category} · {year}",
+          "actions": {
+            "label": "O que fazer com este projeto",
+            "open": "Abrir {host}",
+            "openSite": "Abrir o site",
+            "code": "Ver o código",
+            "demo": "Pedir uma demonstração",
+            "copy": "Copiar link",
+            "copied": "Link copiado."
+          },
+          "sections": {
+            "gallery": "Galeria",
+            "questions": "Perguntas rápidas"
+          },
+          "facts": {
+            "title": "Ficha técnica",
+            "status": "Situação",
+            "year": "Ano",
+            "category": "Categoria",
+            "code": "Código",
+            "stack": "Feito com"
+          },
+          "links": {
+            "title": "Links",
+            "site": "Site",
+            "code": "Código",
+            "none": "Sem links públicos."
+          },
+          "privateNote": "O código é privado. Apresento ao vivo, numa chamada, para quem estiver recrutando ou avaliando.",
+          "contact": {
+            "title": "Quer algo parecido?",
+            "text": "Me conta sobre o produto, o time ou a vaga. Leio todas as mensagens e respondo em até dois dias úteis.",
+            "link": "Fale comigo"
+          },
+          "questions": {
+            "live": {
+              "question": "Está no ar?",
+              "at": "Sim, em {host}.",
+              "yes": "Sim, está no ar.",
+              "internal": "Não para o público: é de uso interno.",
+              "nda": "Está sob NDA, então não pode ser mostrado em público.",
+              "archived": "Não. O projeto foi encerrado."
+            },
+            "role": {
+              "question": "Qual foi a sua função?"
+            },
+            "code": {
+              "question": "O código é aberto?",
+              "at": "Sim, no {host}.",
+              "yes": "Sim.",
+              "unpublished": "Não está publicado."
+            },
+            "stack": {
+              "question": "Com o que foi feito?"
+            }
+          },
+          "gallery": {
+            "image": "Imagem {n}",
+            "alt": "{name}, imagem {n}",
+            "enlarge": "Ampliar {image}",
+            "position": "{current} de {total}",
+            "previous": "Imagem anterior",
+            "next": "Próxima imagem",
+            "close": "Fechar"
+          },
+          "similar": "Projetos parecidos",
+          "next": "Próximo projeto"
+        },
+        "career": {
+          "kicker": "Trajetória · {from} até hoje",
+          "title": "Carreira.",
+          "lead": "Seis anos construindo software, função por função: para quem trabalhei, o que ficou comigo e o que saiu disso. Escolha uma para ler o caso inteiro.",
+          "numbers": "A carreira em números",
+          "mentor": {
+            "value": "4",
+            "label": "devs que oriento hoje"
+          },
+          "timelineTitle": "Ano a ano",
+          "timeline": "Linha do tempo, de {from} a {to}",
+          "list": "Todas as funções, da mais recente",
+          "listTitle": "Função por função.",
+          "current": "função atual",
+          "pager": "Outras funções",
+          "window": {
+            "close": "Fechar",
+            "newer": "Função mais recente",
+            "older": "Função mais antiga",
+            "newest": "Não há função mais recente",
+            "oldest": "Não há função mais antiga"
+          },
+          "figures": {
+            "imobitech": {
+              "value": "2.419 → 18,8 ms",
+              "label": "na contagem “aguardando resposta” da caixa de entrada (base sintética de 200 mil conversas)"
+            },
+            "freelance": {
+              "value": "11.744",
+              "label": "medicamentos estruturados da ANVISA, junto com 6.780 bulas"
+            },
+            "nectar": {
+              "value": "~60%",
+              "label": "de custo a menos por serviço que o Twilio, num piloto com 4 clientes"
+            }
+          },
+          "detail": {
+            "context": "Contexto",
+            "responsibilities": "O que eu liderei",
+            "achievements": "Destaques",
+            "outcome": "Resultado",
+            "stack": "Stack"
+          }
+        },
+        "summary": {
+          "kicker": "Resumo em 1 minuto",
+          "title": "Resumo em 1 minuto",
+          "lead": "Para quem tria currículos: o que eu faço, o que procuro e por onde passei, em uma página.",
+          "facts": "De relance",
+          "labels": {
+            "role": "Cargo",
+            "seniority": "Senioridade",
+            "now": "Hoje",
+            "seeking": "Procuro",
+            "format": "Formato",
+            "place": "Local e fuso",
+            "languages": "Idiomas",
+            "stack": "Stack",
+            "ai": "IA"
+          },
+          "values": {
+            "role": "Senior Full Stack Engineer / Tech Lead",
+            "roleLang": "en",
+            "seniority": "Sênior e liderança técnica, {years} anos",
+            "now": "Tech Lead na Imobitech, com consultoria própria em paralelo",
+            "seeking": "Vagas sênior de backend, full stack, Tech Lead e IA/LLM",
+            "unavailable": "Não estou procurando vaga agora",
+            "format": "Remoto de qualquer lugar, ou com mudança para Canadá, Irlanda, Alemanha, Espanha ou Holanda",
+            "place": "Goiânia, Brasil · UTC−3",
+            "languages": "Português nativo · Inglês intermediário alto · Alemão iniciante",
+            "stack": [
+              "Go",
+              "TypeScript",
+              "Node.js",
+              "NestJS",
+              "React",
+              "Next.js",
+              "Flutter",
+              "PostgreSQL",
+              "Kafka",
+              "Docker"
+            ],
+            "ai": "RAG, agentes no WhatsApp e pipelines de extração com avaliação; construo com agentes de código (Claude Code, Codex)"
+          },
+          "deliveries": {
+            "title": "Cinco entregas",
+            "items": [
+              "Reescrevi em Go o backend do CRM da Imobitech em menos de dois meses, sem quebrar o front-end em produção.",
+              "Troquei o Twilio por um VoIP próprio com custo por serviço cerca de 60% menor (Nectar CRM).",
+              "Coloquei no ar um SaaS de dermatologia com IA como único engenheiro (Dermagenix).",
+              "Estruturei 11.744 medicamentos e 6.780 bulas da ANVISA, com ingestão diária (Bula Digital).",
+              "Oriento quatro desenvolvedores e defino os padrões de arquitetura do time atual."
+            ]
+          },
+          "experiences": "Últimas experiências",
+          "allExperiences": "Carreira completa",
+          "cases": "Casos de sucesso",
+          "contacts": "Contatos",
+          "actions": {
+            "label": "Levar o resumo",
+            "copy": "Copiar em texto",
+            "copied": "Resumo copiado em texto simples.",
+            "cv": "Baixar currículo",
+            "email": "Mandar e-mail",
+            "print": "Imprimir"
+          }
+        },
+        "notes": {
+          "kicker": "Notas de campo · {count}",
+          "title": "Notas.",
+          "lead": "Ensaios curtos que saem do trabalho: construir produtos, IA em produção, escolhas de arquitetura e fazer o software chegar às mãos das pessoas. Uma nova quando houver algo que valha registrar.",
+          "count": {
+            "one": "1 nota",
+            "many": "{count} notas"
+          },
+          "minutes": "{count} min de leitura",
+          "topics": "Assuntos",
+          "language": {
+            "en": "Em inglês",
+            "pt-BR": "Em português"
+          },
+          "back": "Todas as notas",
+          "empty": "Nenhuma nota ainda. Volte em breve."
+        },
+        "links": {
+          "kicker": "Links · Goiânia, Brasil",
+          "role": "Senior Full Stack Engineer / Tech Lead",
+          "roleLang": "en",
+          "bio": "Lidero um time de quatro desenvolvedores na Imobitech e construo backends em Go e TypeScript, apps web e mobile e funcionalidades com LLM: RAG, agentes no WhatsApp, pipelines de extração. Aberto a vagas sênior, remotas ou com mudança de país.",
+          "available": "Aberto a novas oportunidades",
+          "label": "Canais",
+          "channels": {
+            "email": "Mandar e-mail",
+            "linkedin": "LinkedIn",
+            "github": "GitHub",
+            "whatsapp": "WhatsApp",
+            "cv": "Baixar currículo",
+            "instagram": "Instagram"
+          },
+          "cvHint": "PDF · atualizado em 2026"
+        }
       },
       "notFound": {
-        "title": "Esta função não está aqui",
-        "text": "O endereço não corresponde a nenhuma função. Todas estão na carreira.",
-        "list": "Ver a carreira"
+        "title": "Fora da pista.",
+        "kicker": "Erro 404",
+        "meta": "Página não encontrada",
+        "home": "Voltar ao início",
+        "project": {
+          "text": "Este endereço não é um projeto. Ele pode ter mudado, ou o projeto saiu do portfólio. Todos estão na lista.",
+          "list": "Ver todos os projetos"
+        },
+        "experience": {
+          "text": "Este endereço não é uma função minha. Todas estão na carreira, da mais recente para a mais antiga.",
+          "list": "Ver a carreira"
+        },
+        "note": {
+          "text": "Este endereço não é uma nota. Ele pode ter mudado, ou a nota saiu do ar. Todas estão na lista.",
+          "list": "Ver todas as notas"
+        },
+        "page": {
+          "text": "Este endereço não é uma página do site. Ele pode ter mudado ou ter um erro de digitação; o início leva a todas."
+        }
       }
-    },
-    "summary": {
-      "title": "Resumo em 1 minuto",
-      "lead": "Para quem tria currículos: o que eu faço, o que procuro e por onde passei, em uma página.",
-      "facts": "De relance",
-      "labels": {
-        "role": "Cargo",
-        "seniority": "Senioridade",
-        "now": "Hoje",
-        "seeking": "Procura",
-        "format": "Formato",
-        "place": "Local e fuso",
-        "languages": "Idiomas",
-        "stack": "Stack",
-        "ai": "IA"
-      },
-      "values": {
-        "seniority": "Sênior e liderança técnica, {years} anos",
-        "now": "Tech Lead na Imobitech, com consultoria própria em paralelo",
-        "seeking": "Vagas sênior de backend, fullstack, Tech Lead e IA/LLM",
-        "unavailable": "Não estou procurando vaga agora",
-        "format": "Remoto de qualquer lugar, ou com mudança: {countries}",
-        "stack": ["Go", "TypeScript", "Node.js", "NestJS", "React", "Next.js", "Flutter", "PostgreSQL", "Kafka", "Docker"],
-        "ai": "RAG, agentes no WhatsApp e pipelines de extração com avaliação; construo com agentes de código (Claude Code, Codex)"
-      },
-      "deliveries": {
-        "title": "Cinco entregas",
-        "items": [
-          "Reescrevi em Go o backend do CRM da Imobitech em menos de dois meses, sem quebrar o front-end em produção.",
-          "Troquei o Twilio por um VoIP próprio com custo por serviço cerca de 60% menor (Nectar CRM).",
-          "Coloquei no ar um SaaS de dermatologia com IA como único engenheiro (Dermagenix).",
-          "Estruturei 11.744 medicamentos e 6.780 bulas da ANVISA, com ingestão diária (Bula Digital).",
-          "Faço mentoria de quatro desenvolvedores e defino os padrões de arquitetura do time atual."
-        ]
-      },
-      "experiences": "Últimas experiências",
-      "allExperiences": "Carreira completa",
-      "cases": "Casos de sucesso",
-      "contacts": "Contatos",
-      "actions": {
-        "label": "Levar o resumo",
-        "copy": "Copiar em texto",
-        "copied": "Resumo copiado em texto simples.",
-        "copyFailed": "O navegador não deixou copiar o resumo. Ele está selecionado abaixo: copie à mão.",
-        "field": "O resumo em texto",
-        "dismiss": "Fechar aviso",
-        "cv": "Baixar CV",
-        "email": "Mande email",
-        "print": "Imprimir"
-      }
-    },
-    "notes": {
-      "count": {
-        "one": "1 nota",
-        "many": "{count} notas"
-      },
-      "topics": "Assuntos",
-      "language": {
-        "en": "Em inglês",
-        "pt-BR": "Em português"
-      },
-      "trail": "Caminho",
-      "back": "Todas as notas",
-      "notFound": {
-        "title": "Esta nota não está aqui",
-        "text": "O endereço não corresponde a nenhuma nota. Todas estão na lista.",
-        "list": "Ver todas as notas"
-      }
-    },
-    "channels": {
-      "label": "Canais",
-      "newTab": "(abre em nova aba)"
     }
   },
   "admin": {
@@ -2467,18 +3228,18 @@
         "open": "Revisar"
       },
       "cases": {
-        "title": "Casos na home",
-        "description": "Até três projetos abrem a home, contados como problema, trabalho e resultado. A ordem daqui é a da home.",
-        "empty": "Nenhum caso escolhido. Marque “Caso na home” em um projeto com o texto do caso nos dois idiomas.",
-        "column": "Caso na home",
-        "toggle": "Caso na home: {name}",
+        "title": "Casos de sucesso",
+        "description": "Até três projetos, nesta ordem. Eles abrem os casos do Resumo em 1 minuto, que mostra o resultado de cada um, e, quando também são destaque, abrem os destaques da lista de projetos. O problema e o trabalho ficam guardados com o caso, mas o site não os mostra hoje.",
+        "empty": "Nenhum caso escolhido. Marque “Caso de sucesso” em um projeto com o texto do caso nos dois idiomas.",
+        "column": "Caso de sucesso",
+        "toggle": "Caso de sucesso: {name}",
         "position": "{n}º caso",
         "up": "Subir {name} entre os casos",
         "down": "Descer {name} entre os casos",
-        "added": "{name} entrou nos casos da home, na posição {n}.",
-        "removed": "{name} saiu dos casos da home.",
+        "added": "{name} entrou nos casos de sucesso, na posição {n}.",
+        "removed": "{name} saiu dos casos de sucesso.",
         "moved": "Ordem dos casos salva.",
-        "full": "Já há três casos na home ({names}). Desmarque um antes de marcar {name}.",
+        "full": "Já há três casos de sucesso ({names}). Desmarque um antes de marcar {name}.",
         "missing": "Para {name} ser caso de sucesso falta o texto: {fields}. Escreva-o no editor do projeto.",
         "failed": "Não foi possível mudar os casos. Eles continuam como estavam."
       }
@@ -3495,7 +4256,7 @@
         "features": "Entregas",
         "featuresHelp": "Uma por linha.",
         "blankHelp": "Em branco, o site mostra o texto do outro idioma.",
-        "casePosition": "Posição na home",
+        "casePosition": "Posição nos casos",
         "casePositionHelp": "No máximo três. Um caso precisa de problema, trabalho e resultado nos dois idiomas.",
         "noCase": "Não é caso de sucesso",
         "position": "{n}º caso",
@@ -3503,7 +4264,7 @@
         "caseWork": "Trabalho",
         "caseResult": "Resultado",
         "cover": "Imagem de capa",
-        "coverHelp": "Opcional. Substitui o ícone nos cards. Até 8 MB.",
+        "coverHelp": "Opcional. Até 8 MB. O site atual não mostra a capa: os cards e a página do projeto usam o ícone.",
         "coverRemove": "Remover a imagem de capa",
         "coverNone": "Nenhuma imagem de capa.",
         "coverSending": "Enviando {name}…"
@@ -3564,7 +4325,7 @@
       "title": "Galeria",
       "description": "As imagens da página do projeto, na ordem daqui. Imagens públicas: nada com dado pessoal.",
       "newProject": "Salve o projeto para enviar imagens.",
-      "empty": "Nenhuma imagem. Sem imagens, a página mostra a projeção do ícone.",
+      "empty": "Nenhuma imagem. Sem imagens, a página mostra o ícone do projeto.",
       "upload": "Enviar imagens",
       "uploadHelp": "PNG, JPG, WebP, GIF ou AVIF, até 8 MB cada. Pode escolher várias.",
       "sending": "Enviando {count}…",

@@ -18,7 +18,7 @@ const ITEMS = [
   item("goias", "project", "Mapa de Goiás", { terms: ["Next.js", "Category"] }),
   item("crm", "project", "CRM", { detail: "Reescrito do zero", terms: ["Go", "Apache Kafka"] }),
   item("acme", "experience", "Acme", { terms: ["Flutter", "Node.js"] }),
-  item("dracula", "theme", "Dracula", { terms: ["tema"] }),
+  item("language", "language", "English", { terms: ["idioma"] }),
   item("cv", "cv", "Baixar CV", { terms: ["currículo"] }),
 ];
 
@@ -72,8 +72,14 @@ describe("search", () => {
     expect(search(list, "personal").map(({ id }) => id)).toEqual(["section"]);
   });
 
+  it("puts a page before a section of the home that has the same name", () => {
+    const list = [item("section", "section", "Projects"), item("page", "page", "Projects")];
+    expect(search(list, "projects").map(({ id }) => id)).toEqual(["page", "section"]);
+    expect(search(list, "").map(({ id }) => id)).toEqual(["section", "page"]);
+  });
+
   it("suggests where to go when nothing was typed, not the whole catalogue", () => {
-    expect(ids("")).toEqual(["contact", "career", "projects", "dracula", "cv"]);
+    expect(ids("")).toEqual(["contact", "career", "projects", "language", "cv"]);
     expect(ids("   ")).toEqual(ids(""));
   });
 

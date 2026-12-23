@@ -1,0 +1,22 @@
+/* What every section of the home shares (sections/shell.tsx). */
+.section {
+  position: relative;
+}
+/* The empty target of an old anchor (`#experience`): the section's start, with
+   the section's own scroll margin. */
+.alias {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
+  scroll-margin-top: inherit;
+}
+.title:focus {
+  outline: none;
+}
+.title:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 8px;
+}

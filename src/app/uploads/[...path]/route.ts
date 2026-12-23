@@ -20,7 +20,7 @@ export async function GET(
   const { path } = await params;
   // Resolve under UPLOAD_DIR and reject any path traversal.
   const rel = normalize(path.join("/")).replace(/^(\.\.(\/|\\|$))+/, "");
-  const full = join(UPLOAD_DIR, rel);
+  const full = join(/* turbopackIgnore: true */ UPLOAD_DIR, rel);
   if (!full.startsWith(UPLOAD_DIR)) {
     return new Response("Forbidden", { status: 403 });
   }

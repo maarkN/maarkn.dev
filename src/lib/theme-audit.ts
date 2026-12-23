@@ -32,9 +32,9 @@ const LARGE_ON_BG_3 = ["--ink-3", "--beam", "--beam-2", "--bad"];
 
 /**
  * Where the primitives write. A control goes on any surface and inside a panel;
- * a panel (card, window) on the page or on a surface; a section tag, on the page.
+ * a panel (card, window) on the page or on a surface.
  */
-type Place = "page" | "panel" | "control" | "primary" | "tag" | "field" | "notice";
+type Place = "page" | "panel" | "control" | "primary" | "field" | "notice";
 
 /** What is under a text: how to call it, and its colour. */
 type Under = [name: string, hex: string];
@@ -48,13 +48,6 @@ type Under = [name: string, hex: string];
 export const WRITTEN: Record<string, { ink: string; on: Place[]; icon?: true }> = {
   ".control": { ink: "--ink", on: ["control"] },
   ".primary": { ink: "--on-beam", on: ["primary"] },
-  ".beam": { ink: "--beam", on: ["page", "notice"] },
-  ".beam:focus-visible": { ink: "--beam-3", on: ["page", "notice"] },
-  ".beam:active": { ink: "--beam-3", on: ["page", "notice"] },
-  ".panel .beam": { ink: "--ink", on: ["panel"] },
-  ".tagSection": { ink: "--beam", on: ["tag"] },
-  ".tagSection[aria-current]": { ink: "--ink", on: ["control"] },
-  ".tagSection:hover": { ink: "--ink", on: ["control"] },
   ".dialog": { ink: "--ink", on: ["panel"] },
   ".fieldLabel": { ink: "--ink", on: ["page", "panel"] },
   ".fieldHint": { ink: "--ink-2", on: ["page", "panel"] },
@@ -63,9 +56,6 @@ export const WRITTEN: Record<string, { ink: string; on: Place[]; icon?: true }> 
   ".panel .fieldError svg": { ink: "--bad", on: ["panel"], icon: true },
   ".input": { ink: "--ink", on: ["field"] },
   ".input::placeholder": { ink: "--ink-2", on: ["field"] },
-  ".switch": { ink: "--ink", on: ["page", "panel"] },
-  ".thumb": { ink: "--ink", on: ["control"], icon: true },
-  '.switch[aria-checked="true"] .thumb': { ink: "--ink", on: ["control"], icon: true },
   ".notice": { ink: "--ink", on: ["notice"] },
   ".notice::before": { ink: "--tone", on: ["notice"], icon: true },
   ".notice > svg": { ink: "--tone", on: ["notice"], icon: true },
@@ -140,7 +130,6 @@ export function auditTheme(theme: SiteTheme, tokens: Tokens, fills: Fills, writt
     panel: panels,
     control: controls,
     primary: primaries,
-    tag: [["a section tag over --bg", stack(color("--bg"), fills.rest, fills.scan)]],
     field: surfaces("--sunk"),
     notice: surfaces("--bg-2"),
   };
@@ -154,8 +143,7 @@ export function auditTheme(theme: SiteTheme, tokens: Tokens, fills: Fills, writt
   // Running text in cards and windows.
   for (const [under, hex] of panels) check(`--ink-2 on ${under}`, contrast(color("--ink-2"), hex), TEXT);
 
-  // The edges of a control, at rest, pressed or focused, and invalid, and the
-  // beam under a link.
+  // The edges of a control, at rest, pressed or focused, and invalid.
   for (const stroke of ["--beam", "--beam-3", "--bad"]) {
     for (const [under, hex] of [...surfaces(...SURFACES, "--bg-3"), ...panels]) {
       check(`${stroke} edge on ${under}`, contrast(color(stroke), hex), EDGE);

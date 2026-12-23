@@ -18,8 +18,8 @@ const IN_USE = [
     ...groupOrder.flatMap((group) => toolkit[group].map((tool) => tool.name)),
     ...projects.flatMap((project) => project.stack),
     ...timeline.flatMap((entry) => entry.tech),
-    ...en.site.summary.values.stack,
-    ...ptBR.site.summary.values.stack,
+    ...en.site.n1.pages.summary.values.stack,
+    ...ptBR.site.n1.pages.summary.values.stack,
   ]),
 ].sort();
 

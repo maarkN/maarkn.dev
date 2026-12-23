@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { ICON_COLORS } from "@/lib/brand";
+import { APP_COLOR } from "@/lib/brand";
 import { AUTHOR, SITE_NAME } from "@/lib/seo";
 
 /**
@@ -7,9 +7,8 @@ import { AUTHOR, SITE_NAME } from "@/lib/seo";
  * of the splash and the bar. One manifest for both languages (its address has
  * no language), so it says only names, and it opens at `/`, where the proxy
  * picks the language as for any visit (the cookie, then the browser's). The
- * colour is the soft dark theme's page, the icons' plate: an installed app
- * shows it before the page decides the theme, and the page then paints the
- * bar with its own (`siteThemeBootScript`).
+ * colour is the top of N1, the site's one look, which the boot script also
+ * gives the browser's bar on every page (src/lib/theme-boot.ts).
  */
 export default function manifest(): MetadataRoute.Manifest {
   return {
@@ -19,8 +18,8 @@ export default function manifest(): MetadataRoute.Manifest {
     start_url: "/",
     scope: "/",
     display: "standalone",
-    background_color: ICON_COLORS.plate,
-    theme_color: ICON_COLORS.plate,
+    background_color: APP_COLOR,
+    theme_color: APP_COLOR,
     icons: [
       { src: "/favicon/favicon.svg", sizes: "any", type: "image/svg+xml", purpose: "any" },
       { src: "/favicon/android-chrome-192x192.png", sizes: "192x192", type: "image/png", purpose: "any" },

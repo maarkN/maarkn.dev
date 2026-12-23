@@ -2,11 +2,10 @@ import { describe, expect, it, vi } from "vitest";
 import en from "@/dictionaries/en.json";
 import ptBR from "@/dictionaries/pt-BR.json";
 import { projects } from "@/lib/projects";
-import { SITE_THEMES } from "@/lib/site-theme";
 import { timeline } from "@/lib/timeline";
-import { PAGES, SECTIONS } from "./pages";
+import { PAGES } from "./pages";
 import { search, SEARCH_KINDS } from "./search";
-import { buildSearchIndex } from "./search-index";
+import { buildSearchIndex, SEARCHED_SECTIONS } from "./search-index";
 
 vi.mock("server-only", () => ({}));
 // The repository is the pages' own; here it answers as it does without a database.
@@ -18,16 +17,15 @@ const DICTIONARIES = [
 ] as const;
 
 describe.each(DICTIONARIES)("search index in %s", (locale, dict) => {
-  it("has sections, pages, projects, experiences, themes, language, CV and the CLI version", async () => {
+  it("has sections, pages, projects, experiences, language, CV and the CLI version", async () => {
     const index = await buildSearchIndex(dict, locale);
     const count = (kind: string) => index.filter((item) => item.kind === kind).length;
     expect(Object.fromEntries(SEARCH_KINDS.map((kind) => [kind, count(kind)]))).toEqual({
-      section: SECTIONS.length,
+      section: SEARCHED_SECTIONS.length,
       page: PAGES.length,
       cli: 1,
       project: projects.length,
       experience: timeline.length,
-      theme: SITE_THEMES.length,
       language: 1,
       cv: 1,
     });
@@ -86,9 +84,20 @@ describe("what people call things", () => {
     expect(await first("en", "resume")).toBe("cv");
     expect(await first("pt-BR", "ingles")).toBe("language");
     expect(await first("en", "portuguese")).toBe("language");
-    expect(await first("pt-BR", "claro")).toBe("theme-light");
     expect(await first("en", "terminal")).toBe("cli");
     expect(await first("pt-BR", "whatsapp")).toBe("section-contact");
     expect(await first("pt-BR", "versao cli")).toBe("cli");
+    expect(await first("pt-BR", "trajetoria")).toBe("section-career");
+    expect(await first("en", "how i work")).toBe("section-method");
+  });
+
+  it("finds no theme to change the site's look, in either language", async () => {
+    for (const [locale, query] of [
+      ["pt-BR", "tema claro"],
+      ["en", "dark theme"],
+    ] as const) {
+      const found = search(await buildSearchIndex(locale === "en" ? en : (ptBR as typeof en), locale), query);
+      expect(found.map(({ kind }) => kind)).not.toContain("theme");
+    }
   });
 });
