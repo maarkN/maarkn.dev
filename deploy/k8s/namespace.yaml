@@ -1,0 +1,11 @@
+# Everything of maarkn.dev lives in this namespace. `restricted` is the strictest
+# Pod Security Standard: every container runs as non-root, without privilege
+# escalation, with every capability dropped and the runtime's seccomp profile.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: maarkn
+  labels:
+    app.kubernetes.io/part-of: maarkn
+    pod-security.kubernetes.io/enforce: restricted
+    pod-security.kubernetes.io/enforce-version: latest

@@ -1,0 +1,98 @@
+# The migrations, before every new app (DEPLOY.md, "Kubernetes on GKE"): the
+# schema (`prisma migrate deploy`), then, once per database, the projects' text
+# from the seed (`fill-project-text.ts`, ADR 0003). The same command the
+# droplet's `migrate` service ran, from the same `builder` stage, which has the
+# Prisma CLI and tsx that the runtime image lacks.
+#
+# Not part of the app's manifests: a Job is immutable, so each deploy creates its
+# own, named by commit. Rendered by `envsubst`:
+#   ${MIGRATE_JOB}         migrate-<short commit>
+#   ${MIGRATE_IMAGE}       the `builder` image, same commit as the app
+#   ${CLOUDSQL_INSTANCE}   <project>:<region>:<instance>
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: ${MIGRATE_JOB}
+  namespace: maarkn
+  labels:
+    app.kubernetes.io/name: maarkn-migrate
+    app.kubernetes.io/part-of: maarkn
+spec:
+  # One try: a failed migration is read, never retried blind.
+  backoffLimit: 0
+  activeDeadlineSeconds: 900
+  ttlSecondsAfterFinished: 604800
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: maarkn-migrate
+        app.kubernetes.io/part-of: maarkn
+    spec:
+      serviceAccountName: maarkn-app
+      restartPolicy: Never
+      securityContext:
+        # `node` (1000) of node:22-alpine: the builder stage has no user of its
+        # own, and the namespace refuses root.
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      initContainers:
+        # Native sidecar: the Job completes when `migrate` exits, and the proxy
+        # stops with it.
+        - name: cloud-sql-proxy
+          image: gcr.io/cloud-sql-connectors/cloud-sql-proxy:2.28.2
+          restartPolicy: Always
+          args:
+            - --port=5432
+            - --structured-logs
+            - --health-check
+            - --http-address=0.0.0.0
+            - --http-port=9801
+            - ${CLOUDSQL_INSTANCE}
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 65532
+            runAsGroup: 65532
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          startupProbe:
+            httpGet:
+              path: /startup
+              port: 9801
+            periodSeconds: 1
+            timeoutSeconds: 5
+            failureThreshold: 30
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              memory: 256Mi
+      containers:
+        - name: migrate
+          image: ${MIGRATE_IMAGE}
+          command:
+            - sh
+            - -c
+            - node_modules/.bin/prisma migrate deploy && node_modules/.bin/tsx scripts/fill-project-text.ts
+          envFrom:
+            - secretRef:
+                name: maarkn-env
+          env:
+            # tsx and Prisma keep caches under $HOME: /app belongs to root.
+            - name: HOME
+              value: /tmp
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests:
+              cpu: 250m
+              memory: 512Mi
+            limits:
+              memory: 1Gi
