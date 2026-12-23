@@ -34,6 +34,14 @@
   margin: 8px 0 0;
   color: var(--ink-2);
 }
+.cardBody {
+  position: relative;
+  padding: 18px 22px 20px;
+}
+.cardBody h3 {
+  margin: 0;
+  font-size: 1.125rem;
+}
 .type {
   display: grid;
   gap: 20px;

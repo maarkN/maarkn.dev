@@ -1,5 +1,4 @@
 import type { ReactNode } from "react";
-import styles from "@/components/site/projects/projects.module.css";
 
 /**
  * The `main` of the list and of every project, here and not in the pages. After
@@ -11,7 +10,7 @@ import styles from "@/components/site/projects/projects.module.css";
  */
 export default function ProjectsLayout({ children }: { children: ReactNode }) {
   return (
-    <main id="content" tabIndex={-1} className={`site-root ${styles.page}`}>
+    <main id="content" tabIndex={-1} className="n1-root">
       {children}
     </main>
   );

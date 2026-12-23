@@ -17,27 +17,49 @@ export type PageKey = keyof typeof PATHS;
 
 export const PAGES = Object.keys(PATHS) as PageKey[];
 
-/** The ones in the top, in this order (docs/design/site.md). The brand is the home. */
-export const TOP_PAGES: readonly PageKey[] = ["career", "projects", "summary", "blog"];
-
 export const pageHref = (locale: string, page: PageKey) => `/${locale}${PATHS[page]}`;
 
 /**
- * The eight sections of the home, in the order they are read, by their anchor.
- * Three of them are the anchors of the old one-page home (`#about`,
- * `#projects`, `#contact`), so a link that carries one still lands there.
+ * The sections of the home, in the order they are read, by their anchor (the
+ * same in both languages). `#about`, `#projects` and `#contact` are the
+ * anchors of the homes before, so a link that carries one still lands there;
+ * the other old anchors are `OLD_ANCHORS`.
  */
 export const SECTIONS = [
-  "about",
-  "experience",
-  "cases",
-  "solve",
-  "process",
-  "tech",
+  "start",
+  "engineering",
+  "performance",
   "projects",
+  "talk",
+  "method",
+  "stack",
+  "career",
+  "about",
   "contact",
 ] as const;
 export type SectionKey = (typeof SECTIONS)[number];
+
+/**
+ * The sections the top names, in order. One without an item belongs to the
+ * item before it (the talk to the projects, the stack to the method).
+ */
+export const NAV_SECTIONS = ["engineering", "projects", "method", "career", "about"] as const satisfies readonly SectionKey[];
+export type NavSectionKey = (typeof NAV_SECTIONS)[number];
+
+/** The light sections; the others are dark. */
+export const PAPER_SECTIONS: readonly SectionKey[] = ["projects", "career"];
+
+/**
+ * The anchors of the home before N1 that are not a section any more, and the
+ * section each one lands on (an empty target at its start, with its margin).
+ */
+export const OLD_ANCHORS = {
+  experience: "career",
+  cases: "projects",
+  solve: "method",
+  process: "method",
+  tech: "stack",
+} as const satisfies Record<string, SectionKey>;
 
 export const sectionHref = (locale: string, section: SectionKey) => `/${locale}#${section}`;
 

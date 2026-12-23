@@ -119,7 +119,7 @@ O conteúdo dos projetos guardado no repositório: preenche o banco uma vez, dá
 _Avoid_: Fallback, mock, texto padrão
 
 **Caso de sucesso**:
-Um dos três projetos escolhidos para abrir a home, contado como problema, trabalho e resultado.
+Um dos três projetos escolhidos no backoffice, contado como problema, trabalho e resultado. Abrem os destaques da lista de projetos e aparecem no Resumo em 1 minuto; a home não os mostra (as demonstrações de Projetos são outra escolha, no código).
 _Avoid_: Destaque, featured
 
 **Rascunho do projeto** (`ProjectDraft`):
@@ -148,43 +148,95 @@ _Avoid_: Badge, selo, ícone (sozinho, perto de um projeto: é o do projeto)
 Um dos projetos que abrem a lista de projetos e passam sozinhos: os marcados como destaque, os casos de sucesso primeiro.
 _Avoid_: Carrossel, caso de sucesso
 
-**Projeção do ícone**:
-O ícone de um projeto em camadas sobre um emissor, no lugar da tela, quando o projeto não tem imagem. Decoração, sem relação com a projeção da home.
-_Avoid_: Projeção (sozinha), placeholder
-
 ## Site
 
+**N1**:
+A marca de Marco (o logo laranja) e o visual único do site, que leva o nome dela: fundo escuro, seções de papel, o laranja da marca. O site tem um visual só; quem tem temas é o backoffice.
+_Avoid_: v5, novo design, tema N1
+
+**Papel** (`data-surface="paper"`):
+Uma superfície clara do visual N1, com texto escuro: na home, Projetos e Trajetória; nas páginas internas, as faixas abaixo da capa.
+_Avoid_: Modo claro, tema claro, light
+
+**Kit** (`src/components/n1/kit`):
+Os controles do N1: botões, links, chips, linhas que abrem, campo, janela e aviso. Tudo o que responde a um clique no site vem dele.
+_Avoid_: Design system (sozinho), primitivos (são os do holograma)
+
 **Seção**:
-Um dos oito blocos da home.
-_Avoid_: Sessão
+Um dos dez blocos da home: Abertura, Engenharia, Desempenho, Projetos, Talk+, Como trabalho, Stack, Trajetória, Sobre mim e Contato, cada um com um endereço em inglês (`#start`, `#engineering`, `#performance`, `#projects`, `#talk`, `#method`, `#stack`, `#career`, `#about`, `#contact`).
+_Avoid_: Sessão, capítulo
 
-**Tag**:
-O rótulo holográfico que apresenta uma seção e, depois de descoberto, vira item do trilho.
-_Avoid_: Bullet, bullet point
+**Kicker**:
+O rótulo curto acima do título de uma seção ou janela, com as listras laranja. Não é clicável.
+_Avoid_: Tag, eyebrow, label
 
-**Trilho**:
-O menu lateral que se monta à medida que as seções são descobertas.
-_Avoid_: Menu, sidebar
+**Abertura** (`#start`):
+A primeira seção da home: o nome, o cargo, a frase de apoio e as ações, sobre o carro da largada.
+_Avoid_: Hero, largada (é a animação), intro
 
-**Descoberta**:
-O momento em que uma seção entra no trilho, por ter sido deixada para trás (ou por ser a última, no fim da página). Só cresce durante a sessão do navegador e só muda a aparência: toda seção está no trilho desde o início.
-_Avoid_: Desbloqueio, revelação
+**Largada**:
+A entrada do carro na pista quando a home carrega no topo, e de novo em "Repetir largada". Não acontece com movimento reduzido nem quando a home abre já rolada.
+_Avoid_: Intro, launch, abertura (é a seção)
 
-**Dor**:
-Um problema de cliente listado em "O que resolvo", com a solução e o projeto que a comprova.
-_Avoid_: Problema (é a parte do caso de sucesso), pain point
+**Cena**:
+O fundo em imagens de uma seção, movido pela rolagem ou por uma escolha do visitante: o carro da largada (Abertura a Desempenho), o voo (Como trabalho), o carro no túnel de vento (Stack), o capacete (Sobre mim) e o hangar (Contato). Decoração: não é lida por leitor de tela nem recebe o ponteiro, e com movimento reduzido mostra o último quadro, parado.
+_Avoid_: Background, hero image
 
-**Etapa do processo**:
-Um dos cinco passos de "O processo", da escuta à entrega.
-_Avoid_: Etapa (sozinha, é a da entrevista), fase
+**Passagem pela rolagem** (`garagePass`, `flightTravel`):
+O trecho em que uma seção fica presa e a rolagem passa pelos passos dela, um depois do outro, até o visitante escolher um: os três apps da garagem e as quatro cenas do voo. A **linha da passagem** (`PassLine`, `passLines`), uma por passo, mostra o progresso: cheia nos que passaram, em parte no atual, vazia nos seguintes. É a mesma nas duas seções.
+_Avoid_: Passagem (sozinha: é a troca de página), carrossel, slider, barra de progresso (é a linha de leitura do topo)
 
-**Destino**:
-Um país para onde Marco se mudaria a trabalho, mostrado em "Sobre mim" com a rota a partir de Goiânia.
-_Avoid_: País-alvo
+**Motor de movimento** (`src/lib/n1/motion`, `src/components/n1/motion`):
+O código que calcula cada quadro das cenas a partir da rolagem, só quando algo pede, escrevendo só `transform` e `opacity`. Próprio, sem biblioteca (ADR 0006).
+_Avoid_: Engine (sozinho), GSAP, animação (sozinha)
 
-**Projeto pessoal**:
-Um projeto com código aberto em repositório público, mostrado em "Projetos pessoais" da home e no filtro "Meus" da lista de projetos.
-_Avoid_: Side project
+**Movimento reduzido** (`data-motion="reduce"`):
+A preferência que para tudo o que se move sozinho ou com a rolagem. Vem do sistema ou do botão do rodapé ("Reduzir movimento"), e a escolha do rodapé, guardada, vence o sistema nos dois sentidos.
+_Avoid_: Modo sem animação, reduced motion (em texto em português)
+
+**Túnel de vento**:
+O controle de velocidade de Engenharia, que muda as linhas de ar em volta do carro, e o desenho animado atrás do carro da Stack.
+_Avoid_: Slider (sozinho), simulador
+
+**Garagem**:
+Nome interno da seção Projetos da home: o telefone com as demonstrações e a lista dos três apps ao lado. Na página, a seção se chama Projetos.
+_Avoid_: Vitrine, showcase
+
+**Demonstração** (`src/components/n1/phone/demos`):
+A versão interativa de um projeto, com dados fictícios e no idioma do produto, que roda no telefone de Projetos: Remote Harness, Dermagenix e DoctorX. No telefone, cada uma é um app, com ícone na tela inicial. Nada dela sai do navegador.
+_Avoid_: Protótipo, mock, projeto (é o item da vitrine), app (fora do telefone)
+
+**Demonstração ampliada**:
+A mesma demonstração numa janela maior, aberta por "Ampliar", que volta ao telefone no mesmo ponto.
+_Avoid_: Tela cheia, zoom, modal
+
+**Rota da API** (Talk+):
+Um método e um caminho da documentação ilustrativa do Talk+, com explicação, detalhe técnico e exemplo. Ilustrativa: não é o contrato oficial da API.
+_Avoid_: Rota (sozinha: é a de patrocínio), endpoint (em texto em português)
+
+**Voo**:
+A coreografia de Como trabalho: do cockpit de um carro de F1 à cabine de comando de um avião, ao interfone da cabine e aos passageiros, uma imagem por cena, guiada pela rolagem pelas quatro cenas até o visitante escolher uma pela primeira vez.
+_Avoid_: Tour, slides, carrossel
+
+**Trajetória** (`#career`):
+A seção da home com os números da carreira e a lista em três filtros: Carreira (as experiências), Consultoria (projetos para clientes como consultor independente) e Autorais (os projetos autorais).
+_Avoid_: Carreira (é a página e um dos filtros), linha do tempo (é o desenho da página de carreira)
+
+**Consultoria**:
+Os projetos feitos para clientes como consultor independente; um dos filtros da Trajetória. Projeto feito numa experiência, como funcionário, não entra.
+_Avoid_: Freelance (em texto em português), cliente (sozinho)
+
+**Projeto autoral** (`isOwn`, `?cat=own`):
+Um projeto com código aberto em repositório público. É o filtro "Autorais" da Trajetória e da lista de projetos, com a mesma regra nos dois.
+_Avoid_: Projeto pessoal, side project, Meus
+
+**Playlist**:
+A janela de Sobre mim com as duas trilhas do som (Eletrônica e Rock clássico) e as sugestões de música do visitante, guardadas só no navegador dele.
+_Avoid_: Player, rádio (é a assistente)
+
+**Linha de leitura**:
+A linha laranja na base do topo que mostra quanto da página já foi lido, em toda página do site. Não é a linha de progresso da Trajetória, que acompanha só a lista dela.
+_Avoid_: Barra de leitura, barra de progresso
 
 **Experiência** (`TimelineEntry`):
 Uma função de Marco numa empresa, com o seu período: na linha do tempo e na lista da carreira, numa janela e na sua página.
@@ -196,62 +248,63 @@ _Avoid_: Timeline, gráfico
 
 **Resumo em 1 minuto** (`summary`):
 A página para quem tria currículos: fatos, entregas, últimas experiências e casos de sucesso, que se copia em texto simples e se imprime numa folha.
-_Avoid_: Currículo, CV (é o PDF), one-pager
+_Avoid_: Currículo, CV (é o PDF), one-pager, Resumo (sozinho: é a janela)
+
+**Resumo** (a janela):
+A janela aberta pelo topo, pelo menu do celular e pela Abertura com o essencial para quem tem pouco tempo, que leva ao Resumo em 1 minuto.
+_Avoid_: Overview (em texto em português), resumo em 1 minuto (é a página), modal
 
 **Nota** (`Post`):
 Um texto publicado no Ghost e lido em `/blog`. Quando o Ghost não responde, aparecem as notas de reserva, guardadas no repositório.
 _Avoid_: Post, artigo, blog (sozinho)
 
 **Assistente**:
-A IA que responde sobre o trabalho de Marco a partir do CV e dos projetos: no site, num painel ao lado da página; na Versão CLI, pelo comando `ask`.
+A IA que responde sobre o trabalho de Marco a partir do CV e dos projetos (`/api/chat`). No site, é o Rádio; na Versão CLI, o comando `ask`.
 _Avoid_: Chat, chatbot, bot
 
-**Projeção**:
-O objeto de partículas que acompanha a rolagem e muda de forma a cada seção.
-_Avoid_: Orb, partículas
+**Rádio** (`src/components/n1/radio`):
+A assistente no site, numa janela aberta pelo botão do Rádio, que toda página tem, pela busca e por `/[lang]/chat`, falando com uma das duas personas.
+_Avoid_: Chat, chatbot, bot, rádio (para o som ou a Playlist)
 
-**Linha-guia**:
-O traço que liga a projeção à tag da seção atual.
-_Avoid_: Leader, linha
+**Persona** (`tower`, `engineer`):
+A voz de uma conversa do Rádio: a Torre de Goiânia ou o Engenheiro de corrida, sorteada na primeira abertura e trocada por "Trocar canal". Muda o tom e a abertura das respostas, nunca os fatos. Sem persona, a resposta é a da voz neutra, a do `ask`.
+_Avoid_: Personagem, modo, canal (é só o nome do botão que troca)
 
-**Imagem fixa**:
-O desenho parado de cada forma da projeção, feito pelo servidor com as mesmas linhas que as partículas percorrem. É o que a seção mostra antes de a projeção chegar e o que fica com movimento reduzido, economia de dados ou sem WebGL.
-_Avoid_: Fallback, placeholder
+**Paleta** (`soft`, `classic`):
+A combinação de cores da Versão CLI, independente do visual do site e do tema do backoffice.
+_Avoid_: Tema
 
-**Zona de leitura**:
-A área de um texto da home atrás da qual as partículas da projeção se apagam, para o texto manter o contraste.
-_Avoid_: Máscara
+**Versão CLI**:
+A experiência de terminal do site, alternativa à home, com paletas e fontes próprias.
+_Avoid_: Modo terminal, home antiga
 
-**Estilhaço**:
-Um fragmento de linha do HUD perto da forma, que anda um pouco fora do ritmo da rolagem. Decoração.
-_Avoid_: Partícula (é da projeção), shard
+### Backoffice
 
 **Holograma**:
-O tratamento visual de tudo o que é interativo. O que não é interativo nunca é holograma.
+O tratamento visual de tudo o que é interativo no backoffice, com a moldura e o feixe. O que não é interativo nunca é holograma. O site não usa holograma desde o N1.
+_Avoid_: Kit (é o do site)
 
 **Moldura**:
 O contorno quebrado, com três cantos cortados, que todo holograma tem. A janela também tem, sem ser clicável.
 _Avoid_: Borda, contorno (sozinho)
 
 **Feixe**:
-A cor de tudo o que é clicável e, em um link dentro de texto corrido, o sublinhado que o marca no lugar da moldura.
+A cor de tudo o que é clicável no backoffice.
 _Avoid_: Destaque, accent
 
-**Tela projetada**:
-Um card cujo corpo é uma imagem, recortada em paralelo à moldura.
-_Avoid_: Thumbnail, preview
-
 **Tema** (`dusk`, `light`, `dracula`):
-A combinação de cores do site e do backoffice escolhida por quem visita.
-_Avoid_: Paleta, modo
+A combinação de cores do backoffice, escolhida no menu da conta. O site tem um visual só e não tem tema.
+_Avoid_: Paleta, modo, tema do site
 
-**Paleta** (`soft`, `classic`):
-A combinação de cores da Versão CLI, independente do tema.
-_Avoid_: Tema
+### Fora de uso
 
-**Versão CLI**:
-A experiência de terminal do site, alternativa à home, com paletas e fontes próprias.
-_Avoid_: Modo terminal, home antiga
+Termos do site antes do N1. Aparecem em changes arquivadas e no histórico; não nomeiam nada de hoje.
+
+- **Projeção**, **linha-guia**, **imagem fixa**, **zona de leitura**, **estilhaço**, **projeção do ícone**: a home de partículas (ADR 0001, substituído pelo 0006). Hoje: cena, motor de movimento.
+- **Trilho**, **descoberta**, **tag** (de seção): o menu lateral que se montava com a rolagem. Hoje: o topo e o kicker.
+- **Dor**, **etapa do processo**, **destino**: partes da home de oito blocos ("O que resolvo", "O processo", "Sobre mim"). Hoje, Como trabalho tem cenas.
+- **Tela projetada**: o cartão com imagem do holograma.
+- **Projeto pessoal**, **Meus**: hoje, projeto autoral e "Autorais".
 
 ## Operação
 

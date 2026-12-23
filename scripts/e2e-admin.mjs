@@ -111,11 +111,13 @@ const hydrated = (page) =>
 
 /**
  * Com a lista no lugar, e já do React: a que chega depois substitui o que tinha o
- * foco, e a que rola só vira parada de Tab quando ele a assume.
+ * foco, e a que rola só vira parada de Tab quando ele a assume. Espera só o
+ * "carregando" das listas (`data-list-state`, table-pager.tsx): um aviso que fica,
+ * como o do rascunho aberto no editor de um projeto, também é `role="status"`.
  */
 const listed = (page) =>
   page.waitFor(
-    `document.querySelector('main [role="status"]') === null &&
+    `document.querySelector('main [data-list-state="loading"]') === null &&
       [...document.querySelectorAll("[data-slot=table-container]")].every((el) => el.scrollWidth <= el.clientWidth || el.tabIndex === 0)`,
     "a lista",
   );
@@ -283,8 +285,10 @@ async function change(page, t) {
     const left = await page.evaluate(`(async () => {
       const clear = (c) => c === "" || c === "none" || c === "transparent" || /, 0\\)$|\\/ 0\\)$/.test(c);
       /* A folha de papel do gerador e o monograma do projeto, as exceções escritas
-         em src/lib/admin/color-audit.ts; e o ícone do tema, que mostra o tema dele. */
-      const apart = (el) => el.closest("article, [style*=linear-gradient], dialog:not([open])") !== null || !el.checkVisibility();
+         em src/lib/admin/color-audit.ts; o ícone do tema, que mostra o tema dele;
+         e a prévia do editor, uma ilha N1 (.n1-island) nas cores do site, que
+         não tem tema (D1). */
+      const apart = (el) => el.closest("article, [style*=linear-gradient], dialog:not([open]), .n1-island") !== null || !el.checkVisibility();
       const elements = [...document.body.querySelectorAll("*")].filter((el) => !/^(SCRIPT|STYLE|NEXT-ROUTE-ANNOUNCER)$/.test(el.tagName));
       const read = () => elements.map((el) => {
         const s = getComputedStyle(el);
@@ -632,7 +636,8 @@ async function menu(page, t, { width }) {
     t.equal(bar.bottom, await page.evaluate(`innerHeight`), "na base da tela");
     await page.click("[data-more]");
     await page.waitFor(`${$("dialog[open]")} !== null`, "Mais");
-    t.equal(await page.evaluate(`${$("dialog[open]")}.querySelectorAll("a").length`), 10, "com todas as telas construídas");
+    // As telas da navegação (src/lib/admin/nav), a Agenda inclusive.
+    t.equal(await page.evaluate(`${$("dialog[open]")}.querySelectorAll("a").length`), 11, "com todas as telas construídas");
     await page.evaluate(`${$('dialog[open] a[href="/admin/audit"]')}.scrollIntoView({ block: "center" })`);
     await page.click('dialog[open] a[href="/admin/audit"]');
     await page.waitFor(`location.pathname === "/admin/audit" && !${$("dialog[open]")}`, "ir à auditoria");

@@ -30,13 +30,13 @@ const html = async (page: (props: never) => Promise<React.ReactElement>, lang: s
 describe("unavailable", () => {
   it("the summary says so in place of what he is looking for", async () => {
     const page = await html(SummaryPage as never, "pt-BR");
-    expect(page).toContain(ptBR.site.summary.values.unavailable);
-    expect(page).not.toContain(ptBR.site.summary.values.seeking);
+    expect(page).toContain(ptBR.site.n1.pages.summary.values.unavailable);
+    expect(page).not.toContain(ptBR.site.n1.pages.summary.values.seeking);
   });
 
   it("the links leave out the sentence of availability", async () => {
     const page = await html(LinksPage as never, "en");
-    expect(page).not.toContain(en.links.available);
-    expect(page).toContain(en.links.links.email.label);
+    expect(page).not.toContain(en.site.n1.pages.links.available);
+    expect(page).toContain(en.site.n1.pages.links.channels.email);
   });
 });

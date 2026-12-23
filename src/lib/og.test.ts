@@ -3,9 +3,10 @@ import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import en from "@/dictionaries/en.json";
 import pt from "@/dictionaries/pt-BR.json";
-import { DUSK, OG_SIZE, siteOgImage, terminalOgImage } from "./og";
+import { MARK } from "./brand";
+import { readN1Dark } from "./n1/tokens";
+import { OG_N1, OG_SIZE, siteOgImage, terminalOgImage } from "./og";
 import { OG_IMAGE_ID, siteCard } from "./og-route";
-import { readPalettes } from "./site-tokens";
 
 vi.mock("server-only", () => ({}));
 
@@ -26,17 +27,23 @@ function cards(dir: string): string[] {
 }
 
 describe("the site's card", () => {
-  it("is drawn in the colours of dusk", () => {
-    const dusk = readPalettes().dusk;
-    expect(DUSK).toEqual({
-      bg: dusk["--bg"],
-      bg2: dusk["--bg-2"],
-      ink: dusk["--ink"],
-      ink2: dusk["--ink-2"],
-      ink3: dusk["--ink-3"],
-      beam: dusk["--beam"],
-      ok: dusk["--ok"],
+  it("is drawn in the colours of N1 and the mark's orange", () => {
+    const n1 = readN1Dark();
+    expect(OG_N1).toEqual({
+      page: n1["--deep-2"],
+      text: n1["--white"],
+      text2: n1["--text-2"],
+      text3: n1["--text-3"],
+      orange: n1["--orange"],
+      ice: n1["--ice"],
+      line: n1["--line"],
+      brand: MARK.color,
     });
+    // The faces of N1, not those of the old site.
+    const source = readFileSync("src/lib/og.tsx", "utf8");
+    expect(source).toMatch(/Anton-Regular\.og\.ttf/);
+    expect(source).toMatch(/SpaceGrotesk-Text\.og\.ttf/);
+    expect(source).not.toMatch(/HubotSans|MonaSans/);
   });
 
   it("renders at the size the networks ask for, with every part, a long title and accents", async () => {
@@ -50,6 +57,11 @@ describe("the site's card", () => {
       lines: ["2025 · Produto", "Go · TypeScript · PostgreSQL"],
       byline: "Marco Filho · Engenheiro Fullstack Sênior · Tech Lead",
     });
+    expect(await pngSize(image)).toEqual(OG_SIZE);
+  }, 20000);
+
+  it("renders a short title at the largest size", async () => {
+    const image = await siteOgImage({ locale: "en", path: "", label: "Career", title: "Marco Filho", byline: "Marco Filho" });
     expect(await pngSize(image)).toEqual(OG_SIZE);
   }, 20000);
 

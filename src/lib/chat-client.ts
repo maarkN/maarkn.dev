@@ -1,7 +1,8 @@
 /*
  * Browser client for `/api/chat`, with no UI attached: it posts the
  * conversation, reads the SSE stream and reports tokens as they arrive.
- * Used by the terminal's `ask` command and by the (legacy) chat panel hook.
+ * Used by the terminal's `ask` command and by the site's Rádio, which also
+ * says which persona speaks; the `ask` sends none, and keeps the neutral voice.
  */
 
 type ChatRole = "user" | "assistant";
@@ -51,6 +52,8 @@ export type StreamChatOptions = {
   /** Whole conversation so far, the new question last. */
   messages: readonly ChatTurn[];
   locale: string;
+  /** The Rádio's persona (`tower`, `engineer`). Left out of the request when absent. */
+  persona?: string;
   /** Aborting it cancels the request; the promise then resolves `aborted`. */
   signal?: AbortSignal;
   /** Every token, with the text accumulated so far. */
@@ -78,6 +81,7 @@ const CHAT_ENDPOINT = "/api/chat";
 export async function streamChat({
   messages,
   locale,
+  persona,
   signal,
   onToken,
   onDone,
@@ -105,6 +109,7 @@ export async function streamChat({
           .filter((m) => m.content.trim())
           .map(({ role, content }) => ({ role, content })),
         locale,
+        ...(persona && { persona }),
       }),
     });
   } catch (err) {

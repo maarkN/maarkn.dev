@@ -1,0 +1,14 @@
+/* globals.css for the pages under `[lang]` (the site, the CLI version, /chat):
+   the same tokens, base and Tailwind, compiled without the utilities that only
+   the backoffice's markup names. Tailwind writes a utility when its name shows
+   up in a scanned file, so with every `src/` scanned the site carried the
+   backoffice's (about 10 kB gzip of the CSS that blocks the home's first
+   paint). The directories below are the backoffice's alone: nothing under
+   `[lang]` imports them (scripts/check-admin-utilities.ts keeps the shadcn
+   vocabulary inside them). The backoffice imports globals.css itself and
+   keeps every utility. A class written in a file outside these directories
+   reaches both. */
+@import "./globals.css";
+@source not "./admin";
+@source not "../components/admin";
+@source not "../components/ui";

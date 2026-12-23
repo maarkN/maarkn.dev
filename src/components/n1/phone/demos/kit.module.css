@@ -1,0 +1,195 @@
+/* What the three demos share (the prototype's phone.css, "app-page" to
+   "tabbar"). Every size is `cqw`, a share of the phone's glass or of the
+   expanded window (both are inline-size containers), so a demo is the same
+   at every size. The colours are the products' own, not N1's: these are
+   their screens, which no token of the site describes. */
+
+.page {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding-block: 15.5cqw 8cqw;
+  font-size: 3.8cqw;
+  line-height: 1.35;
+  letter-spacing: -0.014em;
+}
+.page > * {
+  flex-shrink: 0;
+}
+.page svg[data-icon] {
+  display: inline-block;
+  width: 1.25em;
+  height: 1.25em;
+  vertical-align: middle;
+}
+:where(.page) :where(button) {
+  font-family: inherit;
+  color: inherit;
+}
+:where(.page) :where(h3) {
+  font-size: 5.35cqw;
+  font-weight: 700;
+  letter-spacing: -0.033em;
+}
+.page :focus-visible {
+  outline: 2px solid #0aa1b4;
+  outline-offset: -2px;
+}
+.picture {
+  display: contents;
+}
+
+/* A part that scrolls, between a header and a tab bar. */
+.scroll {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+.scroll::-webkit-scrollbar {
+  display: none;
+}
+/* While the page's scroll leads the garage's phone through the apps
+   (`data-pass="scroll"` on its stage, sections/garage), a wheel or a finger
+   on the phone moves the page, not the app, which would hold the scroll
+   (`contain`) and stop the pass under the pointer. The visitor's first touch
+   gives the phone back, and its scroll with it. */
+:global([data-pass="scroll"]) .scroll {
+  overflow: hidden;
+  overscroll-behavior: auto;
+}
+
+.title {
+  display: flex;
+  align-items: center;
+  gap: 2cqw;
+  padding: 1cqw 3cqw 3cqw;
+  font-size: 4.55cqw;
+}
+.title h3 {
+  min-width: 0;
+  overflow: hidden;
+  font: inherit;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.title button {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 8cqw;
+  min-height: 9cqw;
+  font-size: 5.65cqw;
+}
+
+.primary {
+  display: block;
+  width: 100%;
+  margin-top: 4cqw;
+  padding: 3cqw 4cqw;
+  border-radius: 2.6cqw;
+  background: #2a9d8f;
+  color: #fff;
+  font-weight: 600;
+  text-align: center;
+}
+
+.choice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2cqw;
+  width: 100%;
+  padding: 3.5cqw 4cqw;
+  border-bottom: 1px solid #8883;
+  text-align: left;
+}
+.choice:last-child {
+  border: 0;
+}
+
+:where(.page) :where(input, textarea) {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  padding: 2.8cqw;
+  border: 1px solid #9996;
+  border-radius: 2cqw;
+  background: #fff1;
+  font-size: 3.8cqw;
+  resize: none;
+}
+:where(.page) :where(label) {
+  display: block;
+  margin-top: 4cqw;
+}
+:where(.page) :where(label) > :where(input, textarea) {
+  margin-top: 1.5cqw;
+}
+
+.empty {
+  padding: 9cqw 0;
+  text-align: center;
+}
+
+.tabbar {
+  display: flex;
+  justify-content: space-around;
+  padding: 2.5cqw 1cqw 1cqw;
+  border-top: 1px solid #ffffff18;
+  background: #1c1f2a;
+  box-shadow: 0 5cqw 0 5cqw #1c1f2a;
+}
+.tabbar button {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 0.9cqw;
+  min-width: 16%;
+  color: #9ca3af;
+  font-size: 3cqw;
+  font-weight: 500;
+}
+.tabbar svg[data-icon] {
+  font-size: 4.8cqw;
+}
+.tabbar .tabActive {
+  color: #f8c73d;
+}
+
+/* In the expanded window: no status bar above, and fields big enough that a
+   phone does not zoom the page into them. */
+[data-expanded] .page {
+  padding-block: 2cqw 4.5cqw;
+}
+[data-expanded] .page.page :is(input, textarea) {
+  font-size: 16px;
+}
+@media (max-width: 480px) {
+  [data-expanded] .page {
+    padding-bottom: max(4.5cqw, env(safe-area-inset-bottom));
+  }
+  /* The window fills a phone: every control is at least a 44 px target
+     (spec "Demonstração ampliada", "Celular"). Where a 44 px box would
+     change a demo's look, the demo's own file keeps it: a circle painted on
+     the content box, a box that reaches past its row. */
+  [data-expanded] .page :is(button, a[href], input, textarea, select, summary) {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  [data-expanded] .title button {
+    margin: min(0px, (9cqw - 44px) / 2) min(0px, (8cqw - 44px) / 2);
+  }
+}
+/* A touch on a field, held at its height (`keepFieldsStill`): 16 px of text,
+   so the phone does not zoom the page into it. */
+@media (max-width: 760px) {
+  .page.page :is(input, textarea)[data-typing] {
+    font-size: max(16px, 3.8cqw);
+  }
+}

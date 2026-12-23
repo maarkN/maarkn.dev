@@ -21,15 +21,22 @@
  *   … --only career-anchor                # a âncora do documento não gruda na página
  *   … --only career:                      # a carreira: linha do tempo, lista e janela
  *   … --only summary:                     # o resumo: leitura, cópia, impressão
- *   … --only notes: / links: / pages:     # as notas, os links, e todas nos três temas
+ *   … --only notes: / links: / pages:     # as notas, os links, e a aparência de todas
  *   … --only tech:                        # os logos de tecnologia, onde aparecem
  *   … --only cmd-deeplink                 # `cd ~` depois de carregar `?cmd=`
- *   … --only home:                        # a home: seções, trilho, contato, assistente
- *   … --only projeção:                    # a projeção: formas, tags, voo, alternativas, orçamento
- *   … --only identidade:                  # a cor da barra por tema, o título e os ícones
+ *   … --only theme:                       # o primeiro quadro: movimento do N1, paleta da Versão CLI
+ *   … --only topo: / rodapé:              # o topo e o rodapé do N1, o menu do celular
+ *   … --only busca: / idioma: / passagem: # a busca, a troca de idioma, a passagem entre páginas
+ *   … --only home:                        # a home: seções, âncoras, contato, fixação (T10)
+ *   … --only n1:                          # o N1: orçamento da home, som no clique, home parada
+ *   … --only garagem:                     # o telefone: demos fora da carga, abrir e fechar, visor ampliado
+ *   … --only n1-career:                   # o fim da home do N1: Trajetória, piloto, hangar, Resumo
+ *   … --only n1-rádio:                    # o Rádio: fora da carga, entradas, teclado, rede, celular
+ *   … --only n1-páginas:                  # as páginas internas no N1: sem holograma, janela, resumo A4
+ *   … --only identidade:                  # a cor da barra, o título e os ícones
  *   … --only indexação:                   # sitemap, canônico, hreflang, prévia e dados estruturados
  *   … --only endereços:                   # os endereços de antes do rebranding
- *   … --only auditoria:                   # axe em cada página, nos dois idiomas e nos três temas
+ *   … --only auditoria:                   # axe em cada tipo de página, nos dois idiomas
  *   … --holo                              # só a referência do holograma, que
  *                                         # não vai para produção: precisa de
  *                                         # HOLO_REFERENCE=1 pnpm build
@@ -46,8 +53,8 @@
  * Página que não responde 200 e caso sem nenhuma asserção são FALHA: uma
  * página 404 não tem erro nenhum e passaria por limpa.
  *
- * Não roda no CI (.github/workflows/pr.yml): as verificações da projeção
- * dependem de navegador com GPU. Pelo mesmo motivo, e ao contrário dos
+ * Não roda no CI (.github/workflows/pr.yml): a corrida, o voo e os quadros
+ * medidos dependem de navegador com GPU. Pelo mesmo motivo, e ao contrário dos
  * scripts de acessibilidade, o Chrome aqui sobe SEM `--disable-gpu`.
  */
 import { spawn } from "node:child_process";
@@ -60,8 +67,15 @@ import { chromeCases } from "./e2e-chrome.mjs";
 import { cliLookCases } from "./e2e-cli-look.mjs";
 import { holoCases } from "./e2e-holo.mjs";
 import { homeCases } from "./e2e-home.mjs";
+import { n1Cases } from "./e2e-n1.mjs";
+import { n1RaceCases } from "./e2e-n1-race.mjs";
+import { garageCases } from "./e2e-n1-garage.mjs";
+import { talkCases } from "./e2e-n1-talk.mjs";
+import { flightCases } from "./e2e-n1-flight.mjs";
+import { n1CareerCases } from "./e2e-n1-career.mjs";
+import { radioCases } from "./e2e-n1-radio.mjs";
+import { n1PageCases } from "./e2e-n1-pages.mjs";
 import { pageCases } from "./e2e-pages.mjs";
-import { projectionCases } from "./e2e-projection.mjs";
 import { projectCases } from "./e2e-projects.mjs";
 import { seoCases } from "./e2e-seo.mjs";
 import { techCases } from "./e2e-tech.mjs";
@@ -181,8 +195,9 @@ const ANCHOR = "nectar-crm";
 const HERE = `location.pathname + location.search + location.hash`;
 
 /**
- * A âncora está à vista, logo abaixo do que cobre o topo (o `scroll-margin-top`
- * dela: o topo do site), ou a página não rola até ela.
+ * A âncora está à vista, logo abaixo do que cobre o topo (o `scroll-padding-top`
+ * do documento no N1, `--head`, mais o `scroll-margin-top` dela), ou a
+ * página não rola até ela.
  */
 const AT_ANCHOR = `(() => {
   const el = document.getElementById(${JSON.stringify(ANCHOR)});
@@ -190,7 +205,7 @@ const AT_ANCHOR = `(() => {
   const top = el.getBoundingClientRect().top;
   const doc = document.scrollingElement;
   const atEnd = doc.scrollTop >= doc.scrollHeight - doc.clientHeight - 1;
-  const margin = parseFloat(getComputedStyle(el).scrollMarginTop) || 0;
+  const margin = (parseFloat(getComputedStyle(el).scrollMarginTop) || 0) + (parseFloat(getComputedStyle(doc).scrollPaddingTop) || 0);
   return top >= 0 && top < innerHeight / 2 && (Math.abs(top - margin) <= 2 || atEnd);
 })()`;
 
@@ -273,7 +288,8 @@ async function anchorStaysBehind(page, t, options) {
 async function anchorComesBack(page, t, options) {
   const { list, listed } = await openAnchor(page, t, options);
   const item = `${list}/${ANCHOR}`;
-  await follow(page, `main ol[class*=list] a[href="${item}"]`, options.by);
+  /* O nome da empresa, na lista, é o link da experiência; a barra da linha do tempo leva ao mesmo. */
+  await follow(page, `main ol[class*=list] h3 a[href="${item}"]`, options.by);
   await arrivedAt(page, item, `!!document.querySelector("dialog[open]")`);
   await page.back();
   await arrivedAt(page, list, `${listed} && !document.querySelector("dialog[open]")`);
@@ -348,7 +364,14 @@ const CASES = HOLO
       ...themeCases,
       ...chromeCases({ width: WIDTH, height: HEIGHT }),
       ...homeCases({ width: WIDTH }),
-      ...projectionCases({ width: WIDTH, height: HEIGHT }),
+      ...n1Cases(),
+      ...n1RaceCases(),
+      ...garageCases(),
+      ...talkCases(),
+      ...flightCases(),
+      ...n1CareerCases(),
+      ...radioCases(),
+      ...n1PageCases(),
       ...cliLookCases,
       ...seoCases({ base: BASE, width: WIDTH }),
       ...auditCases,
@@ -771,6 +794,17 @@ const results = [];
 let cdp;
 let broken = null;
 
+/** Cada caso sai assim que termina: uma rodada inteira leva dezenas de minutos. */
+function report(r) {
+  const bad = r.checks.some((c) => !c.passed);
+  console.log(`${bad ? "✗" : "✓"} ${r.name.padEnd(28)} ${r.checks.length} asserções · ${(r.ms / 1000).toFixed(1)}s`);
+  for (const c of r.checks) {
+    if (c.passed && !VERBOSE) continue;
+    console.log(`    ${c.passed ? "✓" : "✗"} ${c.label}${c.detail && !c.passed ? ` (${c.detail})` : ""}`);
+  }
+}
+if (!AS_JSON) console.log(`ponta a ponta em ${BASE} · viewport ${WIDTH}×${HEIGHT}\n`);
+
 try {
   cdp = connect(await browserWebSocketUrl(chrome));
   await cdp.ready;
@@ -786,7 +820,9 @@ try {
     }
     await page.close();
     if (t.checks.length === 0) t.ok(false, "o caso confere alguma coisa");
-    results.push({ name, ms: Date.now() - startedAt, checks: t.checks });
+    const result = { name, ms: Date.now() - startedAt, checks: t.checks };
+    results.push(result);
+    if (!AS_JSON) report(result);
   }
 } catch (error) {
   broken = error;
@@ -812,17 +848,6 @@ const failed = results.flatMap((r) => r.checks.filter((c) => !c.passed));
 if (AS_JSON) {
   console.log(JSON.stringify(results, null, 2));
 } else {
-  console.log(`ponta a ponta em ${BASE} · viewport ${WIDTH}×${HEIGHT}\n`);
-  for (const r of results) {
-    const bad = r.checks.some((c) => !c.passed);
-    console.log(
-      `${bad ? "✗" : "✓"} ${r.name.padEnd(28)} ${r.checks.length} asserções · ${(r.ms / 1000).toFixed(1)}s`,
-    );
-    for (const c of r.checks) {
-      if (c.passed && !VERBOSE) continue;
-      console.log(`    ${c.passed ? "✓" : "✗"} ${c.label}${c.detail && !c.passed ? ` (${c.detail})` : ""}`);
-    }
-  }
   const total = results.reduce((n, r) => n + r.checks.length, 0);
   console.log(`\n${results.length} caso(s) · ${total} asserções · ${failed.length} falha(s)`);
 }

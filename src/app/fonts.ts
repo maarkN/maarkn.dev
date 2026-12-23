@@ -1,11 +1,15 @@
 import localFont from "next/font/local";
 
 // Cascadia Code (variable, 200–700), preloaded: the default face of the CLI
-// version and the label face of the site, so the one file serves both. Latin
-// only: every letter printed here (en, pt-BR accents included) lives there.
-// The arrows/bullet (→ ● ↗) are in no slice and fall back; the block glyph
-// (█, U+2588) sits in the box-drawing slice declared in globals.css, fetched
-// once on the first `skills` / `neofetch` — nothing extra on the LCP path.
+// version and of the backoffice, whose layouts are the only importers of this
+// module (a font is preloaded on the routes of the layout that imports it).
+// The rest of the site draws its small labels with the same file, not
+// preloaded (document-fonts.ts), so it leaves the first screen's bandwidth to
+// the launch car and the faces of the text. Latin only: every letter printed
+// here (en, pt-BR accents included) lives there. The arrows/bullet (→ ● ↗)
+// are in no slice and fall back; the block glyph (█, U+2588) sits in the
+// box-drawing slice declared in globals.css, fetched once on the first
+// `skills` / `neofetch` — nothing extra on the LCP path.
 // OFL 1.1 — see ./fonts/CascadiaCode-LICENSE.md.
 export const caskaydia = localFont({
   src: "./fonts/CascadiaCode-latin.woff2",
@@ -17,17 +21,3 @@ export const caskaydia = localFont({
   // metric-matched monospace fallback ("Cascadia Code Fallback") instead.
   adjustFontFallback: false,
 });
-
-// Alternative face, opt-in via data-font="daddytime". Not preloaded so it is
-// only fetched once the visitor actually switches to it. OFL 1.1 — see
-// ./fonts/DaddyTimeMono-LICENSE.md.
-const daddytime = localFont({
-  src: "./fonts/DaddyTimeMono.otf",
-  variable: "--font-daddytime",
-  weight: "400",
-  display: "swap",
-  preload: false,
-});
-
-/** Class list that exposes both font variables on <html>. */
-export const fontVars = `${caskaydia.variable} ${daddytime.variable}`;

@@ -126,10 +126,10 @@ beforeEach(() => {
   for (const fn of Object.values(held.drafts)) fn.mockReset();
 });
 
-describe("the cases of the home", () => {
+describe("the success cases", () => {
   it("take a project in the first free position", async () => {
     held.projects = [project("a", "Alpha", 1), project("b", "Beta", 3), project("c", "Gamma", null)];
-    expect(await setSuccessCase("c", true)).toEqual({ ok: true, message: "Gamma entrou nos casos da home, na posição 2." });
+    expect(await setSuccessCase("c", true)).toEqual({ ok: true, message: "Gamma entrou nos casos de sucesso, na posição 2." });
     expect(held.projects[2].casePosition).toBe(2);
   });
 
@@ -137,7 +137,7 @@ describe("the cases of the home", () => {
     held.projects = [project("a", "Alpha", 1), project("b", "Beta", 2), project("c", "Gamma", 3), project("d", "Delta", null)];
     expect(await setSuccessCase("d", true)).toEqual({
       ok: false,
-      message: "Já há três casos na home (Alpha, Beta, Gamma). Desmarque um antes de marcar Delta.",
+      message: "Já há três casos de sucesso (Alpha, Beta, Gamma). Desmarque um antes de marcar Delta.",
     });
     expect(held.projects[3].casePosition).toBeNull();
   });
@@ -159,7 +159,7 @@ describe("the cases of the home", () => {
       ["b", 3],
       ["c", 2],
     ]);
-    expect(await setSuccessCase("a", false)).toEqual({ ok: true, message: "Alpha saiu dos casos da home." });
+    expect(await setSuccessCase("a", false)).toEqual({ ok: true, message: "Alpha saiu dos casos de sucesso." });
     expect(held.projects[0].casePosition).toBeNull();
   });
 });

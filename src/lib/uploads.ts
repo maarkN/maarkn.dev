@@ -3,8 +3,13 @@ import { mkdir, writeFile } from "node:fs/promises";
 import { join, extname } from "node:path";
 import { randomUUID } from "node:crypto";
 
-/** Where uploaded media lives. A mounted volume in production (see compose). */
-export const UPLOAD_DIR = process.env.UPLOAD_DIR || join(process.cwd(), "uploads");
+/**
+ * Where uploaded media lives. A mounted volume in production (see compose),
+ * read at run time: the `turbopackIgnore` comments keep the build from
+ * tracing the whole project (every image of the site) into the routes that
+ * write and serve uploads.
+ */
+export const UPLOAD_DIR = process.env.UPLOAD_DIR || join(/* turbopackIgnore: true */ process.cwd(), "uploads");
 
 const ALLOWED = new Set([".png", ".jpg", ".jpeg", ".webp", ".gif", ".avif"]);
 const MAX_BYTES = 8 * 1024 * 1024; // 8 MB
@@ -18,6 +23,6 @@ export async function saveUpload(file: File): Promise<string> {
   const buf = Buffer.from(await file.arrayBuffer());
   const name = `${randomUUID()}${ext}`;
   await mkdir(UPLOAD_DIR, { recursive: true });
-  await writeFile(join(UPLOAD_DIR, name), buf);
+  await writeFile(join(/* turbopackIgnore: true */ UPLOAD_DIR, name), buf);
   return `/uploads/${name}`;
 }

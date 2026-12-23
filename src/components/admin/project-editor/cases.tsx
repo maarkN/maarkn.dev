@@ -30,7 +30,7 @@ function useRun() {
   return { isPending, run };
 }
 
-/** "Caso na home": on or off at once; a fourth is refused with the three that are. */
+/** "Caso de sucesso": on or off at once; a fourth is refused with the three that are. */
 export function CaseToggle({
   id,
   name,

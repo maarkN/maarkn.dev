@@ -134,12 +134,13 @@ const ID_KINDS = {
     fallback: "a11ygen00000000000000001",
   },
   /* O slug de um projeto com rascunho aberto: a lista o oferece em
-     "Rascunhos para revisar". Sem nenhum, a revisão mostra o estado vazio. */
+     "Rascunhos para revisar". Sem nenhum, a revisão mostra o estado vazio;
+     `a11y-fixtures.mjs up` abre um, no projeto da fixture. */
   draft: {
     env: "A11Y_DRAFT_SLUG",
     list: "/admin/projects",
     pattern: String.raw`^/admin/projects/drafts/([^/?#]+)`,
-    fallback: "jobradar-ai",
+    fallback: "a11y-fixture",
   },
 };
 
