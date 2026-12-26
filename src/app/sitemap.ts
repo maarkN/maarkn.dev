@@ -18,15 +18,19 @@ import { timeline } from "@/lib/timeline";
  * come from Ghost through the same cached loader as the blog. The sitemap is
  * regenerated hourly instead of frozen at build time.
  *
- * `lastModified` is when the page's content last changed, and only where a
- * date is kept: a project's row and images in the database, a post's last
- * save in Ghost (its publication, for the notes kept in the repository), and,
- * for /projects and /blog, the newest of what they list. The home, the
- * career, the summary and the links come from the dictionaries and the code,
- * which keep no date, so they carry none: the time of the regeneration would
- * tell crawlers that every page changed every hour, and Google and Bing stop
- * trusting a `lastmod` that does. No `changeFrequency` nor `priority`: Google
- * ignores both, and Bing largely does.
+ * `lastModified` is when the page's content last changed, and only where one
+ * date covers the whole page: a project's case, by its row and images in the
+ * database (removing an image dates the row, `removeProjectImage`), and a
+ * post, by its last save in Ghost (its publication, for the notes kept in the
+ * repository). Every other page carries none. The career entries and the
+ * links are the dictionaries and the code, which keep no date; the home and
+ * the summary mix project rows with that text; and a listing (/projects,
+ * /blog) changes when an item leaves it, which no remaining row records, so
+ * the newest of what it lists would move back in time. The time of the
+ * regeneration is no answer either: it would tell crawlers that every page
+ * changed every hour, and Google and Bing stop trusting a `lastmod` that
+ * does. No `changeFrequency` nor `priority`: Google ignores both, and Bing
+ * largely does.
  */
 export const revalidate = 3600;
 
@@ -36,10 +40,6 @@ type Entry = { path: string; lastModified?: Date };
 function validDate(value: string | undefined): Date | undefined {
   const date = value === undefined ? undefined : new Date(value);
   return date && !Number.isNaN(date.getTime()) ? date : undefined;
-}
-
-function newest(dates: (Date | undefined)[]): Date | undefined {
-  return dates.reduce<Date | undefined>((a, b) => (b && (!a || b > a) ? b : a), undefined);
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
@@ -59,12 +59,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }));
 
   const entries: Entry[] = [
-    { path: "" },
-    { path: "/projects", lastModified: newest(projectEntries.map((e) => e.lastModified)) },
-    { path: "/career" },
-    { path: "/summary" },
-    { path: "/blog", lastModified: newest(postEntries.map((e) => e.lastModified)) },
-    { path: "/links" },
+    ...["", "/projects", "/career", "/summary", "/blog", "/links"].map((path) => ({ path })),
     ...projectEntries,
     ...timeline.map((t) => ({ path: `/career/${t.slug}` })),
     ...postEntries,

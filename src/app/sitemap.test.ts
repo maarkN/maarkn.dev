@@ -93,13 +93,9 @@ describe("the sitemap's dates", () => {
     }
   });
 
-  it("dates /projects and /blog by the newest of what they list", async () => {
-    expect((await at("/en/projects")).lastModified).toEqual(PROJECT_DATE);
-    expect((await at("/pt-BR/blog")).lastModified).toEqual(new Date(EDITED));
-  });
-
-  it("gives no date to a page that keeps none, never the time it is generated", async () => {
-    const undated = ["", "/career", "/summary", "/links", "/projects/another-db-project"];
+  it("gives no date to a page no one date covers, never the time it is generated", async () => {
+    // The listings too: an item that leaves them leaves no row to date it.
+    const undated = ["", "/projects", "/career", "/summary", "/blog", "/links", "/projects/another-db-project"];
     for (const l of ["en", "pt-BR"]) {
       for (const p of [...undated, ...timeline.map((t) => `/career/${t.slug}`)]) {
         expect((await at(`/${l}${p}`)).lastModified, `/${l}${p}`).toBeUndefined();
@@ -111,10 +107,9 @@ describe("the sitemap's dates", () => {
     vi.mocked(getPosts).mockResolvedValueOnce([
       { slug: "broken-date", publishedAt: "2026-04-01T09:00:00.000Z", updatedAt: "not a date" },
     ] as Awaited<ReturnType<typeof getPosts>>);
-    const entries = await sitemap();
-    const post = entries.find((e) => e.url.endsWith("/en/blog/broken-date"));
+    const post = (await sitemap()).find((e) => e.url.endsWith("/en/blog/broken-date"));
+    expect(post).toBeDefined();
     expect(post?.lastModified).toBeUndefined();
-    expect(entries.find((e) => e.url.endsWith("/en/blog"))?.lastModified).toBeUndefined();
   });
 
   it("writes neither changefreq nor priority, which Google ignores", async () => {

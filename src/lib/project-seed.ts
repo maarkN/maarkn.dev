@@ -39,6 +39,36 @@ export function metadataColumns(p: Project) {
   };
 }
 
+type MetadataColumns = ReturnType<typeof metadataColumns>;
+
+/** The `select` that reads back the columns of `metadataColumns`. */
+export const METADATA_SELECT = {
+  year: true,
+  category: true,
+  status: true,
+  featured: true,
+  monogram: true,
+  accentFrom: true,
+  accentTo: true,
+  stackJson: true,
+  sourceVisibility: true,
+  repoUrl: true,
+  demoUrl: true,
+  caseUrl: true,
+} as const satisfies Record<keyof MetadataColumns, true>;
+
+/**
+ * The columns of `metadataColumns(p)` whose value the row does not already
+ * hold: all that `db:sync-projects` writes. An update bumps `updatedAt`,
+ * which the sitemap gives as the page's `lastmod`, so a row with nothing
+ * to change is left alone.
+ */
+export function changedMetadata(row: Record<keyof MetadataColumns, unknown>, p: Project): Partial<MetadataColumns> {
+  return Object.fromEntries(
+    Object.entries(metadataColumns(p)).filter(([key, value]) => row[key as keyof MetadataColumns] !== value),
+  ) as Partial<MetadataColumns>;
+}
+
 /**
  * A whole new row, with the text of both languages. `withCase` gives the
  * seeded success cases their position, which only makes sense while nobody

@@ -182,11 +182,17 @@ async function sitemap(page, t, base) {
     "e o x-default em inglês, como as páginas declaram",
   );
 
-  /* `lastmod` só com a data que o conteúdo guarda: as páginas feitas dos
-     dicionários e do código não têm nenhuma, e a hora em que o sitemap é
-     gerado diria que tudo mudou a cada hora. */
-  const undated = LOCALES.flatMap((locale) => ["", "/career", "/summary", "/links"].map((p) => `${ORIGIN}/${locale}${p}`));
-  t.equal(list.filter((u) => undated.includes(u.loc) && u.lastmod).map((u) => u.loc), [], "home, carreira, resumo e links sem lastmod");
+  /* `lastmod` só onde uma data cobre a página inteira (um projeto, uma nota):
+     a home, as listagens, a carreira, o resumo e os links não têm, e a hora em
+     que o sitemap é gerado diria que tudo mudou a cada hora. */
+  const undated = LOCALES.flatMap((locale) =>
+    ["", "/projects", "/career", "/summary", "/blog", "/links"].map((p) => `${ORIGIN}/${locale}${p}`),
+  );
+  t.equal(
+    list.filter((u) => undated.includes(u.loc) && u.lastmod).map((u) => u.loc),
+    [],
+    "home, listagens, carreira, resumo e links sem lastmod",
+  );
   t.equal(
     list.filter((u) => u.lastmod && Number.isNaN(Date.parse(u.lastmod))).map((u) => `${u.loc} ${u.lastmod}`),
     [],

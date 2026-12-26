@@ -124,7 +124,9 @@ export async function saveImageCaptions(imageId: string, formData: FormData): Pr
 /**
  * Takes an image out of the gallery; the ones after it move up a place. The
  * file stays in `/uploads`, shown nowhere. `typed` is the name the window
- * asked for (AGENTS.md §6).
+ * asked for (AGENTS.md §6). The project's `updatedAt` takes the time: the
+ * sitemap dates the page by its row and its images, and a removed image
+ * leaves no row of its own.
  */
 export async function removeProjectImage(imageId: string, typed: string): Promise<ActionResult> {
   await requireAdmin();
@@ -148,6 +150,7 @@ export async function removeProjectImage(imageId: string, typed: string): Promis
     await db.$transaction([
       db.projectImage.delete({ where: { id: imageId } }),
       ...after.map((row) => db.projectImage.update({ where: { id: row.id }, data: { position: row.position - 1 } })),
+      db.project.update({ where: { id: image.projectId }, data: { updatedAt: new Date() } }),
     ]);
     revalidateProjectPages([image.project.slug]);
     return { ok: true, message: words.remove.done };

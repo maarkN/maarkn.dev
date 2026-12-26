@@ -192,9 +192,20 @@ describe("the gallery", () => {
     expect(held.images[0]).toMatchObject({ captionPt: "Tela inicial", captionEn: null });
 
     expect((await removeProjectImage("i1", "Imagem 2")).ok).toBe(false);
+    expect(held.projects[0].updatedAt).toBeUndefined();
     expect(await removeProjectImage("i1", "Imagem 1")).toEqual({ ok: true, message: words.gallery.remove.done });
     expect(order()).toEqual(["i3", "i2"]);
     expect(held.images.map((image) => image.position).sort()).toEqual([1, 2]);
+  });
+
+  it("dates the project when an image goes, even the last one, which leaves no row behind", async () => {
+    held.projects = [project("p", "Proj", null)];
+    held.images = [{ id: "i1", projectId: "p", path: path(1), position: 1 }];
+    const before = Date.now();
+    expect(await removeProjectImage("i1", "Imagem 1")).toEqual({ ok: true, message: words.gallery.remove.done });
+    expect(held.images).toEqual([]);
+    expect(held.projects[0].updatedAt).toBeInstanceOf(Date);
+    expect((held.projects[0].updatedAt as Date).getTime()).toBeGreaterThanOrEqual(before);
   });
 });
 
