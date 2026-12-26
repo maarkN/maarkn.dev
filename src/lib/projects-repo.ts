@@ -84,6 +84,21 @@ export const getAllProjects = cache(async (lang: Locale): Promise<RepoProject[]>
   return sortByCuratedOrder(rows.map((row) => rowToProject(row, lang)));
 });
 
+/**
+ * When each project's page last changed, by slug: the newest `updatedAt` of
+ * its row and of its images. Empty when `getAllProjects` serves the seed,
+ * which keeps no date: the sitemap then leaves those `lastmod` out.
+ */
+export async function getProjectsModifiedAt(): Promise<Map<string, Date>> {
+  const rows = await readRows();
+  return new Map(
+    (rows ?? []).map((row) => [
+      row.slug,
+      [row.updatedAt, ...row.images.map((image) => image.updatedAt)].reduce((a, b) => (b > a ? b : a)),
+    ]),
+  );
+}
+
 export const getFeaturedProjects = cache(async (lang: Locale): Promise<RepoProject[]> => {
   return (await getAllProjects(lang)).filter((p) => p.featured);
 });

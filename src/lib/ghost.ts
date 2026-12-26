@@ -10,6 +10,12 @@ export type Post = {
   excerpt: string;
   html: string;
   publishedAt: string;
+  /**
+   * When Ghost last saved it (`updated_at`): the sitemap's `lastmod`. Absent
+   * when Ghost gives none, and in the notes kept in the repository, whose date
+   * is `publishedAt`.
+   */
+  updatedAt?: string;
   readingTime: number;
   tags: Tag[];
   /** Pair of accent colors for the stylized cover when no feature image exists. */
@@ -45,7 +51,7 @@ const FETCH_INIT: RequestInit = {
 };
 
 const FIELDS =
-  "id,uuid,title,slug,html,feature_image,featured,excerpt,custom_excerpt,reading_time,published_at,tags";
+  "id,uuid,title,slug,html,feature_image,featured,excerpt,custom_excerpt,reading_time,published_at,updated_at,tags";
 
 type GhostTag = { name?: string; slug?: string };
 
@@ -58,6 +64,7 @@ type GhostPost = {
   custom_excerpt?: string | null;
   reading_time?: number | null;
   published_at?: string | null;
+  updated_at?: string | null;
   tags?: GhostTag[] | null;
 };
 
@@ -96,6 +103,7 @@ function adapt(p: GhostPost): Post {
     excerpt: (p.custom_excerpt ?? p.excerpt ?? "").trim(),
     readingTime: typeof p.reading_time === "number" ? p.reading_time : 0,
     publishedAt: p.published_at ?? new Date().toISOString(),
+    updatedAt: p.updated_at ?? undefined,
     tags: tags.filter(isTopic),
     cover: gradientFor(p.slug),
     featureImage: p.feature_image ?? undefined,

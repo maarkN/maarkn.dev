@@ -60,6 +60,31 @@ describe("the language of a post", () => {
   });
 });
 
+describe("the last save of a post", () => {
+  it("is asked of Ghost and kept as updatedAt, the sitemap's lastmod", async () => {
+    const fetch = answer([
+      { slug: "edited", title: "Edited", published_at: "2026-05-01T10:00:00.000Z", updated_at: "2026-06-03T11:00:00.000Z" },
+      { slug: "untouched", title: "Untouched", published_at: "2026-05-02T10:00:00.000Z" },
+    ]);
+    vi.stubGlobal("fetch", fetch);
+    const { getPosts } = await ghost({ live: true });
+    const [edited, untouched] = await getPosts(5);
+
+    const asked = new URL(String((fetch.mock.calls[0] as unknown[])[0]));
+    expect(asked.searchParams.get("fields")?.split(",")).toContain("updated_at");
+    expect(edited.updatedAt).toBe("2026-06-03T11:00:00.000Z");
+    expect(untouched.updatedAt).toBeUndefined();
+  });
+
+  it("is absent from the notes kept in the repository, whose date is their publication", async () => {
+    const { getPosts } = await ghost({ live: false });
+    for (const post of await getPosts(20)) {
+      expect(post.updatedAt).toBeUndefined();
+      expect(Number.isNaN(new Date(post.publishedAt).getTime())).toBe(false);
+    }
+  });
+});
+
 describe("when Ghost does not answer", () => {
   it("lists the notes kept in the repository, without throwing", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => Promise.reject(new Error("connect ECONNREFUSED"))));

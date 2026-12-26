@@ -2,7 +2,14 @@ import { describe, expect, it } from "vitest";
 import en from "@/dictionaries/en.json";
 import ptBR from "@/dictionaries/pt-BR.json";
 import { decodeStringList } from "@/lib/json-list";
-import { divergentText, metadataColumns, missingText, newRow } from "@/lib/project-seed";
+import {
+  METADATA_SELECT,
+  changedMetadata,
+  divergentText,
+  metadataColumns,
+  missingText,
+  newRow,
+} from "@/lib/project-seed";
 import { langAttr, seedCaseText, seedText } from "@/lib/project-text";
 import { projects, successCaseSlugs, type Project } from "@/lib/projects";
 
@@ -115,6 +122,23 @@ describe("updating an existing row (db:sync-projects)", () => {
   it("never gives a private project a repo link", () => {
     const leaky: Project = { ...voip, links: { repo: "https://github.com/maarkN/private" } };
     expect(metadataColumns(leaky).repoUrl).toBeNull();
+  });
+
+  it("reads back every column it writes", () => {
+    expect(Object.keys(METADATA_SELECT).sort()).toEqual(Object.keys(metadataColumns(voip)).sort());
+  });
+
+  it("writes only the columns that differ, and nothing to a row already in step, so its date stays", () => {
+    const inStep = metadataColumns(voip);
+    expect(changedMetadata(inStep, voip)).toEqual({});
+    expect(changedMetadata({ ...inStep, year: "1999", featured: !inStep.featured }, voip)).toEqual({
+      year: inStep.year,
+      featured: inStep.featured,
+    });
+    const unlinked: Project = { ...voip, links: {} };
+    expect(changedMetadata({ ...metadataColumns(unlinked), caseUrl: "https://example.com/old" }, unlinked)).toEqual({
+      caseUrl: null,
+    });
   });
 });
 

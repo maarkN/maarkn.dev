@@ -67,19 +67,22 @@ export const KEYWORDS = [
 ];
 
 /**
- * `alternates` of a public route: canonical + `hreflang` for both locales and
- * `x-default` (English). `path` is the locale-less path, e.g. `/projects/x`
- * or `` for the home.
+ * The `hreflang` set of a public route: both locales and `x-default`
+ * (English). `path` is the locale-less path, e.g. `/projects/x` or `` for the
+ * home. The pages (`routeAlternates`) and the sitemap both read it, so the two
+ * never declare different sets.
  */
-export function routeAlternates(locale: Locale, path = ""): NonNullable<Metadata["alternates"]> {
+export function hreflangPaths(path = ""): Record<Locale | "x-default", string> {
   return {
-    canonical: `/${locale}${path}`,
-    languages: {
-      en: `/en${path}`,
-      "pt-BR": `/pt-BR${path}`,
-      "x-default": `/en${path}`,
-    },
+    en: `/en${path}`,
+    "pt-BR": `/pt-BR${path}`,
+    "x-default": `/en${path}`,
   };
+}
+
+/** `alternates` of a public route: canonical + `hreflangPaths`. */
+export function routeAlternates(locale: Locale, path = ""): NonNullable<Metadata["alternates"]> {
+  return { canonical: `/${locale}${path}`, languages: hreflangPaths(path) };
 }
 
 /**

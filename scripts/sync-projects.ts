@@ -9,7 +9,9 @@
  *   - creates every static project that is missing, with the copy of both
  *     dictionaries;
  *   - on the ones that exist, updates only what is not text (year, category,
- *     status, featured, cover, stack, visibility, links);
+ *     status, featured, cover, stack, visibility, links), and of that only
+ *     the columns that differ: an update bumps `updatedAt`, which the sitemap
+ *     gives as the page's `lastmod`, so a run must not date every project;
  *   - deletes the rows listed in `retiredProjectSlugs`;
  *   - leaves alone any other row (projects created in the admin), every uploaded
  *     `coverImage`, the gallery and the choice of success cases.
@@ -22,7 +24,7 @@
  *                                        (a Docker host)
  */
 import { PrismaClient } from "@prisma/client";
-import { metadataColumns, newRow } from "../src/lib/project-seed";
+import { METADATA_SELECT, changedMetadata, newRow } from "../src/lib/project-seed";
 import { projects, retiredProjectSlugs } from "../src/lib/projects";
 
 const db = new PrismaClient();
@@ -33,13 +35,22 @@ async function main() {
   const withCase = (await db.project.count()) === 0;
 
   for (const p of projects) {
-    const existing = await db.project.findUnique({ where: { slug: p.slug }, select: { id: true } });
-    if (existing) {
-      await db.project.update({ where: { id: existing.id }, data: metadataColumns(p) });
-    } else {
+    const existing = await db.project.findUnique({
+      where: { slug: p.slug },
+      select: { id: true, ...METADATA_SELECT },
+    });
+    if (!existing) {
       await db.project.create({ data: newRow(p, { withCase }) });
+      console.log(`[sync-projects] created ${p.slug}`);
+      continue;
     }
-    console.log(`[sync-projects] ${existing ? "updated" : "created"} ${p.slug}`);
+    const changed = changedMetadata(existing, p);
+    if (Object.keys(changed).length === 0) {
+      console.log(`[sync-projects] unchanged ${p.slug}`);
+      continue;
+    }
+    await db.project.update({ where: { id: existing.id }, data: changed });
+    console.log(`[sync-projects] updated ${p.slug} (${Object.keys(changed).join(", ")})`);
   }
 
   if (retiredProjectSlugs.length > 0) {
