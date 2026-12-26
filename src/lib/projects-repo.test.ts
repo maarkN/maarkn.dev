@@ -16,8 +16,14 @@ vi.mock("@/lib/db", () => ({
 const en = (await import("@/dictionaries/en.json")).default;
 const ptBR = (await import("@/dictionaries/pt-BR.json")).default;
 const { projects: seed } = await import("@/lib/projects");
-const { getAllProjects, getFeaturedProjects, getProjectBySlug, getSuccessCases, sortByCuratedOrder } =
-  await import("@/lib/projects-repo");
+const {
+  getAllProjects,
+  getFeaturedProjects,
+  getProjectBySlug,
+  getProjectsModifiedAt,
+  getSuccessCases,
+  sortByCuratedOrder,
+} = await import("@/lib/projects-repo");
 
 function row(overrides: Record<string, unknown> = {}) {
   return {
@@ -276,6 +282,41 @@ describe("projects-repo — sem banco", () => {
         }
       }
     }
+  });
+});
+
+describe("projects-repo — data de cada projeto (lastmod do sitemap)", () => {
+  const day = (d: number) => new Date(Date.UTC(2026, 5, d, 12));
+
+  it("é o updatedAt mais novo entre a linha e as imagens dela", async () => {
+    findMany.mockResolvedValue([
+      row({ slug: "com-imagem", updatedAt: day(3), images: [image(1, { updatedAt: day(9) }), image(2, { updatedAt: day(5) })] }),
+      row({ id: "p2", slug: "editado-depois", updatedAt: day(20), images: [image(1, { updatedAt: day(2) })] }),
+      row({ id: "p3", slug: "sem-imagem", updatedAt: day(7) }),
+    ]);
+
+    expect(await getProjectsModifiedAt()).toEqual(
+      new Map([
+        ["com-imagem", day(9)],
+        ["editado-depois", day(20)],
+        ["sem-imagem", day(7)],
+      ]),
+    );
+  });
+
+  it("fica vazio quando o site serve a semente, que não guarda data", async () => {
+    dbState.configured = false;
+    expect((await getProjectsModifiedAt()).size).toBe(0);
+    expect(findMany).not.toHaveBeenCalled();
+
+    dbState.configured = true;
+    findMany.mockResolvedValue([]);
+    expect((await getProjectsModifiedAt()).size).toBe(0);
+
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    findMany.mockRejectedValue(new Error("connection terminated"));
+    expect((await getProjectsModifiedAt()).size).toBe(0);
+    log.mockRestore();
   });
 });
 

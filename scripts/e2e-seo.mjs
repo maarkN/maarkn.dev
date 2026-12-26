@@ -156,6 +156,8 @@ async function urls(base) {
     alternates: Object.fromEntries(
       [...block.matchAll(/<xhtml:link[^>]*hreflang="([^"]*)"[^>]*href="([^"]*)"/g)].map(([, lang, url]) => [lang, url]),
     ),
+    lastmod: block.match(/<lastmod>([^<]*)<\/lastmod>/)?.[1],
+    rest: /<changefreq>|<priority>/.test(block),
   }));
 }
 
@@ -174,6 +176,23 @@ async function sitemap(page, t, base) {
     [],
     "cada endereço com o hreflang dos dois idiomas",
   );
+  t.equal(
+    list.filter((u) => u.alternates["x-default"] !== u.alternates.en).map((u) => u.loc),
+    [],
+    "e o x-default em inglês, como as páginas declaram",
+  );
+
+  /* `lastmod` só com a data que o conteúdo guarda: as páginas feitas dos
+     dicionários e do código não têm nenhuma, e a hora em que o sitemap é
+     gerado diria que tudo mudou a cada hora. */
+  const undated = LOCALES.flatMap((locale) => ["", "/career", "/summary", "/links"].map((p) => `${ORIGIN}/${locale}${p}`));
+  t.equal(list.filter((u) => undated.includes(u.loc) && u.lastmod).map((u) => u.loc), [], "home, carreira, resumo e links sem lastmod");
+  t.equal(
+    list.filter((u) => u.lastmod && Number.isNaN(Date.parse(u.lastmod))).map((u) => `${u.loc} ${u.lastmod}`),
+    [],
+    "cada lastmod é uma data",
+  );
+  t.equal(list.filter((u) => u.rest).map((u) => u.loc), [], "sem changefreq nem priority, que o Google ignora");
 
   /* Todo endereço do sitemap abre: projetos, experiências e notas incluídos. */
   const broken = [];
